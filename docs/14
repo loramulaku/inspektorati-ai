@@ -1,0 +1,166 @@
+STEP 14 — EPIC 4: AI structuring & categorization (Gemini)
+
+What was built:
+- When a citizen's complaint arrives (status e_re), Gemini reads the free text
+  and proposes STRUCTURED data + one SUBCATEGORY of "Shërbime Publike":
+      kategoria_propozuar, lokacioni_nxjerre, subjekti_nxjerre, kohezgjatja,
+      urgjenca_propozuar (e_ulet | mesme | e_larte), info_mungon [..],
+      besueshmeria (0–1)
+  saved in `kerkesa_ai`; the complaint gets kategori_id + urgjenca and status
+  'kategorizuar'. The AI never finalizes alone.
+- The inspector (or drejtor) confirms or corrects it on the screen
+  "Kategorizimi & verifikimi" (/kerkesat/{id}/kategorizim, Figma 28:2):
+  final subcategory, urgency and the first escalation step
+  (1 Vërejtje · 2 Afat · 3 Riinspektim · 4 Gjobë) -> status 'caktuar'.
+- Dashboard card "Kërkesa për kategorizim" (inspektor, drejtor) lists the
+  complaints waiting (status e_re / kategorizuar) and opens the screen.
+- Everything is written to audit_log:
+      ai_kategorizim / ai_kategorizim_deshtoi    eshte_ai = true
+      kategorizim_konfirmuar / _korrigjuar / _manual   eshte_ai = false
+  (old values = the AI's proposal, new values = the inspector's decision).
+
+-------------------------------------------------------------------------
+ENDPOINTS (inspektor and drejtor only; admin -> 403, citizens -> 401)
+-------------------------------------------------------------------------
+    GET   /kategorite                 the sector + its 13 subcategories
+    GET   /kerkesa?status=e_re,kategorizuar   newest complaints (max 50)
+    GET   /kerkesa/{id}               complaint + applicant + attachments + AI result
+    POST  /kerkesa/{id}/analyze       run / re-run the AI. If the AI fails the
+                                      answer is still 200 with ai.deshtoi = true
+    PATCH /kerkesa/{id}/kategorizim   { kategori_id, urgjenca, shkallezim_nivel 1–4 }
+                                      -> status 'caktuar'
+Only complaints in e_re / kategorizuar can be analyzed or categorized (409
+otherwise). kategori_id must be one of the 13 subcategories (422 otherwise).
+
+-------------------------------------------------------------------------
+SEEDED CATEGORIES — migration 0003 (data only)
+-------------------------------------------------------------------------
+    Shërbime Publike (the only sector, parent_id NULL) with 13 children:
+    Ujë & Kanalizim · Mbeturina & Pastërti · Rrugë & Trotuar / Gërmime ·
+    Gjelbërim & Parqe · Kafshë & Qarkullim · Parkim · Transport publik ·
+    Reklama & Dekor · Varreza · Ngrohje qendrore · Ndriçim publik · Tregje ·
+    Të tjera
+    From inside backend\:
+        venv\Scripts\python.exe -m alembic upgrade head    (applies 0003)
+        venv\Scripts\python.exe -m alembic downgrade -1    (removes exactly these rows)
+The inspector "Sektori" dropdown (EPIC 2) now shows "Shërbime Publike".
+
+-------------------------------------------------------------------------
+THE PROMPT — backend\app\ai\prompt.py (the file to tune)
+-------------------------------------------------------------------------
+- SUBCATEGORIES: the 13 names + a one-line description each. The names must
+  stay identical to the database rows (the AI's answer is matched by name).
+- FEW_SHOT: for each subcategory, 1–3 catalog numbers (nr in
+  backend\data\shp_catalog.json). The model sees them as
+  "shkelja (from the regulation) -> nënkategoria". To tune: add / swap
+  numbers there; nothing else changes.
+- INSTRUCTIONS: the Albanian rules (extract location, subject, duration,
+  missing info; urgency judged by safety / health risk; never invent data).
+- RESPONSE_SCHEMA: Gemini structured output. kategoria_propozuar is an enum
+  of the 13 names, so the answer ALWAYS maps to a valid subcategory
+  (anything unexpected falls back to "Të tjera").
+Important: the catalog has only 9 labels of its own and they are often
+imprecise (street-lighting and central-heating rules are filed under
+"Ujësjellës & Kanalizim"; its "Kafshë & Qarkullim" rows are mostly about
+sports grounds). So the few-shot examples are hand-picked by nr, and the
+target subcategory is ours, not the catalog's label. The regulation barely
+covers Varreza (1 example) and Transport publik (2 examples).
+Rows used as few-shot must not be used in the evaluation set (a unit test
+checks this).
+
+-------------------------------------------------------------------------
+GEMINI CONFIG (backend\.env)
+-------------------------------------------------------------------------
+    GEMINI_API_KEY       your key
+    GEMINI_MODEL         gemini-3.6-flash   (default)
+    AI_ENABLED           true  = run the AI automatically after each intake
+    AI_TIMEOUT_SECONDS   30
+- Library: google-generativeai (as requested). Google has ended support for
+  this package (it prints a notice, silenced in app\ai\gemini.py); it still
+  works, but a later migration to the new "google-genai" package is advised.
+- Robustness (app\ai\gemini.py): one retry on timeout, rate limit (429),
+  server errors or broken JSON — on a per-minute rate limit it waits as long
+  as Google asks (up to 30 s). Then it gives up: the complaint stays e_re,
+  is marked "needs manual categorization" (ai.deshtoi), and the error is in
+  audit_log. The API never crashes because of the AI.
+
+-------------------------------------------------------------------------
+DECISIONS
+-------------------------------------------------------------------------
+- Auto-trigger: YES, in the background right after intake. The citizen gets
+  the tracking number immediately; the AI result is ready when the inspector
+  opens the complaint. POST /analyze re-runs it on demand.
+- Model: you chose gemini-2.5-flash, but Google answers that it is "no longer
+  available to new users" (even though the key still lists it). Tested
+  alternatives with this SDK: gemini-3.7-flash and gemini-3.8-flash hang
+  (no answer within 60–120 s); gemini-3.6-flash answers in ~5–6 s with
+  correct results and is a fixed version (reproducible), so it is the
+  default. gemini-flash-latest also works but is a moving alias.
+- On confirm: only the status changes to 'caktuar' (+ final values + audit);
+  choosing the inspector is for the later "Caktimi i rasteve" epic.
+- Category ≠ penalty: EPIC 4 uses only the catalog TEXT, not the fines.
+
+-------------------------------------------------------------------------
+FREE-TIER QUOTA — important
+-------------------------------------------------------------------------
+On the free Gemini tier gemini-3.6-flash allows 5 requests per minute and
+20 per day (seen in Google's answer). Every complaint uses one request when
+AI_ENABLED=true. When the quota is used up the system keeps working: the
+complaint is simply categorized by hand. For real use, enable billing on the
+Google AI Studio project (or set AI_ENABLED=false and use "Analizo me AI"
+only when needed).
+
+-------------------------------------------------------------------------
+ACCURACY EVALUATION (thesis)
+-------------------------------------------------------------------------
+Dataset: backend\data\eval_categorization.json — 26 citizen-style complaints,
+2 per subcategory, each written from a catalog row (nr_burimi) that is NOT a
+few-shot example. Varreza (both) and one Transport publik item are written
+by hand (nr_burimi = null): the catalog has no other usable rule for them.
+
+Run (from inside backend\):
+    venv\Scripts\python.exe scripts\eval_categorization.py
+    venv\Scripts\python.exe scripts\eval_categorization.py --model gemini-3.5-flash
+    venv\Scripts\python.exe scripts\eval_categorization.py --resume data\eval_results\<file>.json
+Options: --model, --limit N, --delay seconds (default 13 = free-tier safe),
+--resume (repeats only the examples without an answer, same result file).
+Results: backend\data\eval_results\<date>_<model>.md and .json — accuracy on
+the answered examples (a refused call is NOT counted as a wrong category),
+coverage, per-subcategory results, confusion list, average confidence,
+urgencies, time per request.
+
+First run (6 Nov 2026, gemini-3.6-flash):
+    16 / 16 answered correctly = 100 %   coverage 16 / 26
+    average confidence 0.94, ~6 s per request
+The other 10 were refused by the free daily quota (not wrong answers). To
+complete the run after the quota resets (or with billing):
+    venv\Scripts\python.exe scripts\eval_categorization.py --resume data\eval_results\2026-11-06_2203_gemini-3.6-flash.json
+(A full run needs 26 requests, more than one day of the free quota.)
+
+-------------------------------------------------------------------------
+TESTS (Gemini is always faked; the suite never calls the real API)
+-------------------------------------------------------------------------
+    backend\venv\Scripts\python.exe -m pytest test\unit\test_ai_unit.py
+    backend\venv\Scripts\python.exe -m pytest test\integration\test_kategorizim.py
+    backend\venv\Scripts\python.exe -m pytest test\e2e\test_kategorizim_ui.py
+    cd frontend ; npm test
+- unit: the 13 names, few-shot rows exist in the catalog, prompt contents,
+  schema enums, no leakage into the evaluation set, answer cleaning, retry
+  once / give up / no retry on permanent errors / rate-limit waiting.
+- integration: /analyze fills kerkesa_ai, maps to a valid child (all 13 +
+  an unknown name -> "Të tjera"), status + audit; AI failure (incl. two real
+  timeouts through the retry) degrades to manual; confirm / correct / manual
+  decisions with audit eshte_ai=false; invalid values 422; closed 409;
+  roles; list; automatic run after intake (and intake survives an AI crash).
+- Selenium: the backend runs as test\e2e\fake_ai_app.py (the real app with a
+  fake Gemini). Dashboard card -> screen; loading -> AI data, chips, 94 %;
+  confirm; correct (subcategory, urgency, escalation, "Ndrysho" reset);
+  AI failure -> manual; admin cannot open the screen.
+- Optional live test (ONE real call, uses quota):
+    $env:RUN_LIVE_AI = "1"; backend\venv\Scripts\python.exe -m pytest test\integration\test_ai_live.py -v
+
+Result at the end of this step: all tests pass (see the final summary); a
+real end-to-end run (citizen submits -> background AI -> inspector screen
+-> confirm) worked with the fake AI, and with the real Gemini the quota
+refusal was handled exactly as designed (complaint left for manual
+categorization, reason in audit_log).

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { ROLE_HOME } from '../auth/roles'
@@ -22,6 +23,7 @@ function EyeIcon({ open }) {
 }
 
 export default function Login() {
+  const { t } = useTranslation()
   const { user, login } = useAuth()
   const navigate = useNavigate()
 
@@ -38,7 +40,7 @@ export default function Login() {
   async function handleSubmit(event) {
     event.preventDefault()
     if (!email.trim() || !password) {
-      setError('Shkruani email-in dhe fjalëkalimin.')
+      setError(t('login.missing'))
       return
     }
     setError('')
@@ -60,8 +62,8 @@ export default function Login() {
           <BrandName className="text-[20px]" />
         </div>
 
-        <h2 className="mt-7 text-[26px] font-bold text-slate-100">Mirë se vini</h2>
-        <p className="mt-1 text-[15px] text-slate-400">Kyçuni në llogarinë tuaj të stafit</p>
+        <h2 className="mt-7 text-[26px] font-bold text-slate-100">{t('login.title')}</h2>
+        <p className="mt-1 text-[15px] text-slate-400">{t('login.subtitle')}</p>
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5" noValidate>
           {error && (
@@ -72,13 +74,13 @@ export default function Login() {
 
           <div className="flex flex-col gap-2">
             <label htmlFor="email" className="text-[15px] font-semibold text-slate-200">
-              Email
+              {t('common.email')}
             </label>
             <input
               id="email"
               type="email"
               autoComplete="email"
-              placeholder="emri@vushtrri.rks-gov.net"
+              placeholder={t('login.emailPlaceholder')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className={INPUT}
@@ -88,14 +90,14 @@ export default function Login() {
 
           <div className="flex flex-col gap-2">
             <label htmlFor="password" className="text-[15px] font-semibold text-slate-200">
-              Fjalëkalimi
+              {t('login.password')}
             </label>
             <div className="relative">
               <input
                 id="password"
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
-                placeholder="Fjalëkalimi juaj"
+                placeholder={t('login.passwordPlaceholder')}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className={`${INPUT} pr-12`}
@@ -104,7 +106,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setShowPassword((shown) => !shown)}
-                aria-label={showPassword ? 'Fshih fjalëkalimin' : 'Shfaq fjalëkalimin'}
+                aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
                 className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-slate-300 hover:text-white"
               >
                 <EyeIcon open={showPassword} />
@@ -117,14 +119,14 @@ export default function Login() {
             disabled={submitting}
             className="h-[52px] w-full rounded-[10px] bg-civic-blue text-[16px] font-bold text-white hover:bg-civic-blue-hover disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {submitting ? 'Duke hyrë…' : 'Hyr'}
+            {submitting ? t('login.submitting') : t('login.submit')}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-[14px] text-slate-400">Llogaritë krijohen nga administratori i inspektoratit.</p>
+        <p className="mt-6 text-center text-[14px] text-slate-400">{t('landing.accountsNote')}</p>
         <p className="mt-3 text-center">
           <Link to="/" className="text-[13px] text-slate-400 hover:text-slate-200">
-            ← Kthehu te faqja kryesore
+            {t('login.back')}
           </Link>
         </p>
       </div>

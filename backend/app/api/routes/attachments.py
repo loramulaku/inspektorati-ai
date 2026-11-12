@@ -1,11 +1,12 @@
 """Download a file attached to a kërkesë. Staff only (citizens' personal data)."""
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
 from app.core import config
+from app.core.errors import ApiError
 from app.db.models import Attachment, Perdorues
 from app.db.session import get_db
 
@@ -23,12 +24,12 @@ def download(
 ):
     attachment = db.get(Attachment, attachment_id)
     if attachment is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=NOT_FOUND)
+        raise ApiError(status.HTTP_404_NOT_FOUND, "file_not_found", NOT_FOUND)
 
     # Serve only files inside UPLOAD_DIR, even if a stored path were tampered with.
     path = (config.UPLOAD_DIR / attachment.path).resolve()
     if not path.is_relative_to(config.UPLOAD_DIR) or not path.is_file():
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=NOT_FOUND)
+        raise ApiError(status.HTTP_404_NOT_FOUND, "file_not_found", NOT_FOUND)
 
     return FileResponse(
         path,

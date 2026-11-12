@@ -5,15 +5,5 @@ export const ROLE_HOME = {
   admin: '/admin',
 }
 
-export const ROLE_LABEL = {
-  inspektor: 'Inspektor',
-  drejtor: 'Drejtor',
-  admin: 'Admin',
-}
-
-// Longer title shown under the user's name in the sidebar.
-export const ROLE_TITLE = {
-  inspektor: 'Inspektor komunal',
-  drejtor: 'Drejtor',
-  admin: 'Administrator',
-}
+export const ROLES = ['inspektor', 'drejtor', 'admin']
+// Labels are translated: roles.<role> (short) and roleTitles.<role> (under the name in the sidebar).

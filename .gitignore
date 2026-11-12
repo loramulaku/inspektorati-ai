@@ -234,3 +234,5 @@ pnpm-debug.log*
 
 # Citizen uploads (personal data, never committed)
 backend/uploads/
+# Local RAG index (rebuild with backend/scripts/build_rag_index.py)
+backend/data/chroma/

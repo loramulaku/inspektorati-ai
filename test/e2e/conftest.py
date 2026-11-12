@@ -5,12 +5,16 @@ the servers you run while developing:
     backend   http://localhost:8001  (uvicorn, database `inspektorati_test`)
     frontend  http://localhost:5180  (Vite, calls the backend on 8001)
 The three seed users (admin / inspektor / drejtor) are created in the test
-database first. Every test gets a fresh browser (empty localStorage).
+database first, and the backend searches the small RAG test index (rag_index,
+in the temporary CHROMA_DIR). Every test gets a fresh browser (empty localStorage).
 
 Browser: Microsoft Edge, headless. Selenium downloads the matching driver
 by itself on the first run (needs internet once).
     E2E_BROWSER=chrome   use Chrome instead of Edge
     E2E_HEADED=1         show the browser window while the tests run
+    E2E_LIVE=1           REAL services: the real app with AI_ENABLED=true (real
+                         Gemini, uses quota) and the full index backend/data/chroma
+                         (only for test_live_journey.py)
 """
 
 import json
@@ -18,11 +22,13 @@ import os
 import socket
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.error
 import urllib.request
 import uuid
-from urllib.parse import urlparse
+from pathlib import Path
+from urllib.parse import urlencode, urlparse
 
 import pytest
 from selenium import webdriver
@@ -42,6 +48,10 @@ API_URL = f"http://localhost:{API_PORT}"
 WEB_URL = f"http://localhost:{WEB_PORT}"
 # Generous: on a first run Vite may still be pre-bundling packages.
 WAIT_SECONDS = 30
+LIVE = os.getenv("E2E_LIVE") == "1"
+# The test backend appends every captured (never sent) email here, one JSON per line.
+EMAIL_FILE = Path(tempfile.gettempdir()) / "inspektorati-e2e-emails.jsonl"
+DEGRADED_PORT = 8002
 
 
 def _port_in_use(port):
@@ -77,6 +87,22 @@ def _warm_up_frontend():
         browser.quit()
 
 
+def _warm_up_rag(inspektor):
+    """One search before the tests, so the backend loads the embedding model
+    before any browser waits for it. A cold start (importing torch) can take
+    a few minutes on a laptop, hence the long timeout."""
+    def post(path, body, token=None):
+        request = urllib.request.Request(API_URL + path, data=json.dumps(body).encode(), method="POST")
+        request.add_header("Content-Type", "application/json")
+        if token:
+            request.add_header("Authorization", f"Bearer {token}")
+        with urllib.request.urlopen(request, timeout=600) as response:
+            return json.loads(response.read())
+
+    token = post("/auth/login", {"email": inspektor["email"], "password": inspektor["password"]})["access_token"]
+    post("/ligji/kerko", {"query": "ndriçimi publik"}, token)
+
+
 def _stop(process):
     if process.poll() is None:
         if os.name == "nt":
@@ -97,7 +123,7 @@ def seed_users(test_database):
 
 
 @pytest.fixture(scope="session")
-def servers(seed_users, tmp_path_factory):
+def servers(seed_users, rag_index, tmp_path_factory):
     for port in (API_PORT, WEB_PORT):
         if _port_in_use(port):
             pytest.fail(f"Port {port} is already in use; the Selenium tests need it free.")
@@ -105,9 +131,18 @@ def servers(seed_users, tmp_path_factory):
     logs = tmp_path_factory.mktemp("server-logs")
     api_log, web_log = logs / "backend.log", logs / "frontend.log"
 
-    api_env = {**os.environ, "DB_NAME": TEST_DB_NAME, "FRONTEND_ORIGIN": WEB_URL}
+    api_env = {**os.environ, "DB_NAME": TEST_DB_NAME, "FRONTEND_ORIGIN": WEB_URL,
+               "EMAIL_CAPTURE_FILE": str(EMAIL_FILE)}
+    EMAIL_FILE.write_text("", encoding="utf-8")
+    if LIVE:
+        # the real app: real Gemini in the background, the full RAG index
+        api_env.update(AI_ENABLED="true", CHROMA_DIR=str(BACKEND_DIR / "data" / "chroma"))
+        app_args = ["app.main:app"]
+    else:
+        # fake_ai_app = the real app with a fake Gemini (no real API calls in tests)
+        app_args = ["fake_ai_app:app", "--app-dir", str(Path(__file__).parent)]
     api = subprocess.Popen(
-        [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(API_PORT)],
+        [sys.executable, "-m", "uvicorn", *app_args, "--port", str(API_PORT)],
         cwd=BACKEND_DIR, env=api_env, stdout=api_log.open("w"), stderr=subprocess.STDOUT,
     )
     web_env = {**os.environ, "VITE_API_URL": API_URL}
@@ -118,12 +153,35 @@ def servers(seed_users, tmp_path_factory):
     )
     try:
         _wait_until_up(f"{API_URL}/docs", api, api_log, "Backend")
+        _warm_up_rag(seed_users["inspektor"])
         _wait_until_up(f"{WEB_URL}/", web, web_log, "Frontend")
         _warm_up_frontend()
         yield {"api": API_URL, "web": WEB_URL}
     finally:
         _stop(web)
         _stop(api)
+
+
+@pytest.fixture(scope="session")
+def degraded_api(seed_users, tmp_path_factory):
+    """A second real backend (port 8002) where things are broken on purpose: an invalid
+    GEMINI_API_KEY (the AI fails, no quota used) and an empty CHROMA_DIR (no index).
+    Returns an Api helper for it."""
+    if _port_in_use(DEGRADED_PORT):
+        pytest.fail(f"Port {DEGRADED_PORT} is already in use.")
+    log_path = tmp_path_factory.mktemp("degraded-log") / "backend.log"
+    env = {**os.environ, "DB_NAME": TEST_DB_NAME, "AI_ENABLED": "true", "GEMINI_API_KEY": "invalid-test-key",
+           "CHROMA_DIR": str(tmp_path_factory.mktemp("empty-chroma"))}
+    process = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(DEGRADED_PORT)],
+        cwd=BACKEND_DIR, env=env, stdout=log_path.open("w"), stderr=subprocess.STDOUT,
+    )
+    url = f"http://localhost:{DEGRADED_PORT}"
+    try:
+        _wait_until_up(f"{url}/docs", process, log_path, "Degraded backend")
+        yield Api(url, seed_users["admin"])
+    finally:
+        _stop(process)
 
 
 def _new_driver():
@@ -261,6 +319,50 @@ class Api:
         )
         assert status == 201, body
         return {**body, "password": PASSWORD}
+
+    def create_kerkesa(self, text, lokacioni="Lagjja e re"):
+        """Submit a citizen complaint through the public form API; returns its database id."""
+        from sqlalchemy import select
+
+        from app.db.models import Kerkese
+        from app.db.session import SessionLocal
+
+        form = {
+            "lloji": "ankese", "emri": "Arben", "mbiemri": "Krasniqi", "numri_personal": "1234567890",
+            "telefoni": "+383 44 123 456", "lokacioni": lokacioni, "pershkrimi": text, "deklarata_pranuar": "true",
+        }
+        request = urllib.request.Request(self.base + "/kerkesa", data=urlencode(form).encode(), method="POST")
+        with urllib.request.urlopen(request, timeout=10) as response:
+            numri = json.loads(response.read())["numri_gjurmimit"]
+        with SessionLocal() as db:
+            return db.scalar(select(Kerkese.id).where(Kerkese.numri_gjurmimit == numri))
+
+    def token(self, user):
+        status, body = self._call("POST", "/auth/login", {"email": user["email"], "password": user["password"]})
+        assert status == 200, body
+        return body["access_token"]
+
+    def assign(self, kerkesa_id, seed_users, inspector_id=None):
+        """The director assigns the complaint (to the proposed inspector by default)."""
+        token = self.token(seed_users["drejtor"])
+        if inspector_id is None:
+            status, queue = self._call("GET", "/kerkesa/per-caktim", token=token)
+            assert status == 200 and queue["propozuar"], queue
+            inspector_id = queue["propozuar"]["id"]
+        status, body = self._call("POST", f"/kerkesa/{kerkesa_id}/cakto", {"inspektori_id": inspector_id}, token=token)
+        assert status == 200, body
+        return body
+
+
+def captured_emails():
+    """The emails the test backend captured so far (oldest first)."""
+    lines = EMAIL_FILE.read_text(encoding="utf-8").splitlines() if EMAIL_FILE.exists() else []
+    return [json.loads(line) for line in lines if line.strip()]
+
+
+@pytest.fixture
+def emails(servers):
+    return captured_emails
 
 
 @pytest.fixture

@@ -1,12 +1,10 @@
-const WEEKDAYS = ['e diel', 'e hënë', 'e martë', 'e mërkurë', 'e enjte', 'e premte', 'e shtunë']
-const MONTHS = [
-  'janar', 'shkurt', 'mars', 'prill', 'maj', 'qershor',
-  'korrik', 'gusht', 'shtator', 'tetor', 'nëntor', 'dhjetor',
-]
+import i18n from '../i18n'
 
-/** Long date for subtitles, e.g. "e mërkurë, 30 tetor" (spec 7.2). */
+/** Long date for subtitles in the chosen language, e.g. "e mërkurë, 30 tetor" (spec 7.2). */
 export function longDate(date = new Date()) {
-  return `${WEEKDAYS[date.getDay()]}, ${date.getDate()} ${MONTHS[date.getMonth()]}`
+  const weekdays = i18n.t('dates.weekdays', { returnObjects: true })
+  const months = i18n.t('dates.months', { returnObjects: true })
+  return `${weekdays[date.getDay()]}, ${date.getDate()} ${months[date.getMonth()]}`
 }
 
 /** Full date + time, e.g. "30.10.2026 10:24" (spec 7.2). */

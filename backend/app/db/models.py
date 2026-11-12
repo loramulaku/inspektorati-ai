@@ -8,6 +8,7 @@ from sqlalchemy import (
     JSON,
     TIMESTAMP,
     Boolean,
+    Date,
     DateTime,
     Enum,
     Float,
@@ -19,6 +20,7 @@ from sqlalchemy import (
     Text,
     text,
 )
+from sqlalchemy.dialects.mysql import DATETIME
 from sqlalchemy.orm import DeclarativeBase, mapped_column
 
 # Predictable names for indexes and constraints, so migrations can refer to them.
@@ -90,6 +92,41 @@ class Perdorues(Base):
     aktiv = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
     created_at = created_at_column()
     updated_at = updated_at_column()
+    # Job title -> its category decides which complaints the inspector may get (migration 0005)
+    titull_id = fk_column("titujt_pozites.id", "SET NULL")
+
+
+class TitullPozite(Base):
+    """A job title, mapped to the category its holders work on (for per-category routing)."""
+
+    __tablename__ = "titujt_pozites"
+    __table_args__ = TABLE_OPTIONS
+
+    id = id_column()
+    emri = mapped_column(String(120), nullable=False)
+    kategori_id = fk_column("kategorite.id", "SET NULL")
+    pershkrimi = mapped_column(String(255))
+    created_at = created_at_column()
+
+
+class Pushim(Base):
+    """An inspector's leave. While it covers today the inspector is not proposed or pickable."""
+
+    __tablename__ = "pushimet"
+    __table_args__ = TABLE_OPTIONS
+
+    id = id_column()
+    inspektori_id = fk_column("perdoruesit.id", "CASCADE", nullable=False)
+    lloji = mapped_column(Enum("vjetor", "mjekesor", "tjeter"), nullable=False)
+    data_fillimit = mapped_column(Date, nullable=False)
+    data_parashikuar_kthimit = mapped_column(Date, nullable=False)
+    # NULL = not back yet
+    data_reale_kthimit = mapped_column(Date)
+    # True = back on time (tick), False = late (warning), NULL = not back yet
+    ne_kohe = mapped_column(Boolean)
+    verejtje = mapped_column(Text)
+    krijuar_nga = fk_column("perdoruesit.id", "SET NULL")
+    created_at = created_at_column()
 
 
 class RefreshToken(Base):
@@ -165,6 +202,7 @@ class Kerkese(Base):
         Enum(
             "e_re",
             "kategorizuar",
+            "per_caktim",
             "caktuar",
             "ne_terren",
             "procesverbal",
@@ -174,6 +212,7 @@ class Kerkese(Base):
             "riinspektim",
             "mbyllur",
             "ankese",
+            "anuluar",
         ),
         nullable=False,
         server_default="e_re",
@@ -182,6 +221,16 @@ class Kerkese(Base):
     shkallezim_nivel = mapped_column(Integer)
     inspektori_id = fk_column("perdoruesit.id", "SET NULL")
     caktuar_nga = fk_column("perdoruesit.id", "SET NULL")
+    # when the director assigned it (microseconds: the round-robin orders by it)
+    caktuar_at = mapped_column(DATETIME(fsp=6))
+    # Cancellation by the director (migration 0006)
+    arsyeja_anulimit = mapped_column(Text)
+    anuluar_nga = fk_column("perdoruesit.id", "SET NULL")
+    anuluar_at = mapped_column(DATETIME(fsp=6))
+    # An inspector's cancellation request, waiting for the director (NULL = none)
+    anulim_kerkuar_nga = fk_column("perdoruesit.id", "SET NULL")
+    anulim_kerkuar_arsyeja = mapped_column(Text)
+    anulim_kerkuar_at = mapped_column(DATETIME(fsp=6))
     created_at = created_at_column()
     updated_at = updated_at_column()
     # Citizen portal intake (migration 0002)
@@ -211,6 +260,8 @@ class KerkeseAI(Base):
     urgjenca_propozuar = mapped_column(String(20))
     info_mungon = mapped_column(JSON)
     besueshmeria = mapped_column(Float)
+    # one formal sentence about the violation; the RAG search embeds it (migration 0004)
+    permbledhja = mapped_column(String(500))
     model_perdorur = mapped_column(String(40))
     created_at = created_at_column()
 
@@ -332,10 +383,14 @@ class Njoftim(Base):
     perdoruesi_id = fk_column("perdoruesit.id", "CASCADE")
     kerkesa_id = fk_column("kerkesat.id", "CASCADE")
     lloji = mapped_column(
-        Enum("caktim", "afat", "ndryshim_statusi", "aprovim", "ankese", "mesazh"),
+        Enum("caktim", "afat", "ndryshim_statusi", "aprovim", "ankese", "mesazh", "anulim"),
         nullable=False,
     )
     teksti = mapped_column(String(255), nullable=False)
+    # stable code the frontend translates (migration 0006); NULL = show teksti
+    kodi = mapped_column(String(40))
+    # free-text note shown as written (e.g. why a cancellation request was refused)
+    shenim = mapped_column(Text)
     lexuar = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
     created_at = created_at_column()
 

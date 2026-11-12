@@ -1,0 +1,198 @@
+STEP 17 — Case assignment (director-in-the-loop) + translation sq / en / sr
+
+=========================================================================
+PART A — CASE ASSIGNMENT
+=========================================================================
+The algorithm only PROPOSES; the DIRECTOR assigns. Nothing is assigned
+without the director's click.
+
+    citizen submits -> AI categorizes (subcategory for statistics)
+      -> status 'per_caktim' = the director's queue
+      -> round-robin PROPOSES the next available inspector
+      -> director: "Konfirmo" (the proposed one) or "Zgjidh tjetër" (another)
+      -> inspektori_id, caktuar_nga = director, caktuar_at = now, status 'caktuar'
+      -> email to the inspector + in-app notification + audit_log row
+
+Scope today: ONE category, "Shërbime Publike". The subcategory (one of 13)
+does NOT split the inspector pool: every active inspector is a candidate.
+The title -> category structure is in place so per-category routing can be
+switched on later without a rewrite.
+
+-------------------------------------------------------------------------
+STATUS FLOW (changed from EPIC 4)
+-------------------------------------------------------------------------
+- AI disabled: the complaint goes straight to 'per_caktim' at intake.
+- AI enabled: it starts 'e_re'; the background AI moves it to 'per_caktim'
+  whether the AI answers, fails or crashes (the subcategory never blocks
+  assignment; a failed AI only means "categorize manually").
+- "Kategorizimi & verifikimi" stays for correcting subcategory / urgency /
+  escalation ("Ruaj kategorizimin"); it does not change the status and works
+  while the status is 'e_re' or 'per_caktim'. Once assigned it is read-only.
+- 'caktuar' now means only "assigned to an inspector".
+- The citizen still sees "Në shqyrtim"; on the tracking timeline 'per_caktim'
+  = "Kategorizuar nga sistemi" done, "Caktuar inspektorit" in progress.
+
+-------------------------------------------------------------------------
+DATABASE — migration 0005 (reversible)
+-------------------------------------------------------------------------
+    titujt_pozites   id, emri, kategori_id -> kategorite, pershkrimi, created_at
+                     seeded: "Inspektor i Shërbimeve Publike" -> Shërbime Publike
+    perdoruesit      + titull_id -> titujt_pozites (NULL allowed); existing
+                       inspectors get the seeded title
+    pushimet         id, inspektori_id, lloji (vjetor | mjekesor | tjeter),
+                     data_fillimit, data_parashikuar_kthimit,
+                     data_reale_kthimit (NULL = not back), ne_kohe (NULL / true / false),
+                     verejtje, krijuar_nga, created_at
+    kerkesat         + caktuar_at DATETIME(6) (microseconds: the rotation orders by it;
+                       caktuar_nga already existed)
+                     + status 'per_caktim'
+    Existing data: 'kategorizuar', and 'caktuar' without an inspector, become
+    'per_caktim'. Downgrade: 'per_caktim' -> 'kategorizuar', then everything is
+    dropped. From inside backend\:
+        venv\Scripts\python.exe -m alembic upgrade head
+        venv\Scripts\python.exe -m alembic downgrade -1
+(MySQL keeps an index while a foreign key needs it, so the downgrade drops the
+tables, and the foreign key before its index.)
+
+-------------------------------------------------------------------------
+THE PROPOSAL — backend\app\services\assignment.py
+-------------------------------------------------------------------------
+Available inspector = role inspektor AND aktiv AND not on leave today
+(no pushimet row with data_fillimit <= today <= data_parashikuar_kthimit and
+data_reale_kthimit NULL) AND the title's category = the complaint's sector
+(no title = not restricted; one sector today, so everyone matches).
+
+Round-robin:
+    1. candidates = available inspectors, ordered by id
+    2. none -> no proposal (the director sees "Asnjë inspektor nuk është i
+       disponueshëm"; directors got a notification when the complaint entered
+       the queue); the director waits or assigns once someone is back
+    3. the last ACTUAL assignment = the complaint with the latest caktuar_at
+    4. propose the next candidate after that inspector's id (wrapping to the
+       first); if that inspector left the pool it still works (next id after
+       them); no history -> the first candidate
+    5. the pointer follows real assignments, not proposals: after an override
+       the next proposal continues after the inspector the director chose
+The proposal is the same for every complaint in the queue (it is "the next
+in turn"); it changes after each assignment.
+
+-------------------------------------------------------------------------
+THE DIRECTOR'S DECISION — POST /kerkesa/{id}/cakto { inspektori_id }
+-------------------------------------------------------------------------
+The same call for both buttons. The server checks: the complaint is
+'per_caktim' (or 'caktuar' = a reassignment, API only), the inspector exists,
+is an inspector and is available (409 otherwise). It records:
+    audit_log  caktim_propozuar   the proposed one was confirmed
+               caktim_ndryshuar   the director overrode the proposal
+               rikaktim           reassignment of an assigned case
+               vlera_re = { inspektori_id, propozuar_id, override, status }
+    njoftimet  lloji 'caktim' for the inspector
+    email      to the inspector (after the commit; an email problem never undoes
+               the assignment)
+Already assigned cases stay with their inspector unless the director reassigns.
+
+-------------------------------------------------------------------------
+LEAVE RULES — page "Pushimet"
+-------------------------------------------------------------------------
+- Set: expected return >= start (422), only inspectors (404), no overlap with
+  an open leave of the same inspector (409).
+- While a leave covers today the inspector is not proposed and not in the
+  "Zgjidh tjetër" list. A future leave does not exclude yet.
+- Record the return: date >= start (422), only once (409).
+      actual <= expected -> ne_kohe = true  (✓ Në kohë)
+      actual >  expected -> ne_kohe = false (⚠ Me vonesë) and verejtje = the
+                            director's note, or "Kthim me vonesë: N ditë"
+  The inspector is available again at once (re-enters the rotation).
+- Both actions are audited (entiteti 'pushim': pushim_caktuar, pushim_kthim).
+
+-------------------------------------------------------------------------
+EMAIL — backend\.env
+-------------------------------------------------------------------------
+    EMAIL_ENABLED=false        true = really send
+    SMTP_HOST=  SMTP_PORT=587  SMTP_USER=  SMTP_PASSWORD=
+    SMTP_FROM=Inspektorati Vushtrri <no-reply@vushtrri.rks-gov.net>
+Port 587 = STARTTLS, 465 = SSL. Disabled (default, and ALWAYS in tests): the
+message is captured in app.services.email.OUTBOX and logged, nothing is sent.
+Content (Albanian): tracking number, subcategory, urgency, AI summary (or the
+start of the citizen's text) and a link to /kerkesat/{id}/kategorizim.
+
+-------------------------------------------------------------------------
+ENDPOINTS
+-------------------------------------------------------------------------
+    Admin          GET/POST /admin/tituj · PATCH/DELETE /admin/tituj/{id}
+                   (409 title_in_use when users hold it)
+    Admin+director GET /tituj
+    Director       GET  /kerkesa/per-caktim   -> { propozuar, te_lire[], kerkesat[] }
+                   POST /kerkesa/{id}/cakto   { inspektori_id }
+                   POST /drejtor/inspektore   { emri, mbiemri, email, password,
+                                                titull_id, telefoni? } -> role inspektor,
+                                                joins the rotation at once
+                   GET  /inspektore           all inspectors + today's leave + i_lire
+                   GET  /pushimet
+                   POST /inspektore/{id}/pushim   { lloji, data_fillimit,
+                                                    data_parashikuar_kthimit, verejtje? }
+                   PATCH /pushim/{id}/kthim       { data_reale_kthimit, verejtje? }
+    Inspector+dir. GET  /njoftimet            own latest 20 (kodi for translation)
+Inspectors get 403 on the director routes; admin 403 everywhere except titles.
+Frontend pages (director): /drejtor/caktimi, /drejtor/pushimet,
+/drejtor/inspektore/regjistro; a "Njoftimet" card on the inspector's and
+director's dashboard.
+
+=========================================================================
+PART B — TRANSLATION (sq default, en, sr Latin)
+=========================================================================
+- react-i18next. Setup: frontend\src\i18n.js. Texts:
+      frontend\src\locales\sq.json   Albanian (default and fallback)
+      frontend\src\locales\en.json   English
+      frontend\src\locales\sr.json   Serbian, Latin script
+  All three have the same keys (a Vitest test fails otherwise; plural forms
+  are _one/_other, Serbian also _few).
+- Switcher: "SQ ▾" dropdown (SQ / EN / SR) in the staff header, the citizen
+  portal header, the landing page and the login page. The whole UI changes at
+  once; the choice is saved in localStorage ("gjuha") and <html lang> is set.
+- Fixed label sets are translated by stable keys (frontend\src\labels.js):
+  13 subcategories (+ their descriptions), statuses, public statuses, roles,
+  urgency, escalation steps, request types, leave types, day / month names,
+  the 5 tracking steps.
+- NOT translated (data, kept as written): the citizen's complaint text, the
+  AI-extracted text and summary, the legal catalog / article texts, the
+  catalog's own category labels, job title names, user names.
+- Backend messages: every error now returns a stable code next to the
+  Albanian text, e.g. {"detail": "Kërkesa nuk u gjet", "code": "kerkesa_not_found"}
+  (backend\app\core\errors.py, ApiError). The frontend shows t('errors.<code>');
+  without a code it shows the Albanian detail. Validation lists (422) show the
+  Albanian text in sq and a translated generic message in en / sr. The
+  citizen form validates in the browser first, with translated messages.
+  Notifications return a code (kodi) too. The dashboard's demo panel texts
+  from the server are shown translated.
+- Known limit: a message already on screen (error / confirmation banner) keeps
+  the language it was shown in until the next action; everything else
+  switches instantly.
+
+=========================================================================
+TESTS
+=========================================================================
+    backend\venv\Scripts\python.exe -m pytest test\integration\test_caktimi.py
+    backend\venv\Scripts\python.exe -m pytest test\unit\test_caktimi_unit.py
+    backend\venv\Scripts\python.exe -m pytest test\e2e\test_caktimi_ui.py
+    cd frontend ; npm test
+- integration: queue; round-robin next in turn + wrap-around; override moves
+  the pointer; on-leave skipped (incl. leave set before assignment); last
+  assigned no longer available; inactive / other roles excluded; single
+  inspector; future / finished leave do not exclude; no-available state +
+  director notification; category check by title; confirm (fields, audit,
+  email captured, notification, leaves the queue); override audit;
+  reassignment; wrong status 409; invalid inspector 404/409; unknown 404;
+  roles 401/403; leave on time / late / note kept; leave rules; register an
+  inspector who joins the rotation; invalid registration; email taken; admin
+  titles CRUD + in use; titles roles; inspector's notification.
+- unit: on-time / late rule, email captured / sent via SMTP / failure never
+  raises, the error code handler.
+- Selenium: director confirms; "Zgjidh tjetër" override + the next proposal;
+  inspector sees the notification; leave through the form removes from the
+  pick list and a late return shows the warning; no-available state; register
+  an inspector; inspector cannot open the director's pages; switching to EN
+  and SR changes the UI, survives a reload and sets <html lang>.
+- Vitest: same keys in the three files, no empty texts, plural forms, every
+  label set; the choice is saved; helpers of the new pages.
+- EPIC 3/4/5 tests updated to the new statuses and button text.

@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { api, refreshAccessToken, setSessionExpiredHandler, tokens } from '../api/client'
-import { ROLE_LABEL } from './roles'
 import { AuthContext } from './useAuth'
 
 /**
  * Holds the logged-in staff user and the login / logout actions.
  * Staff accounts are created only by an admin, so there is no register here.
  * status: 'loading' while an existing session is being restored, then 'ready'.
- * welcome: the greeting shown once on the dashboard right after a login.
+ * welcome: { emri, role } for the greeting shown once on the dashboard right after a login.
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
@@ -37,7 +36,7 @@ export function AuthProvider({ children }) {
     tokens.setAccess(data.access_token)
     tokens.setRefresh(data.refresh_token)
     setUser(data.user)
-    setWelcome(`Mirë se erdhe, ${data.user.emri}! Roli juaj është ${ROLE_LABEL[data.user.role]}.`)
+    setWelcome({ emri: data.user.emri, role: data.user.role })
     return data.user
   }, [])
 

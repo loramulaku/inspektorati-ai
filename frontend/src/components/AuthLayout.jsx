@@ -1,12 +1,14 @@
+import { useTranslation } from 'react-i18next'
 import BrandName from './BrandName'
+import LanguageSwitcher from './LanguageSwitcher'
 import { Stema } from './ui'
 
 const FEATURES = [
-  { text: 'Kategorizim i asistuar nga AI', tag: 'AI' },
-  { text: 'Lidhje me bazën ligjore', tag: 'RAG' },
-  { text: 'Gjurmueshmëri e plotë e veprimeve' },
-  { text: 'Procesverbali dhe vendimi në një vend' },
-  { text: 'Vendimi dhe nënshkrimi mbeten te inspektori' },
+  { text: 'authPanel.features.ai', tag: 'AI' },
+  { text: 'authPanel.features.rag', tag: 'RAG' },
+  { text: 'authPanel.features.audit' },
+  { text: 'authPanel.features.record' },
+  { text: 'authPanel.features.human' },
 ]
 
 function CheckIcon() {
@@ -19,6 +21,7 @@ function CheckIcon() {
 
 /** Left half of the login screen: brand, headline, feature checklist. */
 function BrandPanel() {
+  const { t } = useTranslation()
   return (
     <aside
       className="hidden w-1/2 shrink-0 flex-col px-12 pt-11 pb-10 lg:flex"
@@ -30,15 +33,15 @@ function BrandPanel() {
       </div>
 
       <h1 className="mt-9 text-[40px] leading-[1.2] font-black tracking-[-0.02em] text-slate-100">
-        Prano kërkesën.
+        {t('authPanel.line1')}
         <br />
-        Inspekto.
+        {t('authPanel.line2')}
         <br />
-        Vendos me ligj.
+        {t('authPanel.line3')}
       </h1>
 
       <p className="mt-5 max-w-[460px] text-[16px] leading-[26px] text-slate-400">
-        Kërkesat, inspektimet dhe vendimet e Komunës së Vushtrrisë, me mbështetjen e AI-së, në një vend.
+        {t('authPanel.lead')}
       </p>
 
       <ul className="mt-8 flex flex-col gap-3.5">
@@ -47,7 +50,7 @@ function BrandPanel() {
             <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-civic-blue/20 text-civic-sky">
               <CheckIcon />
             </span>
-            <span className="text-[15px] text-slate-200">{feature.text}</span>
+            <span className="text-[15px] text-slate-200">{t(feature.text)}</span>
             {feature.tag && (
               <span className="rounded-md bg-civic-blue/20 px-1.5 py-0.5 text-[10px] font-bold text-civic-sky">
                 {feature.tag}
@@ -59,7 +62,7 @@ function BrandPanel() {
 
       <div className="flex-1" />
       <div className="mt-8 border-t border-slate-500/50 pt-5 text-[13px] text-slate-400">
-        Llogaritë krijohen nga administratori i inspektoratit.
+        {t('landing.accountsNote')}
       </div>
     </aside>
   )
@@ -71,11 +74,14 @@ export default function AuthLayout({ children }) {
     <div className="flex min-h-screen">
       <BrandPanel />
       <main
-        className="flex flex-1 items-center justify-center bg-civic-night px-4 py-10"
+        className="relative flex flex-1 items-center justify-center bg-civic-night px-4 py-10"
         style={{
           backgroundImage: 'radial-gradient(ellipse 80% 60% at 90% 0%, rgba(37, 99, 235, 0.14), transparent 60%)',
         }}
       >
+        <div className="absolute top-5 right-5">
+          <LanguageSwitcher tone="dark" />
+        </div>
         {children}
       </main>
     </div>

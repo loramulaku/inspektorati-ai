@@ -1,0 +1,64 @@
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import i18n from '../i18n'
+import { isTabActive, navFor, navLinks } from './nav'
+
+const labels = (role) => navFor(role).flatMap((g) => g.items.map((item) => i18n.getFixedT('sq')(item.label)))
+
+describe('sidebar per role', () => {
+  it('admin: Përmbledhja · Përdoruesit · Titujt · Kategoritë · Audit', () => {
+    expect(labels('admin')).toEqual(['Përmbledhja', 'Përdoruesit', 'Titujt', 'Kategoritë', 'Audit'])
+  })
+
+  it('drejtor: Paneli · Caktimi i rasteve (3 tabs) · Inspektorët · Pushimet · Rastet e anuluara · Njoftimet', () => {
+    expect(labels('drejtor')).toEqual(['Paneli', 'Caktimi i rasteve', 'Inspektorët', 'Pushimet', 'Rastet e anuluara', 'Njoftimet'])
+    const assignment = navFor('drejtor')[0].items[1]
+    expect(assignment.children.map((c) => i18n.getFixedT('sq')(c.label))).toEqual(['Për caktim', 'Të caktuara', 'Kërkesa për anulim'])
+  })
+
+  it('inspektor: Paneli · Rastet e mia · Njoftimet', () => {
+    expect(labels('inspektor')).toEqual(['Paneli', 'Rastet e mia', 'Njoftimet'])
+  })
+
+  it('an unknown role gets nothing', () => {
+    expect(navFor('qytetar')).toEqual([])
+  })
+
+  it('has no dead links: every target is a route of the app', () => {
+    const app = readFileSync(new URL('../App.jsx', import.meta.url), 'utf8')
+    for (const role of ['admin', 'drejtor', 'inspektor']) {
+      for (const link of navLinks(role)) {
+        const path = link.to.split('?')[0]
+        expect(app.includes(`path="${path}"`), `${role}: ${link.to}`).toBe(true)
+      }
+    }
+  })
+
+  it('has no duplicate links within a role', () => {
+    for (const role of ['admin', 'drejtor', 'inspektor']) {
+      const targets = navLinks(role).map((l) => l.to)
+      expect(new Set(targets).size).toBe(targets.length)
+    }
+  })
+
+  it('every label, heading and icon exists in all three languages', () => {
+    for (const role of ['admin', 'drejtor', 'inspektor']) {
+      for (const group of navFor(role)) {
+        for (const key of [group.heading, ...group.items.map((i) => i.label)].filter(Boolean)) {
+          for (const lng of ['sq', 'en', 'sr']) expect(i18n.exists(key, { lng }), `${lng}: ${key}`).toBe(true)
+        }
+        for (const item of group.items) expect(item.icon, item.label).toBeTruthy()
+      }
+    }
+  })
+})
+
+describe('isTabActive', () => {
+  const tab = (name) => ({ tab: name })
+  it('marks the tab from ?tab=, "Për caktim" by default, only on the Caktimi page', () => {
+    expect(isTabActive(tab('assigned'), '/drejtor/caktimi', '?tab=assigned')).toBe(true)
+    expect(isTabActive(tab('waiting'), '/drejtor/caktimi', '')).toBe(true)
+    expect(isTabActive(tab('waiting'), '/drejtor/caktimi', '?tab=requests')).toBe(false)
+    expect(isTabActive(tab('waiting'), '/drejtor', '')).toBe(false)
+  })
+})

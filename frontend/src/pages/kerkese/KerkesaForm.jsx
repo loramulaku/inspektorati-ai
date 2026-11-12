@@ -1,10 +1,11 @@
 import { CalendarDays, Check, Download, FileText, Image as ImageIcon, Lock, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import PublicHeader from '../../components/PublicHeader'
 import { Alert, Field, Input, Textarea } from '../../components/ui'
-import { LLOJI_LABEL } from './status'
+import { messageText } from '../../labels'
 import {
   EMPTY_FORM,
   FIELD_ORDER,
@@ -19,17 +20,11 @@ import {
 /* Public form "Paraqit kërkesë ose ankesë" (Figma 44:2). No login. */
 
 const TYPES = [
-  {
-    value: 'kerkese',
-    title: 'Kërkesë',
-    text: 'Kërkoni një shërbim, leje ose veprim nga inspektorati (p.sh. leje për shfrytëzim hapësire).',
-  },
-  {
-    value: 'ankese',
-    title: 'Ankesë',
-    text: 'Raportoni një problem ose shkelje që duhet të inspektohet (p.sh. zënie trotuari, ndërtim pa leje).',
-  },
+  { value: 'kerkese', text: 'form.typeKerkese' },
+  { value: 'ankese', text: 'form.typeAnkese' },
 ]
+
+const FILE_KIND_KEY = { Foto: 'form.photo', Dokument: 'form.document' }
 
 function nowLabel() {
   const date = new Date()
@@ -58,6 +53,7 @@ function ErrorText({ id, children }) {
 }
 
 function TypeCard({ type, selected, onSelect }) {
+  const { t } = useTranslation()
   return (
     <label
       className={[
@@ -82,14 +78,15 @@ function TypeCard({ type, selected, onSelect }) {
         {selected && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
       </span>
       <span className="flex flex-col gap-1">
-        <span className={`text-card-title font-semibold ${selected ? 'text-primary' : 'text-ink'}`}>{type.title}</span>
-        <span className="text-meta leading-[17px] text-ink-2">{type.text}</span>
+        <span className={`text-card-title font-semibold ${selected ? 'text-primary' : 'text-ink'}`}>{t(`types.${type.value}`)}</span>
+        <span className="text-meta leading-[17px] text-ink-2">{t(type.text)}</span>
       </span>
     </label>
   )
 }
 
 function FileRow({ file, onRemove }) {
+  const { t } = useTranslation()
   const Icon = fileKind(file) === 'Foto' ? ImageIcon : FileText
 
   function download() {
@@ -110,7 +107,7 @@ function FileRow({ file, onRemove }) {
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className="truncate text-body font-semibold text-ink">{file.name}</span>
         <span className="text-caption text-ink-2">
-          {fileKind(file)} · {formatSize(file.size)}
+          {t(FILE_KIND_KEY[fileKind(file)])} · {formatSize(file.size)}
         </span>
       </span>
       <button
@@ -119,12 +116,12 @@ function FileRow({ file, onRemove }) {
         className="inline-flex items-center gap-1.5 rounded-sm bg-primary-tint px-3 py-2 text-meta font-semibold text-primary hover:bg-primary hover:text-white"
       >
         <Download size={14} strokeWidth={2} />
-        Shkarko
+        {t('form.download')}
       </button>
       <button
         type="button"
         onClick={onRemove}
-        aria-label={`Hiq ${file.name}`}
+        aria-label={t('form.remove', { name: file.name })}
         className="flex h-7 w-7 items-center justify-center rounded-sm text-ink-3 hover:bg-neutral-tint hover:text-ink"
       >
         <X size={16} strokeWidth={1.75} />
@@ -134,12 +131,14 @@ function FileRow({ file, onRemove }) {
 }
 
 export default function KerkesaForm() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const fileInput = useRef(null)
   const [values, setValues] = useState(EMPTY_FORM)
   const [files, setFiles] = useState([])
   const [errors, setErrors] = useState({})
-  const [fileError, setFileError] = useState('')
+  // [{ name?, message }]: messages are keys (or server text), translated when shown
+  const [fileErrors, setFileErrors] = useState([])
   const [serverError, setServerError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [dragging, setDragging] = useState(false)
@@ -172,13 +171,13 @@ export default function KerkesaForm() {
     const problems = []
     for (const file of list) {
       const problem = validateFile(file)
-      if (problem) problems.push(`${file.name}: ${problem}`)
+      if (problem) problems.push({ name: file.name, message: problem })
       else added.push(file)
     }
     const room = MAX_FILES - files.length
-    if (added.length > room) problems.push(MESSAGES.tooManyFiles)
+    if (added.length > room) problems.push({ message: MESSAGES.tooManyFiles })
     setFiles((current) => [...current, ...added.slice(0, Math.max(0, room))])
-    setFileError(problems.join(' · '))
+    setFileErrors(problems)
   }
 
   function onPick(event) {
@@ -196,7 +195,7 @@ export default function KerkesaForm() {
     setValues(EMPTY_FORM)
     setFiles([])
     setErrors({})
-    setFileError('')
+    setFileErrors([])
     setServerError('')
   }
 
@@ -235,7 +234,7 @@ export default function KerkesaForm() {
         for (const item of detail) {
           const field = item.loc?.[1]
           const message = item.msg.replace(/^Value error, /, '')
-          if (field === 'files') setFileError(message)
+          if (field === 'files') setFileErrors([{ message }])
           else if (field) fromServer[field] = message
         }
         setErrors(fromServer)
@@ -248,6 +247,9 @@ export default function KerkesaForm() {
   }
 
   const hasErrors = Object.values(errors).some(Boolean)
+  // a server message is plain text: it is shown as it is when no translation exists
+  const show = (message) => messageText(t, message)
+  const fileErrorText = fileErrors.map((e) => (e.name ? `${e.name}: ` : '') + show(e.message)).join(' · ')
 
   return (
     <div className="min-h-screen bg-page">
@@ -255,82 +257,78 @@ export default function KerkesaForm() {
       <main className="mx-auto max-w-[840px] px-4 pt-10 pb-16">
         <div className="flex flex-col items-start gap-2">
           <span className="rounded-pill bg-primary-tint px-3 py-[5px] text-caption font-semibold text-primary">
-            Shërbim publik · pa llogari
+            {t('form.badge')}
           </span>
-          <h1 className="text-heading font-bold text-ink">Paraqit kërkesë ose ankesë</h1>
+          <h1 className="text-heading font-bold text-ink">{t('form.title')}</h1>
           <p className="text-body-lg leading-[21px] text-ink-2">
-            Plotësoni formularin më poshtë. Fushat me <span className="text-danger">*</span> janë të detyrueshme. Pas
-            dërgimit merrni një numër gjurmimi për të ndjekur statusin.
+            {t('form.intro1')} <span className="text-danger">*</span> {t('form.intro2')}
           </p>
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="mt-5 flex flex-col gap-5">
-          <Section title="1. Lloji i paraqitjes" subtitle="Zgjidhni çfarë po paraqisni. Data plotësohet automatikisht.">
+          <Section title={t('form.s1')} subtitle={t('form.s1sub')}>
             <div
               id="lloji-zgjedhje"
               tabIndex={-1}
               role="radiogroup"
-              aria-label="Lloji i paraqitjes"
+              aria-label={t('form.typeGroup')}
               className="grid gap-3.5 outline-none sm:grid-cols-2"
             >
               {TYPES.map((type) => (
                 <TypeCard key={type.value} type={type} selected={values.lloji === type.value} onSelect={(v) => set('lloji', v)} />
               ))}
             </div>
-            <ErrorText id="lloji-error">{errors.lloji}</ErrorText>
+            <ErrorText id="lloji-error">{show(errors.lloji)}</ErrorText>
             <div className="flex items-center gap-3 rounded-btn-lg bg-page px-3.5 py-3">
               <CalendarDays size={18} strokeWidth={1.75} className="text-ink-2" />
               <div className="flex flex-1 flex-col">
-                <span className="text-caption text-ink-2">Data e paraqitjes</span>
+                <span className="text-caption text-ink-2">{t('form.date')}</span>
                 <span className="text-body font-semibold text-ink" data-testid="data-paraqitjes">
                   {now}
                 </span>
               </div>
-              <span className="rounded-tag bg-primary-tint px-2 py-1 text-eyebrow font-bold text-primary">automatik</span>
+              <span className="rounded-tag bg-primary-tint px-2 py-1 text-eyebrow font-bold text-primary">{t('form.automatic')}</span>
             </div>
           </Section>
 
-          <Section title="2. Të dhënat e aplikuesit" subtitle="Identiteti juaj është i nevojshëm për deklaratën e vërtetësisë në fund.">
+          <Section title={t('form.s2')} subtitle={t('form.s2sub')}>
             <div className="grid gap-x-4 gap-y-[18px] sm:grid-cols-2">
-              <Field label="Emri" required htmlFor="emri" error={errors.emri}>
-                <Input {...bind('emri')} autoComplete="given-name" placeholder="Emri juaj" />
+              <Field label={t('form.name')} required htmlFor="emri" error={show(errors.emri)}>
+                <Input {...bind('emri')} autoComplete="given-name" placeholder={t('form.namePlaceholder')} />
               </Field>
-              <Field label="Mbiemri" required htmlFor="mbiemri" error={errors.mbiemri}>
-                <Input {...bind('mbiemri')} autoComplete="family-name" placeholder="Mbiemri juaj" />
+              <Field label={t('form.surname')} required htmlFor="mbiemri" error={show(errors.mbiemri)}>
+                <Input {...bind('mbiemri')} autoComplete="family-name" placeholder={t('form.surnamePlaceholder')} />
               </Field>
-              <Field label="Numri personal" required htmlFor="numri_personal" error={errors.numri_personal} hint="10 shifra, sipas letërnjoftimit">
-                <Input {...bind('numri_personal')} inputMode="numeric" maxLength={11} placeholder="p.sh. 1234567890" />
+              <Field label={t('form.personalNumber')} required htmlFor="numri_personal" error={show(errors.numri_personal)} hint={t('form.personalNumberHint')}>
+                <Input {...bind('numri_personal')} inputMode="numeric" maxLength={11} placeholder={t('form.personalNumberPlaceholder')} />
               </Field>
-              <Field label="Email" htmlFor="email" error={errors.email} hint="Opsional — për njoftime me email">
-                <Input {...bind('email')} type="email" autoComplete="email" placeholder="ju@example.com" />
+              <Field label={t('common.email')} htmlFor="email" error={show(errors.email)} hint={t('form.emailHint')}>
+                <Input {...bind('email')} type="email" autoComplete="email" placeholder={t('form.emailPlaceholder')} />
               </Field>
-              <Field label="Numri i telefonit" required htmlFor="telefoni" error={errors.telefoni}>
+              <Field label={t('form.phone')} required htmlFor="telefoni" error={show(errors.telefoni)}>
                 <Input {...bind('telefoni')} type="tel" autoComplete="tel" placeholder="+383 44 000 000" />
               </Field>
-              <Field label="Adresa e banimit" htmlFor="adresa" error={errors.adresa}>
-                <Input {...bind('adresa')} autoComplete="street-address" placeholder="Rruga, numri, lagjja, qyteti" />
+              <Field label={t('form.address')} htmlFor="adresa" error={show(errors.adresa)}>
+                <Input {...bind('adresa')} autoComplete="street-address" placeholder={t('form.addressPlaceholder')} />
               </Field>
             </div>
           </Section>
 
-          <Section title="3. Detajet e rastit">
+          <Section title={t('form.s3')}>
             <div className="flex">
               <span className="rounded-sm bg-primary-tint px-3 py-2 text-meta text-primary" data-testid="lloji-zgjedhur">
-                Lloji i zgjedhur: <span className="font-bold">{LLOJI_LABEL[values.lloji] ?? '—'}</span>
+                {t('form.chosenType')} <span className="font-bold">{values.lloji ? t(`types.${values.lloji}`) : '—'}</span>
               </span>
             </div>
-            <Field label="Lokacioni i rastit" required htmlFor="lokacioni" error={errors.lokacioni} hint="Sa më i saktë, aq më shpejt del inspektori në terren">
-              <Input {...bind('lokacioni')} placeholder="Lagjja, rruga ose pika e referimit ku ndodhi" />
+            <Field label={t('form.location')} required htmlFor="lokacioni" error={show(errors.lokacioni)} hint={t('form.locationHint')}>
+              <Input {...bind('lokacioni')} placeholder={t('form.locationPlaceholder')} />
             </Field>
-            <Field label="Përshkrimi i rastit" required htmlFor="pershkrimi" error={errors.pershkrimi} hint="Shkruani lirshëm — sistemi e strukturon vetë përmbajtjen.">
-              <Textarea {...bind('pershkrimi')} placeholder="Përshkruani problemin me fjalët tuaja: çfarë, ku, kur dhe kush është i përfshirë…" />
+            <Field label={t('form.description')} required htmlFor="pershkrimi" error={show(errors.pershkrimi)} hint={t('form.descriptionHint')}>
+              <Textarea {...bind('pershkrimi')} placeholder={t('form.descriptionPlaceholder')} />
             </Field>
           </Section>
 
-          <Section
-            title="4. Dokumente dhe foto shtesë"
-            subtitle="Opsionale. Bashkangjitni foto ose dokumente që e mbështesin rastin (PDF, JPG, PNG · deri 10 MB secili)."
-          >
+          <Section title={t('form.s4')} subtitle={t('form.s4sub')}>
             <input
               ref={fileInput}
               id="files"
@@ -355,14 +353,14 @@ export default function KerkesaForm() {
               }`}
             >
               <Upload size={26} strokeWidth={1.75} className="text-primary" />
-              <span className="text-body font-semibold text-ink">Tërhiq skedarët këtu ose kliko për të ngarkuar</span>
-              <span className="text-caption text-ink-3">PDF, JPG, PNG — maksimumi 10 MB për skedar</span>
+              <span className="text-body font-semibold text-ink">{t('form.drop')}</span>
+              <span className="text-caption text-ink-3">{t('form.dropHint')}</span>
             </button>
-            <ErrorText id="files-error">{fileError}</ErrorText>
+            <ErrorText id="files-error">{fileErrorText}</ErrorText>
 
             {files.length > 0 && (
               <div className="flex flex-col gap-3">
-                <span className="text-eyebrow font-bold text-ink-2 uppercase">Skedarët e bashkangjitur ({files.length})</span>
+                <span className="text-eyebrow font-bold text-ink-2 uppercase">{t('form.attached', { count: files.length })}</span>
                 <ul className="flex flex-col gap-3">
                   {files.map((file, index) => (
                     <FileRow
@@ -376,14 +374,12 @@ export default function KerkesaForm() {
             )}
           </Section>
 
-          <Section title="5. Dëshmia e aplikuesit për vërtetësi">
+          <Section title={t('form.s5')}>
             <div className="rounded-item border border-line bg-quote px-[21px] py-[19px]" data-testid="deklarata">
-              <p className="text-card-title font-bold text-ink">Unë, {fullName || '…'},</p>
-              <p className="mt-1 text-body-lg text-ink">
-                vërtetoj se informatat e lartshënuara janë të vërteta dhe të sakta, dhe marr përgjegjësi të plotë për to.
-              </p>
+              <p className="text-card-title font-bold text-ink">{t('form.declarationName', { name: fullName || '…' })}</p>
+              <p className="mt-1 text-body-lg text-ink">{t('form.declarationText')}</p>
             </div>
-            <p className="-mt-1 text-caption text-ink-3">Emri plotësohet automatikisht nga të dhënat e aplikuesit.</p>
+            <p className="-mt-1 text-caption text-ink-3">{t('form.declarationNote')}</p>
             <label className="flex cursor-pointer items-start gap-3">
               <input
                 id="deklarata_pranuar"
@@ -404,14 +400,12 @@ export default function KerkesaForm() {
               >
                 {values.deklarata_pranuar && <Check size={14} strokeWidth={3} />}
               </span>
-              <span className="pt-0.5 text-body font-medium text-ink">
-                Pajtohem me deklaratën e mësipërme dhe konfirmoj saktësinë e të dhënave.
-              </span>
+              <span className="pt-0.5 text-body font-medium text-ink">{t('form.agree')}</span>
             </label>
-            <ErrorText id="deklarata-error">{errors.deklarata_pranuar}</ErrorText>
+            <ErrorText id="deklarata-error">{show(errors.deklarata_pranuar)}</ErrorText>
           </Section>
 
-          {hasErrors && <Alert>Kontrolloni fushat e shënuara me të kuqe dhe provoni përsëri.</Alert>}
+          {hasErrors && <Alert>{t('form.checkFields')}</Alert>}
           {serverError && <Alert>{serverError}</Alert>}
 
           <div className="flex flex-col gap-3 sm:flex-row">
@@ -420,20 +414,20 @@ export default function KerkesaForm() {
               disabled={submitting}
               className="h-[50px] flex-1 rounded-btn-lg bg-primary text-card-title font-bold text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {submitting ? 'Duke dërguar…' : 'Konfirmo dhe dërgo'}
+              {submitting ? t('form.submitting') : t('form.submit')}
             </button>
             <button
               type="button"
               onClick={clearForm}
               className="h-[50px] rounded-btn-lg border border-line bg-white px-6 text-body-lg font-semibold text-ink hover:bg-sunken"
             >
-              Pastro formularin
+              {t('form.clear')}
             </button>
           </div>
 
           <p className="flex items-center justify-center gap-2 text-center text-caption text-ink-2">
             <Lock size={13} strokeWidth={2} />
-            Të dhënat tuaja përdoren vetëm për trajtimin e kësaj paraqitjeje. Pas dërgimit merrni një numër gjurmimi.
+            {t('form.privacy')}
           </p>
         </form>
       </main>

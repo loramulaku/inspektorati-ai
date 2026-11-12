@@ -2,11 +2,12 @@
 
 from datetime import datetime, timezone
 
-from fastapi import HTTPException, status
+from fastapi import status
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.errors import ApiError
 from app.core.security import hash_password
 from app.db.models import Kategori, Perdorues, RefreshToken
 
@@ -24,7 +25,7 @@ def ensure_email_free(db: Session, email, exclude_id=None):
     if exclude_id is not None:
         query = query.where(Perdorues.id != exclude_id)
     if db.scalar(query) is not None:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=EMAIL_TAKEN)
+        raise ApiError(status.HTTP_409_CONFLICT, "email_taken", EMAIL_TAKEN)
 
 
 def ensure_sector_exists(db: Session, sektori_id):
@@ -33,7 +34,7 @@ def ensure_sector_exists(db: Session, sektori_id):
         return
     sector = db.get(Kategori, sektori_id)
     if sector is None or sector.parent_id is not None:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=SECTOR_NOT_FOUND)
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "sector_not_found", SECTOR_NOT_FOUND)
 
 
 def commit_or_conflict(db: Session):
@@ -42,7 +43,7 @@ def commit_or_conflict(db: Session):
         db.commit()
     except IntegrityError:
         db.rollback()
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=EMAIL_TAKEN)
+        raise ApiError(status.HTTP_409_CONFLICT, "email_taken", EMAIL_TAKEN)
 
 
 def create_user(db: Session, data):
@@ -56,6 +57,7 @@ def create_user(db: Session, data):
         role=data.role,
         sektori_id=data.sektori_id,
         telefoni=data.telefoni,
+        titull_id=getattr(data, "titull_id", None),
         aktiv=True,
     )
     db.add(user)

@@ -1,0 +1,139 @@
+"""Staff side of a complaint: list, details, AI analysis, confirmation.
+
+Only inspektor and drejtor may use these routes; citizens never call them.
+"""
+
+from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.api.deps import require_role
+from app.core.errors import ApiError
+from app.db.models import Attachment, Kategori, Kerkese, Lokacion, Perdorues
+from app.db.session import get_db
+from app.schemas.kategorizim import (
+    AIRezultat,
+    Bashkangjitje,
+    KategoriteOut,
+    KategorizimIn,
+    KerkesaDetail,
+    KerkesaListItem,
+    Nenkategori,
+)
+from app.services import kategorizim as service
+from app.services.anulimi import case_fields
+
+router = APIRouter(tags=["kategorizimi"])
+staff = require_role("inspektor", "drejtor")
+
+NOT_FOUND = "Kërkesa nuk u gjet"
+KNOWN_STATUSES = {
+    "e_re", "kategorizuar", "per_caktim", "caktuar", "ne_terren", "procesverbal", "vendim_propozuar",
+    "vendim_miratuar", "mase_aktive", "riinspektim", "mbyllur", "ankese", "anuluar",
+}
+
+
+def _get(db, kerkesa_id):
+    kerkese = db.get(Kerkese, kerkesa_id)
+    if kerkese is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "kerkesa_not_found", NOT_FOUND)
+    return kerkese
+
+
+def _list_item(db, kerkese):
+    kategori = db.get(Kategori, kerkese.kategori_id) if kerkese.kategori_id else None
+    lokacion = db.get(Lokacion, kerkese.lokacion_id) if kerkese.lokacion_id else None
+    return dict(
+        id=kerkese.id,
+        numri_gjurmimit=kerkese.numri_gjurmimit,
+        lloji=kerkese.lloji,
+        status=kerkese.status,
+        created_at=kerkese.created_at,
+        kategoria=kategori.emri if kategori else None,
+        urgjenca=kerkese.urgjenca,
+        lokacioni=lokacion.pershkrimi if lokacion else None,
+    )
+
+
+def _detail(db, kerkese):
+    row = service.ai_row(db, kerkese)
+    ai = None
+    if row is not None:
+        ai = AIRezultat(
+            kategoria_propozuar=row.kategoria_propozuar,
+            kategori_id_propozuar=service.subcategory_id(db, row.kategoria_propozuar) if row.kategoria_propozuar else None,
+            lokacioni_nxjerre=row.lokacioni_nxjerre,
+            subjekti_nxjerre=row.subjekti_nxjerre,
+            kohezgjatja=row.kohezgjatja,
+            urgjenca_propozuar=row.urgjenca_propozuar,
+            info_mungon=row.info_mungon or [],
+            besueshmeria=row.besueshmeria,
+            permbledhja=row.permbledhja,
+            model_perdorur=row.model_perdorur,
+            deshtoi=row.kategoria_propozuar is None,
+            besueshmeri_e_ulet=service.low_confidence(row),
+        )
+    files = db.scalars(select(Attachment).where(Attachment.kerkesa_id == kerkese.id).order_by(Attachment.id)).all()
+    return KerkesaDetail(
+        **_list_item(db, kerkese),
+        **case_fields(db, kerkese),
+        teksti_origjinal=kerkese.teksti_origjinal,
+        kategori_id=kerkese.kategori_id,
+        shkallezim_nivel=kerkese.shkallezim_nivel,
+        aplikuesi=f"{kerkese.aplikuesi_emri} {kerkese.aplikuesi_mbiemri}",
+        aplikuesi_telefoni=kerkese.aplikuesi_telefoni,
+        aplikuesi_email=kerkese.aplikuesi_email,
+        bashkangjitjet=[Bashkangjitje(id=f.id, lloji=f.lloji) for f in files],
+        ai=ai,
+    )
+
+
+@router.get("/kategorite", response_model=KategoriteOut)
+def kategorite(db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+    """The sector and its 13 subcategories (for the categorization screen)."""
+    parent = service.sector(db)
+    if parent is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "categories_missing", "Kategoritë nuk janë krijuar")
+    return KategoriteOut(
+        sektori=Nenkategori(id=parent.id, emri=parent.emri, pershkrimi=parent.pershkrimi),
+        nenkategorite=[Nenkategori(id=k.id, emri=k.emri, pershkrimi=k.pershkrimi) for k in service.subcategories(db)],
+    )
+
+
+@router.get("/kerkesa", response_model=list[KerkesaListItem])
+def list_kerkesat(
+    status_filter: str = Query("e_re,per_caktim", alias="status"),
+    db: Session = Depends(get_db),
+    user: Perdorues = Depends(staff),
+):
+    """Newest complaints with the given statuses (comma-separated), at most 50."""
+    statuses = [s.strip() for s in status_filter.split(",") if s.strip() in KNOWN_STATUSES]
+    rows = db.scalars(
+        select(Kerkese).where(Kerkese.status.in_(statuses)).order_by(Kerkese.created_at.desc(), Kerkese.id.desc()).limit(50)
+    ).all()
+    return [KerkesaListItem(**_list_item(db, k)) for k in rows]
+
+
+@router.get("/kerkesa/{kerkesa_id}", response_model=KerkesaDetail)
+def detail(kerkesa_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+    """The complaint (incl. the applicant's contact data) and the AI's proposal."""
+    return _detail(db, _get(db, kerkesa_id))
+
+
+@router.post("/kerkesa/{kerkesa_id}/analyze", response_model=KerkesaDetail)
+def analyze(kerkesa_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+    """Run (or re-run) the AI. If the AI fails the answer is still 200, with ai.deshtoi = true."""
+    kerkese = service.analyze(db, _get(db, kerkesa_id), user)
+    return _detail(db, kerkese)
+
+
+@router.patch("/kerkesa/{kerkesa_id}/kategorizim", response_model=KerkesaDetail)
+def confirm(
+    kerkesa_id: int,
+    data: KategorizimIn,
+    db: Session = Depends(get_db),
+    user: Perdorues = Depends(staff),
+):
+    """Staff confirm or correct the AI: final values; the complaint stays in the assignment queue."""
+    kerkese = service.confirm(db, _get(db, kerkesa_id), user, data)
+    return _detail(db, kerkese)

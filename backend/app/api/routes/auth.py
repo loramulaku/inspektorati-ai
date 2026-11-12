@@ -5,11 +5,12 @@ There is no self-registration: staff accounts are created only by an admin
 endpoints; they stay anonymous.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
+from app.core.errors import ApiError
 from app.core.security import (
     REFRESH,
     create_access_token,
@@ -40,9 +41,9 @@ def login(data: LoginIn, db: Session = Depends(get_db)):
     user = db.scalar(select(Perdorues).where(Perdorues.email == data.email))
     password_ok = verify_password(data.password, user.password_hash if user else _DUMMY_HASH)
     if user is None or not password_ok:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=WRONG_CREDENTIALS)
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "wrong_credentials", WRONG_CREDENTIALS)
     if not user.aktiv:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=ACCOUNT_DISABLED)
+        raise ApiError(status.HTTP_403_FORBIDDEN, "account_disabled", ACCOUNT_DISABLED)
 
     refresh_token, expires_at = create_refresh_token(user.id)
     db.add(
@@ -65,11 +66,11 @@ def refresh(data: RefreshIn, db: Session = Depends(get_db)):
     payload = decode_token(data.refresh_token, REFRESH)
     stored = db.scalar(select(RefreshToken).where(RefreshToken.token == hash_token(data.refresh_token)))
     if payload is None or stored is None or stored.revoked or stored.expires_at <= utcnow():
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=INVALID_REFRESH)
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "session_expired", INVALID_REFRESH)
 
     user = db.get(Perdorues, stored.perdoruesi_id)
     if user is None or not user.aktiv:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=INVALID_REFRESH)
+        raise ApiError(status.HTTP_401_UNAUTHORIZED, "session_expired", INVALID_REFRESH)
     return AccessToken(access_token=create_access_token(user.id, user.role))
 
 

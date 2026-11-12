@@ -33,6 +33,7 @@ class UserOut(BaseModel):
     email: str
     role: Role
     sektori_id: int | None
+    titull_id: int | None = None
     telefoni: str | None
     aktiv: bool
     created_at: datetime | None

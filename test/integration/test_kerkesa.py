@@ -53,14 +53,14 @@ def test_valid_submission_creates_kerkesa_location_and_files(client, db):
     assert response.status_code == 201, response.text
     body = response.json()
     assert re.fullmatch(rf"VU-{datetime.now().year}-\d{{4}}", body["numri_gjurmimit"])
-    assert body["status"] == "e_re"
+    assert body["status"] == "per_caktim"  # AI disabled in tests: straight to the director's queue
     assert body["created_at"]
 
     db.commit()
     kerkese = db.scalar(select(Kerkese).where(Kerkese.numri_gjurmimit == body["numri_gjurmimit"]))
     assert kerkese.lloji == "ankese"
     assert kerkese.kanali == "portal"
-    assert kerkese.status == "e_re"
+    assert kerkese.status == "per_caktim"
     assert kerkese.aplikuesi_emri == "Arben" and kerkese.aplikuesi_mbiemri == "Krasniqi"
     assert kerkese.aplikuesi_numri_personal == "1234567890"
     assert kerkese.aplikuesi_email == "arben@example.com"
@@ -240,11 +240,11 @@ def test_tracking_returns_status_and_timeline_without_personal_data(client):
     assert set(body) == {"numri_gjurmimit", "lloji", "status", "created_at", "timeline"}
     assert body["numri_gjurmimit"] == numri
     assert body["lloji"] == "ankese"
-    assert body["status"] == "e_re"
+    assert body["status"] == "per_caktim"  # AI disabled in tests: straight to the director's queue
     assert [step["titulli"] for step in body["timeline"]] == [
         "Kërkesa u pranua", "Kategorizuar nga sistemi", "Caktuar inspektorit", "Inspektim në terren", "Vendimi",
     ]
-    assert [step["gjendja"] for step in body["timeline"]] == ["kryer", "aktual", "pritje", "pritje", "pritje"]
+    assert [step["gjendja"] for step in body["timeline"]] == ["kryer", "kryer", "aktual", "pritje", "pritje"]
     assert body["timeline"][0]["koha"]
 
     raw = response.text

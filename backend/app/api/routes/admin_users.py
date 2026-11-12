@@ -4,11 +4,12 @@ Users are never deleted; deactivating sets aktiv = false and revokes all of
 their refresh tokens, so they are logged out everywhere.
 """
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_role
+from app.core.errors import ApiError
 from app.db.models import Perdorues
 from app.db.session import get_db
 from app.schemas.users import UserCreate, UserOut, UserUpdate
@@ -30,13 +31,13 @@ CANNOT_DEMOTE_SELF = "Nuk mund ta hiqni rolin admin nga llogaria juaj"
 def _get_user(db, user_id):
     user = db.get(Perdorues, user_id)
     if user is None:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=NOT_FOUND)
+        raise ApiError(status.HTTP_404_NOT_FOUND, "user_not_found", NOT_FOUND)
     return user
 
 
 def _deactivate(db, user, admin):
     if user.id == admin.id:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=CANNOT_DISABLE_SELF)
+        raise ApiError(status.HTTP_400_BAD_REQUEST, "cannot_disable_self", CANNOT_DISABLE_SELF)
     user.aktiv = False
     revoke_all_refresh_tokens(db, user.id)
 
@@ -66,7 +67,7 @@ def edit(
     if "sektori_id" in changes:
         ensure_sector_exists(db, changes["sektori_id"])
     if user.id == admin.id and changes.get("role", "admin") != "admin":
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=CANNOT_DEMOTE_SELF)
+        raise ApiError(status.HTTP_400_BAD_REQUEST, "cannot_demote_self", CANNOT_DEMOTE_SELF)
 
     aktiv = changes.pop("aktiv", None)
     for field, value in changes.items():

@@ -6,15 +6,18 @@ the API stays JWT-protected.
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, UploadFile, status
 from fastapi.exceptions import RequestValidationError
 from pydantic import ValidationError
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core import config
+from app.core.errors import ApiError
 from app.db.models import Kerkese
 from app.db.session import get_db
 from app.schemas.kerkesa import KerkesaCreated, KerkesaForm, KerkesaPublic
+from app.services.kategorizim import run_in_background, to_queue
 from app.services.kerkesa import create_kerkesa, normalize_tracking_number, public_timeline
 
 router = APIRouter(prefix="/kerkesa", tags=["portali"])
@@ -26,6 +29,7 @@ FormText = Annotated[str, Form()]
 
 @router.post("", response_model=KerkesaCreated, status_code=status.HTTP_201_CREATED)
 def submit(
+    background: BackgroundTasks,
     lloji: FormText = "",
     emri: FormText = "",
     mbiemri: FormText = "",
@@ -63,6 +67,13 @@ def submit(
         ) from None
 
     kerkese = create_kerkesa(db, form, files)
+    if config.AI_ENABLED:
+        # The AI categorizes after the citizen already has the answer (no waiting),
+        # then the complaint joins the director's assignment queue.
+        background.add_task(run_in_background, kerkese.id)
+    else:
+        to_queue(db, kerkese)
+        db.commit()
     return KerkesaCreated(
         numri_gjurmimit=kerkese.numri_gjurmimit, status=kerkese.status, created_at=kerkese.created_at
     )
@@ -74,7 +85,7 @@ def track(numri: str, db: Session = Depends(get_db)):
     numri = normalize_tracking_number(numri)
     kerkese = numri and db.scalar(select(Kerkese).where(Kerkese.numri_gjurmimit == numri))
     if not kerkese:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=NOT_FOUND)
+        raise ApiError(status.HTTP_404_NOT_FOUND, "tracking_not_found", NOT_FOUND)
     return KerkesaPublic(
         numri_gjurmimit=kerkese.numri_gjurmimit,
         lloji=kerkese.lloji,

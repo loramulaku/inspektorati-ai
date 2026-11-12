@@ -1,0 +1,176 @@
+STEP 18 — Admin dashboard (full CRUD) + "Ricakto" + case cancellation
+
+ROLE HIERARCHY (enforced by the route guards)
+    Admin     the structure: users of every role (incl. directors), job titles,
+              categories / subcategories, statistics, audit log. Not daily cases.
+    Director  inspectors (register, leave), assign / reassign / cancel cases.
+    Inspector works assigned cases; may REQUEST a cancellation.
+Every admin route answers 403 to inspectors and directors (401 without login).
+
+=========================================================================
+DATABASE — migration 0006 (reversible; tested up / down / up; applied to
+the real database)
+=========================================================================
+    kerkesat   + status 'anuluar'
+               + arsyeja_anulimit TEXT, anuluar_nga -> perdoruesit, anuluar_at DATETIME(6)
+               + anulim_kerkuar_nga -> perdoruesit, anulim_kerkuar_arsyeja TEXT,
+                 anulim_kerkuar_at DATETIME(6)     (an inspector's pending request)
+    njoftimet  + lloji 'anulim'
+               + kodi VARCHAR(40)   stable code the frontend translates (existing rows
+                                    filled from their type / text)
+               + shenim TEXT        free-text note shown as written (e.g. a refusal note)
+Downgrade: 'anuluar' -> 'mbyllur', 'anulim' notifications -> 'mesazh', then the
+columns are dropped (foreign keys before their indexes, as MySQL requires).
+    venv\Scripts\python.exe -m alembic upgrade head      (from inside backend\)
+    venv\Scripts\python.exe -m alembic downgrade -1
+
+=========================================================================
+PART A — ADMIN DASHBOARD (backend\app\api\routes\admin.py)
+=========================================================================
+Users
+    GET    /admin/perdorues          all users: role, aktiv, titulli, email, created_at
+    POST   /admin/perdorues          any role incl. drejtor; an inspector needs titull_id
+                                     (422 title_required); email unique (409 email_taken)
+    PATCH  /admin/perdorues/{id}     fields, role, title, aktiv (deactivating logs the
+                                     user out everywhere); you cannot demote / deactivate
+                                     yourself; becoming an inspector needs a title and an
+                                     inspector's title cannot be removed (422); an older
+                                     inspector account without a title can still be edited
+    DELETE /admin/perdorues/{id}     only when NOTHING points to the user. The check reads
+                                     every foreign key to perdoruesit from the models
+                                     (cases, leave, audit rows, decisions, …), so new
+                                     tables are covered automatically; the user's own
+                                     session tokens and notifications go with them.
+                                     Otherwise 409 user_has_history -> deactivate instead.
+                                     You cannot delete yourself.
+    (The older /admin/users routes still work.)
+Job titles (API unchanged, now with a page)
+    GET/POST /admin/tituj · PATCH/DELETE /admin/tituj/{id}   (409 title_in_use)
+Categories (sectors) and subcategories
+    GET/POST /admin/kategorite · PATCH/DELETE /admin/kategorite/{id}
+    GET/POST /admin/nenkategorite · PATCH/DELETE /admin/nenkategorite/{id}
+    - a subcategory needs a parent category; names are unique per parent
+      (409 category_exists)
+    - DELETE is blocked (409 category_in_use) while anything references the row:
+      complaints, subcategories, job titles, users' sector, escalation measures
+      (the category's catalog). Never cascades.
+    - PROTECTED: the 14 seeded rows ("Shërbime Publike" + the 13 the AI uses).
+      The code finds the sector and the AI maps its answer by these exact names,
+      so they may get a new description but cannot be renamed, moved or deleted
+      (409 category_protected). New categories / subcategories (e.g. "Ndërtimi")
+      are free. The AI keeps proposing only its 13; a new subcategory is chosen
+      by hand until the prompt (app\ai\prompt.py) is extended.
+    Each row returns mbrojtur (protected) and ne_perdorim (number of references).
+Statistics
+    GET /admin/statistika -> gjithsej, sipas_statusit {status: n},
+        sipas_inspektorit [{gjithsej, aktive}], sipas_kategorise [{sektori,
+        nenkategoria, numri}], inspektore_aktive, te_anuluara
+Audit log (read-only)
+    GET /admin/audit?entiteti=&veprimi=&perdoruesi_id=&nga=&deri=&page=&per_page=
+        newest first, per_page <= 100 -> {total, page, per_page, rreshtat[...],
+        filtrat {veprimet, entitetet, perdoruesit}}  (the filter dropdowns)
+Pages (admin)
+    /admin              overview: tiles (total, active inspectors, cancelled), bars by
+                        status / category / inspector, the cancelled cases
+    /admin/perdoruesit  table + create / edit (role picker, title picker),
+                        activate / deactivate, delete (with confirmation)
+    /admin/titujt       titles CRUD
+    /admin/kategorite   categories with their subcategories; protected ones marked
+    /admin/audit        filters (entity, action, user, from, to) + paging; action and
+                        entity names translated
+
+=========================================================================
+PART B — "RICAKTO" (reassign)
+=========================================================================
+POST /kerkesa/{id}/cakto { inspektori_id } on an assigned case (audit 'rikaktim').
+    - the new inspector: notification kerkesa_caktuar + email
+    - the previous inspector: notification kerkesa_larguar ("the case left you")
+    - the same inspector again: 409 already_assigned_to_inspector
+    - a pending cancellation request is cleared (its requester no longer has the
+      case); the audit row records it (kerkesa_anulimi_u_hoq)
+The button is shown to the director only, on assigned cases only: on
+"Caktimi i rasteve" -> tab "Të caktuara", and on the case screen.
+
+=========================================================================
+PART C — CANCELLATION (backend\app\services\anulimi.py, routes\anulimi.py)
+=========================================================================
+Path 1 — the director cancels
+    POST /kerkesa/{id}/anulo { arsyeja }            (director)
+    - allowed from any status except anuluar / mbyllur (409 kerkesa_already_closed)
+    - reason required (422 reason_required) — unless an inspector's request is
+      pending: then an empty reason keeps the inspector's
+    - status 'anuluar', anuluar_nga, anuluar_at, arsyeja_anulimit; the request is
+      cleared; audit 'anulim' { arsyeja, pas_kerkeses }; the assigned inspector gets
+      notification 'anulim' (kodi kerkesa_anuluar, the reason in shenim)
+    - the case leaves every active list; inspektori_id is kept (original inspector)
+Path 2 — the inspector requests, the director decides
+    POST /kerkesa/{id}/kerko-anulim { arsyeja }     (inspector)
+    - only on their OWN case (403 not_your_case), only while 'caktuar'
+      (409 not_assigned), only once at a time (409 cancellation_already_requested)
+    - fills anulim_kerkuar_*; the status STAYS 'caktuar'; audit 'anulim_kerkese';
+      every active director gets notification anulim_kerkuar
+    Confirm: POST /kerkesa/{id}/anulo { arsyeja? }  -> as Path 1
+    Refuse:  POST /kerkesa/{id}/refuzo-anulim { arsyeja? }  (director)
+    - clears the request (409 no_cancellation_request if none); status stays
+      'caktuar'; audit 'anulim_refuzuar'; the inspector gets anulim_refuzuar with
+      the note
+Lists
+    GET /kerkesa/anuluara     director + admin: all; inspector: own. Reason, who
+                              cancelled, when, the original inspector.
+    GET /kerkesa/te-caktuara  director: assigned cases (pending requests first)
+    GET /kerkesa/te-miat      inspector: own active cases
+    GET /kerkesa/{id}         now also: inspektori, caktuar_at, anulim_kerkuar, anulimi
+Citizen tracking: 'anuluar' is shown as "E mbyllur" with a closed timeline; the
+reason and internal notes are never sent to the public page.
+Pages
+    Director  "Caktimi i rasteve": tabs Për caktim | Të caktuara (Ricakto, Anulo
+              rastin) | Kërkesa për anulim (Konfirmo anulimin, Refuzo);
+              /drejtor/anuluara "Rastet e anuluara"
+    Case screen  "Rasti" panel: the inspector; director buttons; inspector
+              "Kërko anulim" (reason dialog) and the "Anulim i kërkuar" badge; a
+              cancelled case shows who / when / why
+    Inspector dashboard: "Rastet e mia" — active cases (link to the case) and
+              cancelled ones marked "Anuluar"
+    Notifications card: the new codes translated; the note shown as written
+
+=========================================================================
+TRANSLATION
+=========================================================================
+All new texts are in frontend\src\locales\sq.json / en.json / sr.json with the
+same keys (the existing Vitest parity test checks it): the 'anuluar' status
+("Anuluar" / public "E mbyllur"), the audit action and entity names
+(auditActions.*, auditEntities.*), notifications, error codes, and every label
+of the new pages. Backend errors carry their code (e.g. user_has_history,
+category_protected, reason_required) and are shown in the chosen language.
+
+=========================================================================
+TESTS
+=========================================================================
+    backend\venv\Scripts\python.exe -m pytest test\integration\test_admin.py test\integration\test_anulimi.py
+    backend\venv\Scripts\python.exe -m pytest test\e2e\test_admin_ui.py test\e2e\test_anulimi_ui.py
+    cd frontend ; npm test
+- integration (admin): create a director who can log in; inspector needs a
+  title; unique email; edit / deactivate / reactivate; promote and the title
+  rule; self-protection; delete blocked by history (cases, audit) then allowed
+  when clean; categories list with the protected 13; add / edit / delete a new
+  category + subcategory (blocked while it has children); subcategory used by a
+  complaint cannot be deleted; protected rows; invalid requests; statistics
+  numbers; audit filters, paging, date range; 403 / 401 on every admin route.
+- integration (cancellation): reassign notifies both + email, same inspector
+  409, clears a pending request; direct cancel (fields, audit, notification,
+  leaves the active lists); a waiting complaint can be cancelled; reason
+  required, already closed 409, 404; request -> confirm keeps the inspector's
+  reason; request -> refuse (stays caktuar, note to the inspector); request
+  rules (not yours 403, reason, twice 409, closed 409); inspector cannot cancel /
+  refuse, admin cannot request; cancelled list full / own; my cases; tracking
+  shows closed without the reason.
+- Selenium: overview statistics; admin creates a director who logs in; delete
+  refused for a user with history, allowed for a clean one; admin adds / edits
+  / deletes a category (protected ones have no delete); audit list + filter;
+  director cannot open admin pages; director reassigns; director cancels with a
+  reason (listed in "Rastet e anuluara", banner on the case); inspector requests
+  and sees the badge, director refuses, inspector notified with the note;
+  inspector sees a cancelled case marked and out of active work; EN / SR show
+  the new labels.
+- Vitest: new keys in all three files; anuluar / audit actions / new
+  notifications / new errors translated; admin page helpers.

@@ -1,0 +1,193 @@
+STEP 19 — Verify STEP 18 (gate) · teach the AI · clean sidebar
+
+=========================================================================
+PART A — QA CHECKLIST OF STEP 18 (end to end: browser ↔ API ↔ database)
+=========================================================================
+Method: test\e2e\test_qa_step18.py walks every item through the REAL UI
+(Microsoft Edge), against the real backend and the MySQL test database, and
+checks the database rows, the notifications and the captured email. Email is
+never sent in tests: the test backend writes each captured message to
+EMAIL_CAPTURE_FILE (one JSON per line) so the browser test can read it.
+    backend\venv\Scripts\python.exe -m pytest test\e2e\test_qa_step18.py -v
+
+| # | Feature | Result | Fixed / added |
+|---|---------|--------|---------------|
+| 1 | Admin creates a DIRECTOR (role picker) → the director logs in and sees "Caktimi i rasteve" | PASS | — |
+| 2 | Director registers an INSPECTOR with a job title → joins the rotation → logs in and sees "Rastet e mia" | PASS | added: the login after registration is now checked in the browser |
+| 3 | Citizen form → status per_caktim (queue) → round-robin proposal shown → "Konfirmo" assigns the proposed one; "Zgjidh tjetër" assigns a chosen one → in-app notification ("Ju është caktuar kërkesa …"), "Rastet e mia", and the captured email (recipient, tracking number in the subject, link to the case) | PASS | added: EMAIL_CAPTURE_FILE (app\services\email.py, test servers only) so the email is verified end to end; unit test for it |
+| 4 | "Ricakto" moves the case; audit rikaktim; the previous inspector gets kerkesa_larguar, the new one kerkesa_caktuar + email; the current inspector is not offered in the picker and the API refuses him (409) | PASS | — |
+| 5 | Cancellation: director cancels directly with a reason; inspector "Kërko anulim" → badge "Anulim i kërkuar" → director "Konfirmo anulimin" (the inspector's reason is kept) / "Refuzo" (stays caktuar, inspector notified with the note); both cancelled cases in "Rastet e anuluara"; the inspector sees them marked "Anuluar" and out of active work; the citizen tracking page shows only "E MBYLLUR" and never the reason | PASS | added: the citizen page is now checked in the browser |
+| 6 | Leave: expected return before start → refused with a clear message; valid leave → "Në pushim deri …", out of proposals and the pick list; overlapping leave → refused; return before the start → refused; on-time return → "✓ Në kohë" and the button disappears (recorded once); back in the rotation ("Në punë", proposable again); late return with a note → "⚠ Me vonesë" + the note | PASS | added: every date rule and the return to the rotation are now checked in the browser |
+
+Findings: no functional defect was found in STEP 18. The gaps were in
+verification only (email, citizen page, leave rules and login-after-
+registration were not checked through the browser); they are closed by the
+QA suite above. The QA run itself caught one mistake in a test (a second
+login while already logged in), not in the app.
+
+Totals of the full run at the end of Part A (11 Nov 2026, one clean run):
+    pytest   464 passed, 0 failed, 3 skipped   (27 min; unit + integration +
+             Selenium. The 3 skipped are the live real-Gemini tests, which need
+             E2E_LIVE=1 / RUN_LIVE_AI=1.)
+    Vitest   77 passed
+    lint     clean (oxlint)
+    build    OK (vite build)
+Note on the run: an earlier full run and a second one started on top of it
+collided on port 8001 and the shared test database, producing false
+failures; both were stopped and the suite was run once on its own. The
+numbers above are from that clean run.
+
+=========================================================================
+PART C — THE SIDEBAR (per role, no new features)
+=========================================================================
+One list per role in frontend\src\components\nav.js; frontend\src\components\
+AppShell.jsx draws it: a lucide icon per item, group headings, the active page
+highlighted (aria-current="page"), the "Caktimi" tabs as sub-items (they follow
+?tab=), and on a phone (< 768 px) the sidebar hides behind a ☰ button and closes
+after choosing a page (Esc / tapping outside also closes it).
+
+    ADMIN       Përmbledhja · ADMINISTRIMI: Përdoruesit · Titujt · Kategoritë · Audit
+    DREJTORI    Paneli · Caktimi i rasteve (Për caktim / Të caktuara / Kërkesa për anulim)
+                · EKIPI: Inspektorët · Pushimet
+                · TË TJERA: Rastet e anuluara · Njoftimet
+    INSPEKTORI  Paneli · Rastet e mia · Njoftimet
+
+Pages behind the new links (existing parts only):
+    /drejtor/inspektore   the inspector list (title, at work / on leave) + the register form
+                          (/drejtor/inspektore/regjistro now redirects here)
+    /inspektor/rastet     the "Rastet e mia" card
+    /njoftimet            the "Njoftimet" card (inspector and director)
+Removed from the sidebar: "Regjistro inspektor" (merged into Inspektorët) and
+"Baza ligjore" (not in the lists; still opened from a case: "Gjej nenin në bazën
+ligjore →"). Page titles match their sidebar labels (Audit, Përmbledhja).
+
+=========================================================================
+PART B — TEACHING THE AI (one category: Shërbime Publike; still only its 13)
+=========================================================================
+What changed
+- Few-shot (app\ai\prompt.py): one more example for the subcategories that were
+  weak or never measured — Ngrohje qendrore (336), Ndriçim publik (129), Tregje
+  (284), Të tjera (143). Rows 241 / 196 / 337 were REMOVED from the examples:
+  they are correct answers of the RAG evaluation and leaked the answer into the
+  prompt (found during this step; a unit test now forbids it). Varreza and
+  Transport publik keep their examples: the catalog has no other clean row for
+  them outside the evaluation sets.
+- Enrichment (scripts\enrich_catalog.py): besides keywords and an example citizen
+  sentence, Gemini now labels every catalog row with its subcategory (an enum of
+  the 13, editable by hand in backend\data\shp_catalog_enriched.json). Rows done
+  before this change are redone.
+- RAG (app\ai\rag.py): the index stores the subcategory; GET /kerkesa/{id}/nenet
+  searches with the AI summary (fallback: the citizen's text) INSIDE the
+  complaint's subcategory, and falls back to the whole catalog when that
+  subcategory has no labelled rows. The answer and the audit row say which
+  ("fusha"). POST /ligji/kerko accepts an optional nenkategoria.
+- Human in the loop:
+    * AI confidence < AI_MIN_CONFIDENCE (0.70) → "Besueshmëri e ulët — verifikoni
+      nënkategorinë" on the case screen and "Besueshmëri e ulët" in the queue.
+    * Article similarity < RAG_MIN_SIMILARITY (0.45) → "Përputhje e dobët —
+      verifikoni nenin; ky është vetëm sugjerim" on the main card.
+    * The uncertain-penalty flag ("Dënimi duhet verifikuar nga inspektori",
+      ~47 % of the catalog) stays; every article is a suggestion, the inspector
+      decides.
+  Calibration of 0.45 (from the saved raw-text evaluation, 26 complaints): the
+  top-1 similarity of CORRECT matches is 0.49–0.61 and of WRONG matches
+  0.48–0.66, so similarity does not tell a right article from a wrong one (a
+  thesis finding). 0.50 would flag 1 correct + 2 wrong; 0.45 flags none of the
+  real complaints but catches off-topic text (e.g. a recipe 0.32, a computer
+  problem 0.43). So the flag catches "nothing really matches", not "wrong
+  article" — which is why every article stays a suggestion.
+
+Evaluation method (numbers below, filled in as the free quota allows)
+- Subcategory accuracy: scripts\eval_categorization.py, 26 complaints (2 per
+  subcategory), a fresh run on the new prompt.
+- Article: scripts\eval_rag.py, 26 complaints with the correct catalog row.
+  top-1 / top-3 = correct row first / in the first three; neni-1 = correct article
+  number (the only metric Gemini-without-RAG can have).
+    rag_teksti                  RAG on the citizen's raw text (no quota)
+    rag_permbledhja             RAG on the AI summary
+    rag_permbledhja_e_fokusuar  the summary, inside the AI's subcategory (the app's flow)
+    gemini_pa_rag               Gemini asked for the article without the catalog
+- Free tier only (20 requests/day for gemini-3.6-flash). The shared cache
+  backend\data\eval_results\gemini_cache.json keeps every answer, so no complaint
+  is sent twice (the two scripts share 23 complaints; the scoped mode reuses the
+  summary call). Runs continue across days with --resume.
+- Order: day 1 enrichment (≈18 calls) → index rebuild; then the categorization
+  run (26), the summary modes (3 more, the rest from the cache) and the no-RAG
+  baseline (26).
+
+Commands (from inside backend\)
+    venv\Scripts\python.exe scripts\enrich_catalog.py --delay 30
+    venv\Scripts\python.exe scripts\build_rag_index.py --rebuild
+    venv\Scripts\python.exe scripts\eval_categorization.py
+    venv\Scripts\python.exe scripts\eval_categorization.py --resume data\eval_results\<file>.json
+    venv\Scripts\python.exe scripts\eval_rag.py --ai-summary --no-rag-gemini
+    venv\Scripts\python.exe scripts\eval_rag.py --resume data\eval_results\rag_<date>.json
+
+=========================================================================
+FULL QA CHECKLIST AFTER PARTS B + C (browser ↔ API ↔ database)
+=========================================================================
+Suites: test\e2e\test_qa_step18.py (STEP 18 features, re-run) and
+test\e2e\test_qa_step19.py (sidebar + AI result), plus the feature suites
+(test_admin_ui, test_anulimi_ui, test_caktimi_ui, …) and the integration tests.
+
+| # | Feature | Result | Fixed / added |
+|---|---------|--------|---------------|
+| 1 | Admin creates a director → logs in | PASS | link label is now "Përdoruesit" (test updated) |
+| 2 | Director registers an inspector (title) → in the rotation → logs in | PASS | registration now on "Inspektorët" (/drejtor/inspektore); the old /regjistro redirects |
+| 3 | Queue → proposal → Konfirmo / Zgjidh tjetër → notification + captured email + "Rastet e mia" | PASS | — |
+| 4 | Ricakto: moved, both inspectors notified, same inspector refused | PASS | — |
+| 5 | Cancellation both paths; "Rastet e anuluara"; inspector "Anuluar"; citizen "E mbyllur" without the reason | PASS | — |
+| 6 | Leave: date rules, out of / back into the rotation, ✓ / ⚠ + note | PASS | — |
+| 7 | Admin dashboard: overview statistics, users CRUD + delete rules, titles, categories (protected 14), audit filters | PASS | page titles aligned with the sidebar (Përmbledhja, Audit) |
+| 8 | Sidebar per role: exact items and order, icons, group headings, active state; no dead or duplicate links | PASS | new (Vitest nav.test.js + Selenium c1/c2) |
+| 9 | "Caktimi" sub-items ↔ the page tabs (?tab=), both directions | PASS | new: the tab now lives in the URL |
+| 10 | New pages: Inspektorët (list + register), Rastet e mia, Njoftimet | PASS | new |
+| 11 | A role cannot open another role's pages (redirect home) | PASS | — |
+| 12 | Phone width: sidebar hidden, ☰ opens it, choosing a page closes it, no sideways scroll | PASS | new |
+| 13 | Sidebar in English and Serbian | PASS | — |
+| 14 | AI result: subcategory proposed; "Gjej nenin" searches with the AI summary INSIDE that subcategory ("fusha"), recorded in the audit | PASS | new: scoped search + "fusha" in the answer, banner and audit |
+| 15 | Unsure AI (confidence < 0.70) flagged on the case screen and in the queue | PASS | new |
+| 16 | Weak article match (< 0.45) shown as a suggestion to verify, never as final; a real complaint is not flagged | PASS | new; threshold calibrated (see Part B) |
+| 17 | Few-shot examples never leak evaluation answers | PASS | FIXED: rows 241 / 196 / 337 removed from the few-shot (they were RAG eval answers); unit test added |
+
+Gaps found and fixed in this round
+- Few-shot leakage into the RAG evaluation (#17).
+- A 0.50 weak-match threshold would have flagged a correct real complaint
+  (0.488): calibrated to 0.45 on the saved evaluation (#16).
+- Page titles differed from their sidebar labels ("Auditimi" vs "Audit",
+  "Paneli i administratorit" vs "Përmbledhja") (#7).
+- One flaky browser check (a heading re-rendered while being read) made robust.
+
+Totals of the final full run (12 Nov 2026, one clean run)
+    pytest   492 passed, 0 failed, 3 skipped   (22 min; the 3 skipped are the
+             live real-Gemini tests: E2E_LIVE=1 / RUN_LIVE_AI=1)
+    Vitest   85 passed
+    lint     clean (oxlint)
+    build    OK (vite build)
+
+=========================================================================
+EVALUATION — PROGRESS ON THE FREE TIER (updated as each day's quota allows)
+=========================================================================
+Day 1 (12 Nov 2026): catalog enrichment 260 / 343 rows (keywords, example,
+subcategory label), then the daily limit (429). The index is NOT rebuilt yet,
+so no number is measured on a half-enriched catalog.
+Label counts so far: Ujë & Kanalizim 67, Rrugë & Trotuar / Gërmime 58,
+Mbeturina & Pastërti 41, Gjelbërim & Parqe 34, Reklama & Dekor 23, Të tjera 20,
+Ndriçim publik 6, Kafshë & Qarkullim 5, Parkim 4, Transport publik 1, Varreza 1
+(rows 261–343, incl. Tregje and Ngrohje, follow on day 2).
+
+| Measure | Value |
+|---|---|
+| Subcategory accuracy (new prompt, 26) | PENDING (day 2–3) |
+| RAG raw text, before enrichment: top-1 / top-3 / neni-1 | 42 % / 58 % / 50 % (6 Nov) |
+| RAG raw text, enriched | PENDING (after the rebuild) |
+| RAG on the AI summary | PENDING |
+| RAG on the summary inside the AI's subcategory | PENDING |
+| Gemini without RAG (neni-1) | PENDING |
+| Weakest subcategories | PENDING (from the categorization run) |
+
+Next runs (one per day until done):
+    day 2: enrich_catalog.py (≈5 calls, finishes 343) → build_rag_index.py --rebuild
+           → eval_rag.py (raw text, no quota) → eval_categorization.py (≈15 calls)
+    day 3: eval_categorization.py --resume → eval_rag.py --ai-summary (cache + 3 calls)
+    day 4: eval_rag.py --no-rag-gemini --resume (26 calls over two days)

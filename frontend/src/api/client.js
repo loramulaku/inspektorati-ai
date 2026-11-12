@@ -1,4 +1,5 @@
 import axios from 'axios'
+import i18n from '../i18n'
 
 // Backend address. Override with VITE_API_URL in frontend/.env if needed.
 export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
@@ -104,18 +105,24 @@ api.interceptors.response.use(
   },
 )
 
-/** Turn an API error into a short Albanian message for the UI. */
-export function errorMessage(error, fallback = 'Diçka shkoi keq. Provoni përsëri.') {
+/** Turn an API error into a short message in the chosen language.
+    The backend sends {detail: <Albanian>, code}; the code is translated
+    (locales: errors.<code>), the Albanian detail is the fallback. */
+export function errorMessage(error, fallback) {
   if (!error.response) {
-    return 'Serveri nuk përgjigjet. Kontrolloni që backend-i është i ndezur.'
+    return i18n.t('errors.network')
   }
-  const detail = error.response.data?.detail
+  const { detail, code } = error.response.data ?? {}
+  if (code && i18n.exists(`errors.${code}`)) {
+    return i18n.t(`errors.${code}`)
+  }
   if (typeof detail === 'string') {
     return detail
   }
   if (Array.isArray(detail) && detail.length > 0) {
-    // FastAPI validation errors: [{ loc, msg }]
+    // FastAPI validation errors [{ loc, msg }]: their texts are Albanian (or English from pydantic)
+    if (i18n.resolvedLanguage !== 'sq') return i18n.t('errors.validation')
     return detail.map((item) => item.msg.replace(/^Value error, /, '')).join(' · ')
   }
-  return fallback
+  return fallback ?? i18n.t('errors.generic')
 }

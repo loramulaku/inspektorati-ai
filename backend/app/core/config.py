@@ -13,8 +13,28 @@ from dotenv import load_dotenv
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(BACKEND_DIR / ".env")
 
-# Gemini
+# Gemini (AI categorization)
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
+# false = never call Gemini automatically (e.g. in tests); staff can still run it by hand
+AI_ENABLED = os.getenv("AI_ENABLED", "true").strip().lower() in ("1", "true", "yes", "on")
+AI_TIMEOUT_SECONDS = int(os.getenv("AI_TIMEOUT_SECONDS", "30"))
+
+# RAG: local embedding model + local Chroma index (no Gemini, works offline)
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")
+CHROMA_DIR = Path(os.getenv("CHROMA_DIR", str(BACKEND_DIR / "data" / "chroma"))).resolve()
+RAG_TOP_K = int(os.getenv("RAG_TOP_K", "5"))
+# Human in the loop: below these the screen asks the inspector to verify.
+AI_MIN_CONFIDENCE = float(os.getenv("AI_MIN_CONFIDENCE", "0.70"))  # the AI's subcategory
+RAG_MIN_SIMILARITY = float(os.getenv("RAG_MIN_SIMILARITY", "0.45"))  # an article match (calibrated, docs/19)
+
+# Email to inspectors on assignment. Disabled by default: messages are only captured (app/services/email.py).
+EMAIL_ENABLED = os.getenv("EMAIL_ENABLED", "false").strip().lower() in ("1", "true", "yes", "on")
+SMTP_HOST = os.getenv("SMTP_HOST", "")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+SMTP_USER = os.getenv("SMTP_USER", "")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+SMTP_FROM = os.getenv("SMTP_FROM", "Inspektorati Vushtrri <no-reply@vushtrri.rks-gov.net>")
 
 # MySQL database
 DB_HOST = os.getenv("DB_HOST", "127.0.0.1")

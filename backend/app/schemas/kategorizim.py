@@ -1,0 +1,110 @@
+"""Schemas for the staff side of a complaint: the AI result and the
+inspector's confirmation / correction."""
+
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Urgjenca = Literal["e_ulet", "mesme", "e_larte"]
+
+
+class Nenkategori(BaseModel):
+    id: int
+    emri: str
+    pershkrimi: str | None
+
+
+class KategoriteOut(BaseModel):
+    sektori: Nenkategori
+    nenkategorite: list[Nenkategori]
+
+
+class AIRezultat(BaseModel):
+    kategoria_propozuar: str | None
+    kategori_id_propozuar: int | None
+    lokacioni_nxjerre: str | None
+    subjekti_nxjerre: str | None
+    kohezgjatja: str | None
+    urgjenca_propozuar: str | None
+    info_mungon: list[str]
+    besueshmeria: float | None
+    permbledhja: str | None
+    model_perdorur: str | None
+    # True = the AI could not answer; the inspector categorizes by hand
+    deshtoi: bool
+    # confidence below AI_MIN_CONFIDENCE: the screen asks to verify the subcategory
+    besueshmeri_e_ulet: bool = False
+
+
+class Bashkangjitje(BaseModel):
+    id: int
+    lloji: str
+
+
+class KerkesaListItem(BaseModel):
+    id: int
+    numri_gjurmimit: str
+    lloji: str
+    status: str
+    created_at: datetime | None
+    kategoria: str | None
+    urgjenca: str | None
+    lokacioni: str | None
+
+
+class PersonRef(BaseModel):
+    id: int
+    emri: str
+    mbiemri: str
+
+
+class AnulimKerkuar(BaseModel):
+    """An inspector's cancellation request, waiting for the director."""
+
+    nga: PersonRef | None
+    arsyeja: str | None
+    at: datetime | None
+
+
+class Anulimi(BaseModel):
+    """The director's cancellation."""
+
+    nga: PersonRef | None
+    arsyeja: str | None
+    at: datetime | None
+
+
+class CaseFields(BaseModel):
+    """Assignment / cancellation state of a case (staff only; never shown to the citizen)."""
+
+    inspektori: PersonRef | None = None
+    caktuar_at: datetime | None = None
+    anulim_kerkuar: AnulimKerkuar | None = None
+    anulimi: Anulimi | None = None
+
+
+class RastItem(KerkesaListItem, CaseFields):
+    """A case in the director's / inspector's lists."""
+
+    teksti: str
+    permbledhja: str | None
+
+
+class KerkesaDetail(KerkesaListItem, CaseFields):
+    teksti_origjinal: str
+    kategori_id: int | None
+    shkallezim_nivel: int | None
+    aplikuesi: str
+    aplikuesi_telefoni: str
+    aplikuesi_email: str | None
+    bashkangjitjet: list[Bashkangjitje]
+    ai: AIRezultat | None
+
+
+class KategorizimIn(BaseModel):
+    """The inspector's decision: final subcategory, urgency and first escalation step."""
+
+    kategori_id: int
+    urgjenca: Urgjenca
+    shkallezim_nivel: int = Field(ge=1, le=4)

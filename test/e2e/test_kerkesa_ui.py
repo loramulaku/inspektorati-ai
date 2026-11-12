@@ -209,7 +209,7 @@ def test_happy_path_submits_and_shows_the_tracking_number(app, sample_files):
     with SessionLocal() as db:
         kerkese = db.scalar(select(Kerkese).where(Kerkese.numri_gjurmimit == numri))
         assert kerkese.deklarata_emri == "Arben Krasniqi"
-        assert kerkese.status == "e_re" and kerkese.kanali == "portal"
+        assert kerkese.status == "per_caktim" and kerkese.kanali == "portal"  # straight to the director's queue
         assert db.scalar(select(func.count()).select_from(Attachment).where(Attachment.kerkesa_id == kerkese.id)) == 2
 
     # follow it on the tracking page
@@ -217,7 +217,7 @@ def test_happy_path_submits_and_shows_the_tracking_number(app, sample_files):
     app.wait_path(f"/gjurmo/{numri}")
     app.wait_text(f"Ankesë {numri}")
     result = app.find("[data-testid=rezultati]").text
-    assert "E RE" in result
+    assert "NË SHQYRTIM" in result  # already in the director's queue (status per_caktim)
     for step in ["Kërkesa u pranua", "Kategorizuar nga sistemi", "Caktuar inspektorit", "Inspektim në terren", "Vendimi"]:
         assert step in result
     assert "në proces" in result and "në pritje" in result

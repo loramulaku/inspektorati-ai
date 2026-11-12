@@ -1,0 +1,2698 @@
+{
+ "modeli": "gemini-3.6-flash",
+ "krijuar": "2026-11-10T14:23:59",
+ "rreshta": {
+  "1": {
+   "fjale_kyce": [
+    "pastërtia në qytet",
+    "higjiena publike",
+    "papastërti",
+    "moskujdes"
+   ],
+   "shembull": "Lagja jonë po përballet me papastërti të madhe dhe askush nuk po kujdeset për higjienën e hapësirave publike.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "2": {
+   "fjale_kyce": [
+    "shërbime publike",
+    "mospunë",
+    "vonesë shërbimesh",
+    "detyra komunale"
+   ],
+   "shembull": "Kemi kërkuar disa herë që të zgjidhet kjo problematikë me shërbimet komunale por ende nuk kemi marrë përgjigje.",
+   "nenkategoria": "Të tjera"
+  },
+  "3": {
+   "fjale_kyce": [
+    "dëmtim i pronës",
+    "pronë publike",
+    "prishje pajisjesh",
+    "keqpërdorim"
+   ],
+   "shembull": "Disa persona kanë dëmtuar pajisjet publike në hapësirën e përbashkët dhe kërkojmë të merren masa.",
+   "nenkategoria": "Të tjera"
+  },
+  "4": {
+   "fjale_kyce": [
+    "objekte publike",
+    "mosmirëmbajtje",
+    "mbrojtje e pronës",
+    "kujdes i munguar"
+   ],
+   "shembull": "Objektet komunale në zonën tonë janë lënë pas dore dhe nuk po mirëmbahen fare.",
+   "nenkategoria": "Të tjera"
+  },
+  "5": {
+   "fjale_kyce": [
+    "pusetat e bllokuara",
+    "pastrim pusetash",
+    "ujëra të zeza",
+    "ujërat e shiut",
+    "vjen erë e keqe"
+   ],
+   "shembull": "Pusetat e kanalizimit në rrugën tonë nuk janë pastruar me muaj të tërë dhe po kundërmojnë erë të keqe.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "6": {
+   "fjale_kyce": [
+    "gypa të prishur",
+    "ujësjellësi",
+    "kanalizimi",
+    "rrjedhje uji",
+    "instalime"
+   ],
+   "shembull": "Rrjeti i ujësjellësit ka dëmtime të shumta dhe nuk po mirëmbahet nga kompania përgjegjëse.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "7": {
+   "fjale_kyce": [
+    "cilësia e ujit",
+    "uji i pijshëm",
+    "ujë i turbullt",
+    "kontrolli i ujit"
+   ],
+   "shembull": "Uji nga çezma po vjen i turbullt dhe me erë, prandaj kërkojmë të bëhet kontrolli i cilësisë së tij.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "8": {
+   "fjale_kyce": [
+    "lidhja me ujësjellës",
+    "kyçje në rrjet",
+    "ujë i pijshëm",
+    "afati i kyçjes"
+   ],
+   "shembull": "Fqinji nuk është kyçur ende në rrjetin kryesor të ujësjellësit edhe pse ka kaluar afati i caktuar.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "9": {
+   "fjale_kyce": [
+    "ndërprerje uji",
+    "mungesë uji",
+    "furnizim me ujë",
+    "çezma pa ujë"
+   ],
+   "shembull": "Tërë ditën nuk kemi pasur ujë të pijshëm në shtëpi pa pasur asnjë arsyetim.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "10": {
+   "fjale_kyce": [
+    "ndalje e ujit",
+    "pa njoftim",
+    "vonesë njoftimi",
+    "ndalje e ujësjellësit"
+   ],
+   "shembull": "Na e ndalën ujin e pijshëm pa na njoftuar fare paraprakisht me kohë.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "11": {
+   "fjale_kyce": [
+    "lidhje e veçantë",
+    "kanalizim më vete",
+    "ujësjellës shtëpie",
+    "lidhje e veçuar"
+   ],
+   "shembull": "Objekti i ri po përdor lidhje të përbashkët në vend se të ketë lidhjen e vet të veçantë të ujësjellësit.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "12": {
+   "fjale_kyce": [
+    "rrjet i ri",
+    "lidhje ujësjellësi",
+    "vijë e rrugës",
+    "punime ujësjellësi"
+   ],
+   "shembull": "Rrjeti i ri i ujësjellësit nuk është shtrirë sipas rregullave deri te kufiri i rrugës.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "13": {
+   "fjale_kyce": [
+    "punime pa leje",
+    "ndërhyrje në ujësjellës",
+    "lidhje me dorë të vet",
+    "punëtorë të paautorizuar"
+   ],
+   "shembull": "Kanalizimin dhe ujësjellësin po e punojnë njerëz të paautorizuar në mënyrë private.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "14": {
+   "fjale_kyce": [
+    "kushte sanitare",
+    "ndërtim gypash",
+    "ndotje uji",
+    "punime teknike"
+   ],
+   "shembull": "Gjatë vendosjes së gypave të rinj po rrezikohet ndotja e ujit sepse nuk po punojnë sipas standardeve higjienike.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "15": {
+   "fjale_kyce": [
+    "nyje përcjellëse",
+    "dëmtim gypi",
+    "rrjedhje kanalizimi",
+    "mirëmbajtje e rrjetit"
+   ],
+   "shembull": "Gypi përcjellës i kanalizimit ka prishje pranë pronës sonë dhe ndërmarrja nuk po e rregullon.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "16": {
+   "fjale_kyce": [
+    "ventili i ujit",
+    "ora e ujit",
+    "ujëmatës",
+    "ventili i prishur",
+    "rrjedhje ventili"
+   ],
+   "shembull": "Ventili kryesor pranë orës së ujit është prishur dhe po pikon ujë vazhdimisht.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "17": {
+   "fjale_kyce": [
+    "moslidhje me rrjet",
+    "përdorim pusi",
+    "lidhje me ujësjellës",
+    "kanalizim i munguar"
+   ],
+   "shembull": "Shtëpia e re pranë rrugës kryesore nuk është lidhur fare me rrjetin ekzistues të kanalizimit.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "18": {
+   "fjale_kyce": [
+    "gropë septike",
+    "përdorim i gropës",
+    "lidhje me kanalizim",
+    "afati i kyçjes"
+   ],
+   "shembull": "Fqinji po vazhdon të përdorë gropën septike edhe pse rruga ka kanalizim dhe ka kaluar afati për kyçje.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "19": {
+   "fjale_kyce": [
+    "dokumentacion teknik",
+    "të dhëna për ujësjellës",
+    "plani i lidhjes",
+    "skema e kanalizimit"
+   ],
+   "shembull": "Kemi bërë kërkesë por kompania nuk po na jep të dhënat teknike për përgatitjen e planit të ujësjellësit.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "20": {
+   "fjale_kyce": [
+    "lidhje pa leje",
+    "nyje përcjellëse",
+    "ndërtim i paautorizuar",
+    "gërmim pa leje"
+   ],
+   "shembull": "Disa banorë po hapin kanalizimin dhe po bëjnë lidhjen e gypave pa pasur leje ndërtimi.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "21": {
+   "fjale_kyce": [
+    "lidhje pa leje",
+    "ujësjellës",
+    "nyje përcjellëse",
+    "ndërmarrja e ujit"
+   ],
+   "shembull": "Komshiu ka vendosur lidhje me rrjetin e ujësjellësit pa marrë fare leje nga kompania përgjegjëse.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "22": {
+   "fjale_kyce": [
+    "gërmim rruge",
+    "trotuar i prishur",
+    "gërmime pa leje",
+    "gropë në trotuar"
+   ],
+   "shembull": "Kanë gërmuar trotuarin para shtëpisë për të shtruar tuba pa pasur asnjë leje nga komuna.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "23": {
+   "fjale_kyce": [
+    "vonesë në kyçje",
+    "ujësjellës",
+    "kanalizim",
+    "kompania e ujit"
+   ],
+   "shembull": "I kemi përfunduar të gjitha punët përgatitore por kompania nuk po vjen të bëjë lidhjen e ujësjellësit tash e dy javë.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "24": {
+   "fjale_kyce": [
+    "refuzim kyçjeje",
+    "ujësjellës",
+    "kanalizim",
+    "kërkesë e palës"
+   ],
+   "shembull": "Kemi bërë kërkesë zyrtare për lidhje në ujësjellës por ndërmarrja po refuzon të veprojë dhe po bllokon procedurën.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "25": {
+   "fjale_kyce": [
+    "shpenzime lidhjeje",
+    "lidhje ujësjellësi",
+    "tuba të ujërave të zeza",
+    "refuzim pagese"
+   ],
+   "shembull": "Shfrytëzuesi i ri po refuzon të mbulojë shpenzimet e ndërtimit dhe lidhjes në rrjetin e kanalizimit.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "26": {
+   "fjale_kyce": [
+    "kyçje e egër",
+    "ujë pa leje",
+    "kanalizim ilegal",
+    "rrjeti publik"
+   ],
+   "shembull": "Në lagjen tonë dikush është lidhur ilegalisht në gypin kryesor të ujësjellësit publik.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "27": {
+   "fjale_kyce": [
+    "ujë pa orë",
+    "ujëmatës i munguar",
+    "shfrytëzim uji",
+    "rrjeti publik"
+   ],
+   "shembull": "Lokal i ri po përdor ujë nga rrjeti publik pa pasur të vendosur fare ujëmatës.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "28": {
+   "fjale_kyce": [
+    "mosvendosje ore",
+    "ujëmatës",
+    "shkelje afati",
+    "pronar objekti"
+   ],
+   "shembull": "Pronari i objektit nuk e ka vendosur ujëmatësin edhe pse ka kaluar afati prej dy muajsh.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "29": {
+   "fjale_kyce": [
+    "ora e ujit",
+    "shfrytëzues i ri",
+    "ujëmatës i pamontuar",
+    "shkyçje nga ujësjellësi"
+   ],
+   "shembull": "Banori i ri i objektit po refuzon të vendosë ujëmatësin duke rrezikuar shkyçjen e gjithë hyrjes.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "30": {
+   "fjale_kyce": [
+    "vonesë e ndërmarrjes",
+    "ndërrim ujëmatësi",
+    "montim ore",
+    "kërkesë e palës"
+   ],
+   "shembull": "Kemi bërë kërkesë për ndërrimin e ujëmatësit para dy muajsh por ndërmarrja ende nuk ka ardhur ta vendosë.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "31": {
+   "fjale_kyce": [
+    "shpenzime ujëmatësi",
+    "riparim ore",
+    "refuzim pagese",
+    "ndërrim ujëmatësi"
+   ],
+   "shembull": "Konsumatori refuzon të paguajë shpenzimet e riparimit të ujëmatësit që i takojnë atij.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "32": {
+   "fjale_kyce": [
+    "ujëmatës i pambrojtur",
+    "ora e ujit jashtë",
+    "vend i hapur",
+    "dëmtim nga ngrica"
+   ],
+   "shembull": "Ujëmatësi është lënë jashtë pa asnjë mbrojtje dhe pa u vendosur në vend të mbyllur siç kërkohet.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "33": {
+   "fjale_kyce": [
+    "ujëmatës i prishur",
+    "mosparaqitje prishjeje",
+    "ora e ujit",
+    "dëmtim ujëmatësi"
+   ],
+   "shembull": "Ora e ujit është dëmtuar prej ditësh por shfrytëzuesi nuk po e paraqet prishjen te ujësjellësi.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "34": {
+   "fjale_kyce": [
+    "vonesë riparimi",
+    "ujëmatës i dëmtuar",
+    "rrjedhje uji",
+    "ndërmarrja e ujësjellësit"
+   ],
+   "shembull": "E kemi paraqitur prishjen e ujëmatësit menjëherë por ndërmarrja nuk ka ardhur ta sanojë brenda 24 orëve.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "35": {
+   "fjale_kyce": [
+    "mirëmbajtje kyçësi",
+    "tuba të jashtëm",
+    "shpenzime ndërmarrjeje",
+    "rrjeti i ujit"
+   ],
+   "shembull": "Ndërmarrja po kërkon që ne të paguajmë mirëmbajtjen e kyçësit nga rrjeti i jashtëm deri te ujëmatësi.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "36": {
+   "fjale_kyce": [
+    "tuba të ngrirë",
+    "instalime shtëpiake",
+    "plasje gypash",
+    "mbrojtje nga ngrica"
+   ],
+   "shembull": "Pronari i shtëpisë nuk i ka izoluar instalimet e ujit dhe nga ngrica kanë plasur gypat duke shkaktuar vërshim.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "37": {
+   "fjale_kyce": [
+    "ndreqje pa autorizim",
+    "prekje e ujëmatësit",
+    "person i paautorizuar",
+    "riparim ilegal"
+   ],
+   "shembull": "Fqinji ka thirrur një person të paautorizuar për të riparuar ujëmatësin e dëmtuar.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "38": {
+   "fjale_kyce": [
+    "mospagesë uji",
+    "faturë ujësjellësi",
+    "tarifa për metër kub",
+    "shpenzimi i ujit"
+   ],
+   "shembull": "Konsumatori po refuzon të paguajë faturat e shpenzimit të ujit sipas tarifës për metër kub.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "39": {
+   "fjale_kyce": [
+    "faturim pa ujëmatës",
+    "përdorim uji",
+    "matje e ujit",
+    "pa ujëmatës"
+   ],
+   "shembull": "Kompani private po shfrytëzon ujë pa respektuar matjen përmes ujëmatësit siç përcaktohet me rregullore.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "40": {
+   "fjale_kyce": [
+    "mospagesë kompensimi",
+    "shërbime ujësjellësi",
+    "faturë kanalizimi",
+    "shërbime publike"
+   ],
+   "shembull": "Pronari i biznesit nuk po paguan kompensimin e detyrueshëm për shërbimet e ujësjellësit dhe kanalizimit.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "41": {
+   "fjale_kyce": [
+    "fatura e ujit",
+    "tarifa e ujit",
+    "shtrenjtim uji",
+    "mbiçmim uji",
+    "ujësjellësi"
+   ],
+   "shembull": "Ndërmarrja e ujësjellësit ka rritur tarifën e ujit të pijshëm pa pëlqimin e organit përkatës rregullativ.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "42": {
+   "fjale_kyce": [
+    "shkyçje nga uji",
+    "mospagim fature",
+    "borxhli uji",
+    "ndërprerje furnizimi",
+    "ujësjellësi"
+   ],
+   "shembull": "Komshiu nuk e ka paguar faturën e ujit prej muajsh dhe ujësjellësi nuk po e shkyç nga rrjeti publik.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "43": {
+   "fjale_kyce": [
+    "rikyçje në ujë",
+    "kosto e kyçjes",
+    "shpenzime rikyçjeje",
+    "pronari i shtëpisë",
+    "ujësjellësi"
+   ],
+   "shembull": "Pronari i objektit refuzon të paguajë shpenzimet për rikyçjen e ujit pasi i mbylli borxhet e vjetra.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "44": {
+   "fjale_kyce": [
+    "hidrant publik",
+    "ujë për zjarr",
+    "fikje zjarri",
+    "faturim uji",
+    "zjarrëfikësit"
+   ],
+   "shembull": "Ujësjellësi po kërkon pagesë për ujin që është shfrytëzuar nga hidranti publik gjatë fikjes së zjarrit.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "45": {
+   "fjale_kyce": [
+    "rrjedhje uji",
+    "humbje e ujit",
+    "ujë në rrugë",
+    "gyp i prishur",
+    "ujësjellësi"
+   ],
+   "shembull": "Po rrjedh ujë i pijshëm në rrugë pa ndërprerje dhe kompania e ujësjellësit nuk po ndërmerr masa për ta ndalur.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "46": {
+   "fjale_kyce": [
+    "mungesë uji",
+    "thatësi",
+    "kufizim furnizimi",
+    "masa teknike",
+    "ujë i pijshëm"
+   ],
+   "shembull": "Në këtë kohë të thatësisë ujësjellësi nuk po merr asnjë masë teknike për të kufizuar shpenzimin e ujit.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "47": {
+   "fjale_kyce": [
+    "kufizim i ujit",
+    "propozim masash",
+    "thatësirë",
+    "kursim uji",
+    "ndërmarrja e ujit"
+   ],
+   "shembull": "Edhe pse niveli i ujit ka rënë drastikisht, ndërmarrja nuk ka propozuar masa për ndalimin e ujitjes pa nevojë.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "48": {
+   "fjale_kyce": [
+    "ujitje e ndaluar",
+    "urdhëresë uji",
+    "keqpërdorim uji",
+    "reduktime uji",
+    "larje oborri"
+   ],
+   "shembull": "Njerëzit po vazhdojnë të ujisin kopshtet me ujë të pijshëm duke mos e zbatuar urdhëresën për kufizim.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "49": {
+   "fjale_kyce": [
+    "hidrant publik",
+    "ujë pa leje",
+    "mbushje me ujë",
+    "cisternë uji",
+    "ujësjellësi"
+   ],
+   "shembull": "Një kompani po mbush cisternat me ujë nga hidranti publik në rrugë pa pasur asnjë pëlqim nga ujësjellësi.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "50": {
+   "fjale_kyce": [
+    "hidrant publik",
+    "punë ndërtimore",
+    "ujë për ndërtim",
+    "ujë pa leje",
+    "ndërtuesi"
+   ],
+   "shembull": "Në punishten e ndërtimit po përdorin ujin e hidrantit publik pa poseduar leje të posaçme për këtë shfrytëzim.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "51": {
+   "fjale_kyce": [
+    "hidrant publik",
+    "shfrytëzim i ujit",
+    "pa kontratë",
+    "rrjeti publik",
+    "lidhje me hidrant"
+   ],
+   "shembull": "Subjekti privat po shfrytëzon ujë nga rrjeti i hidrantëve publikë pa nënshkruar fare kontratë të posaçme.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "52": {
+   "fjale_kyce": [
+    "puseta fekale",
+    "kanalizim i bllokuar",
+    "mospastrim pusete",
+    "erë e keqe",
+    "ujëra të zeza"
+   ],
+   "shembull": "Puseta e kanalizimit fekal para hyrjes sonë është mbushur plot dhe ndërmarrja nuk po e pastron rregullisht.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "53": {
+   "fjale_kyce": [
+    "gërmim në rrugë",
+    "gropë e lënë",
+    "rikthim terreni",
+    "punime ujësjellësi",
+    "dëmtim trotuari"
+   ],
+   "shembull": "Pas rregullimit të kyçjes ndërmarrja e la rrugën të shkatërruar dhe nuk e riktheu në gjendjen e mëparshme.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "54": {
+   "fjale_kyce": [
+    "punime nga pronari",
+    "gërmim trotuari",
+    "rrugë e dëmtuar",
+    "mosrregullim terreni",
+    "investitori"
+   ],
+   "shembull": "Investitori që hapi rrugën për kyçje private nuk po e rregullon asfaltin që e prishi gjatë punimeve.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "55": {
+   "fjale_kyce": [
+    "material i tepërt",
+    "dhe në trotuar",
+    "mbetje ndërtimi",
+    "bllokim rruge",
+    "pastro rrugën"
+   ],
+   "shembull": "Kryesit e punimeve kanë përfunduar punën por e kanë lënë grumbullin e dheut mbi trotuar pa e larguar.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "56": {
+   "fjale_kyce": [
+    "çimento në kanal",
+    "hir në oborr",
+    "bllokim kanalizimi",
+    "mbeturina në gyp",
+    "dëmtim rrjeti"
+   ],
+   "shembull": "Komshiu po hedh rërë dhe mbetje çimentoje në kanalin e oborrit duke bllokuar gjithë kanalizimin e lagjes.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "57": {
+   "fjale_kyce": [
+    "derdhje lëndësh",
+    "kanali i rrugës",
+    "bllokim pusete",
+    "mbetje të ngurta",
+    "ujërat e rrugës"
+   ],
+   "shembull": "Po hedhin gurë dhe mbetje të ngurta në gypat e rrugës duke penguar rrjedhjen e ujërave të shiut.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "58": {
+   "fjale_kyce": [
+    "mbeturina oborri",
+    "pastro oborrin",
+    "ujëmbledhës",
+    "hedhje bllokadash",
+    "fshirje rruge"
+   ],
+   "shembull": "Pas pastrimit të oborrit dhe sheshit, mbeturinat e mbledhura i kanë hedhur direkt brenda në ujëmbledhës.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "59": {
+   "fjale_kyce": [
+    "ujë i nxehtë",
+    "acid në kanalizim",
+    "derdhje kimikatesh",
+    "prishje gypash",
+    "ujëra të dëmshme"
+   ],
+   "shembull": "Nga punishtja po derdhin ujë valë dhe përbërës me acid në kanalizim duke rrezikuar dëmtimin e rrjetit.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "60": {
+   "fjale_kyce": [
+    "ujëra fundërrinore",
+    "shkarkim pa leje",
+    "derdhje në kanalizim",
+    "ujë me llucë",
+    "ujëra industriale"
+   ],
+   "shembull": "Biznesi lokal po derdh ujëra fundërrinore me mbetje të rënda në kanalizim pa poseduar leje nga ndërmarrja.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "61": {
+   "fjale_kyce": [
+    "hedhje e lëndëve ndezëse",
+    "derdhje nafte në kanal",
+    "rrezik zjarri",
+    "bllokim i pusetës",
+    "mbeturina në kanalizim"
+   ],
+   "shembull": "Fqinji po derdh karburant dhe lëndë ndezëse direkt në pusetën e kanalizimit me rrezik për zjarr.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "62": {
+   "fjale_kyce": [
+    "parkim mbi pusetë",
+    "bllokim i ujësjellësit",
+    "mbeturina mbi pusetë",
+    "zënja e kanalizimit",
+    "pengim i punimeve"
+   ],
+   "shembull": "Një veturë është parkuar direkt mbi pusetën e kanalizimit duke pamundësuar ndërhyrjen e punëtorëve.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "63": {
+   "fjale_kyce": [
+    "dëmtim i ujësjellësit",
+    "thyerje e pusetës",
+    "dëmtim i kanalizimit",
+    "prishje e gypave",
+    "rrjedhje uji"
+   ],
+   "shembull": "Gjatë punimeve me ekskavator është dëmtuar tubi kryesor i ujësjellësit dhe po rrjedh ujë rrugës.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "64": {
+   "fjale_kyce": [
+    "dëmtim i gjelbërimit",
+    "shkatërrim i barit",
+    "dëmtim i parkut",
+    "shkelje e hapësirës së gjelbër",
+    "dëmtim lulesh"
+   ],
+   "shembull": "Disa persona kanë dëmtuar rëndë barin dhe lulet në parkun publike të lagjes.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "65": {
+   "fjale_kyce": [
+    "mungesë gjelbërimi",
+    "projekt ndërtimi",
+    "pa hapësirë të gjelbër",
+    "ndërtesë e re",
+    "kontroll profesional"
+   ],
+   "shembull": "Investitori i ndërtesës së re nuk ka paraparë asnjë hapësirë të gjelbër në projektin e tij.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "66": {
+   "fjale_kyce": [
+    "gjelbërim pa projekt",
+    "punime pa leje",
+    "mospërputhje me planin",
+    "hapësirë e gjelbër",
+    "plan rregullues"
+   ],
+   "shembull": "Po rregullohet një hapësirë e gjelbër pa asnjë projekt zyrtar apo leje nga komuna.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "67": {
+   "fjale_kyce": [
+    "projekt pa skica",
+    "mungesë e planit të gjelbërimit",
+    "dokumentacion i paplotë",
+    "ndërtim i ri",
+    "skicë e tokës"
+   ],
+   "shembull": "Projekti i objektit banesor është dorëzuar pa skicat e detyrueshme për rregullimin e gjelbërimit.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "68": {
+   "fjale_kyce": [
+    "lejim ndërtimi",
+    "shkelje e rregullave",
+    "ndërtim pa plan gjelbërimi",
+    "leje e parregullt",
+    "mungesë e gjelbërimit"
+   ],
+   "shembull": "Është lejuar fillimi i ndërtimit të kompleksit pa u plotësuar kushtet për gjelbërim.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "69": {
+   "fjale_kyce": [
+    "mosharmonizim i planeve",
+    "plan rregullues urban",
+    "skicë gjelbërimi",
+    "projekt komunal",
+    "mospërputhje plani"
+   ],
+   "shembull": "Plani i gjelbërimit të kompleksit të ri nuk përputhet fare me planin rregullues të komunës.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "70": {
+   "fjale_kyce": [
+    "pranim teknik",
+    "moskryerje e gjelbërimit",
+    "vonesë e punëve",
+    "ndërtesë e re",
+    "afati i gjelbërimit"
+   ],
+   "shembull": "Po kërkohet pranimi teknik i ndërtesës megjithëse punët e gjelbërimit nuk janë kryer fare.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "71": {
+   "fjale_kyce": [
+    "pranim teknik i gjelbërimit",
+    "kontroll i objektit",
+    "lëshim ndërtese",
+    "mosverifikim i gjelbërimit",
+    "inspektim"
+   ],
+   "shembull": "Komisioni ka kryer pranimin teknik të ndërtesës pa e verifikuar fare gjendjen e gjelbërimit rreth saj.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "72": {
+   "fjale_kyce": [
+    "mosgjelbërim i tokës",
+    "kalim i afatit",
+    "afati 6 mujor",
+    "tokë ndërtimore",
+    "rregullim i parregullt"
+   ],
+   "shembull": "Ka kaluar afati prej gjashtë muajsh dhe shfrytëzuesi i tokës ende nuk e ka rregulluar gjelbërimin.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "73": {
+   "fjale_kyce": [
+    "pëlqim nga komuna",
+    "gjelbërim pa leje",
+    "shfrytëzues toke",
+    "marrje e lejes",
+    "punë të paautorizuara"
+   ],
+   "shembull": "Shfrytëzuesi i tokës ka nisur gjelbërimin e sipërfaqes pa marrë me parë pëlqimin nga komuna.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "74": {
+   "fjale_kyce": [
+    "mosmirëmbajtje e gjelbërimit",
+    "moskultivim i pemëve",
+    "mosmbrojtje e parkut",
+    "sipërfaqe publike",
+    "shkatërrim i barit"
+   ],
+   "shembull": "Ndërmarrja përgjegjëse po lë pas dore mirëmbajtjen dhe kultivimin e sipërfaqeve të gjelbra në shesh.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "75": {
+   "fjale_kyce": [
+    "vonesë në gjelbërim",
+    "kryerje me shpenzime",
+    "afat i shkelur",
+    "ndërhyrje e komunës",
+    "gjelbërim i detyruar"
+   ],
+   "shembull": "Kompania nuk e ka rregulluar gjelbërimin në afat prandaj komuna duhet ta bëjë me shpenzime të tyre.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "76": {
+   "fjale_kyce": [
+    "shfrytëzim pa leje",
+    "keqpërdorim i parkut",
+    "tjetërsim i gjelbërimit",
+    "terrasë në park",
+    "ndërtim në hapësirë publike"
+   ],
+   "shembull": "Pronari i lokalit ka zënë parkun publik me tavolina e karrige pa pasur asnjë leje.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "77": {
+   "fjale_kyce": [
+    "mungesë e shportave",
+    "mungesë e ulëseve",
+    "ulëse të dëmtuara",
+    "pastërti në park",
+    "shporta të prishura"
+   ],
+   "shembull": "Në parkun e qytetit mungojnë ulëset për qytetarë si dhe shportat për hedhjen e mbeturinave.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "78": {
+   "fjale_kyce": [
+    "gropim në gjelbërim",
+    "kabllo nëntokësore",
+    "dëmtim i fidanëve",
+    "punime pa leje",
+    "moskthim në gjendje të mëparshme"
+   ],
+   "shembull": "Kanë hapë kanal në mes të parkut ngjitur me pemët dhe nuk e kanë kthyer barin siç ka qenë.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "79": {
+   "fjale_kyce": [
+    "bari i kositur",
+    "degë të thyer",
+    "mbetje të barit",
+    "pastrim i parkut",
+    "degë të braktisura"
+   ],
+   "shembull": "Punëtorët kanë kositur barin në park por kanë lënë të gjitha mbetjet dhe degët e prera përtokë.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "80": {
+   "fjale_kyce": [
+    "shkurtim degësh",
+    "kabllo elektrike",
+    "pemë që pengojnë",
+    "prashitje e drunjve",
+    "degë të rritura"
+   ],
+   "shembull": "Degët e pemës publike janë rritur shumë dhe po prek me kabllot e rrymës duke shkaktuar rrezik.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "81": {
+   "fjale_kyce": [
+    "dëmtim i gjelbërimit",
+    "dëmtim i barit",
+    "shkatërrim i lulishtes",
+    "gjelbërim publik"
+   ],
+   "shembull": "Në parkun e qytetit janë dëmtuar rëndë sipërfaqet me bar dhe lule.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "82": {
+   "fjale_kyce": [
+    "tabela njoftuese",
+    "mungesë vërejtjesh",
+    "shenja ndalimi",
+    "hapësirë e gjelbër"
+   ],
+   "shembull": "Në lulishte mungojnë tabelat njoftuese për rregullat dhe ndalesat e përdorimit të hapësirës.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "83": {
+   "fjale_kyce": [
+    "thyerje degësh",
+    "shkulje drunjsh",
+    "këputje lulesh",
+    "dëmtim bimësh"
+   ],
+   "shembull": "Disa persona po thyejnë degët e pemëve dhe po shkulin lulet në lulishten publike.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "84": {
+   "fjale_kyce": [
+    "parkim në bar",
+    "veturë në gjelbërim",
+    "shkarkim materialesh",
+    "makina në park"
+   ],
+   "shembull": "Një veturë është parkuar midis barit në parkun publik dhe po shkarkon materiale.",
+   "nenkategoria": "Parkim"
+  },
+  "85": {
+   "fjale_kyce": [
+    "ulëse të thyer",
+    "shporta të dëmtuara",
+    "lodra të prishura",
+    "parku publik"
+   ],
+   "shembull": "Ulëset dhe shportat e mbeturinave në park janë dëmtuar dhe thyer krejtësisht.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "86": {
+   "fjale_kyce": [
+    "dëmtim i tabelave",
+    "djegie shenjash",
+    "heqje mbishkrimesh",
+    "rendi në park"
+   ],
+   "shembull": "Disa të rinj kanë dëmtuar dhe djegur tabelat informuese në hapësirën e gjelbër.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "87": {
+   "fjale_kyce": [
+    "përdorim i paautorizuar",
+    "veprimtari pa leje",
+    "hapësirë e gjelbër",
+    "shfrytëzim i parkut"
+   ],
+   "shembull": "Në hapësirën e gjelbër publike po zhvillohet veprimtari komerciale pa asnjë leje.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "88": {
+   "fjale_kyce": [
+    "derdhje lëndësh",
+    "materiale te pemët",
+    "dëmtim drunjsh",
+    "sipërfaqe e gjelbër"
+   ],
+   "shembull": "Afër drunjve në park kanë derdhur lëndë ndërtimore dhe materiale të tjera.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "89": {
+   "fjale_kyce": [
+    "ulëse të rrëzuara",
+    "lodra të zhvendosura",
+    "rekuizita sportive",
+    "kënd lojërash"
+   ],
+   "shembull": "Disa persona kanë rrëzuar ulëset dhe kanë zhvendosur lodrat e fëmijëve nga vendi i tyre.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "90": {
+   "fjale_kyce": [
+    "shtrirje në bar",
+    "qëndrim i ndaluar",
+    "gjelbërim publik",
+    "shkelje e rregullave"
+   ],
+   "shembull": "Disa njerëz po qëndrojnë dhe po shtrihen në pjesët e barit ku është e ndaluar me rregullore.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "91": {
+   "fjale_kyce": [
+    "ecje në bar",
+    "jashtë rrugicave",
+    "shkelja e barit",
+    "këmbësorë në gjelbërim"
+   ],
+   "shembull": "Këmbësorët po ecin mbi barin e gjelbëruar në vend se të përdorin rrugicat e caktuara.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "92": {
+   "fjale_kyce": [
+    "ujëra të zeza",
+    "derdhje ujërash",
+    "ndotje parku",
+    "erë e keqe"
+   ],
+   "shembull": "Në parkun publik po lëshohen ujërat e zeza duke shkaktuar aromë të padurueshme.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "93": {
+   "fjale_kyce": [
+    "hyrje në fontanë",
+    "larje në fontanë",
+    "keqpërdorim uji",
+    "mbeturina në fontanë"
+   ],
+   "shembull": "Njerëzit po lahen dhe po hedhin mbeturina brenda fontanës publike në park.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "94": {
+   "fjale_kyce": [
+    "gjuajtje zogjsh",
+    "gjueti e ndaluar",
+    "egërsira",
+    "park publik"
+   ],
+   "shembull": "Disa persona po gjuajnë zogj në parkun e qytetit jashtë çdo sezoni të lejuar.",
+   "nenkategoria": "Kafshë & Qarkullim"
+  },
+  "95": {
+   "fjale_kyce": [
+    "kositje e paautorizuar",
+    "marrje bari",
+    "kositje pa leje",
+    "hapësirë e gjelbër"
+   ],
+   "shembull": "Po bëhet kositja dhe largimi i barit nga parku publik pa pasur asnjë leje.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "96": {
+   "fjale_kyce": [
+    "luna park pa leje",
+    "cirk në park",
+    "vendosje lojërash",
+    "hapësirë publike"
+   ],
+   "shembull": "Në hapësirën e gjelbër publike është vendosur një luna park pa pasur lejen e komunës.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "97": {
+   "fjale_kyce": [
+    "kullotje e kafshëve",
+    "lopë në park",
+    "kafshë shtëpiake",
+    "gjelbërim"
+   ],
+   "shembull": "Në parkun publik po kullosin bagëti dhe kafshë të tjera shtëpiake.",
+   "nenkategoria": "Kafshë & Qarkullim"
+  },
+  "98": {
+   "fjale_kyce": [
+    "ndezje zjarri",
+    "djegie gjethesh",
+    "zjarr në park",
+    "tym në gjelbërim"
+   ],
+   "shembull": "Dikush ka ndezur zjarr dhe po djeg gjethet e thata mes parkut publik.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "99": {
+   "fjale_kyce": [
+    "kafshë të ngordhura",
+    "shpezë të ngordhura",
+    "hedhje mbeturinash",
+    "ndotje e parkut"
+   ],
+   "shembull": "Në hapësirën e gjelbër janë hedhur kafshë të ngordhura dhe mbeturina të ndryshme.",
+   "nenkategoria": "Kafshë & Qarkullim"
+  },
+  "100": {
+   "fjale_kyce": [
+    "gërmim pa leje",
+    "hapje gropash",
+    "gërmim në park",
+    "dëmtim i gjelbërimit"
+   ],
+   "shembull": "Në sipërfaqen e gjelbër po bëhen gërmime pa poseduar asnjë leje nga komuna.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "101": {
+   "fjale_kyce": [
+    "mbeturina ne park",
+    "uje me ere",
+    "zjarre ne gjelberim",
+    "kafse te ngordhura"
+   ],
+   "shembull": "Dikush ka hedhur mbeturina dhe kafshë të ngordhura te hapësira e gjelbër pranë nesh.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "102": {
+   "fjale_kyce": [
+    "hapsire publike",
+    "keqperdorim stacioni",
+    "parking jolegjitim",
+    "hapesire mes banesave"
+   ],
+   "shembull": "Hapësira publike mes banesave po përdoret jashtë çdo rregulli e destinimi.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "103": {
+   "fjale_kyce": [
+    "bllokim rruge",
+    "pengese ne rruge",
+    "qarkullim i penguar",
+    "perdorim i gabuar"
+   ],
+   "shembull": "Rruga kryesore po bllokohet vazhdimisht duke penguar qarkullimin e lirë të automjeteve.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "104": {
+   "fjale_kyce": [
+    "gropa ne rruge",
+    "trotuar i demtuar",
+    "mosmirmallje rruge",
+    "asfalt i prishur"
+   ],
+   "shembull": "Gropat e mëdha në rrugë e trotuar nuk po rregullohen nga ndërmarrja përgjegjëse.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "105": {
+   "fjale_kyce": [
+    "makineri te renda",
+    "demtim asfalti",
+    "bager ne rruge",
+    "peshe e teperuar"
+   ],
+   "shembull": "Bagerat dhe makineritë e rënda me zinxhirë po shkatërrojnë asfaltin e rrugës.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "106": {
+   "fjale_kyce": [
+    "makine ne trotuar",
+    "ecje ne park",
+    "sheshi i keqperdordur",
+    "trotuar i bllokuar"
+   ],
+   "shembull": "Mjetet motorike po lëvizin lirshëm mbi trotuar duke rrezikuar këmbësorët.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "107": {
+   "fjale_kyce": [
+    "parkim ne trotuar",
+    "shitje ne trotuar",
+    "sende ne shesh",
+    "pengim kembesoresh"
+   ],
+   "shembull": "Në trotuar janë parkuar makinat dhe janë nxjerrë tezga shitjeje.",
+   "nenkategoria": "Parkim"
+  },
+  "108": {
+   "fjale_kyce": [
+    "shkarkim malli",
+    "kuti ne trotuar",
+    "moslargim malli",
+    "bllokim trotuari"
+   ],
+   "shembull": "Malli i shkarkuar mbi trotuar po lihet aty me orë të tëra pa u hequr.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "109": {
+   "fjale_kyce": [
+    "dru ne trotuar",
+    "pelet ne shesh",
+    "shkarkim drush",
+    "material ngrohjeje"
+   ],
+   "shembull": "Kanë shkarkuar një sasi të madhe drush për ngrohje në mesin e trotuarit pa asnjë leje.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "110": {
+   "fjale_kyce": [
+    "keqperdorim trotuari",
+    "uzurpim i rruges",
+    "siperfaqe publike",
+    "pengese ne rruge"
+   ],
+   "shembull": "Trotuaret po shfrytëzohen pa asnjë rregull duke bllokuar tërësisht kalimin e këmbësorëve.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "111": {
+   "fjale_kyce": [
+    "demtim trotuari",
+    "mosrikthim ne gjendje",
+    "trotuar i prishur",
+    "rruge e demtuar"
+   ],
+   "shembull": "Pas punimeve private trotuari ka mbetur i shkatërruar dhe nuk është kthyer në gjendjen e mëparshme.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "112": {
+   "fjale_kyce": [
+    "objekt pa leje",
+    "kioske pa leje",
+    "konstruksion ne rruge",
+    "objekt i perkoheshem"
+   ],
+   "shembull": "Në mes të hapësirës publike është vendosur një kioskë pa asnjë leje nga komuna.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "113": {
+   "fjale_kyce": [
+    "dhe ne trotuar",
+    "rere ne rruge",
+    "gure ne shesh",
+    "materiale ndertimi"
+   ],
+   "shembull": "Në trotuar kanë hedhur grumbuj me dhe e rërë ndërtimi që po pengojnë lëvizjen.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "114": {
+   "fjale_kyce": [
+    "germim pa leje",
+    "hapje grope",
+    "gropim trotuari",
+    "germim rruge"
+   ],
+   "shembull": "Po bëhen gërmime dhe hapje gropash në rrugë pa asnjë leje nga urbanizmi.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "115": {
+   "fjale_kyce": [
+    "grope e hapur",
+    "rruge e pagjendje",
+    "mosasfaltim",
+    "trotuar i hapur"
+   ],
+   "shembull": "Gropa e hapur në rrugë ka javë që nuk po mbushet e as po asfaltohet.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "116": {
+   "fjale_kyce": [
+    "rimbushje me dhe",
+    "balte ne rruge",
+    "mbushje e gabuar",
+    "grope me dhe"
+   ],
+   "shembull": "Gropën e gërmuar në trotuar e kanë mbuluar vetëm me dhe në vend të zhavorrit.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "117": {
+   "fjale_kyce": [
+    "taksa e germimit",
+    "germim pa takse",
+    "parapagim i lejes",
+    "germim ne shesh"
+   ],
+   "shembull": "Po bëhen gërmime në shesh pa u paguar taksat përkatëse komunale.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "118": {
+   "fjale_kyce": [
+    "rruge e erret",
+    "mungese ndricimi",
+    "terren i erret",
+    "llamba jo e mjaftueshme"
+   ],
+   "shembull": "Rruga jonë është në terr të plotë gjatë natës sepse ndriçimi publik nuk funksionon.",
+   "nenkategoria": "Ndriçim publik"
+  },
+  "119": {
+   "fjale_kyce": [
+    "llambe e djegur",
+    "nderrim llambe",
+    "drite e prishur",
+    "erresire ne rruge"
+   ],
+   "shembull": "Llamba e ndriçimit publik ka ditë që është djegur dhe nuk është zëvendësuar ende.",
+   "nenkategoria": "Ndriçim publik"
+  },
+  "120": {
+   "fjale_kyce": [
+    "mirembajtje e ndricimit",
+    "rrjet i prishur ndricimi",
+    "shtylla drite",
+    "mungese dritash"
+   ],
+   "shembull": "Rrjeti i ndriçimit publik në lagjen tonë nuk po mirëmbahet fare nga kompania.",
+   "nenkategoria": "Ndriçim publik"
+  },
+  "121": {
+   "fjale_kyce": [
+    "punime elektrike",
+    "rrjeti telefonik",
+    "pa leje",
+    "intervenim i paautorizuar",
+    "kabllo elektrike"
+   ],
+   "shembull": "Disa persona privatë po prejnë dhe po i prekin kabllot e rrjetit elektrik në rrugën tonë pa pasur asnjë autorizim apo uniformë të ndërmarrjes.",
+   "nenkategoria": "Ndriçim publik"
+  },
+  "122": {
+   "fjale_kyce": [
+    "dëmtim i shtyllës",
+    "kabllo elektrike",
+    "thyerje e trafos",
+    "instalime elektrike",
+    "rrezik nga rryma"
+   ],
+   "shembull": "Një shtyllë elektrike publike është thyer dhe kabllot me rrymë kanë mbetur të varura rrezikshëm mbi rrugë.",
+   "nenkategoria": "Ndriçim publik"
+  },
+  "123": {
+   "fjale_kyce": [
+    "lidhje me rrymë",
+    "rrymë e vjedhur",
+    "shtylla e ndriçimit",
+    "lidhje e paligjshme",
+    "ndriçim publik"
+   ],
+   "shembull": "Dikush ka lidhur kabllo privat ilegalisht direkt në shtyllën e ndriçimit publik për të marrë rrymë.",
+   "nenkategoria": "Ndriçim publik"
+  },
+  "124": {
+   "fjale_kyce": [
+    "tabela e biznesit",
+    "reklama e lokalit",
+    "emri i biznesit",
+    "hyrja e lokalit",
+    "mungesa e firmës"
+   ],
+   "shembull": "Lokali i ri afër nesh po punon pa asnjë tabelë apo emër të vendosur te hyrja kryesore.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "125": {
+   "fjale_kyce": [
+    "reklamë pa leje",
+    "tabela në mur",
+    "poster në park",
+    "reklama në rrugë",
+    "hapësirë publike"
+   ],
+   "shembull": "Janë vendosur disa reklama të mëdha biznesi mbi muret e hapësirës publike pa asnjë leje nga komuna.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "126": {
+   "fjale_kyce": [
+    "mbishkrim i firmës",
+    "reklamë pa leje",
+    "tabela me ndriçim",
+    "leje për reklama"
+   ],
+   "shembull": "Një dyqan ka vendosur një mbishkrim gjigant reklamues pa pasur lejen përkatëse nga drejtoria.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "127": {
+   "fjale_kyce": [
+    "tabela ndriçuese",
+    "reklamë e vjetër",
+    "mosharmonizim i reklamës",
+    "rregullore e firmave"
+   ],
+   "shembull": "Reklamat e ndriçueshme të këtij biznesi nuk janë përshtatur ende me rregullat e reja të komunës edhe pse ka kaluar afati.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "128": {
+   "fjale_kyce": [
+    "reklamë e prishur",
+    "tabelë e dëmtuar",
+    "dritat e firmës",
+    "mosmirëmbajtje reklame"
+   ],
+   "shembull": "Tabela me drita e biznesit përballë nesh është gjysmë e thyer dhe dritat i pulsojnë pa u rregulluar me javë të tëra.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "129": {
+   "fjale_kyce": [
+    "reklamë e fikur",
+    "drita e firmës natën",
+    "ndriçimi i tabelës",
+    "mosndezje e reklamës"
+   ],
+   "shembull": "Firma ndriçuese e dyqanit qëndron plotësisht e fikur gjatë gjithë natës ndonëse duhet të jetë e ndezur bashkë me ndriçimin publik.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "130": {
+   "fjale_kyce": [
+    "objekt në ndërtim",
+    "tabela e punishtes",
+    "renovim objekti",
+    "mbishkrim i lejuar"
+   ],
+   "shembull": "Përreth objektit që po ndërtohet nuk është vendosur asnjë tabelë apo mbishkrim informues siç parashihet me leje.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "131": {
+   "fjale_kyce": [
+    "mbishkrim i dëmtuar",
+    "tabelë e prishur",
+    "drita e firmës",
+    "mirëmbajtje e tabelës"
+   ],
+   "shembull": "Mbishkrimi ndriçues i hyrjes së lokalit është dëmtuar dhe pronari nuk po e rregullon fare.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "132": {
+   "fjale_kyce": [
+    "heqja e tabelës",
+    "lokal i mbyllur",
+    "reklamë e braktisur",
+    "ndërprerje e punës"
+   ],
+   "shembull": "Lokali është mbyllur që disa muaj por tabela me emrin e firmës së vjetër ka mbetur ende varur në fasadë.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "133": {
+   "fjale_kyce": [
+    "tabela varëse",
+    "reklamë e varur",
+    "tabelë e rrezikshme",
+    "fasadë e lokalit"
+   ],
+   "shembull": "Tabela varëse e këtij dyqani është e dëmtuar dhe po rri varur rrezikshëm mbi trotuar pa u hequr brenda afatit.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "134": {
+   "fjale_kyce": [
+    "moszbatim i vendimit",
+    "tabelë e rregullt",
+    "mangësi në firmë",
+    "urdhër i inspektoratit"
+   ],
+   "shembull": "Pronari i biznesit nuk i ka përmirësuar gabimet në tabelën e tij edhe pse i ka ardhur vendimi zyrtar nga komuna.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "135": {
+   "fjale_kyce": [
+    "ujësjellës i dëmtuar",
+    "prishje kanalizimi",
+    "rrjedhje uji",
+    "ndërtesë banimi",
+    "pastrim pipesh"
+   ],
+   "shembull": "Gypat e kanalizimit brenda ndërtesës tonë po rrjedhin dhe askush nga pronarët nuk po merr masa për t'i riparuar.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "136": {
+   "fjale_kyce": [
+    "ujëra të zeza",
+    "rrjedhje në hyrje",
+    "kanalizim i prishur",
+    "hapësirë e përbashkët",
+    "kundërmim"
+   ],
+   "shembull": "Ujërat e zeza nga kanalizimi i prishur janë derdhur në korridorin e përbashkët të ndërtesës dhe pronarët nuk po e rregullojnë.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "137": {
+   "fjale_kyce": [
+    "fasadë e shkatërruar",
+    "ballkon i dëmtuar",
+    "pamje e ndërtesës",
+    "dritare të prishura",
+    "mirëmbajtje ndërtese"
+   ],
+   "shembull": "Fasada dhe ballkonet e kësaj ndërtese janë dëmtuar rëndë dhe po prishin pamjen e qytetit sepse askush nuk po i mirëmban.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "138": {
+   "fjale_kyce": [
+    "pastërti e ndërtesës",
+    "hapësirë e përbashkët",
+    "paprastërti në hyrje",
+    "rregullim i objektit"
+   ],
+   "shembull": "Hyrja dhe hapësirat e përbashkëta të ndërtesës janë mbuluar nga papërgjegjësia dhe mbeturinat sepse nuk po kujdeset askush për pastërtinë.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "139": {
+   "fjale_kyce": [
+    "oborr i papastër",
+    "pastrim oborri",
+    "oborr i lokalit",
+    "mbeturina në oborr"
+   ],
+   "shembull": "Oborri i këtij lokali është mbushur me mbeturina dhe nuk është pastruar me javë të tëra.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "140": {
+   "fjale_kyce": [
+    "pastrim i sipërfaqes",
+    "truall i pandërtuar",
+    "rreth ndërtesës",
+    "bërllok përreth",
+    "mbeturina"
+   ],
+   "shembull": "Hapësira e pandërtuar rreth ndërtesës është lënë plotësisht e papastruar dhe po akumulon mbeturina vazhdimisht.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "141": {
+   "fjale_kyce": [
+    "mbeturina ne korridor",
+    "shkalle te bllokuara",
+    "mbeturina ne ashensor",
+    "pastertia e nderteses"
+   ],
+   "shembull": "Fqinji po lë vazhdimisht qese me mbeturina te shkallët dhe në korridorin e ndërtesës sonë.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "142": {
+   "fjale_kyce": [
+    "larje ballkoni",
+    "rrjedhje uji",
+    "uji te fqinji",
+    "dmtim nga uji"
+   ],
+   "shembull": "Fqinji i katit të sipërm lan ballkonin me zorre ujë dhe e gjithë uja po bie në ballkonin tim.",
+   "nenkategoria": "Të tjera"
+  },
+  "143": {
+   "fjale_kyce": [
+    "tym oxhaku",
+    "ere e rende",
+    "bloze nga gjeneratori",
+    "gazra te dëmshme"
+   ],
+   "shembull": "Një lokal afër ndërtesës sonë po lëshon tym dhe erë shumë të rëndë nga oxhaku gjatë gjithë ditës.",
+   "nenkategoria": "Të tjera"
+  },
+  "144": {
+   "fjale_kyce": [
+    "pastertia e nderteses",
+    "moszbatim urdhri",
+    "mirembajtje e hyrjes",
+    "parregullsi ne ndertese"
+   ],
+   "shembull": "Nuk po eliminohet papastërtia në hyrje të ndërtesës edhe pse inspektoriati ka nxjerrë vendim.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "145": {
+   "fjale_kyce": [
+    "ndertese e rrezikshme",
+    "objekt i vjeter",
+    "rrezik rrenimi",
+    "rrenim objekti"
+   ],
+   "shembull": "Ndërtesa e vjetër e braktisur skaj rrugës rrezikon të shembet mbi kalimtarët dhe nuk po rrënohet.",
+   "nenkategoria": "Të tjera"
+  },
+  "146": {
+   "fjale_kyce": [
+    "vitrine lokali",
+    "hapesire afariste",
+    "rregullim i vitrines",
+    "lokal i ri"
+   ],
+   "shembull": "Pronari e ka hap lokalin e ri pa e rregulluar vitrinën siç parashihet me projektin e ndërtesës.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "147": {
+   "fjale_kyce": [
+    "vitrine joestetike",
+    "sende te papastra",
+    "mungese cmimesh",
+    "ekspozim i demtuar"
+   ],
+   "shembull": "Në vitrinën e këtij dyqani janë ekspozuar artikuj të dëmtuar dhe nuk janë të shënuara çmimet.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "148": {
+   "fjale_kyce": [
+    "orari i punes",
+    "mbishkrim ne dere",
+    "mungese orari",
+    "tabela e lokalit"
+   ],
+   "shembull": "Lokali afër nesh nuk ka vendosur fare orarin e punës ose mbishkrimin te dera e hyrjes.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "149": {
+   "fjale_kyce": [
+    "vitrine e pisti",
+    "xhama te papastër",
+    "mirembajtje vitrine",
+    "pamje e lokalit"
+   ],
+   "shembull": "Xhamat e vitrinës së lokalit janë bërë mjaft të papastër dhe po e shëmtojnë me pamjen e tyre.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "150": {
+   "fjale_kyce": [
+    "renovim lokali",
+    "vitrine e pambuluar",
+    "punime ne lokal",
+    "mbulim vitrine"
+   ],
+   "shembull": "Po bëhen punime brenda në lokal por vitrina nuk është mbuluar me pëlhurë siç duhet.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "151": {
+   "fjale_kyce": [
+    "vitrine e vjeter",
+    "shemtim i nderteses",
+    "vitrine e demtuar",
+    "adaptim vitrine"
+   ],
+   "shembull": "Vitrina e vjetëruar e dyqanit është prishur tërësisht dhe po prish pamjen e ndërtesës sonë.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "152": {
+   "fjale_kyce": [
+    "zgarra ne trotuar",
+    "pengese ne trotuar",
+    "largim i vitrines",
+    "bllokim trotuari"
+   ],
+   "shembull": "Pronari i lokalit nuk po i largon zgarat e vendosura jashtë në trotuar edhe pas afatit të dhënë.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "153": {
+   "fjale_kyce": [
+    "rrethoj pa leje",
+    "gardh ne prone publike",
+    "rrethim i trotuarit",
+    "ndertim rrethoje"
+   ],
+   "shembull": "Është ndërtuar një rrethojë private mbi sipërfaqen publike pa asnjë pëlqim nga komuna.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "154": {
+   "fjale_kyce": [
+    "rrethoj e vjeter",
+    "largim gardhi",
+    "rrethoj e prishur",
+    "nderrim rrethoje"
+   ],
+   "shembull": "Pronari nuk e ka larguar rrethojën e vjetër për ta zëvendësuar me atë të tipit të caktuar.",
+   "nenkategoria": "Të tjera"
+  },
+  "155": {
+   "fjale_kyce": [
+    "mirembajtje e rrethojes",
+    "gardh i papastër",
+    "rrethoj e gjelber",
+    "pamje e ndeshme"
+   ],
+   "shembull": "Rrethoja e gjelbër rreth oborrit është lënë pa mirëmbajtur dhe po duket shumë e parregullt.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "156": {
+   "fjale_kyce": [
+    "gardh ne trotuar",
+    "penges ne rruge",
+    "rrethoj e gjelber",
+    "dege mbi trotuar"
+   ],
+   "shembull": "Degët e gardhit të gjelbër kanë dalë jashtë oborrit mbi trotuar dhe po pengojnë këmbësorët.",
+   "nenkategoria": "Gjelbërim & Parqe"
+  },
+  "157": {
+   "fjale_kyce": [
+    "postera pa leje",
+    "shpallje ne rruge",
+    "reklama jashte panove",
+    "pllakate ne mure"
+   ],
+   "shembull": "Janë ngjitur postera dhe shpallje reklamuese nëpër mure e jo në panot e caktuara për to.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "158": {
+   "fjale_kyce": [
+    "pano e demtuar",
+    "tabela shpalljesh",
+    "mosmirembajtje panoje",
+    "postera te grisur"
+   ],
+   "shembull": "Panoja publike e shpalljeve është dëmtuar me letrat e grisura që po bien gjithandej.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "159": {
+   "fjale_kyce": [
+    "vitrine e vogel",
+    "tabel shpalljesh",
+    "vendosje jo konforme",
+    "reklama pa leje"
+   ],
+   "shembull": "Është vendosur një tabelë e vogël shpalljesh në një vend krejt të papërshtatshëm publik.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "160": {
+   "fjale_kyce": [
+    "postera ne shtylla",
+    "reklama ne drunj",
+    "ngjitje ne fasada",
+    "shpallje ne trafo"
+   ],
+   "shembull": "Disa persona kanë ngjitur pllakate e postera në shtyllat e ndriçimit dhe mbi pemët e qytetit.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "161": {
+   "fjale_kyce": [
+    "gropë e hapur",
+    "pusetë pa kapak",
+    "rrezik në rrugë",
+    "trotuar i dëmtuar"
+   ],
+   "shembull": "Në rrugë ka mbetur një pusetë e hapur pa kapak dhe po rrezikon kalimtarët.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "162": {
+   "fjale_kyce": [
+    "pusetë e dëmtuar",
+    "ujësjellës",
+    "kanalizim",
+    "mirëmbajtje e pusetës"
+   ],
+   "shembull": "Puseta e kanalizimit është e dëmtuar dhe ka nevojë për riparim të menjëhershëm.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "163": {
+   "fjale_kyce": [
+    "gropë pa kapak",
+    "kapak i pasigurt",
+    "pusetë e hapur",
+    "mirëmbajtje rruge"
+   ],
+   "shembull": "Kapakët e pusetave janë të dëmtuar dhe lëvizin rrezikshëm kur kalojnë makinat.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "164": {
+   "fjale_kyce": [
+    "punime në rrugë",
+    "gropë e pashënuar",
+    "mungesë rrethimi",
+    "rrezik për makinat"
+   ],
+   "shembull": "Janë bërë gërmime në rrugë por nuk është vendosur asnjë shënim apo rrethim mbrojtës.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "165": {
+   "fjale_kyce": [
+    "fushë me bar",
+    "terren sportiv",
+    "përdorim pa leje",
+    "objekt sportiv"
+   ],
+   "shembull": "Hapësira e fushës sportive po shfrytëzohet pa pasur leje nga menaxhuesit.",
+   "nenkategoria": "Të tjera"
+  },
+  "166": {
+   "fjale_kyce": [
+    "kapërcim rrethojash",
+    "fushë sportive",
+    "rrethojë e dëmtuar",
+    "hyrje e paautorizuar"
+   ],
+   "shembull": "Disa persona po kapërcejnë gardhin e fushës së sportit edhe pse dyert janë të mbyllura.",
+   "nenkategoria": "Të tjera"
+  },
+  "167": {
+   "fjale_kyce": [
+    "hipje në gardh",
+    "rrethojë e fushës",
+    "dëmtim i rrethojës",
+    "terren sportiv"
+   ],
+   "shembull": "Njerëzit po hipin mbi rrethojën e fushës sportive dhe po e dëmtojnë atë.",
+   "nenkategoria": "Të tjera"
+  },
+  "168": {
+   "fjale_kyce": [
+    "kullotja e bagëtive",
+    "kafshë në fushë",
+    "dëmtim i barit",
+    "terren sportiv"
+   ],
+   "shembull": "Disa banorë po lëshojnë bagëtitë të kullosin në fushën e sportit të lagjes.",
+   "nenkategoria": "Kafshë & Qarkullim"
+  },
+  "169": {
+   "fjale_kyce": [
+    "dëmtim i fushës",
+    "prishje e pajisjeve",
+    "stadium",
+    "terren sportiv"
+   ],
+   "shembull": "Po dëmtohen ulëset dhe pajisjet në qendrën sportive lokale.",
+   "nenkategoria": "Të tjera"
+  },
+  "170": {
+   "fjale_kyce": [
+    "mbeturina në fushë",
+    "fushë e papastër",
+    "stadium i papastruar",
+    "mirëmbajtje sportive"
+   ],
+   "shembull": "Fusha e sportit është mbushur me mbeturina pasi nuk po pastrohet rregullisht.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "171": {
+   "fjale_kyce": [
+    "udhëzime higjienike",
+    "rregullore e fushës",
+    "mungesë tabelash",
+    "objekt sportiv"
+   ],
+   "shembull": "Në hyrje të qendrës sportive mungojnë tabelat me udhëzimet higjienike për përdoruesit.",
+   "nenkategoria": "Të tjera"
+  },
+  "172": {
+   "fjale_kyce": [
+    "papastërti nga vizitorët",
+    "mosrespektim rregullash",
+    "terren sportiv",
+    "higjienë"
+   ],
+   "shembull": "Vizitorët në teren sportive nuk po respektojnë rregullat e higjienës dhe po lënë mbeturina.",
+   "nenkategoria": "Të tjera"
+  },
+  "173": {
+   "fjale_kyce": [
+    "emri i rrugës",
+    "numri i shtëpisë",
+    "mungesë tabele",
+    "tabela e rrugës"
+   ],
+   "shembull": "Në lagjen tonë mungojnë tabelat me emrat e rrugëve dhe numrat e shtëpive.",
+   "nenkategoria": "Të tjera"
+  },
+  "174": {
+   "fjale_kyce": [
+    "evidenca e rrugëve",
+    "numrat e shtëpive",
+    "emërtimi i rrugës",
+    "përditësim i regjistrit"
+   ],
+   "shembull": "Numrat e shtëpive në regjistër nuk janë azhurnuar me emërtimet e reja të rrugëve.",
+   "nenkategoria": "Të tjera"
+  },
+  "175": {
+   "fjale_kyce": [
+    "tabela rrugësh",
+    "dizajni i tabelave",
+    "numri i shtëpisë",
+    "standardizim tabelash"
+   ],
+   "shembull": "Tabelat e vendosura me emrat e rrugëve nuk janë të standardizuara dhe dallojnë nga njëra-tjetra.",
+   "nenkategoria": "Të tjera"
+  },
+  "176": {
+   "fjale_kyce": [
+    "nyje sanitare",
+    "tualete publike",
+    "mungesë banjosh",
+    "objekte publike"
+   ],
+   "shembull": "Në këtë objekt publik mungojnë nyjet sanitare adekuate për vizitorët.",
+   "nenkategoria": "Të tjera"
+  },
+  "177": {
+   "fjale_kyce": [
+    "tualet publik",
+    "gëlqerosje",
+    "nyje sanitare",
+    "pastërti e tualetit"
+   ],
+   "shembull": "Tualetet publike në lokal nuk janë gëlqerosur e pastruar prej muajsh.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "178": {
+   "fjale_kyce": [
+    "dezinfektim i tualeteve",
+    "nyje sanitare",
+    "pastërti publike",
+    "higjienë"
+   ],
+   "shembull": "Banjot publike në stacion nuk po dezinfektohen çdo ditë siç kërkohet.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "179": {
+   "fjale_kyce": [
+    "dezinfektim në verë",
+    "nyje sanitare",
+    "spërkatje me dezinfektues",
+    "higjienë"
+   ],
+   "shembull": "Gjatë sezonit të verës tualetet publike nuk po spërkaten me mjete dezinfektuese.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "180": {
+   "fjale_kyce": [
+    "gropë septike",
+    "kanalizim",
+    "afër shtëpisë",
+    "ujëra të zeza"
+   ],
+   "shembull": "Fqinji ka ndërtuar një gropë septike ngjitur me murin e shtëpisë sime.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "181": {
+   "fjale_kyce": [
+    "gropë septike",
+    "izolim i dobët",
+    "rrjedhje e ujërave",
+    "kundërmim",
+    "ndërtim joadekuat"
+   ],
+   "shembull": "Fqinji ka ndërtuar një gropë septike pa e izoluar me mallter çimentoje dhe ujërat e zeza po depërtojnë në tokë.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "182": {
+   "fjale_kyce": [
+    "gropë septike",
+    "pa kapak",
+    "era e keqe",
+    "kapak betoni",
+    "rrezik sigurie"
+   ],
+   "shembull": "Gropa septike në lagjen tonë nuk është e mbyllur me kapak betoni apo metali dhe po përbën rrezik për fëmijët si dhe kundërmon rëndë.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "183": {
+   "fjale_kyce": [
+    "gropë septike",
+    "trotuar",
+    "hapësirë publike",
+    "uzurpim",
+    "ujëra të zeza"
+   ],
+   "shembull": "Një banor ka hapur dhe ndërtuar gropën septike në mes të trotuarit duke bllokuar kalimin e këmbësorëve.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "184": {
+   "fjale_kyce": [
+    "gropë septike",
+    "pa leje",
+    "punime pa leje",
+    "ujëra të zeza",
+    "inspektorati sanitar"
+   ],
+   "shembull": "Po hapet një gropë septike krejtësisht pa leje nga komuna dhe pa asnjë pëlqim sanitar.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "185": {
+   "fjale_kyce": [
+    "gropë septike",
+    "nyje sanitare",
+    "rrezik shëndetësor",
+    "moszbatim vendimi",
+    "ndotje"
+   ],
+   "shembull": "Pavarësisht urdhëresës së inspektoratit, gropa e dëmtuar septike që po përhap infeksione ende nuk është larguar.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "186": {
+   "fjale_kyce": [
+    "gërmim i ndaluar",
+    "dëmtim trotuari",
+    "gropim rruge",
+    "prishje e asfaltit",
+    "punime pa leje"
+   ],
+   "shembull": "Disa persona kanë gërmuar rrugën kryesore pa asnjë leje duke dëmtuar rëndë asfaltin.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "187": {
+   "fjale_kyce": [
+    "gërmim pa leje",
+    "pajisje komunale",
+    "gropë në rrugë",
+    "dëmtim i trotuarit",
+    "punime ilegale"
+   ],
+   "shembull": "Po bëhen gërmime në trotuar për të shtruar gypa pa pasur lejen e nevojshme nga komuna.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "188": {
+   "fjale_kyce": [
+    "gërmim në trotuar",
+    "kabinet interneti",
+    "shtyllë reklame",
+    "pa leje",
+    "gropim sipërfaqeje"
+   ],
+   "shembull": "Kanë hapur një gropë në mes të trotuarit për të vendosur një kabinet interneti pa marrë leje.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "189": {
+   "fjale_kyce": [
+    "afati i skaduar",
+    "objekt në trotuar",
+    "leje e skaduar",
+    "hapësirë publike",
+    "uzurpim"
+   ],
+   "shembull": "Afati i lejes për pajisjen e vendosur në trotuar ka skaduar prej muajsh dhe ajo ende nuk është larguar.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "190": {
+   "fjale_kyce": [
+    "gropë e lënë hapur",
+    "asfalt i pameremetuar",
+    "trotuar i dëmtuar",
+    "kthim në gjendje",
+    "punime të lëna përgjysmë"
+   ],
+   "shembull": "Pasi përfunduan punimet, gërmimin në rrugë e lanë me baltë e dheu pa e shtruar sërish asfaltin.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "191": {
+   "fjale_kyce": [
+    "gërmim pa urgjencë",
+    "gropë pa leje",
+    "dëmtim i rrugës",
+    "punime jo urgjente",
+    "ndërhyrje e paautorizuar"
+   ],
+   "shembull": "Ndërmarrja ka hapur rrugën duke pretekstuar avari edhe pse nuk kishte asnjë urgjencë apo defekt urgjent.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "192": {
+   "fjale_kyce": [
+    "mosnjoftim i komunës",
+    "gropim urgjent",
+    "punime pa njoftim",
+    "leje pas gropimit",
+    "dëmtim rruge"
+   ],
+   "shembull": "Kanë kryer punime gërmimi për një defekt gjatë vikendit por nuk e kanë njoftuar komunën as ditën e parë të punës.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "193": {
+   "fjale_kyce": [
+    "mosmeremetim",
+    "gropë e rrethuar",
+    "dëmtim trotuari",
+    "riparim i rrugës",
+    "gurë e dheu"
+   ],
+   "shembull": "Pas vendosjes së reklamës në trotuar, kompania e ka lënë gërmimin pa e rregulluar e mbuluar me pllaka.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "194": {
+   "fjale_kyce": [
+    "kërkesë e paplotë",
+    "leje gropimi",
+    "gërmim rruge",
+    "mungesë të dhënash",
+    "punime në trotuar"
+   ],
+   "shembull": "Po tentohet marrja e lejes për gërmim të rrugës pa specifikuar as sipërfaqen e as kohëzgjatjen e punimeve.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "195": {
+   "fjale_kyce": [
+    "mungesë skice",
+    "skica e terrenit",
+    "leje gërmimi",
+    "punime në rrugë",
+    "kërkesë e paplotë"
+   ],
+   "shembull": "Kërkesa për gropim në hapësirë publike është dorëzuar pa skicën e nevojshme të terrenit.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "196": {
+   "fjale_kyce": [
+    "gërmim pa leje",
+    "gropim rruge",
+    "dëmtim trotuari",
+    "punime ilegale",
+    "prishje asfalti"
+   ],
+   "shembull": "Disa punëtorë kanë nisur gërmimin e rrugës publike pa asnjë leje nga drejtoria e punëve komunale.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "197": {
+   "fjale_kyce": [
+    "gërmim në dimër",
+    "punime dimërore",
+    "gropim i ndaluar",
+    "leje e paligjshme",
+    "dëmtim rruge"
+   ],
+   "shembull": "Po bëhen gërmime në rrugë në mes të dimrit pa qenë asnjë rast urgjence.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "198": {
+   "fjale_kyce": [
+    "vendim i paplotë",
+    "afati i punimeve",
+    "gropim rruge",
+    "koha e meremetimit",
+    "punime të pafundme"
+   ],
+   "shembull": "Në lejen e gërmimit nuk është caktuar fare se kur duhet të përfundojnë punimet dhe meremetimi i rrugës.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "199": {
+   "fjale_kyce": [
+    "afat i shkelur",
+    "punime të zgjatura",
+    "vazhdim leje",
+    "gropë e lënë",
+    "vonesë punimesh"
+   ],
+   "shembull": "Afati i lejes për gërmimin e rrugës ka kaluar dhe kompania po vazhdon punimet pa kërkuar vazhdimin e afatit.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "200": {
+   "fjale_kyce": [
+    "gropë pa rrethojë",
+    "pa shenja paralajmëruese",
+    "rrezik për këmbësorët",
+    "vendpunishte e pasigurt",
+    "gërmim i hapur"
+   ],
+   "shembull": "Gropa e hapur në trotuar nuk është rrethuar me asnjë shenjë apo shirit mbrojtës dhe po rrezikon këmbësorët.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "201": {
+   "fjale_kyce": [
+    "gropim pa leje",
+    "germime ne rruge",
+    "punime pa leje",
+    "rruge e demtuar"
+   ],
+   "shembull": "Firma ka hapur një gropë në rrugë pa respektuar kushtet e lejes me të cilën është pajisur.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "202": {
+   "fjale_kyce": [
+    "ndricim i punimeve",
+    "gropa pa drita",
+    "rrezik ne rruge",
+    "punishte pa ndricim"
+   ],
+   "shembull": "Vendi ku po bëhen gërmimet në rrugë nuk ka asnjë dritë gjatë natës dhe përbën rrezik për kalimtarët.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "203": {
+   "fjale_kyce": [
+    "pengim i neperkembjes",
+    "bllokim i rrugës",
+    "pengesa ne trotuar",
+    "punime ne rruge"
+   ],
+   "shembull": "Punimet në rrugë kanë bllokuar tërësisht trotuarin dhe po pengojnë kalimin e lirë të këmbësorëve.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "204": {
+   "fjale_kyce": [
+    "shenjim i punimeve",
+    "mungese shenjash",
+    "ndricim gjate nates",
+    "rrezik ne rruge"
+   ],
+   "shembull": "Vendi ku është ndaluar kalimi i veturave për shkak të punimeve nuk është shenjuar e as ndriçuar natën.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "205": {
+   "fjale_kyce": [
+    "kushte teknike",
+    "germim ne shesh",
+    "punime te dobeta",
+    "demtim i rruges"
+   ],
+   "shembull": "Punimet e gërmimit në shesh po bëhen pa respektuar asnjë standard teknik të ndërtimit.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "206": {
+   "fjale_kyce": [
+    "mbetje ndërtimi",
+    "moskthim ne gjendje",
+    "materiale ne trotuar",
+    "gropa te hapura"
+   ],
+   "shembull": "Punimet kanë përfunduar por kompania ka lënë gërmadhën dhe materialet e ndërtimit në trotuar.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "207": {
+   "fjale_kyce": [
+    "gropim i gjate",
+    "orari i gropimit",
+    "bllokim rruge",
+    "punime ne rruge"
+   ],
+   "shembull": "Po gërmojnë tërë rrugën gjatë ditës duke shkaktuar kaos me trafikun në vend se ta bëjnë natën.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "208": {
+   "fjale_kyce": [
+    "meremetim i gropes",
+    "mosrregullim i rrugës",
+    "afati i punimeve",
+    "asfaltim i dëmtuar"
+   ],
+   "shembull": "Ka kaluar afati i lejes dhe gropa e hapur në trotuar ende nuk është rregulluar siç duhet.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "209": {
+   "fjale_kyce": [
+    "hapesire publike",
+    "uzurpim pa leje",
+    "shfrytëzim i trotuarit",
+    "punime pa leje"
+   ],
+   "shembull": "Ndërtuesi po e shfrytëzon trotuarin e rikonstruktuar publik pa asnjë leje nga komuna.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "210": {
+   "fjale_kyce": [
+    "ura kaluese",
+    "siguri ne trotuar",
+    "gropim ne rruge",
+    "kalim i rrezikshëm"
+   ],
+   "shembull": "Pasi kanë gërmuar trotuarin nuk kanë vendosur asnjë dërrasë apo urëz mbrojtëse për të kaluar këmbësorët.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "211": {
+   "fjale_kyce": [
+    "bllokim hyrjeje",
+    "qasje ne lokal",
+    "pengesë te hyrja",
+    "punime para ndërtesës"
+   ],
+   "shembull": "Punimet me gërmime para ndërtesës sonë kanë bllokuar hyrjen e banorëve dhe bizneseve.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "212": {
+   "fjale_kyce": [
+    "njoftim paraprak",
+    "punime ne rruge",
+    "rikonstruktim rruge",
+    "mungese njoftimi"
+   ],
+   "shembull": "Kompania ka nisur rikonstruktimin e rrugës pa na njoftuar fare paraprakisht ne banorët e kësaj lagjeje.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "213": {
+   "fjale_kyce": [
+    "njoftim investitori",
+    "instalime ne rruge",
+    "lidhje ujori",
+    "rikonstruktim rruge"
+   ],
+   "shembull": "Ndërmarrja nuk e ka njoftuar investitorin me kohë për instalimin e tubacioneve para se të shtrohej rruga.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "214": {
+   "fjale_kyce": [
+    "gropim rruge te re",
+    "asfalt i ri",
+    "gërmim pa kohë",
+    "dëmtim i rrugës"
+   ],
+   "shembull": "Rruga u shtrua vitin e kaluar dhe tani po e gërmojnë sërish pa pasur ndonjë emergjencë.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "215": {
+   "fjale_kyce": [
+    "depozite bankare",
+    "garanci punimesh",
+    "leje rikonstruktimi",
+    "sipërfaqe publike"
+   ],
+   "shembull": "Kompania ka marrë lejen dhe ka nisur punimet pa deponuar më parë depozitën bankare të garancisë.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "216": {
+   "fjale_kyce": [
+    "garancion cilësie",
+    "leje punimesh",
+    "rikonstruktim",
+    "sipërfaqe publike"
+   ],
+   "shembull": "Investitori ka filluar meremetimin e hapësirës publike pa ofruar garancion për cilësinë e punimeve.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "217": {
+   "fjale_kyce": [
+    "riparim ne garanci",
+    "dëmtim pas punimeve",
+    "shpenzime riparimi",
+    "garanci 1 vjeçare"
+   ],
+   "shembull": "Asfalti i dëmtuar brenda periudhës njëvjeçare të garancisë nuk po riparohet nga investitori.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "218": {
+   "fjale_kyce": [
+    "moskryerje riparimi",
+    "garanci investitori",
+    "ndërhyrje komunale",
+    "meremetim rruge"
+   ],
+   "shembull": "Investitori refuzoi të rregullojë dëmtimet e rrugës pas punimeve duke ia lënë barrën komunës.",
+   "nenkategoria": "Rrugë & Trotuar / Gërmime"
+  },
+  "219": {
+   "fjale_kyce": [
+    "pastedt ne rruge",
+    "mbajtje pastërtie",
+    "oborri i papastër",
+    "hapësirë publike"
+   ],
+   "shembull": "Oborri dhe hapësira e përbashkët e ndërtesës sonë është mbuluar nga papastërtia dhe askush nuk kujdeset për të.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "220": {
+   "fjale_kyce": [
+    "moskujdes per pastërti",
+    "ndotje publike",
+    "sipërfaqe e papastër",
+    "higjienë publike"
+   ],
+   "shembull": "Biznesi pranë nesh nuk po kujdeset fare për pastërtinë e hapësirës përreth objektit të tyre.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "221": {
+   "fjale_kyce": [
+    "pastërti e rrugëve",
+    "mbeturina në trotuar",
+    "shesh i ndotur",
+    "shëtitore e fëlliqur"
+   ],
+   "shembull": "Trotuaret dhe rrugët në këtë lagje janë mbuluar nga plehrat dhe askush nuk po i pastron.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "222": {
+   "fjale_kyce": [
+    "stacion autobusi",
+    "pritore e papastër",
+    "bërllok në stacion",
+    "mbeturina te autobusi"
+   ],
+   "shembull": "Pritorja e autobusëve është plot mbeturina dhe letër me një erë shumë të keqe.",
+   "nenkategoria": "Transport publik"
+  },
+  "223": {
+   "fjale_kyce": [
+    "ambulancë e ndotur",
+    "çerdhe me mbeturina",
+    "pastërti te spitali",
+    "hapësirë e papastër"
+   ],
+   "shembull": "Hapësira rreth çerdhes së fëmijëve është mbushur me mbeturina të ndryshme dhe nuk po pastrohet.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "224": {
+   "fjale_kyce": [
+    "pompë benzine",
+    "stacion hekurudhor",
+    "bërllok te pompa",
+    "pastërti te karburanti"
+   ],
+   "shembull": "Hapësira rreth pompës së benzinës është e mbuluar me mbeturina dhe mbetje vajore.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "225": {
+   "fjale_kyce": [
+    "pastërtia në varreza",
+    "varreza me bërllok",
+    "mbeturina në treg",
+    "papastërti te varret"
+   ],
+   "shembull": "Hapësira e varrezave është lënë pas dore dhe është mbushur me mbeturina e barishtet të pambjella.",
+   "nenkategoria": "Varreza"
+  },
+  "226": {
+   "fjale_kyce": [
+    "shtrati i lumit",
+    "lumi me bërllok",
+    "mbeturina në lumë",
+    "pastrimi i lumit"
+   ],
+   "shembull": "Shtrati i lumit është mbushur me mbeturina dhe mbetje plastike duke shkaktuar erë të keqe.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "227": {
+   "fjale_kyce": [
+    "hapësirë e zbrazët",
+    "parcelë e ndotur",
+    "bërllok te ndërtesa",
+    "troll i papastër"
+   ],
+   "shembull": "Hapësira e zbrazët ndërmjet ndërtesave është kthyer në një deponi të vogël mbeturinash.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "228": {
+   "fjale_kyce": [
+    "pastërti objektesh",
+    "lokal i papastër",
+    "pompë me mbeturina",
+    "hotel me bërllok"
+   ],
+   "shembull": "Hapësira para objektit hotelier është mbushur me mbeturina dhe nuk po pastrohet nga pronarët.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "229": {
+   "fjale_kyce": [
+    "mungesë shportash",
+    "kosh mbeturinash",
+    "shporta në perone",
+    "sallë pritjeje"
+   ],
+   "shembull": "Në sallën e pritjes nuk ka asnjë shportë mbeturinash dhe qytetarët po i hedhin mbeturinat përtokë.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "230": {
+   "fjale_kyce": [
+    "nevojtore publike",
+    "WC publike",
+    "sanitare të ndotura",
+    "mosdezinfektim"
+   ],
+   "shembull": "Toaleti publik është plotësisht i ndotur, pa pajisje higjienike dhe nuk është dezinfektuar me javë të tëra.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "231": {
+   "fjale_kyce": [
+    "WC e mbyllur",
+    "nevojtore publike",
+    "orari i toaletit",
+    "nyje sanitare"
+   ],
+   "shembull": "Toaleti publik vazhdon të jetë i mbyllur me dry gjatë mesditës kur qytetarët kanë nevojë ta përdorin.",
+   "nenkategoria": "Të tjera"
+  },
+  "232": {
+   "fjale_kyce": [
+    "sipërfaqe publike",
+    "papastërti",
+    "mosservisimi i pastërtisë",
+    "bërllok para hyrjes"
+   ],
+   "shembull": "Pronari i këtij objekti nuk përkujdeset fare për pastrimin e hapësirës publike para pronës së tij.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "233": {
+   "fjale_kyce": [
+    "ndërmarrje pastrimi",
+    "mosorganizim i pastrimit",
+    "vonesë pastrimi",
+    "mbajtje e pastërtisë"
+   ],
+   "shembull": "Kompania e kontraktuar për pastrimin e hapësirës nuk po e kryen punën e vet prej ditësh.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "234": {
+   "fjale_kyce": [
+    "sipërfaqe e ndotur",
+    "papastërti publike",
+    "bërllok në rrugë",
+    "mos pastrim"
+   ],
+   "shembull": "Hapësira publike afër sheshit është shumë e ndotur sepse nuk po pastrohet rregullisht.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "235": {
+   "fjale_kyce": [
+    "pastrim trotuari",
+    "trotuar i fëlliqur",
+    "mbeturina te lokali",
+    "trotuar para banesës"
+   ],
+   "shembull": "Pronarët e lokaleve nuk po e pastrojnë trotuarin para ndërtesës së tyre duke e lënë plot bërllok.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "236": {
+   "fjale_kyce": [
+    "leje për hapësirë",
+    "mospagesë e taksës",
+    "dhënie lejeje",
+    "shfrytëzim publik"
+   ],
+   "shembull": "Është dhënë leja për shfrytëzimin e hapësirës publike pa u paguar taksat përkatëse komunale.",
+   "nenkategoria": "Të tjera"
+  },
+  "237": {
+   "fjale_kyce": [
+    "korridor i ndërtesës",
+    "oborr banese",
+    "papastërti në korridor",
+    "mirëmbajtje e oborrit"
+   ],
+   "shembull": "Korridoret dhe oborri i ndërtesës sonë banesore janë mbushur me mbeturina dhe papastërti.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "238": {
+   "fjale_kyce": [
+    "vitrina të ndotura",
+    "xhama të fëlliqur",
+    "hapësirë afariste",
+    "lokal i papastër"
+   ],
+   "shembull": "Xhamat e dritareve dhe vitrinat e këtij lokali afarist janë lënë të ndotura prej muajsh.",
+   "nenkategoria": "Reklama & Dekor"
+  },
+  "239": {
+   "fjale_kyce": [
+    "pastërti në fshat",
+    "vende publike",
+    "sipërfaqe rurale",
+    "bërllok në fshat"
+   ],
+   "shembull": "Në fshatin tonë hapësirat publike nuk po pastrohen fare dhe janë mbushur me mbeturina.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "240": {
+   "fjale_kyce": [
+    "pastrim i trotuarit",
+    "rrugë para shtëpisë",
+    "oborr i ndotur",
+    "pastërti në fshat"
+   ],
+   "shembull": "Trotuari dhe pjesa e rrugës para shtëpisë në fshat nuk po pastrohen duke krijuar papastërti të madhe.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "241": {
+   "fjale_kyce": [
+    "mbeturina në lumë",
+    "bërllok në rrugë",
+    "hedhje mbeturinash",
+    "ndotje e mjedisit",
+    "deponi e egër"
+   ],
+   "shembull": "Dikush po hedh mbeturina dhe bërllok buzë lumit pranë fshatit tonë duke krijuar një deponi të egër.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "242": {
+   "fjale_kyce": [
+    "pleh kafshësh",
+    "pleh stalle",
+    "jashtë oborrit",
+    "erë e keqe",
+    "ndotje rruge"
+   ],
+   "shembull": "Fqinji po e nxjerr plehun e stallës jashtë oborrit të tij në rrugën kryesore duke shkaktuar erë të padurueshme.",
+   "nenkategoria": "Kafshë & Qarkullim"
+  },
+  "243": {
+   "fjale_kyce": [
+    "ujëra të zeza",
+    "fekale në rrugë",
+    "kanalizim i hapur",
+    "rrjedhje ujërash të ndotura",
+    "erë e keqe"
+   ],
+   "shembull": "Ujërat e zeza nga një shtëpi fqinje po derdhen lirshëm në rrugë dhe po na hyjnë në oborr.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "244": {
+   "fjale_kyce": [
+    "kanal i hapur",
+    "lëshesë e dëmtuar",
+    "rrjedhje uji",
+    "mosmirëmbajtje kanali",
+    "dëmtim përcjellës"
+   ],
+   "shembull": "Kanalet përcjellëse të ujit përgjatë rrugës së fshatit janë lënë të hapura dhe të dëmtuara duke rrezikuar kalimtarët.",
+   "nenkategoria": "Ujë & Kanalizim"
+  },
+  "245": {
+   "fjale_kyce": [
+    "pastrim rrugësh",
+    "pengim trafiku",
+    "pengim këmbësorësh",
+    "orari i pastrimit",
+    "fshirje rruge"
+   ],
+   "shembull": "Kompania e pastrimit po lan rrugët gjatë orarit të pikut të mëngjesit duke krijuar kolonë të gjatë makinash.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "246": {
+   "fjale_kyce": [
+    "pastrim gjatë ditës",
+    "fshirje e rrugëve",
+    "orari i ndaluar",
+    "pengim i qarkullimit",
+    "makina pastruese"
+   ],
+   "shembull": "Pajisjet e pastrimit po operojnë në mes të ditës duke bllokuar lëvizjen e lirë të qytetarëve.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "247": {
+   "fjale_kyce": [
+    "larje rrugësh",
+    "orari i larjes",
+    "spërkatje me ujë",
+    "pengim trafiku",
+    "pastrim rruge"
+   ],
+   "shembull": "Cisterna po spërkat dhe lan rrugën në mesditë kur ka shumë këmbësorë dhe makina.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "248": {
+   "fjale_kyce": [
+    "baltë në rrugë",
+    "mjet tërheqës",
+    "qerre me baltë",
+    "ndotje e rrugës",
+    "mospastrim gomash"
+   ],
+   "shembull": "Traktori ka hyrë në rrugën e shtruar me asfalt me rrota të mbushura baltë duke ndotur të gjithë lagjen.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "249": {
+   "fjale_kyce": [
+    "kamion ndërtimi",
+    "baltë në rrugë",
+    "moslarje e gomave",
+    "ndotje e rrugës",
+    "punishte ndërtimi"
+   ],
+   "shembull": "Kamionët që dalin nga punishtja e ndërtimit po e mbushin rrugën kryesore me baltë pasi nuk po i pastrojnë rrotat.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "250": {
+   "fjale_kyce": [
+    "qerre",
+    "mjet tërheqës",
+    "parkim pa vend",
+    "bllokim hapësire",
+    "qëndrim i ndaluar"
+   ],
+   "shembull": "Qerret me kuaj po qëndrojnë në mes të hapësirës publike jashtë vendit të caktuar për to.",
+   "nenkategoria": "Parkim"
+  },
+  "251": {
+   "fjale_kyce": [
+    "mospagesë takse",
+    "mjet tërheqës",
+    "pastrim i vendqëndrimit",
+    "taksë pastërtie",
+    "qerre"
+   ],
+   "shembull": "Pronarët e mjeteve tërheqëse nuk po e paguajnë tarifën e caktuar për pastrimin e vendqëndrimit të tyre.",
+   "nenkategoria": "Të tjera"
+  },
+  "252": {
+   "fjale_kyce": [
+    "parkim në trotuar",
+    "qerre në shesh",
+    "mjet tërheqës",
+    "bllokim trotuari",
+    "ndalje e ndaluar"
+   ],
+   "shembull": "Një qerre me kalë është ndalur në mes të trotuarit duke pamundësuar lëvizjen e këmbësorëve.",
+   "nenkategoria": "Parkim"
+  },
+  "253": {
+   "fjale_kyce": [
+    "mungesë shportash",
+    "kanta për mbeturina",
+    "sipërfaqe publike",
+    "shporta të pamjaftueshme",
+    "mbeturina"
+   ],
+   "shembull": "Në këtë shëtitore nuk ka asnjë shportë mbeturinash ku qytetarët mund të hedhin mbeturinat e vogla.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "254": {
+   "fjale_kyce": [
+    "shporta të prishura",
+    "moszbrazje kante",
+    "shporta të mbushura plot",
+    "mungesë mirëmbajtjeje",
+    "ndotje"
+   ],
+   "shembull": "Shportat e mbeturinave buzë rrugës janë mbushur plot e përplot dhe nuk po pastrohen me ditë të tëra.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "255": {
+   "fjale_kyce": [
+    "vendosje kontejnerësh",
+    "mungesë koordinimi",
+    "kontejnerë në rrugë",
+    "mbeturina",
+    "planifikim i kontejnerëve"
+   ],
+   "shembull": "Kontejnerët janë vendosur në mënyrë të paorganizuar në mes të rrugës pa marrëveshje paraprake.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "256": {
+   "fjale_kyce": [
+    "kamion i pambuluar",
+    "derdhje mbeturinash",
+    "transport bërlloku",
+    "ndotje rruge",
+    "mbeturina fluturuese"
+   ],
+   "shembull": "Kamioni që po transporton mbeturinat nuk është i mbuluar dhe ato po bien në rrugë gjatë vozitjes.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "257": {
+   "fjale_kyce": [
+    "mosmbledhje mbeturinash",
+    "enë speciale",
+    "mbeturina banesore",
+    "mbeturina biznesi",
+    "shërbim pastrimi"
+   ],
+   "shembull": "Kompania e pastrimit nuk po i mbledh mbeturinat nga kontejnerët e ndërtesës sonë me ditë të tëra.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "258": {
+   "fjale_kyce": [
+    "vendi i kontejnerit",
+    "moscaktim lokacioni",
+    "enë speciale mbeturinash",
+    "mbeturina",
+    "organizim pastrimi"
+   ],
+   "shembull": "Nuk është caktuar asnjë vend zyrtar për vendosjen e kontejnerëve për mbeturina pranë lagjes sonë.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "259": {
+   "fjale_kyce": [
+    "mungesë enësh mbeturinash",
+    "kontejnerë biznesi",
+    "sigurim i kantave",
+    "mbeturina ndërmarrjeje",
+    "pastërti"
+   ],
+   "shembull": "Kjo ndërmarrje nuk ka siguruar kanta mbeturinash për hapësirën e saj dhe po i hedh ato në tokë.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  },
+  "260": {
+   "fjale_kyce": [
+    "kalim afati",
+    "mungesë kantash",
+    "pajisje me kontejnerë",
+    "vonesë sigurimi",
+    "mbeturina"
+   ],
+   "shembull": "Edhe pse ka kaluar afati prej një muaji, lokali afarist ende nuk ka blerë kontejnerët e nevojshëm për mbeturina.",
+   "nenkategoria": "Mbeturina & Pastërti"
+  }
+ }
+}

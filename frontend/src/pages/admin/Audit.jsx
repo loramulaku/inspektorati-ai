@@ -1,0 +1,137 @@
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { api, errorMessage } from '../../api/client'
+import AppShell from '../../components/AppShell'
+import { Alert, Button, Card, Field, Input, Pill, Select } from '../../components/ui'
+import { dateTime } from '../../utils/date'
+import { fullName } from '../caktimi/helpers'
+import { auditParams, auditValues, pageCount } from './helpers'
+
+/* "Auditimi" (admin, read-only): every recorded action, filterable by entity,
+   action, user and date, newest first, 25 per page. */
+
+const NO_FILTERS = { entiteti: '', veprimi: '', perdoruesi_id: '', nga: '', deri: '' }
+
+export default function Audit() {
+  const { t } = useTranslation()
+  const [filters, setFilters] = useState(NO_FILTERS)
+  const [page, setPage] = useState(1)
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    api
+      .get('/admin/audit', { params: auditParams(filters, page) })
+      .then((response) => active && setData(response.data))
+      .catch((err) => active && setError(errorMessage(err)))
+    return () => {
+      active = false
+    }
+  }, [filters, page])
+
+  const set = (field) => (event) => {
+    setPage(1)
+    setFilters((current) => ({ ...current, [field]: event.target.value }))
+  }
+  const actionLabel = (code) => t(`auditActions.${code}`, { defaultValue: code })
+  const entityLabel = (code) => (code ? t(`auditEntities.${code}`, { defaultValue: code }) : '—')
+  const pages = data ? pageCount(data.total, data.per_page) : 1
+
+  return (
+    <AppShell title={t('audit.title')} subtitle={data ? t('audit.subtitle', { count: data.total }) : ''}>
+      {error && <Alert>{error}</Alert>}
+      <Card>
+        <div className="grid gap-3.5 md:grid-cols-5" data-testid="filtrat">
+          <Field label={t('audit.entity')} htmlFor="a-entiteti">
+            <Select id="a-entiteti" value={filters.entiteti} onChange={set('entiteti')}>
+              <option value="">{t('audit.all')}</option>
+              {data?.filtrat.entitetet.map((code) => (
+                <option key={code} value={code}>
+                  {entityLabel(code)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={t('audit.action')} htmlFor="a-veprimi">
+            <Select id="a-veprimi" value={filters.veprimi} onChange={set('veprimi')}>
+              <option value="">{t('audit.all')}</option>
+              {data?.filtrat.veprimet.map((code) => (
+                <option key={code} value={code}>
+                  {actionLabel(code)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={t('audit.user')} htmlFor="a-perdoruesi">
+            <Select id="a-perdoruesi" value={filters.perdoruesi_id} onChange={set('perdoruesi_id')}>
+              <option value="">{t('audit.all')}</option>
+              {data?.filtrat.perdoruesit.map((user) => (
+                <option key={user.id} value={user.id}>
+                  {fullName(user)}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label={t('audit.from')} htmlFor="a-nga">
+            <Input id="a-nga" type="date" value={filters.nga} onChange={set('nga')} />
+          </Field>
+          <Field label={t('audit.to')} htmlFor="a-deri">
+            <Input id="a-deri" type="date" value={filters.deri} onChange={set('deri')} />
+          </Field>
+        </div>
+        <div>
+          <Button size="sm" variant="secondary" onClick={() => { setPage(1); setFilters(NO_FILTERS) }}>
+            {t('audit.clear')}
+          </Button>
+        </div>
+      </Card>
+
+      <Card>
+        {!data && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}
+        {data?.rreshtat.length === 0 && <p className="text-body text-ink-2">{t('audit.empty')}</p>}
+        {data?.rreshtat.length > 0 && (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[900px] border-collapse text-left" data-testid="audit">
+              <thead>
+                <tr className="text-eyebrow font-bold text-ink-2 uppercase">
+                  <th className="py-2 pr-3">{t('audit.when')}</th>
+                  <th className="py-2 pr-3">{t('audit.user')}</th>
+                  <th className="py-2 pr-3">{t('audit.action')}</th>
+                  <th className="py-2 pr-3">{t('audit.entity')}</th>
+                  <th className="py-2 pr-3">{t('audit.case')}</th>
+                  <th className="py-2">{t('audit.details')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.rreshtat.map((row) => (
+                  <tr key={row.id} className="border-t border-line align-top" data-veprimi={row.veprimi}>
+                    <td className="py-2.5 pr-3 text-meta whitespace-nowrap text-ink-2">{dateTime(row.created_at)}</td>
+                    <td className="py-2.5 pr-3 text-meta text-ink">
+                      {row.perdoruesi ? fullName(row.perdoruesi) : <Pill tone="teal">{t('audit.system')}</Pill>}
+                    </td>
+                    <td className="py-2.5 pr-3 text-meta font-semibold text-ink">{actionLabel(row.veprimi)}</td>
+                    <td className="py-2.5 pr-3 text-meta text-ink-2">{entityLabel(row.entiteti)}</td>
+                    <td className="py-2.5 pr-3 text-meta text-ink-2">{row.numri_gjurmimit ?? '—'}</td>
+                    <td className="py-2.5 text-caption break-all text-ink-2">{auditValues(row.vlera_re)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {data && pages > 1 && (
+          <div className="flex items-center justify-end gap-3">
+            <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              {t('audit.prev')}
+            </Button>
+            <span className="text-meta text-ink-2">{t('audit.page', { page, pages })}</span>
+            <Button size="sm" variant="secondary" disabled={page >= pages} onClick={() => setPage((p) => p + 1)}>
+              {t('audit.next')}
+            </Button>
+          </div>
+        )}
+      </Card>
+    </AppShell>
+  )
+}

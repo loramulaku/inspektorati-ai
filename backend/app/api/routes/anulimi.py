@@ -1,0 +1,94 @@
+"""Case cancellation (app/services/anulimi.py) and the staff case lists.
+
+    POST /kerkesa/{id}/anulo           director: cancel (or confirm a request)
+    POST /kerkesa/{id}/kerko-anulim    inspector: request a cancellation (own case)
+    POST /kerkesa/{id}/refuzo-anulim   director: refuse a request
+    GET  /kerkesa/anuluara             director + admin: all; inspector: own
+    GET  /kerkesa/te-caktuara          director: assigned cases (+ pending requests)
+    GET  /kerkesa/te-miat              inspector: own active cases
+"""
+
+from fastapi import APIRouter, Depends, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.api.deps import require_role
+from app.core.errors import ApiError
+from app.db.models import Kategori, Kerkese, KerkeseAI, Lokacion, Perdorues
+from app.db.session import get_db
+from app.schemas.caktimi import ArsyejaIn
+from app.schemas.kategorizim import RastItem
+from app.services import anulimi
+
+router = APIRouter(tags=["anulimi"])
+director = require_role("drejtor")
+inspector = require_role("inspektor")
+
+NOT_FOUND = "Kërkesa nuk u gjet"
+CLOSED = ("anuluar", "mbyllur")
+
+
+def _get(db, kerkesa_id):
+    kerkese = db.get(Kerkese, kerkesa_id)
+    if kerkese is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "kerkesa_not_found", NOT_FOUND)
+    return kerkese
+
+
+def rast(db, kerkese):
+    kategori = db.get(Kategori, kerkese.kategori_id) if kerkese.kategori_id else None
+    lokacion = db.get(Lokacion, kerkese.lokacion_id) if kerkese.lokacion_id else None
+    ai = db.scalar(select(KerkeseAI).where(KerkeseAI.kerkesa_id == kerkese.id))
+    return RastItem(
+        id=kerkese.id,
+        numri_gjurmimit=kerkese.numri_gjurmimit,
+        lloji=kerkese.lloji,
+        status=kerkese.status,
+        created_at=kerkese.created_at,
+        kategoria=kategori.emri if kategori else None,
+        urgjenca=kerkese.urgjenca,
+        lokacioni=lokacion.pershkrimi if lokacion else None,
+        teksti=kerkese.teksti_origjinal[:280],
+        permbledhja=ai.permbledhja if ai else None,
+        **anulimi.case_fields(db, kerkese),
+    )
+
+
+@router.post("/kerkesa/{kerkesa_id}/anulo", response_model=RastItem)
+def anulo(kerkesa_id: int, data: ArsyejaIn, db: Session = Depends(get_db), user: Perdorues = Depends(director)):
+    return rast(db, anulimi.cancel(db, _get(db, kerkesa_id), user, data.arsyeja))
+
+
+@router.post("/kerkesa/{kerkesa_id}/kerko-anulim", response_model=RastItem)
+def kerko_anulim(kerkesa_id: int, data: ArsyejaIn, db: Session = Depends(get_db), user: Perdorues = Depends(inspector)):
+    return rast(db, anulimi.request(db, _get(db, kerkesa_id), user, data.arsyeja))
+
+
+@router.post("/kerkesa/{kerkesa_id}/refuzo-anulim", response_model=RastItem)
+def refuzo_anulim(kerkesa_id: int, data: ArsyejaIn, db: Session = Depends(get_db), user: Perdorues = Depends(director)):
+    return rast(db, anulimi.refuse(db, _get(db, kerkesa_id), user, data.arsyeja))
+
+
+@router.get("/kerkesa/anuluara", response_model=list[RastItem])
+def anuluara(db: Session = Depends(get_db), user: Perdorues = Depends(require_role("drejtor", "admin", "inspektor"))):
+    """Cancelled cases, newest first. An inspector sees only their own."""
+    query = select(Kerkese).where(Kerkese.status == "anuluar")
+    if user.role == "inspektor":
+        query = query.where(Kerkese.inspektori_id == user.id)
+    return [rast(db, k) for k in db.scalars(query.order_by(Kerkese.anuluar_at.desc(), Kerkese.id.desc()))]
+
+
+@router.get("/kerkesa/te-caktuara", response_model=list[RastItem])
+def te_caktuara(db: Session = Depends(get_db), user: Perdorues = Depends(director)):
+    """Assigned cases (pending cancellation requests first, then newest assignment)."""
+    rows = db.scalars(select(Kerkese).where(Kerkese.status == "caktuar")
+                      .order_by(Kerkese.anulim_kerkuar_at.is_(None), Kerkese.caktuar_at.desc(), Kerkese.id.desc()))
+    return [rast(db, k) for k in rows]
+
+
+@router.get("/kerkesa/te-miat", response_model=list[RastItem])
+def te_miat(db: Session = Depends(get_db), user: Perdorues = Depends(inspector)):
+    """The inspector's active cases (cancelled and closed ones are not active work)."""
+    rows = db.scalars(select(Kerkese).where(Kerkese.inspektori_id == user.id, Kerkese.status.not_in(CLOSED))
+                      .order_by(Kerkese.caktuar_at.desc(), Kerkese.id.desc()))
+    return [rast(db, k) for k in rows]

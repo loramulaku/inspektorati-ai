@@ -1,0 +1,387 @@
+{
+  "data": "2026-11-06T22:03:23",
+  "perditesuar": "2026-11-06T22:04:44",
+  "modeli": "gemini-3.6-flash",
+  "shembuj": 26,
+  "te_pergjigjur": 16,
+  "sakte": 16,
+  "saktesia": 1.0,
+  "mbulimi": 0.615,
+  "pa_pergjigje": [
+    {
+      "id": 7,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 14,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 19,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 20,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 21,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 22,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 23,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 24,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 25,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 26,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    }
+  ],
+  "besueshmeria_mesatare_sakte": 0.941,
+  "besueshmeria_mesatare_gabim": null,
+  "kohe_mesatare_sekonda": 6.1,
+  "sipas_kategorise": {
+    "Ujë & Kanalizim": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Mbeturina & Pastërti": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Rrugë & Trotuar / Gërmime": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Gjelbërim & Parqe": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Kafshë & Qarkullim": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Parkim": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Transport publik": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Reklama & Dekor": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Varreza": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    }
+  },
+  "ngaterrimet": [],
+  "urgjencat": {
+    "mesme": 10,
+    "e_larte": 4,
+    "e_ulet": 2
+  },
+  "rezultatet": [
+    {
+      "id": 1,
+      "nr_burimi": 15,
+      "e_sakte": "Ujë & Kanalizim",
+      "parashikimi": "Ujë & Kanalizim",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 7.2,
+      "gabimi": null
+    },
+    {
+      "id": 2,
+      "nr_burimi": 34,
+      "e_sakte": "Ujë & Kanalizim",
+      "parashikimi": "Ujë & Kanalizim",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 3.8,
+      "gabimi": null
+    },
+    {
+      "id": 3,
+      "nr_burimi": 253,
+      "e_sakte": "Mbeturina & Pastërti",
+      "parashikimi": "Mbeturina & Pastërti",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 5.0,
+      "gabimi": null
+    },
+    {
+      "id": 4,
+      "nr_burimi": 248,
+      "e_sakte": "Mbeturina & Pastërti",
+      "parashikimi": "Mbeturina & Pastërti",
+      "sakte": true,
+      "besueshmeria": 0.9,
+      "urgjenca": "mesme",
+      "sekonda": 5.2,
+      "gabimi": null
+    },
+    {
+      "id": 5,
+      "nr_burimi": 22,
+      "e_sakte": "Rrugë & Trotuar / Gërmime",
+      "parashikimi": "Rrugë & Trotuar / Gërmime",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 4.9,
+      "gabimi": null
+    },
+    {
+      "id": 6,
+      "nr_burimi": 55,
+      "e_sakte": "Rrugë & Trotuar / Gërmime",
+      "parashikimi": "Rrugë & Trotuar / Gërmime",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 4.9,
+      "gabimi": null
+    },
+    {
+      "id": 7,
+      "nr_burimi": 79,
+      "e_sakte": "Gjelbërim & Parqe",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 6.1,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 8,
+      "nr_burimi": 88,
+      "e_sakte": "Gjelbërim & Parqe",
+      "parashikimi": "Gjelbërim & Parqe",
+      "sakte": true,
+      "besueshmeria": 0.9,
+      "urgjenca": "mesme",
+      "sekonda": 6.3,
+      "gabimi": null
+    },
+    {
+      "id": 9,
+      "nr_burimi": 168,
+      "e_sakte": "Kafshë & Qarkullim",
+      "parashikimi": "Kafshë & Qarkullim",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 9.6,
+      "gabimi": null
+    },
+    {
+      "id": 10,
+      "nr_burimi": 320,
+      "e_sakte": "Kafshë & Qarkullim",
+      "parashikimi": "Kafshë & Qarkullim",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 4.7,
+      "gabimi": null
+    },
+    {
+      "id": 11,
+      "nr_burimi": 311,
+      "e_sakte": "Parkim",
+      "parashikimi": "Parkim",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 9.1,
+      "gabimi": null
+    },
+    {
+      "id": 12,
+      "nr_burimi": 62,
+      "e_sakte": "Parkim",
+      "parashikimi": "Parkim",
+      "sakte": true,
+      "besueshmeria": 0.9,
+      "urgjenca": "e_larte",
+      "sekonda": 7.7,
+      "gabimi": null
+    },
+    {
+      "id": 13,
+      "nr_burimi": 228,
+      "e_sakte": "Transport publik",
+      "parashikimi": "Transport publik",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 3.9,
+      "gabimi": null
+    },
+    {
+      "id": 14,
+      "nr_burimi": null,
+      "e_sakte": "Transport publik",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 2.5,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 15,
+      "nr_burimi": 125,
+      "e_sakte": "Reklama & Dekor",
+      "parashikimi": "Reklama & Dekor",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_ulet",
+      "sekonda": 3.8,
+      "gabimi": null
+    },
+    {
+      "id": 16,
+      "nr_burimi": 132,
+      "e_sakte": "Reklama & Dekor",
+      "parashikimi": "Reklama & Dekor",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_ulet",
+      "sekonda": 5.6,
+      "gabimi": null
+    },
+    {
+      "id": 17,
+      "nr_burimi": null,
+      "e_sakte": "Varreza",
+      "parashikimi": "Varreza",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 5.4,
+      "gabimi": null
+    },
+    {
+      "id": 18,
+      "nr_burimi": null,
+      "e_sakte": "Varreza",
+      "parashikimi": "Varreza",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 10.5,
+      "gabimi": null
+    },
+    {
+      "id": 19,
+      "nr_burimi": 338,
+      "e_sakte": "Ngrohje qendrore",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 2.6,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 20,
+      "nr_burimi": 340,
+      "e_sakte": "Ngrohje qendrore",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 2.5,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 21,
+      "nr_burimi": 120,
+      "e_sakte": "Ndriçim publik",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 7.8,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 22,
+      "nr_burimi": 122,
+      "e_sakte": "Ndriçim publik",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 3.1,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 23,
+      "nr_burimi": 282,
+      "e_sakte": "Tregje",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 2.4,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 24,
+      "nr_burimi": 288,
+      "e_sakte": "Tregje",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 2.8,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 25,
+      "nr_burimi": 166,
+      "e_sakte": "Të tjera",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 2.5,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    },
+    {
+      "id": 26,
+      "nr_burimi": 4,
+      "e_sakte": "Të tjera",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 2.5,
+      "gabimi": "ResourceExhausted: 429 You exceeded your current quota, please check your plan and billing details. For more information on this error, head to: https://aistudio.google.com/docs/rate-limits. To monito"
+    }
+  ]
+}

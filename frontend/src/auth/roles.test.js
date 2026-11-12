@@ -1,18 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { ROLE_HOME, ROLE_LABEL, ROLE_TITLE } from './roles'
-
-const ROLES = ['inspektor', 'drejtor', 'admin']
+import i18n from '../i18n'
+import { ROLE_HOME, ROLES } from './roles'
 
 describe('roles', () => {
   it('sends every role to its own dashboard', () => {
     expect(ROLE_HOME).toEqual({ inspektor: '/inspektor', drejtor: '/drejtor', admin: '/admin' })
   })
 
-  it('has an Albanian label and title for every role', () => {
-    for (const role of ROLES) {
-      expect(ROLE_LABEL[role]).toBeTruthy()
-      expect(ROLE_TITLE[role]).toBeTruthy()
+  it('has a label and a title for every role in every language', () => {
+    for (const language of ['sq', 'en', 'sr']) {
+      const t = i18n.getFixedT(language)
+      for (const role of ROLES) {
+        expect(i18n.exists(`roles.${role}`, { lng: language })).toBe(true)
+        expect(i18n.exists(`roleTitles.${role}`, { lng: language })).toBe(true)
+        expect(t(`roles.${role}`)).toBeTruthy()
+      }
     }
-    expect(ROLE_LABEL).toEqual({ inspektor: 'Inspektor', drejtor: 'Drejtor', admin: 'Admin' })
+    expect(i18n.getFixedT('sq')('roles.drejtor')).toBe('Drejtor')
   })
 })

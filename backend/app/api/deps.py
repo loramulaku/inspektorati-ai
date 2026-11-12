@@ -5,10 +5,11 @@ Usage in a route:
     user = Depends(require_role("admin"))       # only admins
 """
 
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.errors import ApiError
 from app.core.security import ACCESS, decode_token
 from app.db.models import Perdorues
 from app.db.session import get_db
@@ -20,11 +21,8 @@ FORBIDDEN = "Nuk keni leje për këtë veprim"
 
 
 def _unauthorized():
-    return HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail=NOT_AUTHENTICATED,
-        headers={"WWW-Authenticate": "Bearer"},
-    )
+    return ApiError(status.HTTP_401_UNAUTHORIZED, "not_authenticated", NOT_AUTHENTICATED,
+                    headers={"WWW-Authenticate": "Bearer"})
 
 
 def get_current_user(
@@ -48,7 +46,7 @@ def require_role(*roles):
 
     def checker(user: Perdorues = Depends(get_current_user)):
         if user.role not in roles:
-            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=FORBIDDEN)
+            raise ApiError(status.HTTP_403_FORBIDDEN, "forbidden", FORBIDDEN)
         return user
 
     return checker

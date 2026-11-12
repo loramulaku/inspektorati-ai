@@ -1,0 +1,170 @@
+"""Schemas for case assignment, inspectors, leave, job titles and notifications."""
+
+from datetime import date, datetime
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, field_validator, model_validator
+
+from app.schemas.users import Name, Phone, _check_password
+
+LEAVE_DATES_INVALID = "Data e kthimit nuk mund të jetë para datës së fillimit"
+
+
+class InspektorShort(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    emri: str
+    mbiemri: str
+
+
+# --- the director's queue -------------------------------------------------------------------
+
+class QueueItem(BaseModel):
+    id: int
+    numri_gjurmimit: str
+    lloji: str
+    created_at: datetime | None
+    kategoria: str | None  # the detected subcategory (for statistics)
+    urgjenca: str | None
+    lokacioni: str | None
+    permbledhja: str | None  # the AI's formal summary, if any
+    teksti: str  # the citizen's text (shortened)
+    ai_deshtoi: bool
+    besueshmeri_e_ulet: bool = False  # the AI is unsure of the subcategory: verify it
+
+
+class QueueOut(BaseModel):
+    # the next inspector in turn (None = nobody available); the same for every waiting complaint
+    propozuar: InspektorShort | None
+    te_lire: list[InspektorShort]  # who the director may pick ("Zgjidh tjetër")
+    kerkesat: list[QueueItem]
+
+
+class CaktoIn(BaseModel):
+    inspektori_id: int
+
+
+class ArsyejaIn(BaseModel):
+    """A free-text reason / note (cancellation, request, refusal)."""
+
+    arsyeja: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] | None = None
+
+
+class CaktoOut(BaseModel):
+    kerkesa_id: int
+    numri_gjurmimit: str
+    status: str
+    inspektori: InspektorShort
+    caktuar_nga: int
+    caktuar_at: datetime
+    override: bool  # True = the director chose someone other than the proposal
+
+
+# --- inspectors ---------------------------------------------------------------------------------
+
+class InspektorRegister(BaseModel):
+    """A new inspector registered by the director (role is always 'inspektor')."""
+
+    emri: Name
+    mbiemri: Name
+    email: EmailStr
+    password: str
+    titull_id: int
+    telefoni: Phone | None = None
+
+    check_password = field_validator("password")(_check_password)
+
+    @field_validator("email")
+    @classmethod
+    def _lower_email(cls, value):
+        return value.lower()
+
+
+class PushimOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    inspektori_id: int
+    inspektori: str | None = None
+    lloji: str
+    data_fillimit: date
+    data_parashikuar_kthimit: date
+    data_reale_kthimit: date | None
+    ne_kohe: bool | None
+    verejtje: str | None
+    created_at: datetime | None
+
+
+class InspektorOut(BaseModel):
+    id: int
+    emri: str
+    mbiemri: str
+    email: str
+    aktiv: bool
+    titull_id: int | None
+    titulli: str | None
+    pushimi: PushimOut | None  # the leave covering today, if any
+    i_lire: bool  # may be proposed / picked now
+
+
+# --- leave ------------------------------------------------------------------------------------------
+
+Note = Annotated[str, StringConstraints(strip_whitespace=True, max_length=1000)]
+
+
+class PushimIn(BaseModel):
+    lloji: Literal["vjetor", "mjekesor", "tjeter"]
+    data_fillimit: date
+    data_parashikuar_kthimit: date
+    verejtje: Note | None = None
+
+    @model_validator(mode="after")
+    def _dates_in_order(self):
+        if self.data_parashikuar_kthimit < self.data_fillimit:
+            raise ValueError(LEAVE_DATES_INVALID)
+        return self
+
+
+class KthimIn(BaseModel):
+    data_reale_kthimit: date
+    verejtje: Note | None = None
+
+
+# --- job titles ------------------------------------------------------------------------------------
+
+class TitullIn(BaseModel):
+    emri: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)]
+    kategori_id: int | None = None
+    pershkrimi: Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)] | None = None
+
+
+class TitullUpdate(BaseModel):
+    emri: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=120)] | None = None
+    kategori_id: int | None = None
+    pershkrimi: Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)] | None = None
+
+
+class TitullOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    emri: str
+    kategori_id: int | None
+    pershkrimi: str | None
+    created_at: datetime | None
+
+
+# --- notifications -----------------------------------------------------------------------------------
+
+class NjoftimOut(BaseModel):
+    id: int
+    kerkesa_id: int | None
+    numri_gjurmimit: str | None
+    lloji: str
+    # stable code for the frontend's translation (None = show `teksti` as it is)
+    kodi: str | None
+    teksti: str
+    shenim: str | None = None  # free-text note, shown as written
+    lexuar: bool
+    created_at: datetime | None

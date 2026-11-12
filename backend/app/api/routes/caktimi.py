@@ -1,0 +1,135 @@
+"""Case assignment (director-in-the-loop), inspectors and notifications.
+
+The round-robin only PROPOSES (app/services/assignment.py); the director assigns
+with POST /kerkesa/{id}/cakto — the same call for "Konfirmo" (the proposed id)
+and "Zgjidh tjetër" (another id); the server records which it was.
+"""
+
+from types import SimpleNamespace
+
+from fastapi import APIRouter, Depends, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.api.deps import require_role
+from app.core.errors import ApiError
+from app.db.models import Kategori, Kerkese, KerkeseAI, Lokacion, Njoftim, Perdorues, TitullPozite
+from app.db.session import get_db
+from app.schemas.caktimi import (
+    CaktoIn,
+    CaktoOut,
+    InspektorOut,
+    InspektorRegister,
+    InspektorShort,
+    NjoftimOut,
+    PushimOut,
+    QueueItem,
+    QueueOut,
+)
+from app.schemas.users import UserOut
+from app.services import assignment
+from app.services.kategorizim import low_confidence
+from app.services.users import create_user
+
+router = APIRouter(tags=["caktimi"])
+director = require_role("drejtor")
+
+KERKESA_NOT_FOUND = "Kërkesa nuk u gjet"
+TITLE_NOT_FOUND = "Titulli i pozitës nuk ekziston"
+
+
+def _short(user):
+    return InspektorShort(id=user.id, emri=user.emri, mbiemri=user.mbiemri)
+
+
+def _queue_item(db, kerkese):
+    kategori = db.get(Kategori, kerkese.kategori_id) if kerkese.kategori_id else None
+    lokacion = db.get(Lokacion, kerkese.lokacion_id) if kerkese.lokacion_id else None
+    ai = db.scalar(select(KerkeseAI).where(KerkeseAI.kerkesa_id == kerkese.id))
+    return QueueItem(
+        id=kerkese.id,
+        numri_gjurmimit=kerkese.numri_gjurmimit,
+        lloji=kerkese.lloji,
+        created_at=kerkese.created_at,
+        kategoria=kategori.emri if kategori else None,
+        urgjenca=kerkese.urgjenca,
+        lokacioni=lokacion.pershkrimi if lokacion else None,
+        permbledhja=ai.permbledhja if ai else None,
+        teksti=kerkese.teksti_origjinal[:280],
+        ai_deshtoi=bool(ai and ai.kategoria_propozuar is None),
+        besueshmeri_e_ulet=low_confidence(ai),
+    )
+
+
+@router.get("/kerkesa/per-caktim", response_model=QueueOut)
+def per_caktim(db: Session = Depends(get_db), user: Perdorues = Depends(director)):
+    """The director's queue, with the proposed inspector and who may be picked."""
+    sector_id = assignment.complaint_sector_id(db, None)
+    proposed = assignment.propose(db, sector_id)
+    return QueueOut(
+        propozuar=_short(proposed) if proposed else None,
+        te_lire=[_short(i) for i in assignment.available_inspectors(db, sector_id)],
+        kerkesat=[_queue_item(db, k) for k in assignment.queue(db)],
+    )
+
+
+@router.post("/kerkesa/{kerkesa_id}/cakto", response_model=CaktoOut)
+def cakto(kerkesa_id: int, data: CaktoIn, db: Session = Depends(get_db), user: Perdorues = Depends(director)):
+    """Assign the complaint to an inspector (both buttons)."""
+    kerkese = db.get(Kerkese, kerkesa_id)
+    if kerkese is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "kerkesa_not_found", KERKESA_NOT_FOUND)
+    kerkese, override = assignment.assign(db, kerkese, data.inspektori_id, user)
+    inspector = db.get(Perdorues, kerkese.inspektori_id)
+    return CaktoOut(
+        kerkesa_id=kerkese.id,
+        numri_gjurmimit=kerkese.numri_gjurmimit,
+        status=kerkese.status,
+        inspektori=_short(inspector),
+        caktuar_nga=kerkese.caktuar_nga,
+        caktuar_at=kerkese.caktuar_at,
+        override=override,
+    )
+
+
+@router.post("/drejtor/inspektore", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+def register_inspector(data: InspektorRegister, db: Session = Depends(get_db), user: Perdorues = Depends(director)):
+    """The director registers an inspector; once active they join the rotation."""
+    title = db.get(TitullPozite, data.titull_id)
+    if title is None:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "title_not_found", TITLE_NOT_FOUND)
+    return create_user(db, SimpleNamespace(
+        **data.model_dump(exclude={"titull_id"}), role="inspektor", sektori_id=title.kategori_id, titull_id=title.id,
+    ))
+
+
+@router.get("/inspektore", response_model=list[InspektorOut])
+def inspektore(db: Session = Depends(get_db), user: Perdorues = Depends(director)):
+    """All inspectors with their title, today's leave and whether they can get a case now."""
+    free = {i.id for i in assignment.available_inspectors(db, assignment.complaint_sector_id(db, None))}
+    titles = {t.id: t.emri for t in db.scalars(select(TitullPozite))}
+    result = []
+    for inspector in db.scalars(select(Perdorues).where(Perdorues.role == "inspektor").order_by(Perdorues.id)):
+        leave = assignment.current_leave(db, inspector.id)
+        result.append(InspektorOut(
+            id=inspector.id, emri=inspector.emri, mbiemri=inspector.mbiemri, email=inspector.email,
+            aktiv=inspector.aktiv, titull_id=inspector.titull_id, titulli=titles.get(inspector.titull_id),
+            pushimi=PushimOut.model_validate(leave) if leave else None, i_lire=inspector.id in free,
+        ))
+    return result
+
+
+@router.get("/njoftimet", response_model=list[NjoftimOut])
+def njoftimet(db: Session = Depends(get_db), user: Perdorues = Depends(require_role("inspektor", "drejtor"))):
+    """The user's latest 20 in-app notifications."""
+    rows = db.scalars(select(Njoftim).where(Njoftim.perdoruesi_id == user.id)
+                      .order_by(Njoftim.created_at.desc(), Njoftim.id.desc()).limit(20)).all()
+    result = []
+    for row in rows:
+        kerkese = db.get(Kerkese, row.kerkesa_id) if row.kerkesa_id else None
+        result.append(NjoftimOut(
+            id=row.id, kerkesa_id=row.kerkesa_id, numri_gjurmimit=kerkese.numri_gjurmimit if kerkese else None,
+            lloji=row.lloji, kodi=row.kodi, teksti=row.teksti, shenim=row.shenim, lexuar=row.lexuar,
+            created_at=row.created_at,
+        ))
+    return result

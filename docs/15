@@ -1,0 +1,173 @@
+STEP 15 — EPIC 5: RAG — finding the legal article (neni) for a complaint
+
+What was built:
+- The 343 rows of the regulation catalog (backend\data\shp_catalog.json) are
+  turned into vectors by a LOCAL embedding model and stored in a LOCAL vector
+  database (Chroma). A complaint is turned into a vector the same way and the
+  closest rows are returned: their article (neni), violation, category,
+  penalty article, fine, % similarity and source. This is RETRIEVAL, not
+  training: nothing is learned, the catalog is only searched.
+- No Gemini and no quota for the search itself; it works offline and the
+  citizen's text never leaves the server.
+- Screen "Baza ligjore (RAG)" (/baza-ligjore, Figma 28:222), for inspektor
+  and drejtor: a search box, the best article with its % match, the other
+  similar articles, and an amber warning when the penalty is uncertain.
+  From a complaint ("Gjej nenin në bazën ligjore →" on the categorization
+  screen) it opens /baza-ligjore?kerkesa={id} with that complaint's articles.
+- The AI suggests; choosing the article for the decision is the inspector's
+  (and belongs to a later epic).
+
+-------------------------------------------------------------------------
+PENALTY CAVEAT — never shown as final when uncertain
+-------------------------------------------------------------------------
+162 of the 343 rows (47 %) do not define the penalty clearly: neni_ndeshkues
+or gjoba says "duhet verifikuar", "nuk përcaktohet (qartë)", "nuk
+identifikohet", "nuk parashikohet". For these the API returns
+denimi_i_pasigurt = true and the screen shows "Dënimi duhet verifikuar nga
+inspektori" and marks the penalty "(e pasigurt)" (amber dot in the list).
+The rule is app\ai\rag.py -> UNCERTAIN_PENALTY.
+
+-------------------------------------------------------------------------
+MODEL & CONFIGURATION (backend\.env)
+-------------------------------------------------------------------------
+    EMBEDDING_MODEL=BAAI/bge-m3     multilingual (Albanian works), runs on CPU
+    RAG_TOP_K=5                     how many articles a search returns
+    CHROMA_DIR=...                  optional; default backend\data\chroma
+- The model is downloaded ONCE (~2.3 GB) into the Hugging Face cache
+  (C:\Users\<you>\.cache\huggingface), outside the project.
+- backend\data\chroma\ is in .gitignore: it is rebuilt from the catalog.
+- The API loads the model on the FIRST search: 1–3 minutes on this laptop
+  on a cold start (mostly importing torch); after that a search takes under
+  a second.
+- Changing EMBEDDING_MODEL requires rebuilding the index (--rebuild).
+- New packages: sentence-transformers, chromadb, torch (CPU). requirements.txt
+  was refreshed with pip freeze.
+
+-------------------------------------------------------------------------
+BUILDING / REBUILDING THE INDEX
+-------------------------------------------------------------------------
+From inside backend\:
+    venv\Scripts\python.exe scripts\build_rag_index.py            (add / update rows)
+    venv\Scripts\python.exe scripts\build_rag_index.py --rebuild  (start from empty)
+- Text embedded per row: shkelja + " " + pershkrimi (+ the enrichment, below).
+- Metadata per row: nr, neni, kategoria, subjekti, neni_ndeshkues, gjoba,
+  enriched. Id = nr, so running it again does not create duplicates.
+- Takes ~10 minutes on CPU for 343 rows (long texts). Prints the count:
+      Gati në 611 s: 343 rreshta në indeks, 0 me fjalë kyçe / shembull (pasurim).
+- If the index is missing, the endpoints answer 503 "Baza ligjore nuk është
+  gati: indeksi nuk është ndërtuar (scripts/build_rag_index.py)."
+
+-------------------------------------------------------------------------
+IMPROVING THE MATCH (citizen words vs. regulation words)
+-------------------------------------------------------------------------
+Citizens write informally ("llambat janë të djegura"), the regulation is
+formal ("moskujdesi për ndriçimin e rrugëve"). Two bridges, neither is
+training:
+1) The AI's formal summary (query side). The SAME single Gemini call of
+   EPIC 4 now also returns "permbledhja": one formal sentence describing the
+   violation (no names, addresses or dates). It is saved in the new column
+   kerkesa_ai.permbledhja (migration 0004). GET /kerkesa/{id}/nenet searches
+   with it; if the AI has not run or failed, it searches the citizen's own
+   text. The answer says which (burimi_i_pyetjes).
+2) Catalog enrichment (index side). scripts\enrich_catalog.py asks Gemini,
+   ONCE, for 3–6 everyday keywords + one example citizen sentence per row,
+   saved in backend\data\shp_catalog_enriched.json; the index adds them to
+   each row's text. 20 rows per call (~18 calls), the file is saved after
+   every call and the script continues where it stopped:
+       venv\Scripts\python.exe scripts\enrich_catalog.py
+       venv\Scripts\python.exe scripts\build_rag_index.py --rebuild
+   STATUS (10 Nov 2026): 100 / 343 rows done, then the free daily limit
+   (20 requests for gemini-3.6-flash) stopped it. Run the first command
+   again to continue; rebuild the index only at 343 / 343 (see docs/16).
+
+-------------------------------------------------------------------------
+ENDPOINTS (inspektor and drejtor only; admin -> 403, citizens -> 401)
+-------------------------------------------------------------------------
+    POST /ligji/kerko            { "query": "3–1000 shkronja", "k": 1–10 (default 5) }
+                                 -> { query, rezultatet[] }        manual search
+    GET  /kerkesa/{id}/nenet?k=  -> { kerkesa_id, numri_gjurmimit,
+                                      burimi_i_pyetjes: "permbledhja_ai" | "teksti_qytetarit",
+                                      pyetja, rezultatet[] }
+Each result: nr, neni, shkelja, pershkrimi, kategoria, subjekti,
+neni_ndeshkues, gjoba, denimi_i_pasigurt, ngjashmeria (0–1), burimi
+("shp_catalog.json · nr N"). Best first.
+Recording: every complaint lookup writes ONE audit_log row
+    veprimi = rag_nenet, eshte_ai = true,
+    vlera_re = { burimi_i_pyetjes, modeli, rezultatet: top-3 {nr, neni, ngjashmeria} }
+The manual search is not recorded. Nothing is copied into nenet_ligjore:
+Chroma (built from the catalog) is the source of truth.
+
+-------------------------------------------------------------------------
+EVALUATION (thesis) — scripts\eval_rag.py
+-------------------------------------------------------------------------
+Dataset: backend\data\eval_rag.json — 26 citizen-style complaints with the
+correct catalog row (nr_e_sakte) and article (neni_e_sakte): the 23 of the
+EPIC 4 set that come from a catalog row + 3 new. Written before the
+enrichment, so it cannot have "seen" them.
+Metrics:
+    top-1 / top-3  the correct row is first / among the first three
+    neni-1         the article NUMBER of the first answer matches
+                   (Neni 107.1 -> 107): the fair comparison with Gemini
+                   without RAG, which has no catalog rows to return
+Modes:
+    (default)          RAG on the citizen's raw text     local, no quota
+    --ai-summary       RAG on Gemini's formal summary    1 Gemini call each
+    --no-rag-gemini    Gemini asked directly, WITHOUT the catalog (baseline)
+Run (from inside backend\):
+    venv\Scripts\python.exe scripts\eval_rag.py
+    venv\Scripts\python.exe scripts\eval_rag.py --ai-summary --no-rag-gemini
+    venv\Scripts\python.exe scripts\eval_rag.py --resume data\eval_results\rag_<date>.json
+A refused Gemini call is "no answer", not "wrong"; --resume repeats only those.
+Results: backend\data\eval_results\rag_<date>.md and .json
+
+First run (6 Nov 2026, BAAI/bge-m3, raw text, no enrichment):
+    top-1 11/26 = 42 %    top-3 15/26 = 58 %    neni-1 13/26 = 50 %
+    average similarity of the first answer 0.55, < 1 s per search
+What the mistakes show: the catalog has GROUPS of near-identical articles
+(e.g. rows 318–322 all about dumping into rivers, 114–117 and 192/196 about
+digging), and informal text lands at ~0.50 similarity on all of them. This is
+exactly what the formal summary and the enrichment are for. To measure them
+after the quota resets:
+    venv\Scripts\python.exe scripts\enrich_catalog.py
+    venv\Scripts\python.exe scripts\build_rag_index.py --rebuild
+    venv\Scripts\python.exe scripts\eval_rag.py --ai-summary --no-rag-gemini
+(26 + 26 Gemini calls: more than one day of the free quota; finish with --resume.)
+
+-------------------------------------------------------------------------
+TESTS (RAG uses the REAL local model; Gemini is always faked)
+-------------------------------------------------------------------------
+    backend\venv\Scripts\python.exe -m pytest test\unit\test_rag_unit.py
+    backend\venv\Scripts\python.exe -m pytest test\integration\test_ligji.py
+    backend\venv\Scripts\python.exe -m pytest test\e2e\test_ligji_ui.py
+    cd frontend ; npm test
+- The tests build their OWN small index (42 rows: the rows they expect to
+  find + every 9th row) in %TEMP%\inspektorati-test-chroma, never in
+  backend\data\chroma. Embedding is slow on CPU, so it is reused by the next
+  test run unless the model, the rows or the catalog changed.
+- unit: document text (with / without enrichment), uncertain-penalty flag on
+  real rows (and ~47 % of the catalog), distinctive complaints find their
+  article first, a formal summary finds its article first, inside a group of
+  near-identical articles the right one is in the top 3, result shape and
+  order, similarity 0–1, k limit, idempotent build / --rebuild, enrichment
+  count, missing / empty index -> RagUnavailable.
+- integration: /ligji/kerko shape, order, k, trimming, validation (422);
+  /kerkesa/{id}/nenet uses the AI summary when present, the citizen text
+  otherwise (also after an AI failure); one audit row with the top-3; manual
+  search not recorded; 404; 503 without an index; drejtor allowed; citizen
+  401, admin 403.
+- Selenium: manual search -> best article, % match, source, amber warning,
+  4 similar, "Shfaq tekstin e plotë"; certain penalty without warning;
+  clicking a similar article moves it into the main card; too-short search;
+  complaint -> its articles (citizen text, then the AI summary after
+  "Analizo me AI"), audit row written once; admin has no access.
+- Vitest: % formatting, uncertain penalty never final, main / other split,
+  ?kerkesa= parsing.
+Note: in development React StrictMode runs effects twice; the screen asks
+for a complaint's articles once, so the audit log gets one row per lookup.
+
+EPIC 4 test completion (same step): the background run does nothing once
+the complaint moved on; the list ignores unknown statuses; drejtor may
+confirm; after confirmation the detail shows the final values; the formal
+summary is saved and returned; a failed re-run clears the old proposal;
+Selenium: after confirm + reload the screen is read-only; the dashboard says
+when nothing waits.

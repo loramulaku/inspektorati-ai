@@ -5,19 +5,21 @@ export const MAX_FILE_BYTES = 10 * 1024 * 1024
 export const MAX_FILES = 10
 const ALLOWED_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png']
 
+// Translation keys (locales: validation.*). A message is a key, or { key, ...params };
+// the screen shows it with messageText() from src/labels.js, in the chosen language.
 export const MESSAGES = {
-  required: 'Kjo fushë është e detyrueshme',
-  name: 'Shkruani një emër të vlefshëm',
-  numriPersonal: 'Numri personal duhet të ketë saktësisht 10 shifra',
-  email: 'Email-i nuk është i vlefshëm',
-  telefoni: 'Numri i telefonit nuk është i vlefshëm',
-  lloji: 'Zgjidhni llojin e paraqitjes',
-  deklarata: 'Duhet të pajtoheni me deklaratën',
-  fileType: 'Lejohen vetëm skedarë PDF, JPG ose PNG',
-  fileSize: 'Skedari është më i madh se 10 MB',
-  fileEmpty: 'Skedari është bosh',
-  tooManyFiles: `Mund të bashkangjitni deri në ${MAX_FILES} skedarë`,
-  tooLong: (limit) => `Teksti është shumë i gjatë (maksimumi ${limit} karaktere)`,
+  required: 'validation.required',
+  name: 'validation.name',
+  numriPersonal: 'validation.numriPersonal',
+  email: 'validation.email',
+  telefoni: 'validation.telefoni',
+  lloji: 'validation.lloji',
+  deklarata: 'validation.deklarata',
+  fileType: 'validation.fileType',
+  fileSize: 'validation.fileSize',
+  fileEmpty: 'validation.fileEmpty',
+  tooManyFiles: { key: 'validation.tooManyFiles', max: MAX_FILES },
+  tooLong: (limit) => ({ key: 'validation.tooLong', limit }),
 }
 
 export const EMPTY_FORM = {
@@ -56,7 +58,7 @@ function name(value) {
   return required(value, 80) ?? (/\p{L}/u.test(value) ? null : MESSAGES.name)
 }
 
-/** Returns { field: message } for every problem; an empty object means valid. */
+/** Returns { field: message } for every problem (messages as in MESSAGES); an empty object means valid. */
 export function validateForm(values) {
   const errors = {}
   const add = (field, message) => {

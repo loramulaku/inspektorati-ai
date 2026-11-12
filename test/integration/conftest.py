@@ -4,14 +4,22 @@ MySQL test database. The tables the tests write to are emptied before each test.
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from app.core.security import hash_password
 from app.db.models import Kategori, Perdorues
 from app.db.session import SessionLocal, engine
+from app.services.admin import PROTECTED_CATEGORIES
 from app.main import app
 from helpers import PASSWORD
 
-TABLES_TO_EMPTY = ["attachments", "kerkesat", "lokacionet", "refresh_tokens", "perdoruesit", "kategorite"]
+# kategorite is NOT emptied: it holds the seeded "Shërbime Publike" + 13 subcategories (migration 0003).
+TABLES_TO_EMPTY = [
+    "audit_log", "njoftimet", "pushimet", "kerkesa_ai", "attachments", "kerkesat", "lokacionet", "refresh_tokens",
+    "perdoruesit",
+]
+# titujt_pozites keeps only the title seeded by migration 0005.
+SEEDED_TITLE = "Inspektor i Shërbimeve Publike"
 
 
 @pytest.fixture(autouse=True)
@@ -20,7 +28,23 @@ def empty_tables(test_database):
         conn.exec_driver_sql("SET FOREIGN_KEY_CHECKS = 0")
         for table in TABLES_TO_EMPTY:
             conn.exec_driver_sql(f"TRUNCATE TABLE `{table}`")
+        conn.exec_driver_sql("DELETE FROM titujt_pozites WHERE emri <> %s", (SEEDED_TITLE,))
+        # kategorite keeps only the 14 seeded rows (tests may add their own)
+        names = sorted(PROTECTED_CATEGORIES)
+        conn.exec_driver_sql(
+            f"DELETE FROM kategorite WHERE parent_id IS NOT NULL AND emri NOT IN ({', '.join(['%s'] * len(names))})", tuple(names))
+        conn.exec_driver_sql(
+            f"DELETE FROM kategorite WHERE emri NOT IN ({', '.join(['%s'] * len(names))})", tuple(names))
         conn.exec_driver_sql("SET FOREIGN_KEY_CHECKS = 1")
+
+
+@pytest.fixture(autouse=True)
+def outbox():
+    """Emails captured during the test (nothing is ever really sent)."""
+    from app.services import email
+
+    email.OUTBOX.clear()
+    return email.OUTBOX
 
 
 @pytest.fixture
@@ -81,9 +105,7 @@ def auth_header():
 
 @pytest.fixture
 def sector(db):
-    sector = Kategori(emri="Ndërtimi")
-    db.add(sector)
-    db.commit()
-    db.refresh(sector)
+    """The seeded sector "Shërbime Publike"."""
+    sector = db.scalar(select(Kategori).where(Kategori.emri == "Shërbime Publike", Kategori.parent_id.is_(None)))
     db.commit()
     return sector

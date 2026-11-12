@@ -45,6 +45,7 @@ TIMELINE_STEPS = [
 CURRENT_STEP = {
     "e_re": 1,
     "kategorizuar": 2,
+    "per_caktim": 2,
     "caktuar": 3,
     "ne_terren": 3,
     "procesverbal": 3,
@@ -54,6 +55,7 @@ CURRENT_STEP = {
     "riinspektim": 4,
     "ankese": 4,
     "mbyllur": len(TIMELINE_STEPS),  # everything done
+    "anuluar": len(TIMELINE_STEPS),  # cancelled = closed for the citizen (the reason stays internal)
 }
 
 

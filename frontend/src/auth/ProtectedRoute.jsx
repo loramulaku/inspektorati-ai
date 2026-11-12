@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Navigate, Outlet } from 'react-router-dom'
 import { ROLE_HOME } from './roles'
 import { useAuth } from './useAuth'
@@ -7,12 +8,13 @@ import { useAuth } from './useAuth'
  * Not logged in → login page. Wrong role → that user's own dashboard.
  */
 export default function ProtectedRoute({ roles }) {
+  const { t } = useTranslation()
   const { user, status } = useAuth()
 
   if (status === 'loading') {
     return (
       <div className="flex min-h-screen items-center justify-center text-meta text-ink-2">
-        Duke u ngarkuar…
+        {t('common.loading')}
       </div>
     )
   }

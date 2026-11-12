@@ -143,11 +143,8 @@ def test_me_with_wrong_signature(client, make_user, auth_header):
 
 # --- sektoret ---------------------------------------------------------------
 
-def test_sektoret_lists_top_level_categories(client, sector, db):
-    from app.db.models import Kategori
-
-    db.add(Kategori(emri="Nënkategori", parent_id=sector.id))
-    db.commit()
+def test_sektoret_lists_only_the_top_level_sector(client, sector):
+    # The 13 seeded subcategories are children, so only the sector is listed.
     response = client.get("/auth/sektoret")
     assert response.status_code == 200
-    assert response.json() == [{"id": sector.id, "emri": "Ndërtimi"}]
+    assert response.json() == [{"id": sector.id, "emri": "Shërbime Publike"}]

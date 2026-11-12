@@ -68,8 +68,8 @@ describe('validateForm', () => {
 
   it('rejects a name without letters and too long text', () => {
     expect(validateForm({ ...VALID, emri: '123' }).emri).toBe(MESSAGES.name)
-    expect(validateForm({ ...VALID, lokacioni: 'x'.repeat(256) }).lokacioni).toBe(MESSAGES.tooLong(255))
-    expect(validateForm({ ...VALID, pershkrimi: 'x'.repeat(5001) }).pershkrimi).toBe(MESSAGES.tooLong(5000))
+    expect(validateForm({ ...VALID, lokacioni: 'x'.repeat(256) }).lokacioni).toEqual(MESSAGES.tooLong(255))
+    expect(validateForm({ ...VALID, pershkrimi: 'x'.repeat(5001) }).pershkrimi).toEqual(MESSAGES.tooLong(5000))
   })
 
   it('only accepts the two types', () => {

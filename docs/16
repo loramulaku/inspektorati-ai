@@ -1,0 +1,136 @@
+STEP 16 — Thesis evidence: AI accuracy and the live end-to-end test
+
+Status on 10 Nov 2026: PARTLY BLOCKED BY THE FREE GEMINI QUOTA.
+Every number below comes from a saved result file. A step that the quota
+blocked is marked PENDING, with the command that finishes it; no number is
+estimated, and a refused Gemini call is never counted as a wrong answer.
+
+-------------------------------------------------------------------------
+MODELS & SETUP
+-------------------------------------------------------------------------
+- Categorization + formal summary: Google Gemini gemini-3.6-flash (a fixed
+  version, temperature 0, structured JSON output), via google-generativeai.
+- Article search (RAG): BAAI/bge-m3 (sentence-transformers, multilingual, on
+  CPU), cosine similarity in a local Chroma index of the 343 rows of the
+  "Rregullorja për shërbime publike" catalog (backend\data\shp_catalog.json).
+  The search itself never calls Gemini.
+- Datasets (written before the runs, citizen-style Albanian):
+    backend\data\eval_categorization.json   26 complaints, 2 per subcategory
+    backend\data\eval_rag.json              26 complaints with the correct
+                                            catalog row (nr) and article (neni)
+
+-------------------------------------------------------------------------
+FREE-TIER QUOTA — what blocks the remaining runs
+-------------------------------------------------------------------------
+Google's own answer (10 Nov 2026):
+    quota_id: GenerateRequestsPerDayPerProjectPerModel-FreeTier
+    model: gemini-3.6-flash, limit: 20 requests per day
+    (plus a per-minute limit: keep ≥ 13 s between calls)
+The remaining work needs ≈ 81 requests in total:
+    catalog enrichment ........ 18   (5 done: 100 / 343 rows)
+    EPIC 4 eval, 10 left ...... 10
+    RAG --ai-summary .......... 26
+    RAG --no-rag-gemini ....... 26
+    live journey (full AI) ....  1
+= about 4–5 days on the free tier, or a few minutes with billing enabled
+on the Google AI Studio project. All scripts save their progress and continue
+where they stopped.
+
+-------------------------------------------------------------------------
+1) CATEGORIZATION ACCURACY (EPIC 4) — PARTIAL, 10 of 26 PENDING
+-------------------------------------------------------------------------
+Result file: backend\data\eval_results\2026-11-06_2203_gemini-3.6-flash.md
+    Accuracy on the answered complaints:  16 / 16 = 100 %
+    Coverage:                             16 / 26  (10 refused by the quota)
+    Average confidence:                   0.94      Average time: 6.1 s
+    Confusions:                           none
+Per subcategory (correct / answered):
+    Ujë & Kanalizim 2/2 · Mbeturina & Pastërti 2/2 ·
+    Rrugë & Trotuar / Gërmime 2/2 · Gjelbërim & Parqe 1/1 ·
+    Kafshë & Qarkullim 2/2 · Parkim 2/2 · Transport publik 1/1 ·
+    Reklama & Dekor 2/2 · Varreza 2/2
+    NOT YET MEASURED: Ngrohje qendrore, Ndriçim publik, Tregje, Të tjera
+    (and the second example of Gjelbërim & Parqe and Transport publik).
+To finish (10 requests), from inside backend\:
+    venv\Scripts\python.exe scripts\eval_categorization.py --resume data\eval_results\2026-11-06_2203_gemini-3.6-flash.json
+Note: the 16 answers were produced before the prompt got rule 8 (the formal
+summary "permbledhja"); the categorization rules themselves did not change.
+
+-------------------------------------------------------------------------
+2) RAG — FINDING THE ARTICLE (EPIC 5)
+-------------------------------------------------------------------------
+Metrics: top-1 / top-3 = the correct catalog row is first / among the first
+three; neni-1 = the article NUMBER of the first answer matches (Neni 107.1 ->
+107). neni-1 is the only metric Gemini-without-RAG can have (it has no catalog
+rows to rank), so it is the fair RAG-vs-no-RAG comparison.
+
+| Mode                                         | top-1        | top-3        | neni-1       |
+|----------------------------------------------|--------------|--------------|--------------|
+| RAG on the citizen's raw text, no enrichment | 11/26 = 42 % | 15/26 = 58 % | 13/26 = 50 % |
+| RAG on the raw text, enriched catalog        | PENDING      | PENDING      | PENDING      |
+| RAG on the AI summary (përmbledhja)          | PENDING      | PENDING      | PENDING      |
+| Gemini WITHOUT RAG (no catalog)              | —            | —            | PENDING      |
+
+Row 1 result file: backend\data\eval_results\rag_2026-11-06_2337.md
+(no quota needed; < 1 s per search; average similarity of the first answer 0.55).
+Why row 1 misses: the catalog has groups of near-identical articles (rows
+318–322 all about dumping into rivers; 114–117 and 192/196 about digging) and
+informal citizen text lands at ~0.50 similarity on all of them. The enrichment
+(plain-language keywords + an example citizen sentence per row) and the AI's
+formal summary are the two bridges meant to close this gap; they are measured
+by rows 2 and 3.
+
+To finish, from inside backend\ (≈ 70 requests):
+    venv\Scripts\python.exe scripts\enrich_catalog.py
+    venv\Scripts\python.exe scripts\build_rag_index.py --rebuild
+    venv\Scripts\python.exe scripts\eval_rag.py --ai-summary --no-rag-gemini
+    venv\Scripts\python.exe scripts\eval_rag.py --resume data\eval_results\rag_<date>.json   (if refused midway)
+Rebuild the index only when the enrichment reaches 343 / 343, so rows 2–3 are
+measured on a fully enriched index (the report states how many indexed rows
+are enriched).
+
+-------------------------------------------------------------------------
+3) LIVE END-TO-END TEST (real services, not mocked)
+-------------------------------------------------------------------------
+File: test\e2e\test_live_journey.py, skipped unless E2E_LIVE=1:
+    $env:E2E_LIVE = "1"; backend\venv\Scripts\python.exe -m pytest test\e2e\test_live_journey.py -v -s
+The backend is the REAL app (AI_ENABLED=true): real Gemini in the background,
+the full 343-row index, MySQL (test database inspektorati_test, never the real
+one), Microsoft Edge. Journey, with complaint #16 (heating, Neni 159.2, nr 338):
+    1 citizen submits -> 2 background AI (subcategory, urgency, summary,
+    status kategorizuar, audit eshte_ai=true) -> 3 inspector screen shows the
+    DB values and confirms (status caktuar, audit eshte_ai=false) -> 4 "Baza
+    ligjore": nr 338 in the top 3, API ranking = audit top-3 = screen, % shown =
+    similarity, penalty flag = catalog, one rag_nenet audit row.
+
+Run on 10 Nov 2026 — 2 passed, BUT the journey ran DEGRADED:
+    1) kërkesa #1 u paraqit
+    2) DEGRADED: Gemini answered 429 (daily quota) -> kategorizim manual
+    3) inspektori: kategorizim_manual -> Ngrohje qendrore, statusi caktuar
+    4) RAG (teksti_qytetarit): Neni 159.2 (nr 338) first, similarity 0.59,
+       uncertain penalty = True (amber warning shown); audit rag_nenet ✓
+  So the designed fallback is proven end to end; the FULL AI path (step 2
+  with a real answer, step 4 on the AI summary) is PENDING (1 request).
+Graceful degradation (second real backend, invalid key + empty index, no
+quota): PASSED — the AI failure is recorded (ai_kategorizim_deshtoi, status
+stays e_re), manual categorization works (kategorizim_manual), and both
+search routes answer 503 "indeksi nuk është ndërtuar".
+
+-------------------------------------------------------------------------
+4) THE MOCKED TEST SUITE (never calls Gemini)
+-------------------------------------------------------------------------
+    backend\venv\Scripts\python.exe -m pytest
+    cd frontend ; npm test ; npm run lint ; npm run build
+Last run (10 Nov 2026): pytest 349 passed, 3 skipped (the two live tests of
+test_live_journey.py and test_ai_live.py, which need their flags); Vitest
+57 passed; lint clean; build OK. No real Gemini call is made by this suite.
+
+-------------------------------------------------------------------------
+LIMITS (state them in the thesis)
+-------------------------------------------------------------------------
+- 26 complaints per evaluation is small: one complaint = ~4 percentage points.
+- The complaints were written by us from catalog rows; real citizen text may
+  be messier.
+- Gemini answers can vary slightly between runs even at temperature 0.
+- The "correct article" is one catalog row; neighbouring near-identical rows
+  count as wrong in top-1 even when an inspector would accept them.

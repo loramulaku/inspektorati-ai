@@ -134,9 +134,12 @@ def test_role_logs_in_to_own_dashboard_with_welcome(app, seed_users, role):
     app.login(user["email"], user["password"], expect_path=ROLE_HOME[role])
 
     app.wait_text(f"Mirë se erdhe, {user['emri']}! Roli juaj është {ROLE_LABEL[role]}.")
-    app.wait_text("LEJUAR")  # the role's protected API route answered 200
+    if role == "admin":
+        app.wait_text("Sipas statusit")  # the admin's overview: statistics from /admin/statistika
+    else:
+        app.wait_text("LEJUAR")  # the role's protected API route answered 200
+        assert f"GET /{role}/paneli" in app.text()
     text = app.text()
-    assert f"GET /{role}/paneli" in text
     assert f"{user['emri']} {user['mbiemri']}" in text
     assert ROLE_TITLE[role] in text
     assert stema_loaded(app)
@@ -164,7 +167,7 @@ def test_only_admin_sees_user_management_menu(app, seed_users):
     inspektor = seed_users["inspektor"]
     app.login(inspektor["email"], inspektor["password"], expect_path="/inspektor")
     app.wait_text("LEJUAR")
-    assert "Përdoruesit & rolet" not in app.text()
+    assert "Përdoruesit" not in app.find("aside").text
 
 
 # --- welcome message, session, logout ------------------------------------------------------
@@ -209,7 +212,7 @@ def test_logout_ends_the_session(app, seed_users):
 def test_admin_dashboard_links_to_user_management(app, seed_users):
     admin = seed_users["admin"]
     app.login(admin["email"], admin["password"], expect_path="/admin")
-    app.click_text("Menaxho përdoruesit →", "a")
+    app.click_text("Përdoruesit", "a")
     app.wait_path("/admin/perdoruesit")
     app.wait_text(admin["email"])
 

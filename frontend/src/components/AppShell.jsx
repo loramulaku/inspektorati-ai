@@ -1,57 +1,89 @@
-import { NavLink, useNavigate } from 'react-router-dom'
-import { ROLE_HOME, ROLE_TITLE } from '../auth/roles'
+import { Menu, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
+import LanguageSwitcher from './LanguageSwitcher'
+import { isTabActive, navFor } from './nav'
 import { Stema } from './ui'
-
-function navItems(role) {
-  const items = [{ label: 'Paneli', to: ROLE_HOME[role] }]
-  if (role === 'admin') {
-    items.push({ label: 'Përdoruesit & rolet', to: '/admin/perdoruesit' })
-  }
-  return items
-}
 
 function initials(user) {
   return `${user.emri[0] ?? ''}${user.mbiemri[0] ?? ''}`.toUpperCase()
 }
 
-/** Navy sidebar (spec 6.9). The dot is the icon. */
-function Sidebar({ user, onLogout }) {
+const ITEM = 'flex items-center gap-2.5 rounded-sm px-3 py-2.5 text-body leading-none'
+const ACTIVE = 'bg-primary font-semibold text-white'
+const IDLE = 'font-medium text-on-dark-2 hover:bg-white/5 hover:text-on-dark'
+
+function NavItem({ item }) {
+  const { t } = useTranslation()
+  const { pathname, search } = useLocation()
+  const Icon = item.icon
   return (
-    <aside className="flex flex-col gap-1.5 bg-sidebar px-5 py-6 md:sticky md:top-0 md:h-screen md:w-[248px] md:shrink-0">
+    <li>
+      <NavLink to={item.to} end className={({ isActive }) => `${ITEM} ${isActive ? ACTIVE : IDLE}`} data-nav={item.to}>
+        <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
+        {t(item.label)}
+      </NavLink>
+      {item.children && pathname === item.to && (
+        <ul className="mt-1 ml-[30px] flex flex-col gap-0.5 border-l border-white/10 pl-2.5">
+          {item.children.map((child) => {
+            const active = isTabActive(child, pathname, search)
+            return (
+              <li key={child.to}>
+                <Link
+                  to={child.to}
+                  aria-current={active ? 'page' : undefined}
+                  data-nav={child.to}
+                  className={`block rounded-sm px-2.5 py-2 text-meta ${
+                    active ? 'bg-white/10 font-semibold text-on-dark' : 'font-medium text-on-dark-2 hover:text-on-dark'
+                  }`}
+                >
+                  {t(child.label)}
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </li>
+  )
+}
+
+/** Navy sidebar (spec 6.9): the role's groups, an icon per item, the active page highlighted. */
+function Sidebar({ user, open, onClose, onLogout }) {
+  const { t } = useTranslation()
+  return (
+    <aside
+      id="sidebar"
+      data-testid="sidebar"
+      data-open={open}
+      className={`${open ? 'flex' : 'hidden'} fixed inset-y-0 left-0 z-40 w-[264px] flex-col gap-1.5 overflow-y-auto bg-sidebar px-5 py-6
+        md:sticky md:top-0 md:flex md:h-screen md:w-[248px] md:shrink-0`}
+    >
       <div className="flex items-center gap-3 pb-4">
         <Stema className="h-[38px]" />
-        <div className="flex flex-col gap-px">
+        <div className="flex flex-1 flex-col gap-px">
           <span className="text-card-title font-bold text-on-dark">Inspektorati AI</span>
-          <span className="text-caption text-on-dark-2">Komuna e Vushtrrisë</span>
+          <span className="text-caption text-on-dark-2">{t('brand.municipality')}</span>
         </div>
+        <button type="button" onClick={onClose} aria-label={t('nav.closeMenu')} className="rounded-sm p-1 text-on-dark-2 hover:text-on-dark md:hidden">
+          <X size={18} />
+        </button>
       </div>
 
-      <nav className="flex flex-col gap-1.5">
-        {navItems(user.role).map((item) => (
-          <NavLink
-            key={item.to}
-            to={item.to}
-            end
-            className={({ isActive }) =>
-              `group flex items-center gap-2.5 rounded-sm px-3 py-2.5 text-body leading-none ${
-                isActive
-                  ? 'bg-primary font-semibold text-white'
-                  : 'font-medium text-on-dark-2 hover:bg-white/5 hover:text-on-dark'
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <span
-                  className={`h-[7px] w-[7px] rounded-full ${
-                    isActive ? 'bg-white' : 'bg-on-dark-2 group-hover:bg-line-strong'
-                  }`}
-                />
-                {item.label}
-              </>
+      <nav aria-label={t('nav.menu')} className="flex flex-col gap-4">
+        {navFor(user.role).map((group, index) => (
+          <div key={group.heading ?? index} className="flex flex-col gap-1">
+            {group.heading && (
+              <span className="px-3 pb-1 text-eyebrow font-semibold tracking-wide text-on-dark-2/70 uppercase">{t(group.heading)}</span>
             )}
-          </NavLink>
+            <ul className="flex flex-col gap-1">
+              {group.items.map((item) => (
+                <NavItem key={item.to} item={item} />
+              ))}
+            </ul>
+          </div>
         ))}
       </nav>
 
@@ -65,24 +97,42 @@ function Sidebar({ user, onLogout }) {
           <span className="truncate text-meta font-semibold text-on-dark">
             {user.emri} {user.mbiemri}
           </span>
-          <span className="text-eyebrow text-on-dark-2">{ROLE_TITLE[user.role]}</span>
+          <span className="text-eyebrow text-on-dark-2">{t(`roleTitles.${user.role}`)}</span>
         </div>
         <button
           type="button"
           onClick={onLogout}
           className="rounded-sm px-2 py-1 text-caption font-semibold text-on-dark-2 hover:bg-white/5 hover:text-on-dark"
         >
-          Dil
+          {t('nav.logout')}
         </button>
       </div>
     </aside>
   )
 }
 
-/** Staff app shell (spec 5.1): sidebar + 72px top bar + content area. */
+/** Staff app shell (spec 5.1): sidebar + 72px top bar + content area. On a phone
+    the sidebar is hidden behind a ☰ button and closes after choosing a page. */
 export default function AppShell({ title, subtitle, children }) {
+  const { t } = useTranslation()
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  const location = useLocation()
+  const [open, setOpen] = useState(false)
+
+  // a new page closes the phone menu
+  const [shownFor, setShownFor] = useState(location.key)
+  if (shownFor !== location.key) {
+    setShownFor(location.key)
+    if (open) setOpen(false)
+  }
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (event) => event.key === 'Escape' && setOpen(false)
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [open])
 
   async function handleLogout() {
     await logout()
@@ -91,18 +141,35 @@ export default function AppShell({ title, subtitle, children }) {
 
   return (
     <div className="min-h-screen md:flex">
-      <Sidebar user={user} onLogout={handleLogout} />
+      {open && <div className="fixed inset-0 z-30 bg-ink/40 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
+      <Sidebar user={user} open={open} onClose={() => setOpen(false)} onLogout={handleLogout} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-[72px] shrink-0 items-center justify-between border-b border-line bg-white px-7">
-          <div className="flex flex-col gap-0.5">
-            <h1 className="text-page-title font-bold text-ink">{title}</h1>
-            {subtitle && <p className="text-meta text-ink-2">{subtitle}</p>}
+        <header className="flex h-[72px] shrink-0 items-center justify-between gap-4 border-b border-line bg-white px-4 sm:px-7">
+          <div className="flex min-w-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label={t('nav.menu')}
+              aria-controls="sidebar"
+              aria-expanded={open}
+              data-testid="menu"
+              className="rounded-sm border border-line p-2 text-ink-2 hover:text-ink md:hidden"
+            >
+              <Menu size={18} />
+            </button>
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <h1 className="truncate text-page-title font-bold text-ink">{title}</h1>
+              {subtitle && <p className="truncate text-meta text-ink-2">{subtitle}</p>}
+            </div>
           </div>
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint text-meta font-bold text-primary">
-            {initials(user)}
+          <div className="flex items-center gap-3">
+            <LanguageSwitcher />
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint text-meta font-bold text-primary">
+              {initials(user)}
+            </div>
           </div>
         </header>
-        <main className="flex flex-1 flex-col gap-5 px-7 py-6">{children}</main>
+        <main className="flex flex-1 flex-col gap-5 px-4 py-6 sm:px-7">{children}</main>
       </div>
     </div>
   )
