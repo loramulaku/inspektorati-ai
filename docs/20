@@ -1,0 +1,265 @@
+STEP 20 — Inspection minutes (procesverbal) · case teams · card number · legal-basis library
+
+Goal: the inspector fills the official two-page procesverbal of the Vushtrri
+Directorate of Inspection with the LEAST typing. The system or the AI pre-fill
+every field they can; the rest are dropdowns / toggles / pickers; only the
+narrative fields are free text. The procesverbal is an OPEN DRAFT (autosaved,
+may span several days) until the inspector confirms completion; then it is
+read-only and the PDF is generated.
+
+Decisions (agreed before implementation):
+- PDF layout built from the field list of the spec (no template file in the
+  repo); header Republika e Kosovës / Komuna Vushtrri / Drejtoria për Inspektime.
+- The case status: a draft leaves it at 'caktuar' (Ricakto, team changes and
+  cancellation keep working); confirming moves it to 'procesverbal' (the value
+  already existed in the status enum, unused); the director's reopen moves it
+  back to 'caktuar'. The citizen's tracking page still shows step 3.
+- AI suggestions reuse what is already saved (the AI summary, extracted
+  subject and location) + the LOCAL legal search scoped to the case's
+  subcategory. No new Gemini call, so no free-tier quota is used.
+
+=========================================================================
+DATABASE — migrations 0007 and 0008 (both tested up → down → up)
+=========================================================================
+0007  kerkesa_inspektoret(kerkesa_id, inspektori_id, kryesor, caktuar_nga,
+      caktuar_at DATETIME(6), aktiv), UNIQUE(kerkesa_id, inspektori_id).
+      Backfill: every kerkesat.inspektori_id → one row (kryesor, aktiv).
+      perdoruesit.nr_karteles VARCHAR(40) NULL.
+      bazat_ligjore(titulli, attachment_id → attachments, pershkrimi,
+      kategori_id, krijuar_nga, aktiv, created_at).
+0008  procesverbalet: the unused placeholder columns are replaced by every
+      field of the template (numri_serik UNIQUE "PV-YYYY-NNNN", numri_references,
+      status draft|perfunduar, data/ora_fillimit, subjekti, udhehequr_nga,
+      adresa, lloji_inspektimit, me_miratim + arsyeja_pa_miratim, the three
+      po/jo toggles, devijimi_arsyeja + shenim, objekti_inspektuar, mostrat,
+      gjetjet, pretendimet_subjektit, verejtjet_subjektit, masa_id →
+      masat_shkallezimi, vendimi_detaje / _nr_katalogut / _neni / _gjoba /
+      _duhet_verifikuar, data/ora_perfundimit, ai_sugjerime JSON,
+      perfunduar_nga/_at, updated_at); UNIQUE kerkesa_id (one per case).
+      procesverbal_inspektoret: the acting inspectors as printed (snapshot:
+      name, card number, e-mail, phone, order).
+      procesverbal_bazat: the picked legal bases (many-to-many; RESTRICT, so a
+      used basis cannot disappear).
+      masat_shkallezimi seeded with the 4 standard measures of "Shërbime
+      Publike": 1 Vërejtje · 2 Afat · 3 Riinspektim · 4 Gjobë (the same
+      escalation steps chosen at categorization).
+
+=========================================================================
+PART 1 — MORE THAN ONE INSPECTOR PER CASE
+=========================================================================
+app\services\ekipi.py. Round-robin still proposes ONE primary (unchanged);
+assignment.assign() now also syncs the team (sync_primary). kerkesat.
+inspektori_id stays the primary pointer, so all older code and tests work.
+    GET    /kerkesa/{id}/ekipi                     drejtor, admin: team + who can be added
+    POST   /kerkesa/{id}/ekipi {inspektori_id}     add an extra inspector
+    DELETE /kerkesa/{id}/ekipi/{inspektori_id}     remove an extra inspector
+- Only an assigned case; only active inspectors not on leave (the existing
+  available_inspectors()); twice → 409 already_in_team; the primary cannot be
+  removed (409 cannot_remove_primary, "use Ricakto"); a removed row stays with
+  aktiv = false (history) and can be re-added.
+- "Ricakto" changes the primary: the old primary leaves the team; if the new
+  one was an extra member, that row becomes the primary.
+- Audit inspektor_shtuar / inspektor_hequr; in-app notifications ekip_shtuar /
+  ekip_hequr to the inspector.
+- Every case list now carries ekipi[] (primary first), procesverbal_id and
+  procesverbal_status; "Rastet e mia" includes cases where the inspector is an
+  extra team member.
+- UI: "Caktimi i rasteve → Të caktuara" shows the team as chips (primary
+  marked "Kryesor", × on the extras) and "+ Shto inspektor" (picker of the
+  available inspectors).
+
+=========================================================================
+PART 2 — INSPECTOR CARD NUMBER
+=========================================================================
+perdoruesit.nr_karteles (optional, max 40, empty = none) in the director's
+"Regjistro inspektor" form, the admin user form, the inspector list, and the
+API schemas. It is the default "Numri i dokumentit të identifikimit" of each
+inspector in the procesverbal (editable there).
+
+=========================================================================
+PART 3 — LEGAL-BASIS LIBRARY
+=========================================================================
+app\api\routes\bazat.py; page "Baza ligjore e inspektimit"
+(/drejtor/baza-ligjore and /admin/baza-ligjore; sidebar "Baza ligjore").
+    GET    /baza-ligjore              staff: active entries (?te_gjitha=true: director/admin also inactive)
+    POST   /baza-ligjore              director/admin: multipart titulli + file (+ pershkrimi, kategori_id)
+    PATCH  /baza-ligjore/{id}         any field, aktiv, a new file (kategori_id=0 clears it)
+    DELETE /baza-ligjore/{id}         only if unused; used → 409 baza_in_use ("deactivate instead")
+The file is checked by content with the existing check_uploads (PDF / JPG /
+PNG, 10 MB), stored as an attachment, opened through /attachments/{id}/download.
+A replaced file / deleted entry removes its old file. The older RAG search page
+(/baza-ligjore) is unchanged and still reachable from the case screen.
+
+=========================================================================
+PART 4 — THE PROCESVERBAL
+=========================================================================
+app\services\procesverbal.py, app\services\procesverbal_pdf.py (reportlab),
+app\api\routes\procesverbal.py.
+    POST  /kerkesa/{id}/procesverbal      inspector on the team: create the draft (201; 409 procesverbal_exists + id)
+    GET   /procesverbal/{id}              team, director, admin
+    PATCH /procesverbal/{id}              team inspector: autosave (only the fields sent), drafts only
+    POST  /procesverbal/{id}/perfundo     "Konfirmo përfundimin"
+    POST  /procesverbal/{id}/rihap        director: reopen a confirmed one
+    GET   /procesverbal/{id}/pdf          the generated PDF (confirmed only)
+    GET   /procesverbal/{id}/opsionet     dropdowns: measures, active bases, active inspectors
+    GET   /procesverbalet?status=         inspector: own team's; director/admin: all
+
+Field-by-field fill (as specified):
+| Field | Source |
+|---|---|
+| Serial number | SYSTEM: PV-YYYY-NNNN, sequential (like the tracking number) |
+| Numri i referencës | free |
+| Data e fillimit | default today (the draft's start), editable |
+| Ora e fillimit | time picker |
+| Subjekti | case subject record → else the AI's extracted subject; editable (free if neither) |
+| I udhëhequr nga | the subject record's contact if present, else free |
+| Adresa | subject address → case location → AI's extracted location |
+| Inspektimi realizuar nga | the case team (primary first), editable: remove / add from a dropdown |
+| Nr. i dokumentit të identifikimit | each inspector's nr_karteles, editable |
+| Informatat kontaktuese | the first inspector's e-mail + phone from the profile, editable |
+| Baza ligjore | multi-select dropdown of the active library entries (file openable) |
+| Lloji i inspektimit | dropdown; default "Sipas ankesës" when the case is an ankesë |
+| me / pa miratim | toggle (default me); "Arsyeja" appears only for "pa miratim" |
+| The three po/jo | toggles (default jo) |
+| Devijimi | dropdown (4 reasons) + optional note |
+| Është inspektuar | AI suggestion (extracted subject, location), editable |
+| Mostrat, Pretendimet, Vërejtjet | free |
+| Gjetjet | AI suggestion: the AI summary + "Shkelja e mundshme: … (Neni …)" from the top local-search article |
+| Vendimet e marra | dropdown of the 4 measures (default = the escalation step chosen at categorization) + free detail; article and fine of the top match pre-filled; the uncertain-penalty flag stays ("Dënimi duhet verifikuar") |
+| Përfundoi më datë | set to today on confirm if empty; an edited date is kept |
+| në orën | time picker |
+| Nënshkrimet | signature lines on the PDF for each acting inspector + the subject's representative (signed on paper) |
+Every AI-filled field is marked "Sugjerim i AI — verifikoni" until edited
+(ai_sugjerime keeps what was suggested). If the search index is missing, the
+draft is still created, just without the article suggestion.
+
+Workflow and rules:
+- Confirm checks the minimum: start date and time, subject, address, at least
+  one inspector, type, findings, end time (+ the reason when "pa miratim").
+  Missing → 422 procesverbal_incomplete with "mungojne": [...] — the editor
+  lists and highlights them.
+- After confirm: read-only (PATCH → 409 procesverbal_final), case status
+  'procesverbal', the PDF is stored as an attachment (procesverbal_id +
+  kerkesa_id) and downloadable as <serial>.pdf. The director may reopen
+  (audited); a new confirm makes a new PDF.
+- A cancelled case locks its draft (409 case_not_active); a removed team member
+  can no longer edit.
+- Audit: procesverbal_krijuar, procesverbal_ruajtur (only when something
+  changed, with the changed field names), procesverbal_perfunduar,
+  procesverbal_rihapur.
+- PDF: page 1 = header, serial / reference, start, subject, manager, address,
+  inspectors + card numbers, contact, legal bases, type, approval, the three
+  toggles, deviation, inspected object, samples. Page 2 = findings, the
+  subject's claims and remarks, decisions (measure, details, article, fine
+  + "(duhet verifikuar)"), end date and time, signature lines; footer with the
+  serial and page number. Font: Arial (ë ç č ć đ š ž), Helvetica fallback.
+
+Frontend: /procesverbal/:id (editor — sections follow the two template pages,
+sticky bar with the autosave indicator "Duke ruajtur… / U ruajt HH:MM",
+"Ruaj draft", "Konfirmo përfundimin", "Shkarko PDF", "Rihap" for the director),
+/procesverbalet (tabs Draft / Të përfunduara), "Krijo procesverbal" / "Hap
+procesverbalin" on each case in "Rastet e mia". Autosave sends only the
+changed fields, 1.5 s after the last change. Sidebar: INSPEKTORI adds
+"Procesverbalet"; DREJTORI gets a group INSPEKTIMI (Procesverbalet · Baza
+ligjore); ADMIN adds "Baza ligjore". All new strings in sq / en / sr with the
+same keys (175 new keys each, incl. every new error code).
+
+=========================================================================
+SETUP ON THE REAL DATABASE (17 Nov 2026)
+=========================================================================
+    venv\Scripts\python.exe -m alembic upgrade head        0006 → 0008 (head)
+    venv\Scripts\python.exe -m pip install -r requirements.txt   reportlab 5.1.0, pypdf 7.0.1, pillow 13.0.0
+    venv\Scripts\python.exe scripts\seed_step20.py          (safe to run again)
+The running backend (uvicorn --reload on :8000) serves the new routes.
+Seeded by scripts\seed_step20.py:
+- card numbers for the inspectors that had none (placeholders, to be replaced
+  with the real ones in "Përdoruesit" / "Inspektorët"):
+      Agim Berisha      VU-INS-0002
+      Bedredin Mulaku   VU-INS-0016
+- one legal basis in "Baza ligjore": "Rregullorja komunale për shërbimet
+  publike — Komuna e Vushtrrisë" (active, category Shërbime Publike, created
+  by the director), with a 145 KB PDF generated from data\shp_catalog.json
+  (every article with its violation and fine). backend\uploads\ is git-ignored.
+Read-only check on the real backend: the inspector lists the basis and
+downloads its PDF; the director's inspector list shows both card numbers.
+The migration backfilled the one assigned case as its primary team row.
+
+=========================================================================
+QA CHECKLIST (browser ↔ API ↔ database)
+=========================================================================
+Method: test\e2e\test_qa_step20.py walks every item through the REAL UI
+(Microsoft Edge) against the real backend (fake Gemini, real local RAG index)
+and the MySQL test database, and checks the rows; test\e2e\
+test_procesverbal_ui.py is the short happy path; the integration and unit
+tests cover every rule and error code.
+    backend\venv\Scripts\python.exe -m pytest test\e2e\test_qa_step20.py test\e2e\test_procesverbal_ui.py -v
+
+| # | Feature | Result | Fixed / added |
+|---|---------|--------|---------------|
+| 1 | Team: director adds an extra inspector in "Të caktuara" (the primary is not offered) → chips Kryesor + extra → kerkesa_inspektoret rows, audit inspektor_shtuar, notification ekip_shtuar | PASS | — |
+| 2 | Team: the primary has no × ; removing the extra → row kept with aktiv=false, notification ekip_hequr; re-adding works | PASS | — |
+| 3 | Team: "Ricakto" to the extra member → they become Kryesor, the old primary leaves the team, kerkesat.inspektori_id follows | PASS | — |
+| 4 | Team (API): on leave / inactive / not an inspector / twice / unassigned case refused; admin may manage; inspector 403 | PASS | integration test_ekipi (16) |
+| 5 | Card number: entered in the director's register form and the admin form → saved → each inspector's "Nr. i dokumentit të identifikimit" in the procesverbal; editable there; a newly added acting inspector brings their own card number | PASS | — |
+| 6 | Legal-basis library: director uploads title + PDF (three entries), deactivates one → the inspector's multi-select offers only active ones; picks two, removes one; the file opens; a used entry cannot be deleted (409) | PASS | — |
+| 7 | Fill strategy — SYSTEM: serial PV-YYYY-NNNN read-only; data e fillimit = today; adresa = case location; inspectors = the team, primary first; contact = the first inspector's e-mail/phone; lloji = "Sipas ankesës" for an ankesë; masa = the escalation step chosen at categorization (Gjobë) | PASS | — |
+| 8 | Fill strategy — AI: subjekti = the AI's extracted subject; objekti = subject + location; gjetjet = AI summary + "Shkelja e mundshme: … (Neni …)"; neni/gjoba of the top article; "Sugjerim i AI — verifikoni" badges, which disappear once the field is edited; the uncertain-penalty flag kept | PASS | — |
+| 9 | Fill strategy — DROPDOWNS/TOGGLES: lloji (4), devijimi (4 + "Pa devijim"), masa (4); me/pa miratim ("Arsyeja" appears only for "pa miratim"); the three po/jo default "Jo" | PASS | — |
+| 10 | Fill strategy — FREE: numri i referencës, ora e fillimit/përfundimit, mostrat, pretendimet, vërejtjet, detajet empty; "I udhëhequr nga" free when there is no subject record | PASS | — |
+| 11 | Draft: autosave of only the changed fields (indicator "U ruajt HH:MM") → DB; reload → still there; another team member in another session continues the same draft | PASS | — |
+| 12 | Access: an inspector listed on the form but not on the team may READ it (read-only, no confirm); an inspector neither on the team nor on the form gets "Nuk keni leje"; the director cannot edit | PASS | the QA run first assumed the listed inspector would be refused; the rule (listed = may read) is the intended one, the test was corrected |
+| 13 | Confirm too early → the missing fields are listed and highlighted; confirm → data_perfundimit = today (empty before), every control disabled, no "Ruaj draft"/multi-select, case 'procesverbal', PATCH → 409 | PASS | — |
+| 14 | Director "Rihap" → draft, case 'caktuar'; the inspector sets an earlier end date → confirm again → the edited date is kept | PASS | — |
+| 15 | PDF downloaded in the browser = the two-page template: page 1 header (Republika e Kosovës / Komuna Vushtrri / Drejtoria për Inspektime), serial, date + time, subject, address, inspectors with card numbers, contact, the picked legal basis (not the removed one, not the removed inspector), type, "Pa miratim — arsyeja", toggles, deviation, object; page 2 findings, claims, measure, end date + time, signature lines, footer | PASS | — |
+| 16 | Migrations 0007/0008: backfill, seed of the 4 measures, downgrade, upgrade | PASS | integration test_migrations_step20 |
+| 17 | i18n parity sq/en/sr (175 new keys), nav per role, editor helpers (diff, AI marker) | PASS | Vitest |
+| 18 | The older sidebar tests (STEP 19 QA, admin legal search) | FIXED | they asserted the STEP 19 sidebar (no "Baza ligjore"); updated to the STEP 20 sidebar, still checking that the RAG search page (/baza-ligjore) is never in the sidebar and that the admin cannot open it |
+
+Findings: no functional defect in the STEP 20 code was found by the QA
+suite. Fixed while building it:
+- FastAPI turns an empty multipart field into "missing", so clearing a basis's
+  category uses kategori_id=0 (documented in the route).
+- The procesverbal's "not on the team" error got its own code
+  (pv_not_in_team) so it does not clash with the team route's not_in_team.
+- An editor effect that set state synchronously (lint warning) was rewritten
+  as a promise chain.
+- Test-side only: the team picker appears after an API call (the test now
+  waits for it); the sticky action bar can cover a control that is already in
+  the viewport (the test scrolls it to the middle first, as a user would).
+Note on the runs: two long runs (22 h) failed in browser tests only because the
+computer went to sleep during the run and the Edge sessions died
+("browser has closed the connection"); the same tests pass on a run with the
+computer awake. The totals below are from one clean run.
+
+=========================================================================
+TEST TOTALS
+=========================================================================
+Full run, 17 Nov 2026 (night), one clean run after the evaluation call budget:
+    pytest   575 passed, 0 failed, 3 skipped   (95 min; unit + integration +
+             Selenium. The 3 skipped are the live real-Gemini tests, which need
+             E2E_LIVE=1 / RUN_LIVE_AI=1.)
+    Vitest   95 passed
+    lint     clean (oxlint)
+    build    OK (vite build)
+
+New in STEP 20 (included above):
+    integration  test_ekipi (16) · test_bazat (13) · test_procesverbal (33) ·
+                 test_migrations_step20 (1) · test_seed_step20 (1)
+    unit         test_procesverbal_unit (5)
+    Selenium     test_procesverbal_ui (2) · test_qa_step20 (2)
+    Vitest       pages\procesverbal\helpers.test.js (10) + the updated nav tests
+
+Earlier runs, for the record:
+- 17 Nov (evening): 565 passed, 0 failed (before the call budget and its 10 unit
+  tests: test_eval_cache +7, test_eval_daily 3).
+- 17 Nov (afternoon): 564 passed, 0 failed (before the seed test was added).
+- 13 Nov / 16 Nov: two runs took 22 h because the computer slept; the browser
+  tests that were running died with "browser has closed the connection".
+  The same tests pass with the computer awake.
+- 16 Nov: 562 passed, 1 failed, 1 error, both browser crashes (one Edge
+  failed to start, one session closed) while Vitest and the build were
+  running at the same time. Both pass when re-run on their own.
+- 17 Nov (first of the day): 563 passed, 1 failed: test_admin_ui::
+  test_audit_log_lists_and_filters read the table while React re-rendered it
+  (stale element). FIXED: the wait now treats a re-rendered row as "not yet".
+  An older test (STEP 18), not STEP 20 code.

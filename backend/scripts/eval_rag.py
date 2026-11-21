@@ -155,7 +155,7 @@ def run_mode(examples, mode, gemini_model, delay, previous):
         print(f"[{mark}] {mode:<16} #{example['id']:>2}  {example['neni_e_sakte']:<14} -> {first.get('neni')}")
         if row["gabimi"]:
             print(f"        {row['gabimi'][:140]}")
-        if mode in GEMINI_MODES and example is not todo[-1] and not row.get("nga_cache"):
+        if mode in GEMINI_MODES and example is not todo[-1] and not row.get("nga_cache")                 and not gemini_cache.budget_reached():
             time.sleep(delay)
     return rows
 
@@ -231,7 +231,11 @@ def main():
     parser.add_argument("--limit", type=int, default=None, help="only the first N examples")
     parser.add_argument("--delay", type=float, default=13.0, help="seconds between Gemini calls (5 per minute)")
     parser.add_argument("--resume", type=Path, default=None, help="a saved .json result: repeat only the unanswered")
+    parser.add_argument("--max-calls", type=int, default=None,
+                        help="at most N Gemini requests per quota day (shared with the other eval script); "
+                             "leaves the rest of the free quota for manual testing")
     args = parser.parse_args()
+    gemini_cache.set_daily_budget(args.max_calls)
 
     examples = json.loads(DATASET.read_text(encoding="utf-8"))[: args.limit]
     saved = json.loads(args.resume.read_text(encoding="utf-8")) if args.resume else None
@@ -275,6 +279,9 @@ def main():
         print(f"{MODES[mode]:<32} top-1 {percent(x['top1']):<14} top-3 {percent(x['top3']):<14} "
               f"neni-1 {percent(x['neni1'])}")
     print(f"Ruajtur: {result_path.with_suffix('.md')}")
+    if args.max_calls is not None:
+        day = gemini_cache.today()
+        print(f"Thirrje Gemini sot: {day['thirrje']}/{args.max_calls}" + (f" — ndalur: {day['ndalur']}" if day["ndalur"] else ""))
 
 
 if __name__ == "__main__":

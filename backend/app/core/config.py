@@ -48,6 +48,12 @@ JWT_SECRET = os.getenv("JWT_SECRET", "")
 ACCESS_TOKEN_MINUTES = int(os.getenv("ACCESS_TOKEN_MINUTES", "15"))
 REFRESH_TOKEN_DAYS = int(os.getenv("REFRESH_TOKEN_DAYS", "7"))
 
+# The refresh token travels ONLY as an httpOnly cookie (never in JSON, never readable by JS).
+# Development (http://localhost): COOKIE_SECURE=false. Production (HTTPS): COOKIE_SECURE=true.
+REFRESH_COOKIE_NAME = os.getenv("REFRESH_COOKIE_NAME", "refresh_token")
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", "false").strip().lower() in ("1", "true", "yes")
+COOKIE_SAMESITE = os.getenv("COOKIE_SAMESITE", "lax").strip().lower()  # "lax" or "strict"
+
 # Folder for files citizens upload with a kërkesë (never inside the code).
 UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", str(BACKEND_DIR / "uploads"))).resolve()
 

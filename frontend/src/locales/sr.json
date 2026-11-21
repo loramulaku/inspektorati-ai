@@ -39,8 +39,11 @@
     "groups": {
       "admin": "Administracija",
       "team": "Tim",
-      "other": "Ostalo"
-    }
+      "other": "Ostalo",
+      "inspection": "Inspekcija"
+    },
+    "procesverbals": "Zapisnici",
+    "legalBases": "Pravni osnovi"
   },
   "roles": {
     "inspektor": "Inspektor",
@@ -202,7 +205,28 @@
     "user_has_history": "Korisnik ima predmete, odsustva ili evidentirane radnje: deaktivirajte ga umesto brisanja",
     "category_protected": "Ovu kategoriju koriste sistem i AI: može se menjati samo opis",
     "category_in_use": "Kategorija se koristi (zahtevi, podkategorije, nazivi ili korisnici) i ne može se obrisati",
-    "category_exists": "Kategorija sa ovim nazivom već postoji"
+    "category_exists": "Kategorija sa ovim nazivom već postoji",
+    "team_case_not_assigned": "Tim se može menjati samo za dodeljen zahtev",
+    "already_in_team": "Ovaj inspektor je već u timu zahteva",
+    "not_in_team": "Ovaj inspektor nije u timu zahteva",
+    "cannot_remove_primary": "Glavni inspektor ne može biti uklonjen; koristite „Ponovo dodeli”",
+    "baza_not_found": "Pravni osnov nije pronađen",
+    "baza_title_invalid": "Naslov mora imati od 2 do 255 karaktera",
+    "baza_file_required": "Priložite datoteku pravnog osnova",
+    "baza_in_use": "Ovaj pravni osnov se koristi u zapisnicima: deaktivirajte ga umesto brisanja",
+    "baza_invalid": "Izabrani pravni osnov ne postoji ili nije aktivan",
+    "file_type_invalid": "Dozvoljene su samo PDF, JPG ili PNG datoteke",
+    "file_too_big": "Datoteka je veća od 10 MB",
+    "file_empty": "Datoteka je prazna",
+    "file_invalid": "Datoteka nije ispravna",
+    "procesverbal_not_found": "Zapisnik nije pronađen",
+    "procesverbal_exists": "Ovaj zahtev već ima zapisnik",
+    "pv_not_in_team": "Samo inspektori iz tima zahteva mogu popuniti zapisnik",
+    "case_not_active": "Zapisnik se može popuniti samo za dodeljen zahtev",
+    "procesverbal_final": "Zapisnik je potvrđen i ne može se menjati",
+    "procesverbal_not_final": "Zapisnik još nije potvrđen",
+    "procesverbal_incomplete": "Popunite obavezna polja pre potvrde:",
+    "measure_not_found": "Izabrana mera ne postoji"
   },
   "landing": {
     "eyebrow": "Opštinski inspektorat · Opština Vučitrn",
@@ -269,7 +293,9 @@
     "kerkesa_larguar": "Zahtev {{numri}} je dodeljen drugom inspektoru.",
     "kerkesa_anuluar": "Direktor je otkazao zahtev {{numri}}.",
     "anulim_kerkuar": "Inspektor traži otkazivanje zahteva {{numri}}.",
-    "anulim_refuzuar": "Vaš zahtev za otkazivanje {{numri}} je odbijen."
+    "anulim_refuzuar": "Vaš zahtev za otkazivanje {{numri}} je odbijen.",
+    "ekip_shtuar": "Dodati ste u tim zahteva {{numri}}.",
+    "ekip_hequr": "Uklonjeni ste iz tima zahteva {{numri}}."
   },
   "pending": {
     "title": "Zahtevi za kategorizaciju",
@@ -578,11 +604,18 @@
     "pushim_kthim": "Povratak sa odsustva",
     "anulim": "Otkazivanje",
     "anulim_kerkese": "Zahtev za otkazivanje",
-    "anulim_refuzuar": "Otkazivanje odbijeno"
+    "anulim_refuzuar": "Otkazivanje odbijeno",
+    "inspektor_shtuar": "Inspektor dodat u tim",
+    "inspektor_hequr": "Inspektor uklonjen iz tima",
+    "procesverbal_krijuar": "Zapisnik kreiran",
+    "procesverbal_ruajtur": "Zapisnik sačuvan (nacrt)",
+    "procesverbal_perfunduar": "Zapisnik završen",
+    "procesverbal_rihapur": "Zapisnik ponovo otvoren"
   },
   "auditEntities": {
     "kerkesa": "Zahtev",
-    "pushim": "Odsustvo"
+    "pushim": "Odsustvo",
+    "procesverbal": "Zapisnik"
   },
   "cancellation": {
     "case": "Predmet",
@@ -688,5 +721,171 @@
     "next": "Sledeća ›",
     "page": "Strana {{page}} od {{pages}}",
     "subtitle_few": "{{count}} evidentirane radnje"
+  },
+  "cardNumber": {
+    "label": "Br. legitimacije",
+    "short": "Legitimacija",
+    "hint": "Broj identifikacionog dokumenta; štampa se u zapisniku"
+  },
+  "team": {
+    "title": "Tim",
+    "primary": "Glavni",
+    "add": "+ Dodaj inspektora",
+    "addConfirm": "Dodaj u tim",
+    "removeLabel": "Ukloni {{name}} iz tima",
+    "added": "{{name}} je dodat u tim za {{numri}}.",
+    "removed": "{{name}} je uklonjen iz tima za {{numri}}.",
+    "noneFree": "Nijedan drugi inspektor nije dostupan."
+  },
+  "bases": {
+    "title": "Pravni osnovi inspekcije",
+    "subtitle": "Pravni osnovi koje inspektor bira u zapisniku",
+    "list": "Pravni osnovi",
+    "add": "Dodaj pravni osnov",
+    "editTitle": "Izmeni pravni osnov",
+    "titleLabel": "Naslov",
+    "description": "Opis",
+    "category": "Kategorija",
+    "noCategory": "Bez kategorije",
+    "file": "Datoteka",
+    "replaceFile": "Zameni datoteku",
+    "fileHint": "PDF, JPG ili PNG, do 10 MB",
+    "openFile": "Otvori datoteku",
+    "save": "Sačuvaj izmene",
+    "create": "Dodaj",
+    "created": "Pravni osnov je dodat.",
+    "saved": "Izmene su sačuvane.",
+    "deleted": "Pravni osnov je obrisan.",
+    "deactivated": "Pravni osnov je deaktiviran.",
+    "activated": "Pravni osnov je aktiviran.",
+    "edit": "Izmeni",
+    "deactivate": "Deaktiviraj",
+    "activate": "Aktiviraj",
+    "delete": "Obriši",
+    "active": "Aktivan",
+    "inactive": "Neaktivan",
+    "used": "Koristi se u zapisnicima: {{count}}",
+    "empty": "Još nema pravnih osnova.",
+    "confirmDelete": "Obrisati pravni osnov „{{title}}”?"
+  },
+  "procesverbalList": {
+    "subtitle": "Otvoreni nacrti i završeni zapisnici",
+    "tabs": {
+      "draft": "Nacrti",
+      "perfunduar": "Završeni"
+    },
+    "empty": {
+      "draft": "Nema otvorenih nacrta.",
+      "perfunduar": "Nema završenih zapisnika."
+    },
+    "confirmedAt": "Završeno {{date}}",
+    "updatedAt": "Sačuvano {{date}}"
+  },
+  "procesverbal": {
+    "title": "Zapisnik",
+    "titleWithSerial": "Zapisnik {{serial}}",
+    "subtitle": "Zahtev {{numri}} · polja koja su popunili sistem i AI mogu se menjati",
+    "create": "Kreiraj zapisnik",
+    "open": "Otvori zapisnik",
+    "yes": "Da",
+    "no": "Ne",
+    "aiSuggestion": "Predlog AI — proverite",
+    "page": "Strana {{page}}",
+    "unsaved": "Nesačuvane izmene…",
+    "saving": "Čuvanje…",
+    "savedAt": "Sačuvano {{time}}",
+    "saveError": "Čuvanje nije uspelo",
+    "draftSaved": "Nacrt je sačuvan.",
+    "confirmed": "Zapisnik {{serial}} je završen. PDF je spreman.",
+    "reopened": "Zapisnik je ponovo otvoren kao nacrt.",
+    "status": {
+      "draft": "Nacrt",
+      "perfunduar": "Završen"
+    },
+    "confirmedBy": "Završio {{name}} {{date}}",
+    "backToList": "← Zapisnici",
+    "saveDraft": "Sačuvaj nacrt",
+    "confirm": "Potvrdi završetak",
+    "downloadPdf": "Preuzmi PDF",
+    "reopen": "Ponovo otvori",
+    "required": "Obavezno pre potvrde",
+    "teamHint": "Tim zahteva; uklonite onoga ko nije učestvovao ili dodajte drugog. Kontakt prvog se štampa.",
+    "teamRequired": "Potreban je bar jedan inspektor.",
+    "contactPerson": "Kontakt",
+    "removeInspector": "Ukloni {{name}}",
+    "addInspector": "Dodaj inspektora",
+    "chooseInspector": "Izaberite inspektora…",
+    "noBases": "Još nije izabran nijedan pravni osnov.",
+    "removeBase": "Ukloni {{title}}",
+    "addBase": "Dodaj pravni osnov…",
+    "noMoreBases": "Nema drugih aktivnih pravnih osnova",
+    "choose": "Izaberite…",
+    "withApproval": "Sa odobrenjem",
+    "withoutApproval": "Bez odobrenja",
+    "noDeviation": "Bez odstupanja",
+    "penaltyUncertain": "Kaznu treba proveriti",
+    "aiArticle": "Član predložen pravnom pretragom: br. {{nr}} ({{neni}}), sličnost {{similarity}}",
+    "endDateHint": "Ako ostane prazno, koristi se datum potvrde",
+    "signatures": "Potpisi",
+    "signaturesHint": "Štampaju se kao linije za potpis u PDF-u i potpisuju na papiru.",
+    "confirmTitle": "Potvrdite završetak inspekcije",
+    "confirmText": "Nakon potvrde zapisnik se više ne može menjati i generiše se zvanični PDF.",
+    "sections": {
+      "details": "Podaci o inspekciji",
+      "team": "Inspekciju izvršili",
+      "type": "Vrsta i odobrenje",
+      "object": "Objekat i uzorci",
+      "subject": "Izjava subjekta",
+      "decisions": "Donete odluke",
+      "end": "Završetak"
+    },
+    "types": {
+      "e_rregullt": "Redovna",
+      "sipas_ankeses": "Po žalbi",
+      "rikontroll": "Kontrolna",
+      "e_jashtezakonshme": "Vanredna"
+    },
+    "deviations": {
+      "interesi_publik": "Javni interes",
+      "shendeti_publik": "Javno zdravlje",
+      "siguria_publike": "Javna bezbednost",
+      "mjedisi": "Životna sredina"
+    },
+    "fields": {
+      "numri_serik": "Serijski broj",
+      "numri_references": "Referentni broj",
+      "data_fillimit": "Datum početka",
+      "ora_fillimit": "Vreme početka",
+      "subjekti": "Subjekat (naziv)",
+      "udhehequr_nga": "Rukovodi",
+      "adresa": "Adresa",
+      "inspektoret": "Inspekciju izvršili",
+      "bazat": "Pravni osnov inspekcije",
+      "lloji_inspektimit": "Vrsta inspekcije",
+      "me_miratim": "Inspekcija",
+      "arsyeja_pa_miratim": "Razlog inspekcije bez odobrenja",
+      "pranimi_refuzuar": "Prijem inspekcije je odbijen",
+      "munguar_perfaqesuesi": "Predstavnik subjekta je bio odsutan",
+      "miratimi_fizikisht": "Odobrenje je fizički uručeno",
+      "devijimi_arsyeja": "Razlog odstupanja od kontrolne liste",
+      "devijimi_shenim": "Napomena o odstupanju",
+      "objekti_inspektuar": "Inspektovano",
+      "mostrat": "Tokom inspekcije uzeto",
+      "gjetjet": "Nalazi inspekcije",
+      "pretendimet_subjektit": "Tvrdnje subjekta",
+      "verejtjet_subjektit": "Primedbe subjekta",
+      "masa_id": "Preduzeta mera",
+      "vendimi_detaje": "Detalji odluke",
+      "vendimi_neni": "Član",
+      "vendimi_gjoba": "Kazna / kaznena odredba",
+      "data_perfundimit": "Inspekcija završena dana",
+      "ora_perfundimit": "U",
+      "emri_plote": "Ime i prezime",
+      "nr_karteles": "Br. identifikacionog dokumenta",
+      "email": "E-mail",
+      "telefoni": "Telefon",
+      "vendimi_nr_katalogut": "Br. u katalogu",
+      "vendimi_duhet_verifikuar": "Kaznu treba proveriti"
+    }
   }
 }

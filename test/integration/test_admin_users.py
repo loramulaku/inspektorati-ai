@@ -6,6 +6,7 @@ POST /admin/users is the only way (besides the seed script) to create staff user
 import pytest
 from sqlalchemy import text
 
+from app.core import config
 from helpers import PASSWORD
 
 
@@ -102,6 +103,7 @@ def test_edit_unknown_user(client, admin_headers):
 def test_deactivate_locks_user_out(client, admin_headers, make_user, login, auth_header):
     user = make_user("inspektor")
     tokens = login(user.email)
+    refresh_cookie = client.cookies.get(config.REFRESH_COOKIE_NAME)  # the httpOnly cookie the login set
 
     response = client.post(f"/admin/users/{user.id}/deactivate", headers=admin_headers)
     assert response.status_code == 200
@@ -109,7 +111,9 @@ def test_deactivate_locks_user_out(client, admin_headers, make_user, login, auth
 
     # old access token, old refresh token and a new login all fail
     assert client.get("/auth/me", headers=auth_header(tokens["access_token"])).status_code == 401
-    assert client.post("/auth/refresh", json={"refresh_token": tokens["refresh_token"]}).status_code == 401
+    client.cookies.clear()
+    client.cookies.set(config.REFRESH_COOKIE_NAME, refresh_cookie, path="/auth")
+    assert client.post("/auth/refresh").status_code == 401
     assert client.post("/auth/login", json={"email": user.email, "password": PASSWORD}).status_code == 403
 
 

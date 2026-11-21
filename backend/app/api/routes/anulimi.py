@@ -9,7 +9,7 @@
 """
 
 from fastapi import APIRouter, Depends, status
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_role
@@ -18,7 +18,7 @@ from app.db.models import Kategori, Kerkese, KerkeseAI, Lokacion, Perdorues
 from app.db.session import get_db
 from app.schemas.caktimi import ArsyejaIn
 from app.schemas.kategorizim import RastItem
-from app.services import anulimi
+from app.services import anulimi, ekipi
 
 router = APIRouter(tags=["anulimi"])
 director = require_role("drejtor")
@@ -88,7 +88,8 @@ def te_caktuara(db: Session = Depends(get_db), user: Perdorues = Depends(directo
 
 @router.get("/kerkesa/te-miat", response_model=list[RastItem])
 def te_miat(db: Session = Depends(get_db), user: Perdorues = Depends(inspector)):
-    """The inspector's active cases (cancelled and closed ones are not active work)."""
-    rows = db.scalars(select(Kerkese).where(Kerkese.inspektori_id == user.id, Kerkese.status.not_in(CLOSED))
+    """The inspector's active cases: primary or team member (cancelled and closed ones are not active work)."""
+    mine = or_(Kerkese.inspektori_id == user.id, Kerkese.id.in_(ekipi.member_case_ids(user.id)))
+    rows = db.scalars(select(Kerkese).where(mine, Kerkese.status.not_in(CLOSED))
                       .order_by(Kerkese.caktuar_at.desc(), Kerkese.id.desc()))
     return [rast(db, k) for k in rows]

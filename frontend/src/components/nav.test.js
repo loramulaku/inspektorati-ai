@@ -6,18 +6,20 @@ import { isTabActive, navFor, navLinks } from './nav'
 const labels = (role) => navFor(role).flatMap((g) => g.items.map((item) => i18n.getFixedT('sq')(item.label)))
 
 describe('sidebar per role', () => {
-  it('admin: Përmbledhja · Përdoruesit · Titujt · Kategoritë · Audit', () => {
-    expect(labels('admin')).toEqual(['Përmbledhja', 'Përdoruesit', 'Titujt', 'Kategoritë', 'Audit'])
+  it('admin: Përmbledhja · Përdoruesit · Titujt · Kategoritë · Audit · Baza ligjore', () => {
+    expect(labels('admin')).toEqual(['Përmbledhja', 'Përdoruesit', 'Titujt', 'Kategoritë', 'Audit', 'Baza ligjore'])
   })
 
-  it('drejtor: Paneli · Caktimi i rasteve (3 tabs) · Inspektorët · Pushimet · Rastet e anuluara · Njoftimet', () => {
-    expect(labels('drejtor')).toEqual(['Paneli', 'Caktimi i rasteve', 'Inspektorët', 'Pushimet', 'Rastet e anuluara', 'Njoftimet'])
+  it('drejtor: Paneli · Caktimi i rasteve (3 tabs) · Procesverbalet · Baza ligjore · Inspektorët · Pushimet · Rastet e anuluara · Njoftimet', () => {
+    expect(labels('drejtor')).toEqual([
+      'Paneli', 'Caktimi i rasteve', 'Procesverbalet', 'Baza ligjore', 'Inspektorët', 'Pushimet', 'Rastet e anuluara', 'Njoftimet',
+    ])
     const assignment = navFor('drejtor')[0].items[1]
     expect(assignment.children.map((c) => i18n.getFixedT('sq')(c.label))).toEqual(['Për caktim', 'Të caktuara', 'Kërkesa për anulim'])
   })
 
-  it('inspektor: Paneli · Rastet e mia · Njoftimet', () => {
-    expect(labels('inspektor')).toEqual(['Paneli', 'Rastet e mia', 'Njoftimet'])
+  it('inspektor: Paneli · Rastet e mia · Procesverbalet · Njoftimet', () => {
+    expect(labels('inspektor')).toEqual(['Paneli', 'Rastet e mia', 'Procesverbalet', 'Njoftimet'])
   })
 
   it('an unknown role gets nothing', () => {

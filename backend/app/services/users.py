@@ -57,6 +57,7 @@ def create_user(db: Session, data):
         role=data.role,
         sektori_id=data.sektori_id,
         telefoni=data.telefoni,
+        nr_karteles=getattr(data, "nr_karteles", None),
         titull_id=getattr(data, "titull_id", None),
         aktiv=True,
     )
@@ -70,5 +71,5 @@ def revoke_all_refresh_tokens(db: Session, user_id):
     db.execute(
         update(RefreshToken)
         .where(RefreshToken.perdoruesi_id == user_id, RefreshToken.revoked.is_(False))
-        .values(revoked=True)
+        .values(revoked=True, revoked_at=utcnow())
     )

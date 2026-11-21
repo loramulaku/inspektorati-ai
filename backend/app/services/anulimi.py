@@ -17,8 +17,9 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
-from app.db.models import AuditLog, Perdorues
-from app.schemas.kategorizim import Anulimi, AnulimKerkuar, PersonRef
+from app.db.models import AuditLog, Perdorues, Procesverbal
+from app.schemas.kategorizim import AnetarEkipi, Anulimi, AnulimKerkuar, PersonRef
+from app.services import ekipi
 from app.services.assignment import notify
 
 NOT_CANCELLABLE_STATUSES = ("anuluar", "mbyllur")
@@ -51,8 +52,13 @@ def _person(db, user_id):
 
 def case_fields(db, kerkese):
     """Who has the case, and its cancellation request / cancellation (for the staff screens)."""
+    procesverbal = db.scalar(select(Procesverbal).where(Procesverbal.kerkesa_id == kerkese.id))
     return dict(
         inspektori=_person(db, kerkese.inspektori_id),
+        ekipi=[AnetarEkipi(id=u.id, emri=u.emri, mbiemri=u.mbiemri, kryesor=kryesor, nr_karteles=u.nr_karteles)
+               for u, kryesor in ekipi.members(db, kerkese)],
+        procesverbal_id=procesverbal.id if procesverbal else None,
+        procesverbal_status=procesverbal.status if procesverbal else None,
         caktuar_at=kerkese.caktuar_at,
         anulim_kerkuar=AnulimKerkuar(
             nga=_person(db, kerkese.anulim_kerkuar_nga), arsyeja=kerkese.anulim_kerkuar_arsyeja,

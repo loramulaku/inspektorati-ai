@@ -5,7 +5,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, field_validator, model_validator
 
-from app.schemas.users import Name, Phone, _check_password
+from app.schemas.kategorizim import AnetarEkipi
+from app.schemas.users import CardNumber, Name, Phone, _check_password
 
 LEAVE_DATES_INVALID = "Data e kthimit nuk mund të jetë para datës së fillimit"
 
@@ -45,6 +46,14 @@ class CaktoIn(BaseModel):
     inspektori_id: int
 
 
+class EkipiOut(BaseModel):
+    """The team of a case and who may still be added (STEP 20)."""
+
+    kerkesa_id: int
+    ekipi: list[AnetarEkipi]  # the primary first
+    te_lire: list[InspektorShort]  # available inspectors not on the team yet
+
+
 class ArsyejaIn(BaseModel):
     """A free-text reason / note (cancellation, request, refusal)."""
 
@@ -72,6 +81,7 @@ class InspektorRegister(BaseModel):
     password: str
     titull_id: int
     telefoni: Phone | None = None
+    nr_karteles: CardNumber | None = None
 
     check_password = field_validator("password")(_check_password)
 
@@ -101,6 +111,7 @@ class InspektorOut(BaseModel):
     emri: str
     mbiemri: str
     email: str
+    nr_karteles: str | None = None
     aktiv: bool
     titull_id: int | None
     titulli: str | None

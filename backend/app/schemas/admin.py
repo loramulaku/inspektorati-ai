@@ -6,7 +6,7 @@ from typing import Annotated, Any
 from pydantic import BaseModel, EmailStr, StringConstraints, field_validator
 
 from app.schemas.kategorizim import PersonRef
-from app.schemas.users import Name, Phone, Role, UserOut, _check_password
+from app.schemas.users import CardNumber, Name, Phone, Role, UserOut, _check_password
 
 CategoryName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=100)]
 Text255 = Annotated[str, StringConstraints(strip_whitespace=True, max_length=255)]
@@ -28,6 +28,7 @@ class AdminUserCreate(BaseModel):
     role: Role
     titull_id: int | None = None
     telefoni: Phone | None = None
+    nr_karteles: CardNumber | None = None
 
     check_password = field_validator("password")(_check_password)
 
@@ -44,6 +45,7 @@ class AdminUserUpdate(BaseModel):
     role: Role | None = None
     titull_id: int | None = None
     telefoni: Phone | None = None
+    nr_karteles: CardNumber | None = None
     aktiv: bool | None = None
 
     @field_validator("email")

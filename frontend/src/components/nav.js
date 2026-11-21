@@ -5,8 +5,10 @@ import {
   Briefcase,
   CalendarDays,
   ClipboardList,
+  FileText,
   FolderTree,
   LayoutDashboard,
+  Scale,
   ScrollText,
   Users,
 } from 'lucide-react'
@@ -25,6 +27,7 @@ export const NAV = {
         { label: 'nav.titles', to: '/admin/titujt', icon: BadgeCheck },
         { label: 'nav.categories', to: '/admin/kategorite', icon: FolderTree },
         { label: 'nav.audit', to: '/admin/audit', icon: ScrollText },
+        { label: 'nav.legalBases', to: '/admin/baza-ligjore', icon: Scale },
       ],
     },
   ],
@@ -42,6 +45,13 @@ export const NAV = {
             { label: 'assignment.tabRequests', to: '/drejtor/caktimi?tab=requests', tab: 'requests' },
           ],
         },
+      ],
+    },
+    {
+      heading: 'nav.groups.inspection',
+      items: [
+        { label: 'nav.procesverbals', to: '/procesverbalet', icon: FileText },
+        { label: 'nav.legalBases', to: '/drejtor/baza-ligjore', icon: Scale },
       ],
     },
     {
@@ -64,6 +74,7 @@ export const NAV = {
       items: [
         { label: 'nav.panel', to: '/inspektor', icon: LayoutDashboard },
         { label: 'nav.myCases', to: '/inspektor/rastet', icon: Briefcase },
+        { label: 'nav.procesverbals', to: '/procesverbalet', icon: FileText },
         { label: 'nav.notifications', to: '/njoftimet', icon: Bell },
       ],
     },

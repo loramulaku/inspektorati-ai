@@ -6,6 +6,7 @@ import Kategorite from './pages/admin/Kategorite'
 import Overview from './pages/admin/Overview'
 import Perdoruesit from './pages/admin/Perdoruesit'
 import Titujt from './pages/admin/Titujt'
+import BazatLigjore from './pages/bazat/BazatLigjore'
 import Dashboard from './pages/Dashboard'
 import Anuluara from './pages/caktimi/Anuluara'
 import Caktimi from './pages/caktimi/Caktimi'
@@ -19,6 +20,8 @@ import Konfirmim from './pages/kerkese/Konfirmim'
 import Landing from './pages/Landing'
 import Login from './pages/Login'
 import { NjoftimetPage, RastetEMiaPage } from './pages/MyPages'
+import Procesverbali from './pages/procesverbal/Procesverbali'
+import Procesverbalet from './pages/procesverbal/Procesverbalet'
 
 function App() {
   return (
@@ -45,11 +48,14 @@ function App() {
             <Route path="/drejtor/pushimet" element={<Pushimet />} />
             <Route path="/drejtor/inspektore" element={<Inspektoret />} />
             <Route path="/drejtor/inspektore/regjistro" element={<Navigate to="/drejtor/inspektore" replace />} />
+            <Route path="/drejtor/baza-ligjore" element={<BazatLigjore />} />
           </Route>
           <Route element={<ProtectedRoute roles={['inspektor', 'drejtor']} />}>
             <Route path="/kerkesat/:id/kategorizim" element={<Kategorizimi />} />
             <Route path="/baza-ligjore" element={<BazaLigjore />} />
             <Route path="/njoftimet" element={<NjoftimetPage />} />
+            <Route path="/procesverbalet" element={<Procesverbalet />} />
+            <Route path="/procesverbal/:id" element={<Procesverbali />} />
           </Route>
           <Route element={<ProtectedRoute roles={['admin']} />}>
             <Route path="/admin" element={<Overview />} />
@@ -57,6 +63,7 @@ function App() {
             <Route path="/admin/titujt" element={<Titujt />} />
             <Route path="/admin/kategorite" element={<Kategorite />} />
             <Route path="/admin/audit" element={<Audit />} />
+            <Route path="/admin/baza-ligjore" element={<BazatLigjore />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

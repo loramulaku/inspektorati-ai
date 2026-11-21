@@ -19,11 +19,13 @@ from app.db.session import SessionLocal
 from helpers import RAG_TARGETS
 
 CATALOG = load_catalog()
+# STEP 20 added "Procesverbalet" and the legal-basis library ("Baza ligjore", NOT the RAG search page)
 EXPECTED_NAV = {
-    "admin": ["/admin", "/admin/perdoruesit", "/admin/titujt", "/admin/kategorite", "/admin/audit"],
-    "drejtor": ["/drejtor", "/drejtor/caktimi", "/drejtor/inspektore", "/drejtor/pushimet", "/drejtor/anuluara",
-                "/njoftimet"],
-    "inspektor": ["/inspektor", "/inspektor/rastet", "/njoftimet"],
+    "admin": ["/admin", "/admin/perdoruesit", "/admin/titujt", "/admin/kategorite", "/admin/audit",
+              "/admin/baza-ligjore"],
+    "drejtor": ["/drejtor", "/drejtor/caktimi", "/procesverbalet", "/drejtor/baza-ligjore", "/drejtor/inspektore",
+                "/drejtor/pushimet", "/drejtor/anuluara", "/njoftimet"],
+    "inspektor": ["/inspektor", "/inspektor/rastet", "/procesverbalet", "/njoftimet"],
 }
 HOME = {"admin": "/admin", "drejtor": "/drejtor", "inspektor": "/inspektor"}
 
@@ -60,9 +62,9 @@ def test_qa_c1_each_role_sees_exactly_its_sidebar(app, seed_users):
         login(app, seed_users[role], HOME[role])
         app.wait(lambda d: top_links(app) == EXPECTED_NAV[role], f"{role} sidebar")
         assert active_link(app).get_attribute("data-nav") == HOME[role]
-        text = app.find("[data-testid=sidebar]").text
-        for gone in ("Baza ligjore", "Regjistro inspektor"):
-            assert gone not in text  # removed / merged links
+        assert "Regjistro inspektor" not in app.find("[data-testid=sidebar]").text  # merged into Inspektorët
+        # the RAG search page stays off the sidebar (reached from the case screen)
+        assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=sidebar] a[data-nav='/baza-ligjore']") == []
         app.logout()
 
 
@@ -71,7 +73,8 @@ def test_qa_c2_every_link_opens_its_page_and_becomes_active(app, seed_users):
         "/admin/perdoruesit": "Përdoruesit & rolet", "/admin/titujt": "Titujt e pozitës", "/admin/kategorite": "Kategoritë",
         "/admin/audit": "Audit", "/drejtor/caktimi": "Caktimi i rasteve", "/drejtor/inspektore": "Inspektorët",
         "/drejtor/pushimet": "Pushimet", "/drejtor/anuluara": "Rastet e anuluara", "/njoftimet": "Njoftimet",
-        "/inspektor/rastet": "Rastet e mia",
+        "/inspektor/rastet": "Rastet e mia", "/procesverbalet": "Procesverbalet",
+        "/admin/baza-ligjore": "Baza ligjore e inspektimit", "/drejtor/baza-ligjore": "Baza ligjore e inspektimit",
     }
     for role in ("admin", "drejtor", "inspektor"):
         login(app, seed_users[role], HOME[role])

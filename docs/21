@@ -1,0 +1,170 @@
+STEP 21 — The authentication token flow (access token + httpOnly refresh cookie)
+
+The same flow for every role (admin, drejtor, inspektor).
+
+=========================================================================
+BEFORE → AFTER
+=========================================================================
+Before: /auth/login returned BOTH tokens in the JSON; the frontend kept the
+refresh token in localStorage (readable by any script on the page) and the
+access token only in memory; /auth/refresh and /auth/logout took the refresh
+token in the request body; refresh did not rotate (one refresh token worked
+for 7 days); CORS did not allow credentials.
+
+After:
+| | Access token | Refresh token |
+|---|---|---|
+| Lifetime | 15 min (ACCESS_TOKEN_MINUTES) | 7 days (REFRESH_TOKEN_DAYS) |
+| Where | login / refresh JSON → localStorage "inspektorati.accessToken" | ONLY an httpOnly cookie "refresh_token" |
+| Sent as | Authorization: Bearer <token> on every API call | the browser sends the cookie to /auth/* only |
+| Readable by JS | yes | never (httpOnly; never in any JSON) |
+| Stored on the server | no (stateless JWT) | SHA-256 hash in refresh_tokens (revocable) |
+| On refresh | a new one | ROTATED: a new one (new cookie), the old one revoked |
+
+=========================================================================
+THE FLOW
+=========================================================================
+    browser                                   backend
+    POST /auth/login {email, password}  ───▶  check password
+                                        ◀───  200 {access_token, user}
+                                              Set-Cookie: refresh_token=…; HttpOnly; Path=/auth; SameSite=Lax; Max-Age=604800
+    localStorage ← access_token
+    GET /kerkesa/te-miat  (Bearer)      ───▶  200 …  (15 min later: 401, the access token expired)
+    axios interceptor: POST /auth/refresh  (no body; the browser adds the cookie)
+                                        ───▶  cookie → hash → row valid? → rotate
+                                        ◀───  200 {access_token} + Set-Cookie: a NEW refresh_token
+    localStorage ← new access_token; the original request is retried → 200
+    POST /auth/logout (cookie)          ───▶  revoke the row
+                                        ◀───  204 + Set-Cookie: refresh_token=""; Max-Age=0
+    localStorage cleared → the login page
+
+Frontend (frontend\src\api\client.js, frontend\src\auth\AuthContext.jsx):
+- axios `api` and `authApi` (for /auth/refresh only) use withCredentials: true.
+- Request interceptor: Authorization: Bearer <localStorage access token>.
+- Response interceptor, on a 401 (not from /auth/login, /auth/refresh,
+  /auth/logout; each request retried at most once):
+  1. if another tab already stored a newer access token → retry with it;
+  2. else refreshAccessToken(): ONE shared promise for every request that got
+     401 at the same time → one POST /auth/refresh → the new token is stored
+     and every waiting request is retried. Tabs refresh one at a time: the
+     refresh runs inside a cross-tab Web Lock ("inspektorati.refresh"); a tab
+     that waited for the lock first checks localStorage, and if another tab
+     already stored a new access token it uses that one and sends no refresh
+     (the cookie was already rotated, and the backend rejects a rotated token);
+  3. if the refresh fails → localStorage cleared → onSessionExpired() → the
+     AuthProvider forgets the user → ProtectedRoute shows /kycu.
+- Page reload: if an access token is stored, GET /auth/me (an expired token is
+  renewed by the interceptor); with none stored (citizens) nothing is called.
+- The old localStorage key "inspektorati.refreshToken" is deleted on load, so
+  no refresh token from an older version stays readable.
+
+=========================================================================
+ROTATION AND REUSE
+=========================================================================
+- Every refresh revokes the old row (revoked, revoked_at, replaced_by_id → the
+  new row) and issues a new token as a new cookie (migration 0009 added
+  revoked_at and replaced_by_id).
+- A token revoked by logout or by deactivating the user → 401.
+- A ROTATED token used again → always rejected (401), at any moment, also right
+  after the rotation and after logout. It means someone holds a copy, so every
+  refresh token of that user is revoked (every session ends).
+- Two tabs never send the same cookie twice: the frontend serialises refreshes
+  with a cross-tab lock (see above), so the strict rule never logs out a normal
+  user.
+- Every 401 from /auth/refresh also clears the cookie. A refresh token in the
+  request body is never read.
+
+=========================================================================
+COOKIE FLAGS AND CORS
+=========================================================================
+| Setting (.env) | Development (localhost) | Production (HTTPS) |
+|---|---|---|
+| COOKIE_SECURE | false (http://localhost) | true — the cookie is sent only over HTTPS |
+| COOKIE_SAMESITE | lax | lax, or strict if the app is never opened from links |
+| FRONTEND_ORIGIN | http://localhost:5173,http://localhost:5174 | the exact https:// frontend address |
+Cookie: HttpOnly; Path=/auth (only /auth/login, /auth/refresh, /auth/logout ever
+receive it, never the other API calls); host-only (no Domain); Max-Age = 7 days.
+CORS: allow_credentials=True with the explicit FRONTEND_ORIGINS (never "*",
+which browsers refuse together with credentials).
+Why dev works without HTTPS: localhost:5173 → localhost:8000 is the same site
+(the port does not matter), so a SameSite=Lax cookie is sent with
+withCredentials, and browsers allow non-Secure cookies on http://localhost.
+In production the frontend and the API should be on the same site (e.g.
+app.example and api.example under one domain); a different site would need
+SameSite=None; Secure.
+
+Security notes:
+- CSRF: SameSite=Lax stops the browser from sending the cookie on a cross-site
+  POST, so another site cannot call /auth/refresh or /auth/logout with it; and
+  a cross-origin page could not read the answer anyway (CORS).
+- XSS: an injected script could read the access token from localStorage (the
+  chosen trade-off), but only for its 15 minutes; it can never read the refresh
+  token, so it cannot keep the session alive by itself.
+
+=========================================================================
+TESTS
+=========================================================================
+| Requirement | Test |
+|---|---|
+| login sets the httpOnly refresh cookie (HttpOnly, Path=/auth, SameSite=Lax, Max-Age) and returns the access token, not the refresh token | integration test_auth::test_login_returns_the_access_token_and_sets_an_httponly_refresh_cookie; Selenium test_auth_tokens_ui (CDP sees the httpOnly cookie, document.cookie does not) |
+| Secure / SameSite=Strict in production | test_auth::test_production_cookie_is_secure |
+| an expired access token → one refresh → the request succeeds | Vitest api/tokens.test.js; Selenium (each role: expired token in localStorage → page loads, one rotation in the DB, new cookie) |
+| concurrent expired requests → only one refresh | Vitest (3 parallel requests → 1 refresh); Selenium (Caktimi loads two lists at once → one rotation) |
+| rotation: the old token revoked and pointing to the new one; reusing it → 401 and every session ends (also right away and after logout) | test_auth::test_refresh_uses_the_cookie_and_rotates_it, test_a_reused_rotated_token_is_rejected_and_ends_every_session, test_a_rotated_token_is_rejected_even_after_logout |
+| tabs refresh one at a time (cross-tab lock); a tab that waited uses the other tab's new token | Vitest api/tokens.test.js (2 tests) |
+| no cookie / garbage / access token / expired token / token in the body → 401 | test_auth (parametrized) |
+| logout revokes the token and clears the cookie (Max-Age=0); again → 204 | test_auth::test_logout_…; Selenium (cookie gone, row revoked, /inspektor → /kycu) |
+| a revoked session (e.g. deactivated user) → the browser goes to login | test_admin_users::test_deactivate_locks_user_out; Selenium test_a_revoked_refresh_cookie_sends_the_user_to_login |
+| all three roles | test_auth::test_the_whole_flow_for_every_role[admin|drejtor|inspektor]; Selenium parametrized per role |
+| CORS credentials for the frontend origin only | test_auth::test_cors_allows_credentials_for_the_frontend |
+| the refresh token is never in JSON nor readable by JS; nothing but the access token in localStorage | test_auth; Vitest; Selenium |
+Also: test\e2e_auth_flow.py (the manual check against the running servers) now
+uses the cookie.
+
+Note found while testing: Vitest fails with "failed to find the current suite"
+when it is started from a working folder whose drive letter is lowercase
+(c:\…, as some terminals open it): Windows then loads Vitest twice. Run
+`npm run test` from C:\… (an ordinary PowerShell / cmd prompt does this).
+
+=========================================================================
+LIVE CHECK ON THE REAL SETUP (19 Nov 2026)
+=========================================================================
+The real database upgraded to 0009; the dev servers (frontend :5173 →
+backend :8000) restarted. A headless Edge drove the real app for each role
+with a temporary QA user (deleted afterwards); cookies read through CDP
+Network.getAllCookies, requests through the CDP network log, rows from the
+real database. 60 / 60 checks passed, the same for admin, drejtor, inspektor:
+
+| Step | Observed (identical for the three roles) |
+|---|---|
+| page load with an old "inspektorati.refreshToken" in localStorage | the key is removed |
+| after login, localStorage | ONLY {"inspektorati.accessToken": "eyJhbGciOi… (a JWT with the role)"} |
+| document.cookie | "" (the refresh token is not visible to JS) |
+| the cookie (CDP) | refresh_token · domain localhost · Path=/auth · HttpOnly true · SameSite Lax · Secure false (dev, http) · expires in 7.0 days |
+| DB after login | one active refresh_tokens row |
+| expired access token → open a page of the role | GET /auth/me → 401 (twice: React dev mode runs the effect twice) → ONE POST /auth/refresh → 200 → GET /auth/me → 200 → the page's own calls → 200; no detour to /kycu |
+| after the refresh | a NEW access token in localStorage (still the only key); a NEW refresh_token cookie with the same flags |
+| DB after the refresh | old row: revoked, revoked_at set, replaced_by_id = the new row; new row active |
+| logout ("Dil") | cookie gone (CDP), localStorage empty, the session's row revoked (revoked_at set), → /kycu; opening the role home → /kycu |
+| the old (rotated) cookie sent again | 401 {"code": "session_expired"} + Set-Cookie refresh_token=""; Max-Age=0 |
+| the old cookie sent while a NEW session is open | 401 and every row of the user revoked; that browser is sent to /kycu on its next refresh |
+
+Found and fixed during this check: a rotated token used again within 30 s was
+accepted once more (a grace window meant for two tabs), even after logout.
+Now any reuse is rejected (see ROTATION AND REUSE); two tabs are kept safe by
+the cross-tab refresh lock in the frontend instead.
+
+Totals (21 Nov 2026, after the strict-reuse fix; one clean full run, sleep blocked):
+    pytest   592 passed, 0 failed, 3 skipped   (31 min 43 s; unit + integration +
+             Selenium; the 3 skipped are the live real-Gemini tests)
+    Vitest   109 passed (14 in api\tokens.test.js, 2 of them for the tab lock)
+    lint     clean (oxlint)
+    build    OK (vite build)
+    live     60 / 60 checks on the real setup (above)
+New / changed tests: integration test_auth.py (rewritten, 28 tests incl. the
+parametrized ones) and test_admin_users.py (deactivate); Selenium
+test_auth_tokens_ui.py (5) and test_ui.py (2 session tests updated); unit
+test_eval_daily.py (+1: a second start on the same quota day does nothing).
+Earlier runs: 18 Nov 591 passed (before the fix); one run had the intermittent
+Edge crash ("browser has closed the connection"), which passes when re-run;
+one run on 19 Nov froze when the PC went to sleep and was discarded.

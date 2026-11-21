@@ -40,11 +40,21 @@ DREJTOR_EMAIL = f"e2e.drejtor.{STAMP}@example.com"
 failures = 0
 
 
-def call(method, path, body=None, token=None, base=API):
-    """Return (status, json_or_text, headers)."""
+def set_cookie(headers):
+    """(value, flags) of the refresh cookie the server set, or (None, "") if none."""
+    for header in headers.get_all("Set-Cookie") or []:
+        if header.startswith("refresh_token="):
+            return header.split(";")[0].split("=", 1)[1].strip('"'), header.lower()
+    return None, ""
+
+
+def call(method, path, body=None, token=None, base=API, cookie=None):
+    """Return (status, json_or_text, headers). `cookie` = the refresh token to send as the cookie."""
     data = json.dumps(body).encode() if body is not None else None
     request = urllib.request.Request(base + path, data=data, method=method)
     request.add_header("Origin", FRONTEND)
+    if cookie:
+        request.add_header("Cookie", f"refresh_token={cookie}")
     if body is not None:
         request.add_header("Content-Type", "application/json")
     if token:
@@ -118,9 +128,13 @@ def main():
     print("\n-- inspektor login")
     status, body, _ = call("POST", "/auth/login", {"email": INSPEKTOR_EMAIL, "password": "Gabim!12345"})
     check("wrong password -> 401", status == 401, body)
-    status, tokens, _ = call("POST", "/auth/login", {"email": INSPEKTOR_EMAIL, "password": PASSWORD})
-    check("correct password -> 200 with both tokens", status == 200 and "refresh_token" in tokens, tokens)
-    access, refresh = tokens["access_token"], tokens["refresh_token"]
+    status, tokens, headers = call("POST", "/auth/login", {"email": INSPEKTOR_EMAIL, "password": PASSWORD})
+    refresh, flags = set_cookie(headers)
+    check("correct password -> 200 with the access token, NO refresh token in the body",
+          status == 200 and tokens.get("access_token") and "refresh_token" not in tokens, tokens)
+    check("refresh token set as an httpOnly cookie (Path=/auth)",
+          refresh and "httponly" in flags and "path=/auth" in flags, flags)
+    access = tokens["access_token"]
 
     print("\n-- protected routes")
     status, body, _ = call("GET", "/auth/me", token=access)
@@ -133,15 +147,20 @@ def main():
     check("no token -> 401", status == 401)
 
     print("\n-- refresh")
-    status, body, _ = call("POST", "/auth/refresh", {"refresh_token": refresh})
-    check("refresh -> 200 with a new access token", status == 200 and body.get("access_token"), body)
+    status, _, _ = call("POST", "/auth/refresh", {"refresh_token": refresh})
+    check("a refresh token in the body is ignored -> 401", status == 401)
+    status, body, headers = call("POST", "/auth/refresh", cookie=refresh)
+    rotated, _ = set_cookie(headers)
+    check("refresh with the cookie -> 200 with a new access token", status == 200 and body.get("access_token"), body)
+    check("rotation: a NEW refresh cookie", rotated and rotated != refresh)
+    check("CORS allows credentials", headers.get("access-control-allow-credentials") == "true")
     status, _, _ = call("GET", "/auth/me", token=body["access_token"])
     check("new access token works", status == 200)
 
     print("\n-- logout")
-    status, _, _ = call("POST", "/auth/logout", {"refresh_token": refresh})
-    check("logout -> 204", status == 204)
-    status, _, _ = call("POST", "/auth/refresh", {"refresh_token": refresh})
+    status, _, headers = call("POST", "/auth/logout", cookie=rotated)
+    check("logout -> 204 and the cookie is cleared", status == 204 and "max-age=0" in set_cookie(headers)[1])
+    status, _, _ = call("POST", "/auth/refresh", cookie=rotated)
     check("revoked refresh token -> 401", status == 401)
 
     print("\n-- admin user management")

@@ -189,7 +189,8 @@ def test_welcome_can_be_closed_and_shows_only_once(app, seed_users):
 def test_session_survives_page_reload(app, seed_users):
     drejtor = seed_users["drejtor"]
     app.login(drejtor["email"], drejtor["password"], expect_path="/drejtor")
-    assert app.local_storage("inspektorati.refreshToken")
+    assert app.local_storage("inspektorati.accessToken")  # STEP 21: the access token is stored...
+    assert app.local_storage("inspektorati.refreshToken") is None  # ...the refresh token never (httpOnly cookie)
 
     app.driver.refresh()
     app.wait_text("LEJUAR")
@@ -202,7 +203,7 @@ def test_logout_ends_the_session(app, seed_users):
     app.login(inspektor["email"], inspektor["password"], expect_path="/inspektor")
     app.logout()
 
-    assert app.local_storage("inspektorati.refreshToken") is None
+    assert app.local_storage("inspektorati.accessToken") is None
     app.open("/inspektor")
     app.wait_path("/kycu")
 

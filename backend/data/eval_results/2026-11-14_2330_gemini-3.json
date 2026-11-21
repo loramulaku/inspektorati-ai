@@ -1,0 +1,388 @@
+{
+  "data": "2026-11-14T23:30:30",
+  "perditesuar": "2026-11-21T00:35:47",
+  "modeli": "gemini-3.6-flash",
+  "shembuj": 26,
+  "te_pergjigjur": 26,
+  "sakte": 26,
+  "saktesia": 1.0,
+  "mbulimi": 1.0,
+  "pa_pergjigje": [],
+  "besueshmeria_mesatare_sakte": 0.937,
+  "besueshmeria_mesatare_gabim": null,
+  "kohe_mesatare_sekonda": 24.338,
+  "sipas_kategorise": {
+    "Ujë & Kanalizim": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Mbeturina & Pastërti": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Rrugë & Trotuar / Gërmime": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Gjelbërim & Parqe": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Kafshë & Qarkullim": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Parkim": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Transport publik": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Reklama & Dekor": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Varreza": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Ngrohje qendrore": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Ndriçim publik": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Tregje": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Të tjera": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    }
+  },
+  "ngaterrimet": [],
+  "urgjencat": {
+    "mesme": 19,
+    "e_larte": 6,
+    "e_ulet": 1
+  },
+  "rezultatet": [
+    {
+      "nga_cache": false,
+      "id": 1,
+      "nr_burimi": 15,
+      "e_sakte": "Ujë & Kanalizim",
+      "parashikimi": "Ujë & Kanalizim",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 56.8,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 2,
+      "nr_burimi": 34,
+      "e_sakte": "Ujë & Kanalizim",
+      "parashikimi": "Ujë & Kanalizim",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 10.6,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 3,
+      "nr_burimi": 253,
+      "e_sakte": "Mbeturina & Pastërti",
+      "parashikimi": "Mbeturina & Pastërti",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 20.3,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 4,
+      "nr_burimi": 248,
+      "e_sakte": "Mbeturina & Pastërti",
+      "parashikimi": "Mbeturina & Pastërti",
+      "sakte": true,
+      "besueshmeria": 0.9,
+      "urgjenca": "mesme",
+      "sekonda": 7.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 5,
+      "nr_burimi": 22,
+      "e_sakte": "Rrugë & Trotuar / Gërmime",
+      "parashikimi": "Rrugë & Trotuar / Gërmime",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 54.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 6,
+      "nr_burimi": 55,
+      "e_sakte": "Rrugë & Trotuar / Gërmime",
+      "parashikimi": "Rrugë & Trotuar / Gërmime",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 50.9,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 7,
+      "nr_burimi": 79,
+      "e_sakte": "Gjelbërim & Parqe",
+      "parashikimi": "Gjelbërim & Parqe",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 13.6,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 8,
+      "nr_burimi": 88,
+      "e_sakte": "Gjelbërim & Parqe",
+      "parashikimi": "Gjelbërim & Parqe",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 3.8,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 9,
+      "nr_burimi": 168,
+      "e_sakte": "Kafshë & Qarkullim",
+      "parashikimi": "Kafshë & Qarkullim",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 2.9,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 10,
+      "nr_burimi": 320,
+      "e_sakte": "Kafshë & Qarkullim",
+      "parashikimi": "Kafshë & Qarkullim",
+      "sakte": true,
+      "besueshmeria": 0.9,
+      "urgjenca": "mesme",
+      "sekonda": 28.2,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 11,
+      "nr_burimi": 311,
+      "e_sakte": "Parkim",
+      "parashikimi": "Parkim",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 11.3,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 12,
+      "nr_burimi": 62,
+      "e_sakte": "Parkim",
+      "parashikimi": "Parkim",
+      "sakte": true,
+      "besueshmeria": 0.85,
+      "urgjenca": "mesme",
+      "sekonda": 13.9,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 13,
+      "nr_burimi": 228,
+      "e_sakte": "Transport publik",
+      "parashikimi": "Transport publik",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 18.3,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 14,
+      "nr_burimi": null,
+      "e_sakte": "Transport publik",
+      "parashikimi": "Transport publik",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 9.9,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 15,
+      "nr_burimi": 125,
+      "e_sakte": "Reklama & Dekor",
+      "parashikimi": "Reklama & Dekor",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_ulet",
+      "sekonda": 9.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 16,
+      "nr_burimi": 132,
+      "e_sakte": "Reklama & Dekor",
+      "parashikimi": "Reklama & Dekor",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 14.6,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 17,
+      "nr_burimi": null,
+      "e_sakte": "Varreza",
+      "parashikimi": "Varreza",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 22.1,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 18,
+      "nr_burimi": null,
+      "e_sakte": "Varreza",
+      "parashikimi": "Varreza",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 23.4,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 19,
+      "nr_burimi": 338,
+      "e_sakte": "Ngrohje qendrore",
+      "parashikimi": "Ngrohje qendrore",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 23.6,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 20,
+      "nr_burimi": 340,
+      "e_sakte": "Ngrohje qendrore",
+      "parashikimi": "Ngrohje qendrore",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 35.1,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 21,
+      "nr_burimi": 120,
+      "e_sakte": "Ndriçim publik",
+      "parashikimi": "Ndriçim publik",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 25.5,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 22,
+      "nr_burimi": 122,
+      "e_sakte": "Ndriçim publik",
+      "parashikimi": "Ndriçim publik",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 8.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 23,
+      "nr_burimi": 282,
+      "e_sakte": "Tregje",
+      "parashikimi": "Tregje",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 29.2,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 24,
+      "nr_burimi": 288,
+      "e_sakte": "Tregje",
+      "parashikimi": "Tregje",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 56.9,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 25,
+      "nr_burimi": 166,
+      "e_sakte": "Të tjera",
+      "parashikimi": "Të tjera",
+      "sakte": true,
+      "besueshmeria": 0.9,
+      "urgjenca": "mesme",
+      "sekonda": 29.8,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 26,
+      "nr_burimi": 4,
+      "e_sakte": "Të tjera",
+      "parashikimi": "Të tjera",
+      "sakte": true,
+      "besueshmeria": 0.85,
+      "urgjenca": "mesme",
+      "sekonda": 54.1,
+      "gabimi": null
+    }
+  ]
+}

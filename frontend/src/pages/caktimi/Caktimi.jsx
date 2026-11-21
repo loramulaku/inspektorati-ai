@@ -9,12 +9,13 @@ import { subcategoryLabel } from '../../labels'
 import { dateTime } from '../../utils/date'
 import { URGJENCA } from '../kategorizim/helpers'
 import CaseActions, { InspectorPicker } from './CaseActions'
+import Ekipi from './Ekipi'
 import { fullName } from './helpers'
 
 /* "Caktimi i rasteve" (director). Tabs:
    - Për caktim: round-robin PROPOSES the next inspector; nothing is assigned until
      the director clicks "Konfirmo" or picks someone else ("Zgjidh tjetër").
-   - Të caktuara: assigned cases — "Ricakto", "Anulo rastin".
+   - Të caktuara: assigned cases — the team (add / remove inspectors), "Ricakto", "Anulo rastin".
    - Kërkesa për anulim: inspectors' requests — "Konfirmo anulimin" / "Refuzo". */
 
 const TABS = ['waiting', 'assigned', 'requests']
@@ -101,6 +102,7 @@ function AssignedCard({ item, available, onChanged }) {
         <span className="font-semibold" data-testid="inspektori">{fullName(item.inspektori)}</span>
         <span className="text-caption text-ink-2">· {t('assignment.assignedAt', { date: dateTime(item.caktuar_at) })}</span>
       </p>
+      <Ekipi rast={item} editable onChanged={onChanged} />
       <CaseActions rast={item} role="drejtor" available={available} onChanged={onChanged} />
     </Card>
   )

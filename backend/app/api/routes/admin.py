@@ -110,7 +110,7 @@ def edit(user_id: int, data: AdminUserUpdate, db: Session = Depends(get_db), me:
 
     aktiv = changes.pop("aktiv", None)
     for field, value in changes.items():
-        if value is None and field not in ("titull_id", "sektori_id", "telefoni"):
+        if value is None and field not in ("titull_id", "sektori_id", "telefoni", "nr_karteles"):
             continue  # required columns cannot be cleared
         setattr(target, field, value)
     if aktiv is False and target.aktiv:

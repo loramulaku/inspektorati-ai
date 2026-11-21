@@ -81,7 +81,7 @@ def run(examples, model, delay, previous=None):
         print(f"[{mark}] {position:>2}/{len(todo)}  {row['e_sakte']:<26} -> {row['parashikimi']}  ({row['sekonda']}s)")
         if row["gabimi"]:
             print(f"        {row['gabimi'][:140]}")
-        if position < len(todo) and not row["nga_cache"]:
+        if position < len(todo) and not row["nga_cache"] and not gemini_cache.budget_reached():
             time.sleep(delay)  # only a real call counts against the per-minute limit
     return rows
 
@@ -163,7 +163,11 @@ def main():
     parser.add_argument("--limit", type=int, default=None, help="only the first N examples")
     parser.add_argument("--delay", type=float, default=13.0, help="seconds between calls (free tier: 5 per minute)")
     parser.add_argument("--resume", type=Path, default=None, help="a saved .json result: repeat only the unanswered")
+    parser.add_argument("--max-calls", type=int, default=None,
+                        help="at most N Gemini requests per quota day (shared with the other eval script); "
+                             "leaves the rest of the free quota for manual testing")
     args = parser.parse_args()
+    gemini_cache.set_daily_budget(args.max_calls)
 
     examples = json.loads(DATASET.read_text(encoding="utf-8"))[: args.limit]
     previous, started_at = None, datetime.now().isoformat(timespec="seconds")
@@ -184,6 +188,9 @@ def main():
     print(f"\nSaktësia: {summary['sakte']}/{summary['te_pergjigjur']} = {percent(summary['saktesia'])}"
           f"   Mbulimi: {summary['te_pergjigjur']}/{summary['shembuj']}")
     print(f"Ruajtur: {result_path.with_suffix('.md')}")
+    if args.max_calls is not None:
+        day = gemini_cache.today()
+        print(f"Thirrje Gemini sot: {day['thirrje']}/{args.max_calls}" + (f" — ndalur: {day['ndalur']}" if day["ndalur"] else ""))
 
 
 if __name__ == "__main__":

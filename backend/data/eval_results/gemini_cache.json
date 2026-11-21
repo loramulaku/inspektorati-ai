@@ -1,0 +1,387 @@
+{
+ "classify:gemini-3.6-flash:14ba945693c4d57d:16227f36e1f5bcb1": {
+  "kategoria_propozuar": "Ujë & Kanalizim",
+  "lokacioni_nxjerre": "rruga Hasan Prishtina",
+  "subjekti_nxjerre": "kompania",
+  "kohezgjatja": "prej një jave",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Numri ose pika e referimit në rrugë",
+   "Foto e defektit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosmënjanimi i rrjedhjes së ujit nga gypi i rrjetit publik të ujësjellësit nga ndërmarrja përgjegjëse."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:5b9bd73b9eac6851": {
+  "kategoria_propozuar": "Ujë & Kanalizim",
+  "lokacioni_nxjerre": "banesës sime",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": "tri ditë",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Adresa e saktë"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosriparimi i ujëmatësit dhe mosmënjanimi i rrjedhjes së ujit nga rrjeti i furnizimit."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:e1f9dfc2ac9f6ba1": {
+  "kategoria_propozuar": "Mbeturina & Pastërti",
+  "lokacioni_nxjerre": "lagjen tonë",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Foto e vendit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosvendosja, mosmirëmbajtja ose mospastrimi i shportave dhe kantave për mbeturina."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:546014a87e0844fa": {
+  "kategoria_propozuar": "Mbeturina & Pastërti",
+  "lokacioni_nxjerre": "rrugën kryesore",
+  "subjekti_nxjerre": "Seperacioni",
+  "kohezgjatja": "çdo ditë",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Emri i seperacionit"
+  ],
+  "besueshmeria": 0.9,
+  "permbledhja": "Mosmbajtja e pastërtisë së rrugëve publike dhe ndotja e tyre nga mjetet e transportit gjatë daljes nga hapësirat e punës."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:798afb20d796e763": {
+  "kategoria_propozuar": "Rrugë & Trotuar / Gërmime",
+  "lokacioni_nxjerre": "para shtëpisë sonë",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Identiteti i kryesit",
+   "Foto e vendit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Gërmimi pa leje i trotuarit dhe mosrrethimi apo mosmbyllja e sigurt e gropës, duke rrezikuar kalimtarët."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:7b347ac45442e4df": {
+  "kategoria_propozuar": "Rrugë & Trotuar / Gërmime",
+  "lokacioni_nxjerre": "trotuar",
+  "subjekti_nxjerre": "firma",
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Adresa e saktë e rrugës",
+   "Emri i firmës kryese"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Zënia e trotuarit me materiale ndërtimore dhe mospastrimi i tij pas përfundimit të punimeve."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:de391b852a8b1570": {
+  "kategoria_propozuar": "Gjelbërim & Parqe",
+  "lokacioni_nxjerre": "parkun e qytetit",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": "2 javë",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Foto e vendit",
+   "Pjesa e saktë e parkut"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Moslargimi i barit të kositur dhe mbetjeve bimore nga shtigjet e sipërfaqeve të gjelbra publike."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:e7723a000d45c6ae": {
+  "kategoria_propozuar": "Gjelbërim & Parqe",
+  "lokacioni_nxjerre": "shesh",
+  "subjekti_nxjerre": "Një lokal",
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Emri i lokalit",
+   "Lokacioni i saktë në shesh",
+   "Foto të dëmit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Dëmtimi dhe tharja e drunjve dhe fidanëve dekorativë në sipërfaqet publike nga deponimi i materialeve ndërtimore."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:9c7fc6ccc02b3a88": {
+  "kategoria_propozuar": "Kafshë & Qarkullim",
+  "lokacioni_nxjerre": "fushën e futbollit të lagjes",
+  "subjekti_nxjerre": "një fermer",
+  "kohezgjatja": "Çdo mëngjes",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Emri i lagjes",
+   "Adresa e saktë e fushës",
+   "Identiteti i fermerit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Përdorimi i sipërfaqeve publike për kullotjen e kafshëve shtëpiake."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:54d02b587043fc00": {
+  "kategoria_propozuar": "Kafshë & Qarkullim",
+  "lokacioni_nxjerre": "Te kroi publik në qendër",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Identiteti i personit"
+  ],
+  "besueshmeria": 0.9,
+  "permbledhja": "Prania dhe ujitja e kafshëve në hapësira publike si dhe ndotja e sipërfaqeve publike me pleh."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:d1aefbe3b0d5efd2": {
+  "kategoria_propozuar": "Parkim",
+  "lokacioni_nxjerre": "përballë shkollës",
+  "subjekti_nxjerre": "Makinat",
+  "kohezgjatja": "gjithë ditën",
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Emri i shkollës",
+   "Adresa e saktë"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Parkimi i automjeteve në trotuar duke penguar qarkullimin e lirë dhe të sigurt të këmbësorëve."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:365078efb6a60760": {
+  "kategoria_propozuar": "Parkim",
+  "lokacioni_nxjerre": "rrugën tonë",
+  "subjekti_nxjerre": "Kamioni",
+  "kohezgjatja": "çdo natë",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Emri i rrugës",
+   "Targa e kamionit"
+  ],
+  "besueshmeria": 0.85,
+  "permbledhja": "Parkimi i automjeteve të rënda mbi pusetat e kanalizimit duke shkaktuar dëmtimin e infrastrukturës publike."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:91b287871a25e66d": {
+  "kategoria_propozuar": "Transport publik",
+  "lokacioni_nxjerre": "Stacioni i autobusëve ndërurbanë",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Foto e vendit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosmbajtja e pastërtisë në stacionet e autobusëve dhe vendqëndrimet e autobusëve urbanë e ndërurbanë."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:35aa418dd5acceef": {
+  "kategoria_propozuar": "Transport publik",
+  "lokacioni_nxjerre": "lagjen Ilir Durmishi",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Foto e vendit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosmirëmbajtja dhe dëmtimi i pajisjeve apo tabelave informuese në vendqëndrimet e autobusëve urbanë."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:5bd6480900b6676b": {
+  "kategoria_propozuar": "Reklama & Dekor",
+  "lokacioni_nxjerre": "muri i shkollës dhe shtyllat e urës",
+  "subjekti_nxjerre": "Një dyqan i ri",
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "e_ulet",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Emri i dyqanit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Vendosja e shpalljeve dhe reklamave në mure dhe shtylla pa lejen e organit kompetent."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:6b25760b9e304511": {
+  "kategoria_propozuar": "Reklama & Dekor",
+  "lokacioni_nxjerre": "te sheshi",
+  "subjekti_nxjerre": "Kafeneja",
+  "kohezgjatja": "para një viti",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Emri i lokalit",
+   "Adresa e saktë në shesh"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Moslargimi i tabelës reklamuese të dëmtuar pas ndërprerjes së veprimtarisë afariste."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:77e83e03cc3731e6": {
+  "kategoria_propozuar": "Varreza",
+  "lokacioni_nxjerre": "Varrezat e qytetit",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": "me muaj",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosmbajtja e pastërtisë dhe mirëmbajtjes së rregullt të sipërfaqeve dhe shtigjeve në varreza."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:c21898f8a48a282f": {
+  "kategoria_propozuar": "Ngrohje qendrore",
+  "lokacioni_nxjerre": null,
+  "subjekti_nxjerre": "Ngrohtorja",
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Numri i banesës"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosfurnizimi i vazhdueshëm i konsumatorit me energjinë termike të projektuar nga sistemi unik i ngrohjes."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:e46763c562b24dda": {
+  "kategoria_propozuar": "Ndriçim publik",
+  "lokacioni_nxjerre": "pranë trotuarit",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Foto e vendit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Dëmtimi i shtyllës së ndriçimit publik dhe lënia e instalimeve elektrike në gjendje të pasigurt për qytetarët."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:35f9027de28d46d8": {
+  "kategoria_propozuar": "Varreza",
+  "lokacioni_nxjerre": "Varrezat në fshatin Pantinë",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Lokacioni i saktë i rrethojës",
+   "Foto e vendit të dëmtuar"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosmirëmbajtja dhe dëmtimi i rrethojës mbrojtëse të varrezave publike."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:777640bf804f269e": {
+  "kategoria_propozuar": "Ngrohje qendrore",
+  "lokacioni_nxjerre": "bllokun tonë",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": "prej tri ditësh",
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Numri i bllokut banesor"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosfurnizimi i vazhdueshëm i konsumatorëve me energji termike gjatë periudhës së ngrohjes."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:757366a27bf66560": {
+  "kategoria_propozuar": "Tregje",
+  "lokacioni_nxjerre": "Tregu i drurëve",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Foto e gjendjes",
+   "Identifikimi i shkaktarëve"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Moskujdesi për pastërtinë dhe rendin në tregun e druve si dhe pengimi i hyrjes me materiale."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:4d2750dbe7afa189": {
+  "kategoria_propozuar": "Të tjera",
+  "lokacioni_nxjerre": "terrenit sportiv të mbyllur",
+  "subjekti_nxjerre": "Të rinjtë",
+  "kohezgjatja": "çdo mbrëmje",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Adresa e saktë e terrenit sportiv"
+  ],
+  "besueshmeria": 0.9,
+  "permbledhja": "Shfrytëzimi i terreneve sportive pa lejen paraprake dhe dëmtimi i rrethojës apo pajisjeve të tyre."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:47f44b4177ce32d0": {
+  "kategoria_propozuar": "Të tjera",
+  "lokacioni_nxjerre": "Ndërtesa e vjetër komunale pranë sheshit",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Foto e objektit"
+  ],
+  "besueshmeria": 0.85,
+  "permbledhja": "Mosmirëmbajtja ose mosmarrja e masave të sigurisë për objektin që paraqet rrezik për sigurinë publike."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:9a4d80da8aad662c": {
+  "kategoria_propozuar": "Rrugë & Trotuar / Gërmime",
+  "lokacioni_nxjerre": "rrugës sonë",
+  "subjekti_nxjerre": "Një kompani",
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Emri i kompanisë"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Kryerja e gërmimeve në rrugë publike pa lejen e organit kompetent."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:82dd1a138ea5b8f1": {
+  "kategoria_propozuar": "Ndriçim publik",
+  "lokacioni_nxjerre": "rrugën Dëshmorët",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": "prej një muaji",
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Pozita e saktë në rrugë"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Moszëvendësimi i llambave të djegura të ndriçimit publik dhe mosgarantimi i ndriçimit të rrugës gjatë natës."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:00b35fe287544273": {
+  "kategoria_propozuar": "Tregje",
+  "lokacioni_nxjerre": "tregut të gjelbër",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": "deri të nesërmen",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Foto e vendit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Moskujdesi për pastërtinë dhe higjienën komunale në hapësirën e tregut pas mbylljes së veprimtarisë tregtare."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:64f6442e69d3e806": {
+  "kategoria_propozuar": "Mbeturina & Pastërti",
+  "lokacioni_nxjerre": "lumë poshtë urës",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": "çdo fundjavë",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Lokacioni i saktë i urës",
+   "Foto e vendit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosmbajtja e pastërtisë së shtratit të lumit dhe deponimi i mbeturinave në vende të pacaktuara."
+ },
+ "classify:gemini-3.6-flash:14ba945693c4d57d:7171ae506b218e01": {
+  "kategoria_propozuar": "Ngrohje qendrore",
+  "lokacioni_nxjerre": "lagjen tonë",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Emri i lagjes"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosfurnizimi i vazhdueshëm i shfrytëzuesve me energji termike gjatë periudhës së ngrohjes."
+ },
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:16227f36e1f5bcb1": "Neni 31",
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:5b9bd73b9eac6851": "Neni 21.2",
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:e1f9dfc2ac9f6ba1": "Neni 36.1",
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:546014a87e0844fa": "Neni 35.2",
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:798afb20d796e763": "Neni 31.1",
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:7b347ac45442e4df": "Neni 15",
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:de391b852a8b1570": "Neni 48.2",
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:e7723a000d45c6ae": "Neni 49.1",
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:9c7fc6ccc02b3a88": "Neni 45.1",
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:54d02b587043fc00": "Neni 38",
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:d1aefbe3b0d5efd2": "Neni 14",
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:365078efb6a60760": "Neni 14.2",
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:91b287871a25e66d": "Neni 35"
+}

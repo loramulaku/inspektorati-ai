@@ -1,0 +1,1076 @@
+{
+  "data": "2026-11-14T23:53:46",
+  "perditesuar": "2026-11-14T23:53:46",
+  "shembuj": 26,
+  "modeli_embedding": "BAAI/bge-m3",
+  "te_pasuruar": 343,
+  "modeli_gemini": "gemini-3.6-flash",
+  "menyrat": {
+    "rag_teksti": {
+      "permbledhje": {
+        "te_pergjigjur": 26,
+        "shembuj": 26,
+        "top1": {
+          "sakte": 13,
+          "nga": 26,
+          "perqindja": 0.5
+        },
+        "top3": {
+          "sakte": 22,
+          "nga": 26,
+          "perqindja": 0.846
+        },
+        "neni1": {
+          "sakte": 16,
+          "nga": 26,
+          "perqindja": 0.615
+        },
+        "nenkategoria": null,
+        "ngjashmeria_mesatare_top1": 0.591,
+        "kohe_mesatare_sekonda": 3.35
+      },
+      "rezultatet": [
+        {
+          "pyetja": "Te rruga Hasan Prishtina prej një jave rrjedh ujë nga gypi i rrjetit, ka krijuar pellg të madh dhe askush nga kompania nuk ka ardhur ta rregullojë.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 45,
+              "neni": "Neni 30",
+              "ngjashmeria": 0.5541
+            },
+            {
+              "nr": 135,
+              "neni": "Neni 75",
+              "ngjashmeria": 0.5024
+            },
+            {
+              "nr": 309,
+              "neni": "Neni 149.20",
+              "ngjashmeria": 0.502
+            },
+            {
+              "nr": 36,
+              "neni": "Neni 24",
+              "ngjashmeria": 0.5008
+            },
+            {
+              "nr": 26,
+              "neni": "Neni 17",
+              "ngjashmeria": 0.4932
+            }
+          ],
+          "top1": false,
+          "top3": false,
+          "neni1": false,
+          "gabimi": null,
+          "id": 1,
+          "nr_e_sakte": 15,
+          "neni_e_sakte": "Neni 11.2",
+          "sekonda": 75.2,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Ujëmatësi i banesës sime është prishur, e kam lajmëruar tri ditë më parë por ende s'e kanë riparuar dhe uji vazhdon të rrjedhë.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 33,
+              "neni": "Neni 22, fjalia e parë",
+              "ngjashmeria": 0.6756
+            },
+            {
+              "nr": 34,
+              "neni": "Neni 22, fjalia e dytë",
+              "ngjashmeria": 0.6744
+            },
+            {
+              "nr": 135,
+              "neni": "Neni 75",
+              "ngjashmeria": 0.626
+            },
+            {
+              "nr": 29,
+              "neni": "Neni 19.2",
+              "ngjashmeria": 0.6095
+            },
+            {
+              "nr": 28,
+              "neni": "Neni 19.1",
+              "ngjashmeria": 0.6065
+            }
+          ],
+          "top1": false,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 2,
+          "nr_e_sakte": 34,
+          "neni_e_sakte": "Neni 22, fjalia e dytë",
+          "sekonda": 0.51,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Në lagjen tonë ka vetëm një kontejner për gjithë rrugën, mbushet menjëherë dhe qeset me mbeturina mbeten anash në tokë.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 141,
+              "neni": "Neni 80.1",
+              "ngjashmeria": 0.548
+            },
+            {
+              "nr": 254,
+              "neni": "Neni 131.2",
+              "ngjashmeria": 0.5428
+            },
+            {
+              "nr": 253,
+              "neni": "Neni 131.1",
+              "ngjashmeria": 0.542
+            },
+            {
+              "nr": 255,
+              "neni": "Neni 131.3",
+              "ngjashmeria": 0.5354
+            },
+            {
+              "nr": 302,
+              "neni": "Neni 149.13",
+              "ngjashmeria": 0.5306
+            }
+          ],
+          "top1": false,
+          "top3": true,
+          "neni1": false,
+          "gabimi": null,
+          "id": 3,
+          "nr_e_sakte": 253,
+          "neni_e_sakte": "Neni 131.1",
+          "sekonda": 0.46,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Kamionët që dalin nga seperacioni hyjnë në rrugën kryesore me rrota plot baltë dhe e lënë rrugën të ndotur çdo ditë.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 249,
+              "neni": "Neni 129.2",
+              "ngjashmeria": 0.5915
+            },
+            {
+              "nr": 248,
+              "neni": "Neni 129.1",
+              "ngjashmeria": 0.572
+            },
+            {
+              "nr": 316,
+              "neni": "Neni 149.27",
+              "ngjashmeria": 0.5633
+            },
+            {
+              "nr": 294,
+              "neni": "Neni 149.5",
+              "ngjashmeria": 0.5618
+            },
+            {
+              "nr": 256,
+              "neni": "Neni 132",
+              "ngjashmeria": 0.5408
+            }
+          ],
+          "top1": false,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 4,
+          "nr_e_sakte": 248,
+          "neni_e_sakte": "Neni 129.1",
+          "sekonda": 0.48,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Dikush e ka gërmuar trotuarin para shtëpisë sonë për të lidhur ujin, pa asnjë leje, dhe e ka lënë të hapur.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 22,
+              "neni": "Neni 14.2",
+              "ngjashmeria": 0.6423
+            },
+            {
+              "nr": 114,
+              "neni": "Neni 62.1–62.2",
+              "ngjashmeria": 0.6034
+            },
+            {
+              "nr": 117,
+              "neni": "Neni 62.5",
+              "ngjashmeria": 0.5994
+            },
+            {
+              "nr": 187,
+              "neni": "Neni 104.3",
+              "ngjashmeria": 0.5799
+            },
+            {
+              "nr": 186,
+              "neni": "Neni 104.1–104.2",
+              "ngjashmeria": 0.5731
+            }
+          ],
+          "top1": true,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 5,
+          "nr_e_sakte": 22,
+          "neni_e_sakte": "Neni 14.2",
+          "sekonda": 0.48,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Pas punimeve në rrugë, firma ka lënë dheun dhe zhavorrin e tepërt mbi trotuar dhe këmbësorët nuk mund të kalojnë.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 55,
+              "neni": "Neni 35",
+              "ngjashmeria": 0.6323
+            },
+            {
+              "nr": 274,
+              "neni": "Neni 139, pika 3",
+              "ngjashmeria": 0.5976
+            },
+            {
+              "nr": 110,
+              "neni": "Neni 61.1",
+              "ngjashmeria": 0.5907
+            },
+            {
+              "nr": 113,
+              "neni": "Neni 61.4",
+              "ngjashmeria": 0.5907
+            },
+            {
+              "nr": 116,
+              "neni": "Neni 62.4",
+              "ngjashmeria": 0.5831
+            }
+          ],
+          "top1": true,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 6,
+          "nr_e_sakte": 55,
+          "neni_e_sakte": "Neni 35",
+          "sekonda": 0.48,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Në parkun e qytetit e kanë kositur barin, por barin e prerë dhe degët e thyera i kanë lënë nëpër shtigje prej dy javësh.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 79,
+              "neni": "Neni 49, pikat a) dhe b)",
+              "ngjashmeria": 0.6489
+            },
+            {
+              "nr": 95,
+              "neni": "Neni 53.1.13",
+              "ngjashmeria": 0.5493
+            },
+            {
+              "nr": 83,
+              "neni": "Neni 53.1.1",
+              "ngjashmeria": 0.5232
+            },
+            {
+              "nr": 90,
+              "neni": "Neni 53.1.8",
+              "ngjashmeria": 0.5199
+            },
+            {
+              "nr": 84,
+              "neni": "Neni 53.1.2",
+              "ngjashmeria": 0.5156
+            }
+          ],
+          "top1": true,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 7,
+          "nr_e_sakte": 79,
+          "neni_e_sakte": "Neni 49, pikat a) dhe b)",
+          "sekonda": 0.51,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Një lokal i hedh thasët me rërë dhe çimento mbi pemët e reja në shesh, disa pemë tashmë janë tharë.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 113,
+              "neni": "Neni 61.4",
+              "ngjashmeria": 0.5761
+            },
+            {
+              "nr": 99,
+              "neni": "Neni 53.1.17",
+              "ngjashmeria": 0.5287
+            },
+            {
+              "nr": 321,
+              "neni": "Neni 150.1.5",
+              "ngjashmeria": 0.5271
+            },
+            {
+              "nr": 88,
+              "neni": "Neni 53.1.6",
+              "ngjashmeria": 0.5236
+            },
+            {
+              "nr": 83,
+              "neni": "Neni 53.1.1",
+              "ngjashmeria": 0.5214
+            }
+          ],
+          "top1": false,
+          "top3": false,
+          "neni1": false,
+          "gabimi": null,
+          "id": 8,
+          "nr_e_sakte": 88,
+          "neni_e_sakte": "Neni 53.1.6",
+          "sekonda": 0.48,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Çdo mëngjes një fermer i lë lopët të kullosin në fushën e futbollit të lagjes, fëmijët nuk mund të luajnë.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 168,
+              "neni": "Neni 95.3",
+              "ngjashmeria": 0.5523
+            },
+            {
+              "nr": 167,
+              "neni": "Neni 95.2",
+              "ngjashmeria": 0.4778
+            },
+            {
+              "nr": 169,
+              "neni": "Neni 95.4",
+              "ngjashmeria": 0.4713
+            },
+            {
+              "nr": 166,
+              "neni": "Neni 95.1",
+              "ngjashmeria": 0.4621
+            },
+            {
+              "nr": 97,
+              "neni": "Neni 53.1.15",
+              "ngjashmeria": 0.457
+            }
+          ],
+          "top1": true,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 9,
+          "nr_e_sakte": 168,
+          "neni_e_sakte": "Neni 95.3",
+          "sekonda": 0.46,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Te kroi publik në qendër dikush u jep ujë kuajve dhe deleve, rreth krojit është plot pleh e baltë.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 320,
+              "neni": "Neni 150.1.4",
+              "ngjashmeria": 0.6309
+            },
+            {
+              "nr": 308,
+              "neni": "Neni 149.19",
+              "ngjashmeria": 0.5575
+            },
+            {
+              "nr": 287,
+              "neni": "Neni 147",
+              "ngjashmeria": 0.5204
+            },
+            {
+              "nr": 321,
+              "neni": "Neni 150.1.5",
+              "ngjashmeria": 0.5193
+            },
+            {
+              "nr": 2,
+              "neni": "Neni 2, pikat a–k",
+              "ngjashmeria": 0.5187
+            }
+          ],
+          "top1": true,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 10,
+          "nr_e_sakte": 320,
+          "neni_e_sakte": "Neni 150.1.4",
+          "sekonda": 0.47,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Makinat parkohen gjithë ditën mbi trotuar përballë shkollës dhe nxënësit detyrohen të ecin në mes të rrugës.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 311,
+              "neni": "Neni 149.22",
+              "ngjashmeria": 0.5578
+            },
+            {
+              "nr": 106,
+              "neni": "Neni 58.1–58.3",
+              "ngjashmeria": 0.5575
+            },
+            {
+              "nr": 310,
+              "neni": "Neni 149.21",
+              "ngjashmeria": 0.5388
+            },
+            {
+              "nr": 107,
+              "neni": "Neni 59",
+              "ngjashmeria": 0.5372
+            },
+            {
+              "nr": 293,
+              "neni": "Neni 149.4",
+              "ngjashmeria": 0.5255
+            }
+          ],
+          "top1": true,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 11,
+          "nr_e_sakte": 311,
+          "neni_e_sakte": "Neni 149.22",
+          "sekonda": 0.43,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Një kamion parkohet çdo natë pikërisht mbi kapakët e pusetave të kanalizimit në rrugën tonë, kapakët kanë filluar të thyhen.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 52,
+              "neni": "Neni 33",
+              "ngjashmeria": 0.5534
+            },
+            {
+              "nr": 161,
+              "neni": "Neni 91.1, pika a) dhe 91.2",
+              "ngjashmeria": 0.5532
+            },
+            {
+              "nr": 62,
+              "neni": "Neni 36.7",
+              "ngjashmeria": 0.549
+            },
+            {
+              "nr": 256,
+              "neni": "Neni 132",
+              "ngjashmeria": 0.5363
+            },
+            {
+              "nr": 162,
+              "neni": "Neni 91.1, pika b) dhe 91.2",
+              "ngjashmeria": 0.5327
+            }
+          ],
+          "top1": false,
+          "top3": true,
+          "neni1": false,
+          "gabimi": null,
+          "id": 12,
+          "nr_e_sakte": 62,
+          "neni_e_sakte": "Neni 36.7",
+          "sekonda": 0.5,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Stacioni i autobusëve ndërurbanë është shumë i pistë, uleset dhe pritorja s'pastrohen asnjëherë dhe ka erë të keqe.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 222,
+              "neni": "Neni 120.3",
+              "ngjashmeria": 0.6365
+            },
+            {
+              "nr": 229,
+              "neni": "Neni 121.2",
+              "ngjashmeria": 0.5844
+            },
+            {
+              "nr": 228,
+              "neni": "Neni 121.1",
+              "ngjashmeria": 0.5743
+            },
+            {
+              "nr": 230,
+              "neni": "Neni 121.3",
+              "ngjashmeria": 0.5546
+            },
+            {
+              "nr": 224,
+              "neni": "Neni 120.5–120.6",
+              "ngjashmeria": 0.5343
+            }
+          ],
+          "top1": false,
+          "top3": true,
+          "neni1": false,
+          "gabimi": null,
+          "id": 13,
+          "nr_e_sakte": 228,
+          "neni_e_sakte": "Neni 121.1",
+          "sekonda": 0.51,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Një dyqan i ri ka ngjitur reklama të mëdha në murin e shkollës dhe në shtyllat e urës, pa asnjë leje.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 125,
+              "neni": "Neni 67.2",
+              "ngjashmeria": 0.6084
+            },
+            {
+              "nr": 160,
+              "neni": "Neni 90.6",
+              "ngjashmeria": 0.5755
+            },
+            {
+              "nr": 126,
+              "neni": "Neni 68",
+              "ngjashmeria": 0.5506
+            },
+            {
+              "nr": 124,
+              "neni": "Neni 67.1",
+              "ngjashmeria": 0.533
+            },
+            {
+              "nr": 188,
+              "neni": "Neni 105.1",
+              "ngjashmeria": 0.5234
+            }
+          ],
+          "top1": true,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 14,
+          "nr_e_sakte": 125,
+          "neni_e_sakte": "Neni 67.2",
+          "sekonda": 0.47,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Kafeneja te sheshi është mbyllur para një viti, por tabela e saj e madhe ende qëndron e prishur mbi trotuar.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 189,
+              "neni": "Neni 105.2",
+              "ngjashmeria": 0.5254
+            },
+            {
+              "nr": 106,
+              "neni": "Neni 58.1–58.3",
+              "ngjashmeria": 0.5004
+            },
+            {
+              "nr": 312,
+              "neni": "Neni 149.23",
+              "ngjashmeria": 0.4978
+            },
+            {
+              "nr": 107,
+              "neni": "Neni 59",
+              "ngjashmeria": 0.4964
+            },
+            {
+              "nr": 111,
+              "neni": "Neni 61.2",
+              "ngjashmeria": 0.4839
+            }
+          ],
+          "top1": false,
+          "top3": false,
+          "neni1": false,
+          "gabimi": null,
+          "id": 15,
+          "nr_e_sakte": 132,
+          "neni_e_sakte": "Neni 72.2",
+          "sekonda": 0.44,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Jashtë ka 5 gradë prej tri ditësh, por ngrohja qendrore në bllokun tonë ende nuk është lëshuar.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 338,
+              "neni": "Neni 159.2",
+              "ngjashmeria": 0.6206
+            },
+            {
+              "nr": 337,
+              "neni": "Neni 159.1",
+              "ngjashmeria": 0.6139
+            },
+            {
+              "nr": 330,
+              "neni": "Neni 155.1",
+              "ngjashmeria": 0.599
+            },
+            {
+              "nr": 331,
+              "neni": "Neni 155.2",
+              "ngjashmeria": 0.5436
+            },
+            {
+              "nr": 339,
+              "neni": "Neni 160.1",
+              "ngjashmeria": 0.5432
+            }
+          ],
+          "top1": true,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 16,
+          "nr_e_sakte": 338,
+          "neni_e_sakte": "Neni 159.2",
+          "sekonda": 0.45,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Në banesë kemi vetëm 15 gradë edhe pse jemi të lidhur me ngrohtoren, kërkuam të shtohet një radiator por na refuzuan.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 340,
+              "neni": "Neni 160.2",
+              "ngjashmeria": 0.654
+            },
+            {
+              "nr": 337,
+              "neni": "Neni 159.1",
+              "ngjashmeria": 0.6284
+            },
+            {
+              "nr": 339,
+              "neni": "Neni 160.1",
+              "ngjashmeria": 0.6034
+            },
+            {
+              "nr": 330,
+              "neni": "Neni 155.1",
+              "ngjashmeria": 0.5615
+            },
+            {
+              "nr": 338,
+              "neni": "Neni 159.2",
+              "ngjashmeria": 0.5606
+            }
+          ],
+          "top1": true,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 17,
+          "nr_e_sakte": 340,
+          "neni_e_sakte": "Neni 160.2",
+          "sekonda": 0.48,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Gjysma e llambave në rrugën Dëshmorët janë të djegura prej një muaji, natën është terr i plotë.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 118,
+              "neni": "Neni 63.1–63.1.1",
+              "ngjashmeria": 0.62
+            },
+            {
+              "nr": 119,
+              "neni": "Neni 63.1.2",
+              "ngjashmeria": 0.6092
+            },
+            {
+              "nr": 120,
+              "neni": "Neni 64",
+              "ngjashmeria": 0.5082
+            },
+            {
+              "nr": 247,
+              "neni": "Neni 128",
+              "ngjashmeria": 0.4761
+            },
+            {
+              "nr": 204,
+              "neni": "Neni 111.2, pika d)",
+              "ngjashmeria": 0.464
+            }
+          ],
+          "top1": false,
+          "top3": true,
+          "neni1": false,
+          "gabimi": null,
+          "id": 18,
+          "nr_e_sakte": 120,
+          "neni_e_sakte": "Neni 64",
+          "sekonda": 0.47,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Një shtyllë e ndriçimit publik është thyer pas një aksidenti dhe kabllot e saj janë të zhveshura pranë trotuarit.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 122,
+              "neni": "Neni 66, pika a)",
+              "ngjashmeria": 0.6262
+            },
+            {
+              "nr": 120,
+              "neni": "Neni 64",
+              "ngjashmeria": 0.6129
+            },
+            {
+              "nr": 119,
+              "neni": "Neni 63.1.2",
+              "ngjashmeria": 0.5993
+            },
+            {
+              "nr": 123,
+              "neni": "Neni 66, pika b)",
+              "ngjashmeria": 0.5931
+            },
+            {
+              "nr": 118,
+              "neni": "Neni 63.1–63.1.1",
+              "ngjashmeria": 0.5904
+            }
+          ],
+          "top1": true,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 19,
+          "nr_e_sakte": 122,
+          "neni_e_sakte": "Neni 66, pika a)",
+          "sekonda": 0.5,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Pas mbylljes së tregut të gjelbër askush nuk e pastron, mbeten arka, perime të kalbura dhe qese deri të nesërmen.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 101,
+              "neni": "Neni 53.2, pikat a)–d)",
+              "ngjashmeria": 0.5303
+            },
+            {
+              "nr": 99,
+              "neni": "Neni 53.1.17",
+              "ngjashmeria": 0.5236
+            },
+            {
+              "nr": 85,
+              "neni": "Neni 53.1.3",
+              "ngjashmeria": 0.5162
+            },
+            {
+              "nr": 92,
+              "neni": "Neni 53.1.10",
+              "ngjashmeria": 0.5108
+            },
+            {
+              "nr": 282,
+              "neni": "Neni 144",
+              "ngjashmeria": 0.5101
+            }
+          ],
+          "top1": false,
+          "top3": false,
+          "neni1": false,
+          "gabimi": null,
+          "id": 20,
+          "nr_e_sakte": 282,
+          "neni_e_sakte": "Neni 144",
+          "sekonda": 0.49,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Te tregu i drurëve gjithçka është rrëmujë, druri dhe tallashi janë hedhur kudo dhe hyrja është e bllokuar.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 288,
+              "neni": "Neni 148.1",
+              "ngjashmeria": 0.541
+            },
+            {
+              "nr": 289,
+              "neni": "Neni 148.2",
+              "ngjashmeria": 0.5379
+            },
+            {
+              "nr": 286,
+              "neni": "Neni 146.3",
+              "ngjashmeria": 0.5244
+            },
+            {
+              "nr": 285,
+              "neni": "Neni 146.2",
+              "ngjashmeria": 0.5032
+            },
+            {
+              "nr": 284,
+              "neni": "Neni 146.1",
+              "ngjashmeria": 0.4855
+            }
+          ],
+          "top1": true,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 21,
+          "nr_e_sakte": 288,
+          "neni_e_sakte": "Neni 148.1",
+          "sekonda": 0.46,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Të rinjtë kërcejnë çdo mbrëmje rrethojën e terrenit sportiv të mbyllur dhe e kanë dëmtuar rrjetën.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 169,
+              "neni": "Neni 95.4",
+              "ngjashmeria": 0.5392
+            },
+            {
+              "nr": 167,
+              "neni": "Neni 95.2",
+              "ngjashmeria": 0.5384
+            },
+            {
+              "nr": 166,
+              "neni": "Neni 95.1",
+              "ngjashmeria": 0.535
+            },
+            {
+              "nr": 168,
+              "neni": "Neni 95.3",
+              "ngjashmeria": 0.4857
+            },
+            {
+              "nr": 170,
+              "neni": "Neni 96.1",
+              "ngjashmeria": 0.4736
+            }
+          ],
+          "top1": false,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 22,
+          "nr_e_sakte": 166,
+          "neni_e_sakte": "Neni 95.1",
+          "sekonda": 0.42,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Ndërtesa e vjetër komunale pranë sheshit është lënë pa mirëmbajtje, dritaret janë thyer dhe brenda futen persona të panjohur.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 3,
+              "neni": "Neni 3, pika përkatëse",
+              "ngjashmeria": 0.5701
+            },
+            {
+              "nr": 4,
+              "neni": "Neni 4.1 dhe 4.2",
+              "ngjashmeria": 0.547
+            },
+            {
+              "nr": 151,
+              "neni": "Neni 86.1–86.3",
+              "ngjashmeria": 0.5444
+            },
+            {
+              "nr": 137,
+              "neni": "Neni 77.1–77.2",
+              "ngjashmeria": 0.5424
+            },
+            {
+              "nr": 135,
+              "neni": "Neni 75",
+              "ngjashmeria": 0.5403
+            }
+          ],
+          "top1": false,
+          "top3": true,
+          "neni1": false,
+          "gabimi": null,
+          "id": 23,
+          "nr_e_sakte": 4,
+          "neni_e_sakte": "Neni 4.1 dhe 4.2",
+          "sekonda": 0.46,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Dikush hedh thasë me mbeturina në lumë poshtë urës, çdo fundjavë grumbulli rritet dhe uji del i ndotur.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 241,
+              "neni": "Neni 126.3, pika 1",
+              "ngjashmeria": 0.5664
+            },
+            {
+              "nr": 319,
+              "neni": "Neni 150.1.3",
+              "ngjashmeria": 0.5576
+            },
+            {
+              "nr": 321,
+              "neni": "Neni 150.1.5",
+              "ngjashmeria": 0.547
+            },
+            {
+              "nr": 318,
+              "neni": "Neni 150.1.2",
+              "ngjashmeria": 0.5409
+            },
+            {
+              "nr": 296,
+              "neni": "Neni 149.7",
+              "ngjashmeria": 0.5343
+            }
+          ],
+          "top1": true,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 24,
+          "nr_e_sakte": 241,
+          "neni_e_sakte": "Neni 126.3, pika 1",
+          "sekonda": 0.47,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Një kompani ka hapur një kanal të gjatë në mes të rrugës sonë dhe askush nga komuna nuk ka dhënë leje për këtë gërmim.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 22,
+              "neni": "Neni 14.2",
+              "ngjashmeria": 0.5383
+            },
+            {
+              "nr": 187,
+              "neni": "Neni 104.3",
+              "ngjashmeria": 0.5316
+            },
+            {
+              "nr": 196,
+              "neni": "Neni 110.1",
+              "ngjashmeria": 0.5256
+            },
+            {
+              "nr": 186,
+              "neni": "Neni 104.1–104.2",
+              "ngjashmeria": 0.5133
+            },
+            {
+              "nr": 13,
+              "neni": "Neni 9.4",
+              "ngjashmeria": 0.505
+            }
+          ],
+          "top1": false,
+          "top3": true,
+          "neni1": false,
+          "gabimi": null,
+          "id": 25,
+          "nr_e_sakte": 196,
+          "neni_e_sakte": "Neni 110.1",
+          "sekonda": 0.46,
+          "nga_cache": false
+        },
+        {
+          "pyetja": "Është 25 tetor, jashtë bën ftohtë, por ngrohja qendrore në lagjen tonë ende nuk ka filluar fare.",
+          "fusha": null,
+          "parashikimi": [
+            {
+              "nr": 337,
+              "neni": "Neni 159.1",
+              "ngjashmeria": 0.6304
+            },
+            {
+              "nr": 338,
+              "neni": "Neni 159.2",
+              "ngjashmeria": 0.5959
+            },
+            {
+              "nr": 330,
+              "neni": "Neni 155.1",
+              "ngjashmeria": 0.5403
+            },
+            {
+              "nr": 340,
+              "neni": "Neni 160.2",
+              "ngjashmeria": 0.535
+            },
+            {
+              "nr": 341,
+              "neni": "Neni 161, pika a)",
+              "ngjashmeria": 0.5291
+            }
+          ],
+          "top1": true,
+          "top3": true,
+          "neni1": true,
+          "gabimi": null,
+          "id": 26,
+          "nr_e_sakte": 337,
+          "neni_e_sakte": "Neni 159.1",
+          "sekonda": 0.44,
+          "nga_cache": false
+        }
+      ]
+    }
+  }
+}

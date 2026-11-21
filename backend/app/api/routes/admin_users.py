@@ -71,7 +71,7 @@ def edit(
 
     aktiv = changes.pop("aktiv", None)
     for field, value in changes.items():
-        if value is None and field not in ("sektori_id", "telefoni"):
+        if value is None and field not in ("sektori_id", "telefoni", "nr_karteles"):
             continue  # required columns cannot be cleared
         setattr(user, field, value)
     if aktiv is False and user.aktiv:

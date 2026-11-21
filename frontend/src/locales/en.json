@@ -39,8 +39,11 @@
     "groups": {
       "admin": "Administration",
       "team": "Team",
-      "other": "Other"
-    }
+      "other": "Other",
+      "inspection": "Inspection"
+    },
+    "procesverbals": "Inspection minutes",
+    "legalBases": "Legal bases"
   },
   "roles": {
     "inspektor": "Inspector",
@@ -202,7 +205,28 @@
     "user_has_history": "The user has cases, leave or recorded actions: deactivate them instead of deleting",
     "category_protected": "This category is used by the system and the AI: only its description can change",
     "category_in_use": "The category is in use (requests, subcategories, titles or users) and cannot be deleted",
-    "category_exists": "A category with this name already exists"
+    "category_exists": "A category with this name already exists",
+    "team_case_not_assigned": "The team can only be changed for an assigned request",
+    "already_in_team": "This inspector is already on the request's team",
+    "not_in_team": "This inspector is not on the request's team",
+    "cannot_remove_primary": "The primary inspector cannot be removed; use “Reassign”",
+    "baza_not_found": "Legal basis not found",
+    "baza_title_invalid": "The title must have 2 to 255 characters",
+    "baza_file_required": "Attach the legal basis file",
+    "baza_in_use": "This legal basis is used in inspection minutes: deactivate it instead of deleting it",
+    "baza_invalid": "The chosen legal basis does not exist or is inactive",
+    "file_type_invalid": "Only PDF, JPG or PNG files are allowed",
+    "file_too_big": "The file is larger than 10 MB",
+    "file_empty": "The file is empty",
+    "file_invalid": "The file is not valid",
+    "procesverbal_not_found": "Inspection minutes not found",
+    "procesverbal_exists": "This request already has inspection minutes",
+    "pv_not_in_team": "Only inspectors on the request's team can fill in the minutes",
+    "case_not_active": "Minutes can only be filled in for an assigned request",
+    "procesverbal_final": "The minutes are confirmed and cannot be changed",
+    "procesverbal_not_final": "The minutes are not confirmed yet",
+    "procesverbal_incomplete": "Fill in the required fields before confirming:",
+    "measure_not_found": "The chosen measure does not exist"
   },
   "landing": {
     "eyebrow": "Municipal inspectorate · Municipality of Vushtrri",
@@ -269,7 +293,9 @@
     "kerkesa_larguar": "Request {{numri}} was reassigned to another inspector.",
     "kerkesa_anuluar": "Request {{numri}} was cancelled by the director.",
     "anulim_kerkuar": "The inspector asks to cancel request {{numri}}.",
-    "anulim_refuzuar": "Your request to cancel {{numri}} was refused."
+    "anulim_refuzuar": "Your request to cancel {{numri}} was refused.",
+    "ekip_shtuar": "You were added to the team of request {{numri}}.",
+    "ekip_hequr": "You were removed from the team of request {{numri}}."
   },
   "pending": {
     "title": "Requests to categorize",
@@ -576,11 +602,18 @@
     "pushim_kthim": "Return from leave",
     "anulim": "Cancellation",
     "anulim_kerkese": "Cancellation request",
-    "anulim_refuzuar": "Cancellation refused"
+    "anulim_refuzuar": "Cancellation refused",
+    "inspektor_shtuar": "Inspector added to team",
+    "inspektor_hequr": "Inspector removed from team",
+    "procesverbal_krijuar": "Minutes created",
+    "procesverbal_ruajtur": "Minutes saved (draft)",
+    "procesverbal_perfunduar": "Minutes finalized",
+    "procesverbal_rihapur": "Minutes reopened"
   },
   "auditEntities": {
     "kerkesa": "Request",
-    "pushim": "Leave"
+    "pushim": "Leave",
+    "procesverbal": "Minutes"
   },
   "cancellation": {
     "case": "Case",
@@ -684,5 +717,171 @@
     "prev": "‹ Previous",
     "next": "Next ›",
     "page": "Page {{page}} of {{pages}}"
+  },
+  "cardNumber": {
+    "label": "Card number",
+    "short": "Card",
+    "hint": "Identification document number; printed on the inspection minutes"
+  },
+  "team": {
+    "title": "Team",
+    "primary": "Primary",
+    "add": "+ Add inspector",
+    "addConfirm": "Add to team",
+    "removeLabel": "Remove {{name}} from the team",
+    "added": "{{name}} was added to the team of {{numri}}.",
+    "removed": "{{name}} was removed from the team of {{numri}}.",
+    "noneFree": "No other inspector is available."
+  },
+  "bases": {
+    "title": "Legal bases of inspection",
+    "subtitle": "The legal bases an inspector picks in the inspection minutes",
+    "list": "Legal bases",
+    "add": "Add a legal basis",
+    "editTitle": "Edit legal basis",
+    "titleLabel": "Title",
+    "description": "Description",
+    "category": "Category",
+    "noCategory": "No category",
+    "file": "File",
+    "replaceFile": "Replace the file",
+    "fileHint": "PDF, JPG or PNG, up to 10 MB",
+    "openFile": "Open file",
+    "save": "Save changes",
+    "create": "Add",
+    "created": "The legal basis was added.",
+    "saved": "Changes saved.",
+    "deleted": "The legal basis was deleted.",
+    "deactivated": "The legal basis was deactivated.",
+    "activated": "The legal basis was activated.",
+    "edit": "Edit",
+    "deactivate": "Deactivate",
+    "activate": "Activate",
+    "delete": "Delete",
+    "active": "Active",
+    "inactive": "Inactive",
+    "used": "Used in inspection minutes: {{count}}",
+    "empty": "No legal bases yet.",
+    "confirmDelete": "Delete the legal basis “{{title}}”?"
+  },
+  "procesverbalList": {
+    "subtitle": "Open drafts and finalized inspection minutes",
+    "tabs": {
+      "draft": "Drafts",
+      "perfunduar": "Finalized"
+    },
+    "empty": {
+      "draft": "No open drafts.",
+      "perfunduar": "No finalized minutes."
+    },
+    "confirmedAt": "Finalized on {{date}}",
+    "updatedAt": "Saved on {{date}}"
+  },
+  "procesverbal": {
+    "title": "Inspection minutes",
+    "titleWithSerial": "Inspection minutes {{serial}}",
+    "subtitle": "Request {{numri}} · fields filled by the system and the AI can be changed",
+    "create": "Create minutes",
+    "open": "Open minutes",
+    "yes": "Yes",
+    "no": "No",
+    "aiSuggestion": "AI suggestion — verify",
+    "page": "Page {{page}}",
+    "unsaved": "Unsaved changes…",
+    "saving": "Saving…",
+    "savedAt": "Saved {{time}}",
+    "saveError": "Saving failed",
+    "draftSaved": "Draft saved.",
+    "confirmed": "Minutes {{serial}} finalized. The PDF is ready.",
+    "reopened": "The minutes were reopened as a draft.",
+    "status": {
+      "draft": "Draft",
+      "perfunduar": "Finalized"
+    },
+    "confirmedBy": "Finalized by {{name}} on {{date}}",
+    "backToList": "← Inspection minutes",
+    "saveDraft": "Save draft",
+    "confirm": "Confirm completion",
+    "downloadPdf": "Download PDF",
+    "reopen": "Reopen",
+    "required": "Required before confirming",
+    "teamHint": "The request's team; remove anyone who did not take part or add another. The first one's contact is printed.",
+    "teamRequired": "At least one inspector is needed.",
+    "contactPerson": "Contact",
+    "removeInspector": "Remove {{name}}",
+    "addInspector": "Add inspector",
+    "chooseInspector": "Choose an inspector…",
+    "noBases": "No legal basis chosen yet.",
+    "removeBase": "Remove {{title}}",
+    "addBase": "Add a legal basis…",
+    "noMoreBases": "No other active legal bases",
+    "choose": "Choose…",
+    "withApproval": "With approval",
+    "withoutApproval": "Without approval",
+    "noDeviation": "No deviation",
+    "penaltyUncertain": "Penalty must be verified",
+    "aiArticle": "Article suggested by the legal search: no. {{nr}} ({{neni}}), similarity {{similarity}}",
+    "endDateHint": "If left empty, the confirmation date is used",
+    "signatures": "Signatures",
+    "signaturesHint": "Printed as signature lines on the PDF and signed on paper.",
+    "confirmTitle": "Confirm the end of the inspection",
+    "confirmText": "After confirming, the minutes can no longer be changed and the official PDF is generated.",
+    "sections": {
+      "details": "Inspection details",
+      "team": "Inspection carried out by",
+      "type": "Type and approval",
+      "object": "Object and samples",
+      "subject": "The subject's statement",
+      "decisions": "Decisions taken",
+      "end": "Completion"
+    },
+    "types": {
+      "e_rregullt": "Regular",
+      "sipas_ankeses": "Upon complaint",
+      "rikontroll": "Follow-up",
+      "e_jashtezakonshme": "Extraordinary"
+    },
+    "deviations": {
+      "interesi_publik": "Public interest",
+      "shendeti_publik": "Public health",
+      "siguria_publike": "Public safety",
+      "mjedisi": "Environment"
+    },
+    "fields": {
+      "numri_serik": "Serial number",
+      "numri_references": "Reference number",
+      "data_fillimit": "Start date",
+      "ora_fillimit": "Start time",
+      "subjekti": "Subject (name)",
+      "udhehequr_nga": "Managed by",
+      "adresa": "Address",
+      "inspektoret": "Inspection carried out by",
+      "bazat": "Legal basis of the inspection",
+      "lloji_inspektimit": "Type of inspection",
+      "me_miratim": "Inspection",
+      "arsyeja_pa_miratim": "Reason for inspecting without approval",
+      "pranimi_refuzuar": "Admission to the inspection was refused",
+      "munguar_perfaqesuesi": "The subject's representative was absent",
+      "miratimi_fizikisht": "Approval was placed physically",
+      "devijimi_arsyeja": "Reason for deviating from the checklist",
+      "devijimi_shenim": "Note on the deviation",
+      "objekti_inspektuar": "Inspected",
+      "mostrat": "Taken during the inspection",
+      "gjetjet": "Inspection findings",
+      "pretendimet_subjektit": "The subject's claims",
+      "verejtjet_subjektit": "The subject's remarks",
+      "masa_id": "Measure taken",
+      "vendimi_detaje": "Decision details",
+      "vendimi_neni": "Article",
+      "vendimi_gjoba": "Fine / penal provision",
+      "data_perfundimit": "Inspection ended on",
+      "ora_perfundimit": "At",
+      "emri_plote": "Full name",
+      "nr_karteles": "ID document number",
+      "email": "E-mail",
+      "telefoni": "Phone",
+      "vendimi_nr_katalogut": "Catalog no.",
+      "vendimi_duhet_verifikuar": "Penalty must be verified"
+    }
   }
 }

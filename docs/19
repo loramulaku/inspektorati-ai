@@ -176,18 +176,76 @@ Mbeturina & Pastërti 41, Gjelbërim & Parqe 34, Reklama & Dekor 23, Të tjera 2
 Ndriçim publik 6, Kafshë & Qarkullim 5, Parkim 4, Transport publik 1, Varreza 1
 (rows 261–343, incl. Tregje and Ngrohje, follow on day 2).
 
-| Measure | Value |
-|---|---|
-| Subcategory accuracy (new prompt, 26) | PENDING (day 2–3) |
-| RAG raw text, before enrichment: top-1 / top-3 / neni-1 | 42 % / 58 % / 50 % (6 Nov) |
-| RAG raw text, enriched | PENDING (after the rebuild) |
-| RAG on the AI summary | PENDING |
-| RAG on the summary inside the AI's subcategory | PENDING |
-| Gemini without RAG (neni-1) | PENDING |
-| Weakest subcategories | PENDING (from the categorization run) |
+Day 2 (14 Nov 2026): enrichment finished, 343 / 343 rows (≈5 calls). Final
+label counts: Ujë & Kanalizim 77, Rrugë & Trotuar / Gërmime 74, Mbeturina &
+Pastërti 64, Gjelbërim & Parqe 34, Të tjera 25, Reklama & Dekor 23, Ngrohje
+qendrore 14, Kafshë & Qarkullim 9, Tregje 9, Parkim 6, Ndriçim publik 6,
+Transport publik 1, Varreza 1. Index rebuilt (343 rows, all enriched, 23 min on
+CPU). Categorization run: 20 calls, then the daily limit (20 / 20).
+Day 3 (16 Nov 2026): categorization --resume (+4 answered); RAG on the AI
+summary from the shared cache (+ the calls left), then the daily limit again.
+Day 4 (17 Nov 2026): at first no answers. The API timed out (504 "Deadline
+expired", Google's side) and then returned 429 for every call: the requests
+that timed out still counted against the free daily quota. Later the same day
+(19:00) one more categorization was answered (#21 Ndriçim publik, correct), then
+429 again: the day's quota ends at categorization 25/26.
 
-Next runs (one per day until done):
-    day 2: enrich_catalog.py (≈5 calls, finishes 343) → build_rag_index.py --rebuild
-           → eval_rag.py (raw text, no quota) → eval_categorization.py (≈15 calls)
-    day 3: eval_categorization.py --resume → eval_rag.py --ai-summary (cache + 3 calls)
-    day 4: eval_rag.py --no-rag-gemini --resume (26 calls over two days)
+| Measure (26 complaints each) | Value |
+|---|---|
+| Subcategory accuracy, new prompt (eval_categorization) | 26 / 26 = 100 % (complete; #23 Tregje answered on 21 Nov, correct) |
+| Subcategory accuracy of the same AI call on the RAG set | 26 / 26 = 100 % |
+| RAG raw text, BEFORE enrichment: top-1 / top-3 / neni-1 | 11/26 = 42 % / 15/26 = 58 % / 13/26 = 50 % (6 Nov) |
+| RAG raw text, AFTER enrichment (unscoped) | 13/26 = 50 % / 22/26 = 85 % / 16/26 = 62 % |
+| RAG raw text, scoped to the CORRECT subcategory (local, no quota) | 16/26 = 62 % / 23/26 = 88 % |
+| RAG on the AI summary (unscoped) | 4/26 = 15 % / 19/26 = 73 % / 6/26 = 23 % (complete, 26/26) |
+| RAG on the AI summary, inside the AI's subcategory (the app's current flow) | 4/26 = 15 % / 18/26 = 69 % / 6/26 = 23 % (complete) |
+| Gemini without RAG, no catalog (neni-1) | 0/13 = 0 % so far (13/26 answered; the other 13 on the next run) |
+
+Findings so far:
+- Enrichment helps the raw-text search a lot: top-3 58 % → 85 %, top-1 42 % → 50 %.
+- Scoping to the right subcategory adds more: top-1 50 % → 62 %, top-3 85 % → 88 %.
+  The AI picked the right subcategory 100 % of the time on both sets, so in
+  practice the AI's scope = the correct scope (the "scoped, correct
+  subcategory" row is what the app gets when it scopes the citizen's text).
+- Without RAG, Gemini alone named the correct article in 0 of the 13 answered
+  complaints: the article catalog (RAG) is what makes the legal basis right.
+- The AI SUMMARY is now the WORSE query: 15 % top-1 vs 50 % for the citizen's
+  own text. After enrichment the index already bridges citizen wording
+  (keywords + example per row); the one-sentence summary drops the details
+  that tell sibling articles apart (e.g. 64 vs 63.1.2). The app's /nenet and
+  the procesverbal suggestion still search with the summary: switching them to
+  the citizen's text + the AI's subcategory (62 % / 88 %) is recommended, but
+  it is a decision for the author — not changed yet.
+- Weakest subcategories for the article search (raw text): no top-1 hit for
+  Ujë & Kanalizim (0/2), Transport publik (0/1) and Të tjera (0/2; but 2/2 in
+  the top 3). Scoping costs Parkim and Transport publik their top-3 hit: they
+  have very few labelled rows (6 and 1). Categorization: no subcategory is weak
+  (all 26 answers correct, every subcategory included).
+
+Next runs: automatic. The Windows scheduled task "Inspektorati - vleresimi Gemini"
+runs backend\scripts\eval_daily.py every day at 09:00 (= midnight Pacific, when the
+free quota resets; a missed start runs as soon as the PC is on). It continues
+    eval_categorization.py --resume data\eval_results\2026-11-14_2330_gemini-3.json   (complete)
+    eval_rag.py --resume data\eval_results\rag_2026-11-16_1933.json --no-rag-gemini  (13 baseline left after 21 Nov)
+with --max-calls 16: at most 16 of the 20 free requests per day (retries counted,
+cached answers free), so ~4 stay free for testing the app by hand; the first 429
+also stops the day. Each run appends its numbers under "AUTOMATIC DAILY RUNS" at
+the end of this file (log: backend\data\eval_results\daily.log).
+
+=========================================================================
+AUTOMATIC DAILY RUNS (scheduled task, 09:00)
+Cap: --max-calls per Google quota day, so a few of the 20 free requests stay
+free for testing the app by hand. One entry per run.
+=========================================================================
+- 17 Nov 2026 19:50 · Gemini requests today 1/16 · stopped: kuota (429)
+  categorization: 25/25 correct (answered 25/26)
+  RAG raw text (26/26 answered): top-1 13/26 = 50 % · top-3 22/26 = 85 % · neni-1 16/26 = 62 %
+  RAG on the AI summary (22/26 answered): top-1 4/22 = 18 % · top-3 15/22 = 68 % · neni-1 6/22 = 27 %
+  summary inside the AI's subcategory (22/26 answered): top-1 4/22 = 18 % · top-3 14/22 = 64 % · neni-1 6/22 = 27 %
+  Gemini without RAG (0/26 answered): neni-1 —
+- 21 Nov 2026 01:16 · Gemini requests today 16/16 · stopped: cap reached
+  categorization: 26/26 correct (answered 26/26)
+  RAG raw text (26/26 answered): top-1 13/26 = 50 % · top-3 22/26 = 85 % · neni-1 16/26 = 62 %
+  RAG on the AI summary (26/26 answered): top-1 4/26 = 15 % · top-3 19/26 = 73 % · neni-1 6/26 = 23 %
+  summary inside the AI's subcategory (26/26 answered): top-1 4/26 = 15 % · top-3 18/26 = 69 % · neni-1 6/26 = 23 %
+  Gemini without RAG (13/26 answered): neni-1 0/13 = 0 %

@@ -1,17 +1,51 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, FileText } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api, errorMessage } from '../api/client'
-import { Alert, Card, Pill } from '../components/ui'
+import { Alert, Button, Card, Pill } from '../components/ui'
 import { statusLabel, subcategoryLabel } from '../labels'
 import { dateTime } from '../utils/date'
 
-function CaseRow({ item, tone }) {
+/** "Krijo procesverbal" (an assigned case without one) or "Hap procesverbalin". */
+function ProcesverbalAction({ item, onError }) {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const [busy, setBusy] = useState(false)
+  if (item.procesverbal_id) {
+    return (
+      <Button size="sm" variant="soft" to={`/procesverbal/${item.procesverbal_id}`} data-testid="hap-procesverbal">
+        <FileText size={14} aria-hidden="true" />
+        {t('procesverbal.open')}
+      </Button>
+    )
+  }
+  if (item.status !== 'caktuar') return null
+  async function create() {
+    setBusy(true)
+    try {
+      const { data } = await api.post(`/kerkesa/${item.id}/procesverbal`)
+      navigate(`/procesverbal/${data.id}`)
+    } catch (err) {
+      const existing = err.response?.data?.procesverbal_id
+      if (existing) navigate(`/procesverbal/${existing}`)
+      else onError(errorMessage(err))
+      setBusy(false)
+    }
+  }
+  return (
+    <Button size="sm" variant="soft" onClick={create} disabled={busy} data-testid="krijo-procesverbal">
+      <FileText size={14} aria-hidden="true" />
+      {busy ? t('common.saving') : t('procesverbal.create')}
+    </Button>
+  )
+}
+
+function CaseRow({ item, tone, onError }) {
   const { t } = useTranslation()
   return (
-    <li className="border-b border-line last:border-b-0" data-id={item.id}>
-      <Link to={`/kerkesat/${item.id}/kategorizim`} className="flex items-center gap-3 py-3 hover:bg-sunken">
+    <li className="flex items-center gap-2 border-b border-line last:border-b-0" data-id={item.id}>
+      <Link to={`/kerkesat/${item.id}/kategorizim`} className="flex min-w-0 flex-1 items-center gap-3 py-3 hover:bg-sunken">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-body font-semibold text-ink">
             {item.numri_gjurmimit} · {t(`types.${item.lloji}`)}
@@ -25,6 +59,7 @@ function CaseRow({ item, tone }) {
         <Pill tone={tone}>{statusLabel(t, item.status)}</Pill>
         <ArrowRight size={16} className="text-ink-3" />
       </Link>
+      {onError && <ProcesverbalAction item={item} onError={onError} />}
     </li>
   )
 }
@@ -58,7 +93,7 @@ export default function RastetEMia() {
       {active?.length > 0 && (
         <ul className="flex flex-col" data-testid="aktive">
           {active.map((item) => (
-            <CaseRow key={item.id} item={item} tone="green" />
+            <CaseRow key={item.id} item={item} tone="green" onError={setError} />
           ))}
         </ul>
       )}

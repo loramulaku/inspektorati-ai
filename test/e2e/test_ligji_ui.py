@@ -124,6 +124,8 @@ def test_from_a_complaint_to_its_articles(app, api, seed_users):
 
 def test_admin_has_no_legal_search(app, seed_users):
     login(app, seed_users, role="admin")
-    assert "Baza ligjore" not in app.find("aside").text
+    # the admin's "Baza ligjore" is the legal-basis library (STEP 20), never the RAG search page
+    app.find("aside")
+    assert app.driver.find_elements(By.CSS_SELECTOR, "aside a[data-nav='/baza-ligjore']") == []
     app.open("/baza-ligjore")
     app.wait_path("/admin")

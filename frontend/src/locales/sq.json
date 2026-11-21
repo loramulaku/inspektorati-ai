@@ -39,8 +39,11 @@
     "groups": {
       "admin": "Administrimi",
       "team": "Ekipi",
-      "other": "Të tjera"
-    }
+      "other": "Të tjera",
+      "inspection": "Inspektimi"
+    },
+    "procesverbals": "Procesverbalet",
+    "legalBases": "Baza ligjore"
   },
   "roles": {
     "inspektor": "Inspektor",
@@ -202,7 +205,28 @@
     "user_has_history": "Përdoruesi ka raste, pushime ose veprime të regjistruara: çaktivizojeni në vend që ta fshini",
     "category_protected": "Kjo kategori përdoret nga sistemi dhe AI-ja: mund t'i ndryshohet vetëm përshkrimi",
     "category_in_use": "Kategoria përdoret (kërkesa, nënkategori, tituj ose përdorues) dhe nuk mund të fshihet",
-    "category_exists": "Një kategori me këtë emër ekziston tashmë"
+    "category_exists": "Një kategori me këtë emër ekziston tashmë",
+    "team_case_not_assigned": "Ekipi mund të ndryshohet vetëm për një kërkesë të caktuar",
+    "already_in_team": "Ky inspektor është tashmë në ekipin e kërkesës",
+    "not_in_team": "Ky inspektor nuk është në ekipin e kërkesës",
+    "cannot_remove_primary": "Inspektori kryesor nuk mund të hiqet; përdorni «Ricakto»",
+    "baza_not_found": "Baza ligjore nuk u gjet",
+    "baza_title_invalid": "Titulli duhet të ketë 2 deri në 255 karaktere",
+    "baza_file_required": "Bashkangjitni skedarin e bazës ligjore",
+    "baza_in_use": "Kjo bazë ligjore përdoret në procesverbale: çaktivizojeni në vend që ta fshini",
+    "baza_invalid": "Baza ligjore e zgjedhur nuk ekziston ose është joaktive",
+    "file_type_invalid": "Lejohen vetëm skedarë PDF, JPG ose PNG",
+    "file_too_big": "Skedari është më i madh se 10 MB",
+    "file_empty": "Skedari është bosh",
+    "file_invalid": "Skedari nuk është i vlefshëm",
+    "procesverbal_not_found": "Procesverbali nuk u gjet",
+    "procesverbal_exists": "Kjo kërkesë ka tashmë një procesverbal",
+    "pv_not_in_team": "Vetëm inspektorët e ekipit të kërkesës mund ta plotësojnë procesverbalin",
+    "case_not_active": "Procesverbali mund të plotësohet vetëm për një kërkesë të caktuar",
+    "procesverbal_final": "Procesverbali është konfirmuar dhe nuk mund të ndryshohet",
+    "procesverbal_not_final": "Procesverbali nuk është konfirmuar ende",
+    "procesverbal_incomplete": "Plotësoni fushat e detyrueshme para konfirmimit:",
+    "measure_not_found": "Masa e zgjedhur nuk ekziston"
   },
   "landing": {
     "eyebrow": "Inspektorati komunal · Komuna e Vushtrrisë",
@@ -269,7 +293,9 @@
     "kerkesa_larguar": "Kërkesa {{numri}} iu caktua një inspektori tjetër.",
     "kerkesa_anuluar": "Kërkesa {{numri}} u anulua nga drejtori.",
     "anulim_kerkuar": "Inspektori kërkon anulimin e kërkesës {{numri}}.",
-    "anulim_refuzuar": "Kërkesa juaj për anulimin e {{numri}} u refuzua."
+    "anulim_refuzuar": "Kërkesa juaj për anulimin e {{numri}} u refuzua.",
+    "ekip_shtuar": "U shtuat në ekipin e kërkesës {{numri}}.",
+    "ekip_hequr": "U hoqët nga ekipi i kërkesës {{numri}}."
   },
   "pending": {
     "title": "Kërkesa për kategorizim",
@@ -576,11 +602,18 @@
     "pushim_kthim": "Kthim nga pushimi",
     "anulim": "Anulim",
     "anulim_kerkese": "Kërkesë për anulim",
-    "anulim_refuzuar": "Anulim i refuzuar"
+    "anulim_refuzuar": "Anulim i refuzuar",
+    "inspektor_shtuar": "Inspektor i shtuar në ekip",
+    "inspektor_hequr": "Inspektor i hequr nga ekipi",
+    "procesverbal_krijuar": "Procesverbal i krijuar",
+    "procesverbal_ruajtur": "Procesverbal i ruajtur (draft)",
+    "procesverbal_perfunduar": "Procesverbal i përfunduar",
+    "procesverbal_rihapur": "Procesverbal i rihapur"
   },
   "auditEntities": {
     "kerkesa": "Kërkesë",
-    "pushim": "Pushim"
+    "pushim": "Pushim",
+    "procesverbal": "Procesverbal"
   },
   "cancellation": {
     "case": "Rasti",
@@ -684,5 +717,171 @@
     "prev": "‹ Para",
     "next": "Pas ›",
     "page": "Faqja {{page}} nga {{pages}}"
+  },
+  "cardNumber": {
+    "label": "Nr. i kartelës",
+    "short": "Kartela",
+    "hint": "Numri i dokumentit të identifikimit; shtypet në procesverbal"
+  },
+  "team": {
+    "title": "Ekipi",
+    "primary": "Kryesor",
+    "add": "+ Shto inspektor",
+    "addConfirm": "Shto në ekip",
+    "removeLabel": "Hiq {{name}} nga ekipi",
+    "added": "{{name}} u shtua në ekipin e {{numri}}.",
+    "removed": "{{name}} u hoq nga ekipi i {{numri}}.",
+    "noneFree": "Asnjë inspektor tjetër nuk është i disponueshëm."
+  },
+  "bases": {
+    "title": "Baza ligjore e inspektimit",
+    "subtitle": "Bazat ligjore që inspektori zgjedh në procesverbal",
+    "list": "Bazat ligjore",
+    "add": "Shto bazë ligjore",
+    "editTitle": "Ndrysho bazën ligjore",
+    "titleLabel": "Titulli",
+    "description": "Përshkrimi",
+    "category": "Kategoria",
+    "noCategory": "Pa kategori",
+    "file": "Skedari",
+    "replaceFile": "Zëvendëso skedarin",
+    "fileHint": "PDF, JPG ose PNG, deri në 10 MB",
+    "openFile": "Hap skedarin",
+    "save": "Ruaj ndryshimet",
+    "create": "Shto",
+    "created": "Baza ligjore u shtua.",
+    "saved": "Ndryshimet u ruajtën.",
+    "deleted": "Baza ligjore u fshi.",
+    "deactivated": "Baza ligjore u çaktivizua.",
+    "activated": "Baza ligjore u aktivizua.",
+    "edit": "Ndrysho",
+    "deactivate": "Çaktivizo",
+    "activate": "Aktivizo",
+    "delete": "Fshi",
+    "active": "Aktive",
+    "inactive": "Joaktive",
+    "used": "Përdoret në procesverbale: {{count}}",
+    "empty": "Nuk ka ende baza ligjore.",
+    "confirmDelete": "Ta fshini bazën ligjore «{{title}}»?"
+  },
+  "procesverbalList": {
+    "subtitle": "Procesverbalet e hapura (draft) dhe të përfunduarat",
+    "tabs": {
+      "draft": "Draft",
+      "perfunduar": "Të përfunduara"
+    },
+    "empty": {
+      "draft": "Nuk ka procesverbale të hapura.",
+      "perfunduar": "Nuk ka procesverbale të përfunduara."
+    },
+    "confirmedAt": "Përfunduar më {{date}}",
+    "updatedAt": "Ruajtur më {{date}}"
+  },
+  "procesverbal": {
+    "title": "Procesverbal",
+    "titleWithSerial": "Procesverbal {{serial}}",
+    "subtitle": "Kërkesa {{numri}} · fushat e plotësuara nga sistemi dhe AI mund të ndryshohen",
+    "create": "Krijo procesverbal",
+    "open": "Hap procesverbalin",
+    "yes": "Po",
+    "no": "Jo",
+    "aiSuggestion": "Sugjerim i AI — verifikoni",
+    "page": "Faqja {{page}}",
+    "unsaved": "Ndryshime të paruajtura…",
+    "saving": "Duke ruajtur…",
+    "savedAt": "U ruajt {{time}}",
+    "saveError": "Ruajtja dështoi",
+    "draftSaved": "Drafti u ruajt.",
+    "confirmed": "Procesverbali {{serial}} u përfundua. PDF-ja është gati.",
+    "reopened": "Procesverbali u rihap si draft.",
+    "status": {
+      "draft": "Draft",
+      "perfunduar": "I përfunduar"
+    },
+    "confirmedBy": "Përfunduar nga {{name}} më {{date}}",
+    "backToList": "← Procesverbalet",
+    "saveDraft": "Ruaj draft",
+    "confirm": "Konfirmo përfundimin",
+    "downloadPdf": "Shkarko PDF",
+    "reopen": "Rihap",
+    "required": "Fushë e detyrueshme para konfirmimit",
+    "teamHint": "Inspektorët e ekipit të kërkesës; hiqni atë që nuk mori pjesë ose shtoni një tjetër. Kontakti i të parit shtypet në procesverbal.",
+    "teamRequired": "Duhet të paktën një inspektor.",
+    "contactPerson": "Kontakti",
+    "removeInspector": "Hiq {{name}}",
+    "addInspector": "Shto inspektor",
+    "chooseInspector": "Zgjidhni inspektorin…",
+    "noBases": "Nuk është zgjedhur ende asnjë bazë ligjore.",
+    "removeBase": "Hiq {{title}}",
+    "addBase": "Shto bazë ligjore…",
+    "noMoreBases": "Nuk ka baza të tjera aktive",
+    "choose": "Zgjidhni…",
+    "withApproval": "Me miratim",
+    "withoutApproval": "Pa miratim",
+    "noDeviation": "Pa devijim",
+    "penaltyUncertain": "Dënimi duhet verifikuar",
+    "aiArticle": "Neni i sugjeruar nga kërkimi ligjor: nr {{nr}} ({{neni}}), ngjashmëria {{similarity}}",
+    "endDateHint": "Nëse lihet bosh, vendoset data e konfirmimit",
+    "signatures": "Nënshkrimet",
+    "signaturesHint": "Shtypen si vija nënshkrimi në PDF dhe nënshkruhen fizikisht.",
+    "confirmTitle": "Konfirmo përfundimin e inspektimit",
+    "confirmText": "Pas konfirmimit procesverbali nuk mund të ndryshohet më dhe gjenerohet PDF-ja zyrtare.",
+    "sections": {
+      "details": "Të dhënat e inspektimit",
+      "team": "Inspektimi realizuar nga",
+      "type": "Lloji dhe miratimi",
+      "object": "Objekti dhe mostrat",
+      "subject": "Deklarimi i subjektit",
+      "decisions": "Vendimet e marra",
+      "end": "Përfundimi"
+    },
+    "types": {
+      "e_rregullt": "E rregullt",
+      "sipas_ankeses": "Sipas ankesës",
+      "rikontroll": "Rikontroll",
+      "e_jashtezakonshme": "E jashtëzakonshme"
+    },
+    "deviations": {
+      "interesi_publik": "Interesi publik",
+      "shendeti_publik": "Shëndeti publik",
+      "siguria_publike": "Siguria publike",
+      "mjedisi": "Mjedisi"
+    },
+    "fields": {
+      "numri_serik": "Numri serik",
+      "numri_references": "Numri i referencës",
+      "data_fillimit": "Data e fillimit",
+      "ora_fillimit": "Ora e fillimit",
+      "subjekti": "Subjekti (emërtimi)",
+      "udhehequr_nga": "I udhëhequr nga",
+      "adresa": "Adresa",
+      "inspektoret": "Inspektimi realizuar nga",
+      "bazat": "Baza ligjore e inspektimit",
+      "lloji_inspektimit": "Lloji i inspektimit",
+      "me_miratim": "Inspektimi",
+      "arsyeja_pa_miratim": "Arsyeja e inspektimit pa miratim",
+      "pranimi_refuzuar": "Pranimi i inspektimit u refuzua",
+      "munguar_perfaqesuesi": "Ka munguar përfaqësuesi i subjektit",
+      "miratimi_fizikisht": "Miratimi u vendos fizikisht",
+      "devijimi_arsyeja": "Arsyeja për devijim nga lista e kontrollit",
+      "devijimi_shenim": "Shënim për devijimin",
+      "objekti_inspektuar": "Është inspektuar",
+      "mostrat": "Me rastin e inspektimit janë marrë",
+      "gjetjet": "Gjetjet e inspektimit",
+      "pretendimet_subjektit": "Pretendimet e subjektit",
+      "verejtjet_subjektit": "Subjekti ka vërejtje",
+      "masa_id": "Masa e marrë",
+      "vendimi_detaje": "Detajet e vendimit",
+      "vendimi_neni": "Neni",
+      "vendimi_gjoba": "Gjoba / dispozita ndëshkuese",
+      "data_perfundimit": "Inspektimi përfundoi më datë",
+      "ora_perfundimit": "Në orën",
+      "emri_plote": "Emri dhe mbiemri",
+      "nr_karteles": "Nr. i dokumentit të identifikimit",
+      "email": "E-mail",
+      "telefoni": "Telefoni",
+      "vendimi_nr_katalogut": "Nr. në katalog",
+      "vendimi_duhet_verifikuar": "Dënimi duhet verifikuar"
+    }
   }
 }

@@ -7,12 +7,14 @@ They validate what the API receives and shape what it sends back
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, StringConstraints, field_validator
 
 Role = Literal["inspektor", "drejtor", "admin"]
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
 Phone = Annotated[str, StringConstraints(strip_whitespace=True, max_length=30)]
+# the inspector's identification card number (optional; empty = none)
+CardNumber = Annotated[str, StringConstraints(strip_whitespace=True, max_length=40), AfterValidator(lambda v: v or None)]
 
 
 def _check_password(value):
@@ -35,6 +37,7 @@ class UserOut(BaseModel):
     sektori_id: int | None
     titull_id: int | None = None
     telefoni: str | None
+    nr_karteles: str | None = None
     aktiv: bool
     created_at: datetime | None
 
@@ -49,6 +52,7 @@ class UserCreate(BaseModel):
     role: Role
     sektori_id: int | None = None
     telefoni: Phone | None = None
+    nr_karteles: CardNumber | None = None
 
     check_password = field_validator("password")(_check_password)
 
@@ -65,6 +69,7 @@ class UserUpdate(BaseModel):
     role: Role | None = None
     sektori_id: int | None = None
     telefoni: Phone | None = None
+    nr_karteles: CardNumber | None = None
     aktiv: bool | None = None
 
     @field_validator("email")
@@ -83,13 +88,10 @@ class LoginIn(BaseModel):
         return value.lower()
 
 
-class RefreshIn(BaseModel):
-    refresh_token: str
+class LoginOut(BaseModel):
+    """The login answer. The refresh token is NOT here: it is set as an httpOnly cookie."""
 
-
-class TokenPair(BaseModel):
     access_token: str
-    refresh_token: str
     token_type: str = "bearer"
     user: UserOut
 

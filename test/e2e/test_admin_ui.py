@@ -3,6 +3,7 @@ categories, audit log)."""
 
 import uuid
 
+from selenium.common.exceptions import StaleElementReferenceException
 from selenium.webdriver.common.by import By
 from sqlalchemy import select
 
@@ -114,8 +115,16 @@ def test_audit_log_lists_and_filters(app, api, seed_users):
     options = [o.get_attribute("value") for o in app.driver.find_elements(By.CSS_SELECTOR, "#a-veprimi option")]
     action = next(o for o in options if o)
     app.find(f"#a-veprimi option[value='{action}']").click()
-    app.wait(lambda d: all(r.get_attribute("data-veprimi") == action
-                           for r in d.find_elements(By.CSS_SELECTOR, "[data-testid=audit] tbody tr")))
+
+    def only_that_action(d):
+        # the table re-renders after the filter: a row replaced meanwhile just means "not yet"
+        try:
+            rows = d.find_elements(By.CSS_SELECTOR, "[data-testid=audit] tbody tr")
+            return bool(rows) and all(r.get_attribute("data-veprimi") == action for r in rows)
+        except StaleElementReferenceException:
+            return False
+
+    app.wait(only_that_action, "the audit list never showed only the chosen action")
 
 
 def test_directors_and_inspectors_cannot_open_admin_pages(app, seed_users):

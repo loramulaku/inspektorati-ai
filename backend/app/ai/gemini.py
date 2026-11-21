@@ -31,6 +31,10 @@ from app.core import config
 
 log = logging.getLogger(__name__)
 
+# Requests actually sent to Gemini by this process (retries included); the
+# evaluation scripts use it for their daily call budget (scripts/gemini_cache.py).
+ATTEMPTS = 0
+
 # Worth one more try: the next attempt may well succeed.
 TEMPORARY_ERRORS = (
     google_errors.DeadlineExceeded,
@@ -106,9 +110,11 @@ def classify(text, lokacioni=None, model_name=None):
         raise AIError("GEMINI_API_KEY mungon në backend/.env")
     model_name = model_name or config.GEMINI_MODEL
     request = build_request(text, lokacioni)
+    global ATTEMPTS
     last_error = None
     for attempt in (1, 2):
         try:
+            ATTEMPTS += 1
             response = _model(model_name).generate_content(
                 request, request_options={"timeout": config.AI_TIMEOUT_SECONDS}
             )

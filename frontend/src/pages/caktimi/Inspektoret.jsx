@@ -9,7 +9,7 @@ import { StatePill } from './Pushimet'
 /* "Inspektorët" (director): the inspectors (title, at work / on leave) and the
    form to register a new one, who joins the assignment rotation at once. */
 
-const EMPTY = { emri: '', mbiemri: '', email: '', password: '', titull_id: '', telefoni: '' }
+const EMPTY = { emri: '', mbiemri: '', email: '', password: '', titull_id: '', telefoni: '', nr_karteles: '' }
 
 export default function Inspektoret() {
   const { t } = useTranslation()
@@ -60,6 +60,7 @@ export default function Inspektoret() {
         password: form.password,
         titull_id: Number(form.titull_id),
         telefoni: form.telefoni.trim() || null,
+        nr_karteles: form.nr_karteles.trim() || null,
       })
       setNotice(t('registerInspector.done', { name: `${data.emri} ${data.mbiemri}` }))
       setForm({ ...EMPTY, titull_id: titles.length === 1 ? String(titles[0].id) : '' })
@@ -88,6 +89,7 @@ export default function Inspektoret() {
                   <span className="truncate text-caption text-ink-2">
                     {inspector.email}
                     {inspector.titulli ? ` · ${inspector.titulli}` : ''}
+                    {inspector.nr_karteles ? ` · ${t('cardNumber.short')} ${inspector.nr_karteles}` : ''}
                   </span>
                 </span>
                 <StatePill inspector={inspector} />
@@ -123,9 +125,14 @@ export default function Inspektoret() {
                 ))}
               </Select>
             </Field>
-            <Field label={t('admin.phone')} optional htmlFor="r-telefoni">
-              <Input id="r-telefoni" value={form.telefoni} onChange={update('telefoni')} placeholder="044 123 456" />
-            </Field>
+            <div className="grid gap-3.5 sm:grid-cols-2">
+              <Field label={t('admin.phone')} optional htmlFor="r-telefoni">
+                <Input id="r-telefoni" value={form.telefoni} onChange={update('telefoni')} placeholder="044 123 456" />
+              </Field>
+              <Field label={t('cardNumber.label')} optional htmlFor="r-kartela" hint={t('cardNumber.hint')}>
+                <Input id="r-kartela" value={form.nr_karteles} onChange={update('nr_karteles')} maxLength={40} autoComplete="off" />
+              </Field>
+            </div>
             <div>
               <Button type="submit" disabled={saving}>
                 {saving ? t('registerInspector.submitting') : t('registerInspector.submit')}

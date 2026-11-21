@@ -18,6 +18,7 @@ from app.db.session import get_db
 from app.schemas.caktimi import (
     CaktoIn,
     CaktoOut,
+    EkipiOut,
     InspektorOut,
     InspektorRegister,
     InspektorShort,
@@ -27,7 +28,8 @@ from app.schemas.caktimi import (
     QueueOut,
 )
 from app.schemas.users import UserOut
-from app.services import assignment
+from app.schemas.kategorizim import AnetarEkipi
+from app.services import assignment, ekipi
 from app.services.kategorizim import low_confidence
 from app.services.users import create_user
 
@@ -92,6 +94,51 @@ def cakto(kerkesa_id: int, data: CaktoIn, db: Session = Depends(get_db), user: P
     )
 
 
+# --- the team of a case (more than one inspector) -------------------------------------------------
+
+team_managers = require_role("drejtor", "admin")
+
+
+def _case(db, kerkesa_id):
+    kerkese = db.get(Kerkese, kerkesa_id)
+    if kerkese is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "kerkesa_not_found", KERKESA_NOT_FOUND)
+    return kerkese
+
+
+def _team_out(db, kerkese, members):
+    on_team = {u.id for u, _ in members}
+    free = assignment.available_inspectors(db, assignment.complaint_sector_id(db, kerkese))
+    return EkipiOut(
+        kerkesa_id=kerkese.id,
+        ekipi=[AnetarEkipi(id=u.id, emri=u.emri, mbiemri=u.mbiemri, kryesor=k, nr_karteles=u.nr_karteles)
+               for u, k in members],
+        te_lire=[_short(i) for i in free if i.id not in on_team],
+    )
+
+
+@router.get("/kerkesa/{kerkesa_id}/ekipi", response_model=EkipiOut)
+def get_team(kerkesa_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(team_managers)):
+    kerkese = _case(db, kerkesa_id)
+    return _team_out(db, kerkese, ekipi.members(db, kerkese))
+
+
+@router.post("/kerkesa/{kerkesa_id}/ekipi", response_model=EkipiOut)
+def add_to_team(kerkesa_id: int, data: CaktoIn, db: Session = Depends(get_db),
+                user: Perdorues = Depends(team_managers)):
+    """Add an extra inspector to an assigned case (the primary stays)."""
+    kerkese = _case(db, kerkesa_id)
+    return _team_out(db, kerkese, ekipi.add(db, kerkese, data.inspektori_id, user))
+
+
+@router.delete("/kerkesa/{kerkesa_id}/ekipi/{inspektori_id}", response_model=EkipiOut)
+def remove_from_team(kerkesa_id: int, inspektori_id: int, db: Session = Depends(get_db),
+                     user: Perdorues = Depends(team_managers)):
+    """Remove an extra inspector (the primary is changed with "Ricakto")."""
+    kerkese = _case(db, kerkesa_id)
+    return _team_out(db, kerkese, ekipi.remove(db, kerkese, inspektori_id, user))
+
+
 @router.post("/drejtor/inspektore", response_model=UserOut, status_code=status.HTTP_201_CREATED)
 def register_inspector(data: InspektorRegister, db: Session = Depends(get_db), user: Perdorues = Depends(director)):
     """The director registers an inspector; once active they join the rotation."""
@@ -113,6 +160,7 @@ def inspektore(db: Session = Depends(get_db), user: Perdorues = Depends(director
         leave = assignment.current_leave(db, inspector.id)
         result.append(InspektorOut(
             id=inspector.id, emri=inspector.emri, mbiemri=inspector.mbiemri, email=inspector.email,
+            nr_karteles=inspector.nr_karteles,
             aktiv=inspector.aktiv, titull_id=inspector.titull_id, titulli=titles.get(inspector.titull_id),
             pushimi=PushimOut.model_validate(leave) if leave else None, i_lire=inspector.id in free,
         ))

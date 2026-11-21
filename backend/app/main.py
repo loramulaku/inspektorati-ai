@@ -8,7 +8,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import (
-    admin, admin_users, anulimi, attachments, auth, caktimi, kategorizim, kerkesa, ligji, pushimet, roles, tituj,
+    admin, admin_users, anulimi, attachments, auth, bazat, caktimi, kategorizim, kerkesa, ligji, procesverbal, pushimet,
+    roles, tituj,
 )
 from app.core import config
 from app.core.errors import ApiError, api_error_handler
@@ -18,7 +19,8 @@ app.add_exception_handler(ApiError, api_error_handler)  # adds a translatable "c
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=config.FRONTEND_ORIGINS,
+    allow_origins=config.FRONTEND_ORIGINS,  # explicit origins (never "*" with credentials)
+    allow_credentials=True,  # the browser may send / receive the httpOnly refresh cookie
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -36,3 +38,5 @@ app.include_router(ligji.router)  # staff: legal search with local RAG (inspekto
 app.include_router(pushimet.router)  # director: inspectors' leave
 app.include_router(tituj.router)  # admin: job titles (the director may read them)
 app.include_router(admin.router)  # admin: users, categories, statistics, audit
+app.include_router(bazat.router)  # director / admin: legal-basis library; staff read it
+app.include_router(procesverbal.router)  # inspection minutes: draft -> confirmed -> PDF

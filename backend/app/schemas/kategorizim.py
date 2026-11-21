@@ -75,10 +75,20 @@ class Anulimi(BaseModel):
     at: datetime | None
 
 
+class AnetarEkipi(PersonRef):
+    """An inspector on the case's team (STEP 20)."""
+
+    kryesor: bool
+    nr_karteles: str | None = None
+
+
 class CaseFields(BaseModel):
     """Assignment / cancellation state of a case (staff only; never shown to the citizen)."""
 
     inspektori: PersonRef | None = None
+    ekipi: list[AnetarEkipi] = []  # the primary first
+    procesverbal_id: int | None = None
+    procesverbal_status: str | None = None
     caktuar_at: datetime | None = None
     anulim_kerkuar: AnulimKerkuar | None = None
     anulimi: Anulimi | None = None

@@ -162,6 +162,9 @@ def assign(db: Session, kerkese, inspector_id, director):
     kerkese.caktuar_nga = director.id
     kerkese.caktuar_at = datetime.now()
     kerkese.status = "caktuar"
+    from app.services import ekipi  # ekipi imports this module
+
+    ekipi.sync_primary(db, kerkese, inspector.id, director, kerkese.caktuar_at)
     _audit(db, kerkese, veprimi, director, old=old, new={
         "inspektori_id": inspector.id,
         "propozuar_id": proposed.id if proposed else None,

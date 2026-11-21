@@ -12,7 +12,7 @@ import { dateTime } from '../../utils/date'
    otherwise the server says to deactivate instead. */
 
 const ROLE_TONE = { inspektor: 'teal', drejtor: 'amber', admin: 'neutral' }
-const EMPTY_FORM = { emri: '', mbiemri: '', email: '', role: 'inspektor', titull_id: '', telefoni: '', password: '' }
+const EMPTY_FORM = { emri: '', mbiemri: '', email: '', role: 'inspektor', titull_id: '', telefoni: '', nr_karteles: '', password: '' }
 
 function UserForm({ user, titles, onSaved, onCancel }) {
   const { t } = useTranslation()
@@ -25,6 +25,7 @@ function UserForm({ user, titles, onSaved, onCancel }) {
           role: user.role,
           titull_id: user.titull_id ?? '',
           telefoni: user.telefoni ?? '',
+          nr_karteles: user.nr_karteles ?? '',
           password: '',
         }
       : { ...EMPTY_FORM, titull_id: titles.length === 1 ? String(titles[0].id) : '' },
@@ -45,6 +46,7 @@ function UserForm({ user, titles, onSaved, onCancel }) {
       role: form.role,
       titull_id: form.titull_id ? Number(form.titull_id) : null,
       telefoni: form.telefoni.trim() || null,
+      nr_karteles: form.nr_karteles.trim() || null,
     }
     try {
       if (user) {
@@ -95,6 +97,9 @@ function UserForm({ user, titles, onSaved, onCancel }) {
           </Field>
           <Field label={t('admin.phone')} optional htmlFor="u-telefoni">
             <Input id="u-telefoni" value={form.telefoni} onChange={update('telefoni')} placeholder="044 123 456" />
+          </Field>
+          <Field label={t('cardNumber.label')} optional htmlFor="u-kartela" hint={t('cardNumber.hint')}>
+            <Input id="u-kartela" value={form.nr_karteles} onChange={update('nr_karteles')} maxLength={40} autoComplete="off" />
           </Field>
           {!user && (
             <Field label={t('admin.initialPassword')} htmlFor="u-password" hint={t('admin.passwordHint')}>

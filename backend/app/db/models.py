@@ -18,6 +18,8 @@ from sqlalchemy import (
     Numeric,
     String,
     Text,
+    Time,
+    UniqueConstraint,
     text,
 )
 from sqlalchemy.dialects.mysql import DATETIME
@@ -94,6 +96,8 @@ class Perdorues(Base):
     updated_at = updated_at_column()
     # Job title -> its category decides which complaints the inspector may get (migration 0005)
     titull_id = fk_column("titujt_pozites.id", "SET NULL")
+    # the inspector's identification card number; defaults into the procesverbal (migration 0007)
+    nr_karteles = mapped_column(String(40))
 
 
 class TitullPozite(Base):
@@ -139,6 +143,10 @@ class RefreshToken(Base):
     expires_at = mapped_column(DateTime, nullable=False)
     revoked = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
     created_at = created_at_column()
+    # rotation (migration 0009): when it was revoked, and the token that replaced it
+    # (NULL = revoked by logout / deactivation, not by a refresh)
+    revoked_at = mapped_column(DateTime)
+    replaced_by_id = fk_column("refresh_tokens.id", "SET NULL")
 
 
 class MaseShkallezimi(Base):
@@ -266,22 +274,111 @@ class KerkeseAI(Base):
     created_at = created_at_column()
 
 
+class KerkesaInspektor(Base):
+    """An inspector on a case's team (migration 0007). kryesor = the primary one
+    (kerkesat.inspektori_id points to the same person); aktiv = false once removed."""
+
+    __tablename__ = "kerkesa_inspektoret"
+    __table_args__ = (UniqueConstraint("kerkesa_id", "inspektori_id"), TABLE_OPTIONS)
+
+    id = id_column()
+    kerkesa_id = fk_column("kerkesat.id", "CASCADE", nullable=False, index=False)
+    inspektori_id = fk_column("perdoruesit.id", "CASCADE", nullable=False)
+    kryesor = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    caktuar_nga = fk_column("perdoruesit.id", "SET NULL")
+    caktuar_at = mapped_column(DATETIME(fsp=6))
+    aktiv = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
+
+
+class BazaLigjore(Base):
+    """A legal basis of an inspection: a title + an uploaded file (migration 0007)."""
+
+    __tablename__ = "bazat_ligjore"
+    __table_args__ = TABLE_OPTIONS
+
+    id = id_column()
+    titulli = mapped_column(String(255), nullable=False)
+    attachment_id = fk_column("attachments.id", "SET NULL")
+    pershkrimi = mapped_column(Text)
+    kategori_id = fk_column("kategorite.id", "SET NULL")
+    krijuar_nga = fk_column("perdoruesit.id", "SET NULL")
+    aktiv = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
+    created_at = created_at_column()
+
+
 class Procesverbal(Base):
+    """The inspection minutes of one kërkesë (the official two-page template, migration 0008).
+    'draft' = open, autosaved, may span days; 'perfunduar' = confirmed, read-only."""
+
     __tablename__ = "procesverbalet"
     __table_args__ = TABLE_OPTIONS
 
     id = id_column()
-    kerkesa_id = fk_column("kerkesat.id", "CASCADE", nullable=False)
+    kerkesa_id = fk_column("kerkesat.id", "CASCADE", nullable=False, unique=True)
+    # the inspector who created the draft
     inspektori_id = fk_column("perdoruesit.id", "SET NULL")
-    subjekt_emri_sakte = mapped_column(String(160))
-    nui_sakte = mapped_column(String(20))
-    adresa_sakte = mapped_column(String(255))
-    gjendja_konstatuar = mapped_column(Text)
-    permasat = mapped_column(String(120))
-    konstatimi = mapped_column(Enum("shkelje", "pa_shkelje"))
-    data_inspektimit = mapped_column(DateTime)
-    konfirmuar = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    numri_serik = mapped_column(String(20), nullable=False, unique=True)
+    numri_references = mapped_column(String(60))
+    status = mapped_column(Enum("draft", "perfunduar"), nullable=False, server_default="draft")
+    data_fillimit = mapped_column(Date)
+    ora_fillimit = mapped_column(Time)
+    subjekti = mapped_column(String(160))
+    udhehequr_nga = mapped_column(String(160))
+    adresa = mapped_column(String(255))
+    lloji_inspektimit = mapped_column(Enum("e_rregullt", "sipas_ankeses", "rikontroll", "e_jashtezakonshme"))
+    me_miratim = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
+    arsyeja_pa_miratim = mapped_column(Text)
+    pranimi_refuzuar = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    munguar_perfaqesuesi = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    miratimi_fizikisht = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    devijimi_arsyeja = mapped_column(Enum("interesi_publik", "shendeti_publik", "siguria_publike", "mjedisi"))
+    devijimi_shenim = mapped_column(Text)
+    objekti_inspektuar = mapped_column(Text)
+    mostrat = mapped_column(Text)
+    gjetjet = mapped_column(Text)
+    pretendimet_subjektit = mapped_column(Text)
+    verejtjet_subjektit = mapped_column(Text)
+    masa_id = fk_column("masat_shkallezimi.id", "SET NULL")
+    vendimi_detaje = mapped_column(Text)
+    vendimi_nr_katalogut = mapped_column(Integer)
+    vendimi_neni = mapped_column(String(255))
+    vendimi_gjoba = mapped_column(String(255))
+    # the AI-matched penalty is one of the ~47% the catalog marks as uncertain
+    vendimi_duhet_verifikuar = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    data_perfundimit = mapped_column(Date)
+    ora_perfundimit = mapped_column(Time)
+    # what the AI / system suggested at creation ({field: value}); the UI marks a field until it is edited
+    ai_sugjerime = mapped_column(JSON)
+    perfunduar_nga = fk_column("perdoruesit.id", "SET NULL")
+    perfunduar_at = mapped_column(DATETIME(fsp=6))
     created_at = created_at_column()
+    updated_at = updated_at_column()
+
+
+class ProcesverbalInspektor(Base):
+    """An inspector who carried out the inspection, as printed on the form (a snapshot)."""
+
+    __tablename__ = "procesverbal_inspektoret"
+    __table_args__ = TABLE_OPTIONS
+
+    id = id_column()
+    procesverbal_id = fk_column("procesverbalet.id", "CASCADE", nullable=False)
+    inspektori_id = fk_column("perdoruesit.id", "SET NULL")
+    emri_plote = mapped_column(String(160), nullable=False)
+    nr_karteles = mapped_column(String(40))
+    email = mapped_column(String(120))
+    telefoni = mapped_column(String(30))
+    renditja = mapped_column(Integer, nullable=False, server_default=text("0"))
+
+
+class ProcesverbalBaza(Base):
+    """A legal basis picked for a procesverbal."""
+
+    __tablename__ = "procesverbal_bazat"
+    __table_args__ = TABLE_OPTIONS
+
+    procesverbal_id = mapped_column(Integer, ForeignKey("procesverbalet.id", ondelete="CASCADE"), primary_key=True)
+    baza_id = mapped_column(Integer, ForeignKey("bazat_ligjore.id", ondelete="RESTRICT"), primary_key=True, index=True)
 
 
 class DokumentLigjor(Base):
