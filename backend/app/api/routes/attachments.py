@@ -25,6 +25,12 @@ def download(
     attachment = db.get(Attachment, attachment_id)
     if attachment is None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "file_not_found", NOT_FOUND)
+    if attachment.procesverbal_id is not None:
+        # a procesverbal's file follows the procesverbal's own access rule (team, listed inspectors,
+        # director, admin) — the attachment id must not be a way around it
+        from app.services import procesverbal as minutes
+
+        minutes.check_view(db, minutes.get(db, attachment.procesverbal_id), user)
 
     # Serve only files inside UPLOAD_DIR, even if a stored path were tampered with.
     path = (config.UPLOAD_DIR / attachment.path).resolve()

@@ -22,18 +22,7 @@ from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, 
 # Arial covers ë ç (and č ć đ š ž in names); Helvetica is the fallback when it is missing.
 FONT_DIR = Path("C:/Windows/Fonts")
 EMPTY = "—"
-INSPECTION_TYPES = {
-    "e_rregullt": "E rregullt",
-    "sipas_ankeses": "Sipas ankesës",
-    "rikontroll": "Rikontroll",
-    "e_jashtezakonshme": "E jashtëzakonshme",
-}
-DEVIATIONS = {
-    "interesi_publik": "Interesi publik",
-    "shendeti_publik": "Shëndeti publik",
-    "siguria_publike": "Siguria publike",
-    "mjedisi": "Mjedisi",
-}
+VOLUNTARY = " (vullnetar)"
 
 
 def _fonts():
@@ -87,23 +76,32 @@ def build_pdf(data):
         return table
 
     inspectors = data["inspektoret"]
-    names = "<br/>".join(_text(i["emri_plote"]) for i in inspectors) or EMPTY
-    cards = "<br/>".join(f'{_text(i["emri_plote"])}: {_text(i["nr_karteles"])}' for i in inspectors) or EMPTY
+
+    def who(inspector):  # a voluntary member is marked as such
+        return _text(inspector["emri_plote"]) + (VOLUNTARY if inspector.get("vullnetar") else "")
+
+    names = "<br/>".join(who(i) for i in inspectors) or EMPTY
+    cards = "<br/>".join(f'{who(i)}: {_text(i["nr_karteles"])}' for i in inspectors) or EMPTY
     contact = inspectors[0] if inspectors else {}
     contact_text = (f'E-mail: {_text(contact.get("email"))}<br/>Tel: {_text(contact.get("telefoni"))}'
                     if contact else EMPTY)
     approval = "Me miratim" if data["me_miratim"] else f'Pa miratim — arsyeja: {_text(data["arsyeja_pa_miratim"])}'
-    deviation = DEVIATIONS.get(data["devijimi_arsyeja"], EMPTY)
-    if data["devijimi_shenim"]:
-        deviation += f' — {_text(data["devijimi_shenim"])}'
+    if data["devijimi_arsyeja"]:
+        deviation = _text(data["devijimi_arsyeja"])
+    elif data["devijimi_tjeter"]:
+        deviation = f'Tjetër: {_text(data["devijimi_tjeter"])}'
+    else:
+        deviation = EMPTY
+    samples = "<br/>".join(_text(m) for m in data["mostrat"]) or EMPTY
     decision = [f'Masa: {_text(data["masa"])}']
+    if data["masa"] and data["masa_data"]:
+        decision.append(f'{_text(data["masa_emri_dates"] or "Data")}: {_date(data["masa_data"])}')
     if data["vendimi_detaje"]:
         decision.append(_text(data["vendimi_detaje"]))
-    if data["vendimi_neni"]:
-        decision.append(f'Neni: {_text(data["vendimi_neni"])}')
-    if data["vendimi_gjoba"]:
-        decision.append(f'Gjoba: {_text(data["vendimi_gjoba"])}'
-                        + (" (duhet verifikuar)" if data["vendimi_duhet_verifikuar"] else ""))
+    # the legal article(s) confirmed on the request
+    for article in data["nenet"]:
+        violation = f' — {_text(article["shkelja"])}' if article.get("shkelja") else ""
+        decision.append(f'Neni: {_text(article["neni"])}{violation}')
 
     story = [
         Paragraph("REPUBLIKA E KOSOVËS", header),
@@ -125,14 +123,14 @@ def build_pdf(data):
             ("Nr. i dokumentit të identifikimit", cards),
             ("Informatat kontaktuese", contact_text),
             ("Baza ligjore e inspektimit", "<br/>".join(_text(b) for b in data["bazat"]) or EMPTY),
-            ("Lloji i inspektimit", INSPECTION_TYPES.get(data["lloji_inspektimit"], EMPTY)),
+            ("Lloji i inspektimit", _text(data["lloji_inspektimit"])),
             ("Inspektimi", approval),
             ("Pranimi i inspektimit u refuzua", _yes_no(data["pranimi_refuzuar"])),
             ("Ka munguar përfaqësuesi i subjektit", _yes_no(data["munguar_perfaqesuesi"])),
             ("Miratimi u vendos fizikisht", _yes_no(data["miratimi_fizikisht"])),
             ("Arsyeja për devijim nga lista e kontrollit", deviation),
             ("Është inspektuar", _text(data["objekti_inspektuar"])),
-            ("Me rastin e inspektimit janë marrë", _text(data["mostrat"])),
+            ("Me rastin e inspektimit janë marrë", samples),
         ]),
         PageBreak(),
         Paragraph("Gjetjet e inspektimit", section),

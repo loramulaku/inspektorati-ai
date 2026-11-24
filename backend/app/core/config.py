@@ -64,3 +64,9 @@ FRONTEND_ORIGINS = [
     for origin in os.getenv("FRONTEND_ORIGIN", "http://localhost:5173,http://localhost:5174").split(",")
     if origin.strip()
 ]
+
+# Legal deadlines (STEP 22): an open case is "near" its deadline at this many days left or fewer.
+AFAT_PARALAJMERIM_DITE = int(os.getenv("AFAT_PARALAJMERIM_DITE", "2"))
+# The daily deadline alerts (in-app notifications) run at this hour; false = never (e.g. in tests).
+AFAT_NJOFTIM_ORA = int(os.getenv("AFAT_NJOFTIM_ORA", "8"))
+AFAT_NJOFTIME_AKTIVE = os.getenv("AFAT_NJOFTIME_AKTIVE", "true").strip().lower() in ("1", "true", "yes", "on")

@@ -199,23 +199,24 @@ that timed out still counted against the free daily quota. Later the same day
 | RAG raw text, scoped to the CORRECT subcategory (local, no quota) | 16/26 = 62 % / 23/26 = 88 % |
 | RAG on the AI summary (unscoped) | 4/26 = 15 % / 19/26 = 73 % / 6/26 = 23 % (complete, 26/26) |
 | RAG on the AI summary, inside the AI's subcategory (the app's current flow) | 4/26 = 15 % / 18/26 = 69 % / 6/26 = 23 % (complete) |
-| Gemini without RAG, no catalog (neni-1) | 0/13 = 0 % so far (13/26 answered; the other 13 on the next run) |
+| Gemini without RAG, no catalog (neni-1) | 0/26 = 0 % (complete, 26/26 answered; the last 13 on 23 Nov) |
 
-Findings so far:
+Findings (the evaluation is complete: every complaint answered in every mode, 23 Nov 2026):
 - Enrichment helps the raw-text search a lot: top-3 58 % → 85 %, top-1 42 % → 50 %.
 - Scoping to the right subcategory adds more: top-1 50 % → 62 %, top-3 85 % → 88 %.
   The AI picked the right subcategory 100 % of the time on both sets, so in
   practice the AI's scope = the correct scope (the "scoped, correct
   subcategory" row is what the app gets when it scopes the citizen's text).
-- Without RAG, Gemini alone named the correct article in 0 of the 13 answered
+- Without RAG, Gemini alone named the correct article in 0 of the 26
   complaints: the article catalog (RAG) is what makes the legal basis right.
 - The AI SUMMARY is now the WORSE query: 15 % top-1 vs 50 % for the citizen's
   own text. After enrichment the index already bridges citizen wording
   (keywords + example per row); the one-sentence summary drops the details
   that tell sibling articles apart (e.g. 64 vs 63.1.2). The app's /nenet and
-  the procesverbal suggestion still search with the summary: switching them to
-  the citizen's text + the AI's subcategory (62 % / 88 %) is recommended, but
-  it is a decision for the author — not changed yet.
+  the request's "Nenet përkatëse" suggestions (STEP 24; the procesverbal no longer
+  searches) still search with the summary: switching to the citizen's text + the AI's
+  subcategory (62 % / 88 %) is recommended, but it is a decision for the author —
+  not changed yet. The inspector confirms the article in any case (human-in-the-loop).
 - Weakest subcategories for the article search (raw text): no top-1 hit for
   Ujë & Kanalizim (0/2), Transport publik (0/1) and Të tjera (0/2; but 2/2 in
   the top 3). Scoping costs Parkim and Transport publik their top-3 hit: they
@@ -226,7 +227,7 @@ Next runs: automatic. The Windows scheduled task "Inspektorati - vleresimi Gemin
 runs backend\scripts\eval_daily.py every day at 09:00 (= midnight Pacific, when the
 free quota resets; a missed start runs as soon as the PC is on). It continues
     eval_categorization.py --resume data\eval_results\2026-11-14_2330_gemini-3.json   (complete)
-    eval_rag.py --resume data\eval_results\rag_2026-11-16_1933.json --no-rag-gemini  (13 baseline left after 21 Nov)
+    eval_rag.py --resume data\eval_results\rag_2026-11-16_1933.json --no-rag-gemini  (complete on 23 Nov)
 with --max-calls 16: at most 16 of the 20 free requests per day (retries counted,
 cached answers free), so ~4 stay free for testing the app by hand; the first 429
 also stops the day. Each run appends its numbers under "AUTOMATIC DAILY RUNS" at
@@ -249,3 +250,10 @@ free for testing the app by hand. One entry per run.
   RAG on the AI summary (26/26 answered): top-1 4/26 = 15 % · top-3 19/26 = 73 % · neni-1 6/26 = 23 %
   summary inside the AI's subcategory (26/26 answered): top-1 4/26 = 15 % · top-3 18/26 = 69 % · neni-1 6/26 = 23 %
   Gemini without RAG (13/26 answered): neni-1 0/13 = 0 %
+- 23 Nov 2026 09:13 · Gemini requests today 13/16 · stopped: nothing left to ask today
+  categorization: 26/26 correct (answered 26/26)
+  RAG raw text (26/26 answered): top-1 13/26 = 50 % · top-3 22/26 = 85 % · neni-1 16/26 = 62 %
+  RAG on the AI summary (26/26 answered): top-1 4/26 = 15 % · top-3 19/26 = 73 % · neni-1 6/26 = 23 %
+  summary inside the AI's subcategory (26/26 answered): top-1 4/26 = 15 % · top-3 18/26 = 69 % · neni-1 6/26 = 23 %
+  Gemini without RAG (26/26 answered): neni-1 0/26 = 0 %
+- 23 Nov 2026 17:43 · Evaluation complete: every complaint answered in every mode.

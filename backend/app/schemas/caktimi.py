@@ -177,5 +177,6 @@ class NjoftimOut(BaseModel):
     kodi: str | None
     teksti: str
     shenim: str | None = None  # free-text note, shown as written
+    parametrat: dict | None = None  # values for the translated text of `kodi` (STEP 22)
     lexuar: bool
     created_at: datetime | None

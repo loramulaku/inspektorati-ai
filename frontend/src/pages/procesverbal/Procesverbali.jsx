@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, FileDown, FileText, RotateCcw, Save, Sparkles, X } from 'lucide-react'
+import { CheckCircle2, Eye, FileText, RotateCcw, Save, Scale, Sparkles, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
@@ -6,18 +6,23 @@ import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import { Alert, Button, Card, Field, Input, Pill, Select, Textarea } from '../../components/ui'
 import { dateTime } from '../../utils/date'
-import { downloadFile, openFile } from '../../utils/download'
+import { openFile } from '../../utils/download'
 import {
   AUTOSAVE_DELAY_MS,
-  DEVIATIONS,
-  INSPECTION_TYPES,
+  OTHER_REASON,
   addableInspectors,
+  byId,
   changedFields,
+  deviationChange,
+  deviationChoice,
   inspectorRow,
   isAiSuggestion,
+  isVoluntary,
+  measureChange,
   toForm,
   toggleId,
 } from './helpers'
+import PdfShikuesi from './PdfShikuesi'
 
 /* The procesverbal editor: the two pages of the official template as sections.
    Defaults and AI suggestions are already filled by the server; the inspector
@@ -105,13 +110,19 @@ export default function Procesverbali() {
   const [saveState, setSaveState] = useState({ state: 'idle' })
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [otherReason, setOtherReason] = useState(false) // "Tjetër" chosen, its text not written yet
+  const [viewing, setViewing] = useState(false) // the PDF in the in-app viewer
   const savedRef = useRef(null) // the form as last saved
   const formRef = useRef(null)
   const savingRef = useRef(false)
 
   useEffect(() => {
+    // a superseded load (React's double effect in development) must not arrive after the inspector
+    // started typing and replace the form (the typed text would be lost before the autosave)
+    let current = true
     Promise.all([api.get(`/procesverbal/${id}`), api.get(`/procesverbal/${id}/opsionet`)])
       .then(([pvResponse, optionsResponse]) => {
+        if (!current) return
         const initial = toForm(pvResponse.data)
         savedRef.current = initial
         formRef.current = initial
@@ -119,7 +130,10 @@ export default function Procesverbali() {
         setOptions(optionsResponse.data)
         setForm(initial)
       })
-      .catch((err) => setError(errorMessage(err)))
+      .catch((err) => current && setError(errorMessage(err)))
+    return () => {
+      current = false
+    }
   }, [id])
 
   const editable = Boolean(pv?.mund_ta_ndryshoje)
@@ -155,15 +169,17 @@ export default function Procesverbali() {
     return () => clearTimeout(timer)
   }, [form, editable, save, saveState])
 
-  const set = (field) => (value) => {
+  /** Set several form fields at once (one autosave). */
+  const setMany = (values) => {
     setForm((current) => {
-      const next = { ...current, [field]: value }
+      const next = { ...current, ...values }
       formRef.current = next
       return next
     })
     setSaveState((current) => (current.state === 'saving' ? current : { state: 'dirty' }))
-    setMissing((current) => current.filter((f) => f !== field))
+    setMissing((current) => current.filter((f) => !(f in values)))
   }
+  const set = (field) => (value) => setMany({ [field]: value })
   const onInput = (field) => (event) => set(field)(event.target.value)
 
   async function saveNow() {
@@ -208,14 +224,6 @@ export default function Procesverbali() {
     }
   }
 
-  async function downloadPdf() {
-    setError('')
-    try {
-      await downloadFile(`/procesverbal/${id}/pdf`, `${pv.numri_serik}.pdf`)
-    } catch (err) {
-      setError(errorMessage(err))
-    }
-  }
 
   if (!pv || !form || !options) {
     return (
@@ -242,7 +250,17 @@ export default function Procesverbali() {
   const setRow = (index, key) => (event) => set('inspektoret')(rows.map((r, i) => (i === index ? { ...r, [key]: event.target.value } : r)))
   const pickedBazat = form.bazat.map((bazaId) => options.bazat.find((b) => b.id === bazaId) ?? pv.bazat.find((b) => b.id === bazaId)).filter(Boolean)
   const freeBazat = options.bazat.filter((b) => b.aktiv && !form.bazat.includes(b.id))
-  const article = pv.ai_sugjerime?.neni
+  const pickedSamples = form.mostrat.map((sampleId) => byId(options.mostrat, sampleId) ?? byId(pv.mostrat, sampleId)).filter(Boolean)
+  const freeSamples = options.mostrat.filter((m) => m.aktiv && !form.mostrat.includes(m.id))
+  const inspectionType = byId(options.llojet_inspektimit, form.lloji_inspektimit_id) ?? (
+    String(pv.lloji_inspektimit_id ?? '') === form.lloji_inspektimit_id ? pv.lloji_inspektimit : undefined)
+  const deviation = deviationChoice(form, otherReason)
+  const measure = byId(options.masat, form.masa_id)
+  // a confirmed procesverbal keeps the date label it was saved with
+  const dateLabel = (!editable && pv.masa_emri_dates) || measure?.emri_dates || pv.masa_emri_dates || label('masa_data')
+  const showMeasureDate = Boolean(measure?.kerkon_date || form.masa_data)
+  const openDocument = (attachmentId) =>
+    openFile(`/attachments/${attachmentId}/download`).catch((err) => setError(errorMessage(err)))
 
   return (
     <AppShell
@@ -277,9 +295,9 @@ export default function Procesverbali() {
           </>
         )}
         {pv.pdf_attachment_id && (
-          <Button size="sm" onClick={downloadPdf} data-testid="shkarko-pdf">
-            <FileDown size={15} aria-hidden="true" />
-            {t('procesverbal.downloadPdf')}
+          <Button size="sm" onClick={() => setViewing(true)} data-testid="shiko-pdf">
+            <Eye size={15} aria-hidden="true" />
+            {t('procesverbal.viewPdf')}
           </Button>
         )}
         {pv.mund_ta_rihape && (
@@ -331,6 +349,11 @@ export default function Procesverbali() {
               <div className="flex items-center gap-2">
                 <span className="text-meta font-semibold text-ink">{row.emri_plote || '—'}</span>
                 {index === 0 && <Pill tone="teal">{t('procesverbal.contactPerson')}</Pill>}
+                {isVoluntary(row, options.ekipi_ids) && (
+                  <span data-testid="vullnetar">
+                    <Pill tone="amber">{t('procesverbal.voluntary')}</Pill>
+                  </span>
+                )}
                 <div className="flex-1" />
                 {editable && (
                   <button
@@ -392,7 +415,7 @@ export default function Procesverbali() {
           {pickedBazat.map((baza) => (
             <li key={baza.id} className="flex items-center gap-1.5 rounded-pill bg-primary-tint py-1 pr-1.5 pl-3 text-meta font-semibold text-primary" data-id={baza.id}>
               {baza.attachment_id ? (
-                <button type="button" onClick={() => openFile(`/attachments/${baza.attachment_id}/download`).catch((err) => setError(errorMessage(err)))} className="inline-flex items-center gap-1 hover:underline" title={t('bases.openFile')}>
+                <button type="button" onClick={() => openDocument(baza.attachment_id)} className="inline-flex items-center gap-1 hover:underline" title={t('bases.openFile')}>
                   <FileText size={13} aria-hidden="true" />
                   {baza.titulli}
                 </button>
@@ -427,15 +450,31 @@ export default function Procesverbali() {
 
       <Section title={t('procesverbal.sections.type')} page={1} testid="seksioni-lloji">
         <div className="grid gap-3.5 sm:grid-cols-2">
-          <Field label={label('lloji_inspektimit')} htmlFor="pv-lloji_inspektimit" error={invalid('lloji_inspektimit') ? t('procesverbal.required') : undefined}>
-            <Select id="pv-lloji_inspektimit" value={form.lloji_inspektimit} onChange={onInput('lloji_inspektimit')} disabled={disabled} invalid={invalid('lloji_inspektimit')}>
+          <Field
+            label={label('lloji_inspektimit_id')}
+            htmlFor="pv-lloji_inspektimit"
+            error={invalid('lloji_inspektimit_id') ? t('procesverbal.required') : undefined}
+            hint={inspectionType?.pershkrimi || undefined}
+          >
+            <Select id="pv-lloji_inspektimit" value={form.lloji_inspektimit_id} onChange={onInput('lloji_inspektimit_id')} disabled={disabled} invalid={invalid('lloji_inspektimit_id')}>
               <option value="">{t('procesverbal.choose')}</option>
-              {INSPECTION_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {t(`procesverbal.types.${type}`)}
+              {options.llojet_inspektimit.map((type) => (
+                <option key={type.id} value={String(type.id)}>
+                  {type.titulli}
                 </option>
               ))}
             </Select>
+            {inspectionType?.attachment_id && (
+              <button
+                type="button"
+                onClick={() => openDocument(inspectionType.attachment_id)}
+                className="inline-flex items-center gap-1 self-start text-meta font-semibold text-primary hover:underline"
+                data-testid="lloji-dokumenti"
+              >
+                <FileText size={14} aria-hidden="true" />
+                {t('procesverbal.viewDocument')}
+              </button>
+            )}
           </Field>
           <Field label={label('me_miratim')}>
             <Toggle id="pv-me_miratim" value={form.me_miratim} onChange={set('me_miratim')} disabled={disabled} yes={t('procesverbal.withApproval')} no={t('procesverbal.withoutApproval')} />
@@ -450,23 +489,61 @@ export default function Procesverbali() {
           ))}
         </div>
         <div className="grid gap-3.5 sm:grid-cols-2">
-          <Field label={label('devijimi_arsyeja')} htmlFor="pv-devijimi_arsyeja">
-            <Select id="pv-devijimi_arsyeja" value={form.devijimi_arsyeja} onChange={onInput('devijimi_arsyeja')} disabled={disabled}>
+          <Field label={label('devijimi_arsyeja_id')} htmlFor="pv-devijimi_arsyeja">
+            <Select
+              id="pv-devijimi_arsyeja"
+              value={deviation}
+              onChange={(event) => {
+                setOtherReason(event.target.value === OTHER_REASON)
+                setMany(deviationChange(event.target.value))
+              }}
+              disabled={disabled}
+            >
               <option value="">{t('procesverbal.noDeviation')}</option>
-              {DEVIATIONS.map((d) => (
-                <option key={d} value={d}>
-                  {t(`procesverbal.deviations.${d}`)}
+              {options.arsyet.map((reason) => (
+                <option key={reason.id} value={String(reason.id)}>
+                  {reason.emri}
                 </option>
               ))}
+              <option value={OTHER_REASON}>{t('procesverbal.otherReason')}</option>
             </Select>
           </Field>
-          {textField('devijimi_shenim')}
+          {deviation === OTHER_REASON && textField('devijimi_tjeter')}
         </div>
       </Section>
 
       <Section title={t('procesverbal.sections.object')} page={1} testid="seksioni-objekti">
         {textField('objekti_inspektuar', { area: true })}
-        {textField('mostrat', { area: true })}
+        <Field label={label('mostrat')} htmlFor="pv-mostrat">
+          {pickedSamples.length === 0 && <p className="text-meta text-ink-2">{t('procesverbal.noSamples')}</p>}
+          <ul className="flex flex-wrap gap-2" data-testid="mostrat-zgjedhura">
+            {pickedSamples.map((sample) => (
+              <li key={sample.id} className="flex items-center gap-1.5 rounded-pill bg-primary-tint py-1 pr-1.5 pl-3 text-meta font-semibold text-primary" data-id={sample.id}>
+                {sample.emri}
+                {editable && (
+                  <button type="button" onClick={() => set('mostrat')(toggleId(form.mostrat, sample.id))} aria-label={t('procesverbal.removeSample', { name: sample.emri })} className="rounded-full p-0.5 hover:bg-white">
+                    <X size={13} />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {editable && (
+            <Select
+              id="pv-mostrat"
+              value=""
+              onChange={(event) => event.target.value && set('mostrat')(toggleId(form.mostrat, Number(event.target.value)))}
+              disabled={freeSamples.length === 0}
+            >
+              <option value="">{freeSamples.length ? t('procesverbal.addSample') : t('procesverbal.noMoreSamples')}</option>
+              {freeSamples.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.emri}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
       </Section>
 
       <Section title={t('procesverbal.fields.gjetjet')} page={2} testid="seksioni-gjetjet">
@@ -481,30 +558,44 @@ export default function Procesverbali() {
       <Section title={t('procesverbal.sections.decisions')} page={2} testid="seksioni-vendimet">
         <div className="grid gap-3.5 sm:grid-cols-2">
           <Field label={label('masa_id')} htmlFor="pv-masa_id">
-            <Select id="pv-masa_id" value={form.masa_id} onChange={onInput('masa_id')} disabled={disabled}>
+            <Select id="pv-masa_id" value={form.masa_id} onChange={(event) => setMany(measureChange(options.masat, event.target.value))} disabled={disabled}>
               <option value="">{t('procesverbal.choose')}</option>
               {options.masat.map((m) => (
-                <option key={m.id} value={m.id}>
+                <option key={m.id} value={String(m.id)}>
                   {m.rendi}. {t(`escalation.${m.rendi}`, { defaultValue: m.emri })}
                 </option>
               ))}
             </Select>
           </Field>
-          {textField('vendimi_neni')}
+          {showMeasureDate && (
+            <Field label={dateLabel} htmlFor="pv-masa_data" error={invalid('masa_data') ? t('procesverbal.required') : undefined}>
+              <Input id="pv-masa_data" type="date" value={form.masa_data} onChange={onInput('masa_data')} disabled={disabled} invalid={invalid('masa_data')} />
+            </Field>
+          )}
         </div>
-        {textField('vendimi_gjoba')}
-        {form.vendimi_duhet_verifikuar && (
-          <div className="flex items-center gap-2" data-testid="duhet-verifikuar">
-            <AlertTriangle size={15} className="text-warning" aria-hidden="true" />
-            <Pill tone="amber">{t('procesverbal.penaltyUncertain')}</Pill>
+        <div className="flex flex-col gap-2 rounded-item bg-sunken p-3" data-testid="nenet-pv">
+          <div className="flex items-center gap-2">
+            <Scale size={15} className="text-primary" aria-hidden="true" />
+            <span className="text-meta font-semibold text-ink">{t('procesverbal.confirmedArticles')}</span>
+            <div className="flex-1" />
+            <Link to={`/kerkesat/${pv.kerkesa_id}/kategorizim`} className="text-meta font-semibold text-primary hover:underline" data-testid="nenet-kerkesa">
+              {t('procesverbal.articlesOnRequest')}
+            </Link>
           </div>
-        )}
-        {article && (
-          <p className="text-caption text-ink-2" data-testid="neni-ai">
-            {t('procesverbal.aiArticle', { nr: article.nr, neni: article.neni, similarity: Number(article.ngjashmeria).toFixed(2) })}
-            {article.perputhje_e_dobet ? ` · ${t('legal.weakMatch')}` : ''}
-          </p>
-        )}
+          {pv.nenet.length === 0 ? (
+            <p className="text-caption text-ink-2">{t('procesverbal.noConfirmedArticles')}</p>
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {pv.nenet.map((n) => (
+                <li key={n.nr_katalogut} className="text-meta text-ink" data-nr={n.nr_katalogut}>
+                  <span className="font-semibold">{n.neni}</span>
+                  {n.shkelja ? ` — ${n.shkelja}` : ''}
+                </li>
+              ))}
+            </ul>
+          )}
+          <span className="text-caption text-ink-2">{t('procesverbal.articlesHint')}</span>
+        </div>
         {textField('vendimi_detaje', { area: true })}
       </Section>
 
@@ -523,6 +614,10 @@ export default function Procesverbali() {
           <span className="text-meta text-ink">{rows.map((r) => r.emri_plote).filter(Boolean).join(' · ') || '—'}</span>
         </div>
       </Section>
+
+      {viewing && (
+        <PdfShikuesi path={`/procesverbal/${id}/pdf`} title={t('procesverbal.pdfTitle', { serial: pv.numri_serik })} onClose={() => setViewing(false)} />
+      )}
 
       {confirming && (
         <div className="fixed inset-0 z-30 flex items-center justify-center bg-ink/40 px-4" onMouseDown={() => setConfirming(false)}>

@@ -1,0 +1,134 @@
+STEP 23 — Procesverbal refinements: admin-managed dropdowns, voluntary team members,
+date-bearing measures and the inspection-type library with its source PDF
+
+The STEP 20 procesverbal had fixed choices in the code (the inspection type and the deviation
+reason were enums; "Me rastin e inspektimit janë marrë" was free text) and could not ask for
+the date a measure needs. This step moves those choices into lists the admin manages, adds a
+date to a measure when the admin asks for one, marks the inspectors who took part voluntarily,
+and keeps the generated PDF in line with all of it.
+Decisions made with the author: the "Masat" page EDITS the 4 existing measures (no add / delete:
+they are the escalation steps 1–4); an ankesë keeps defaulting to the seeded type
+"Inspektim sipas ankesës/parashtresës" (matched by its title: if the admin renames or
+deactivates it, there is no default and the inspector picks); the old free sample text is
+dropped by the migration (the already-generated PDF keeps it). Not added: anything beyond the
+request (no new roles, no measure add / delete, no per-sample free text).
+
+=========================================================================
+DATABASE — migration 0011 (one migration, reversible)
+=========================================================================
+New tables (seeded):
+| Table | Columns | Seed |
+|---|---|---|
+| arsyet_devijimit | id, emri, aktiv, created_at | Mbrojtja e interesit publik · e shëndetit publik · e sigurisë publike · e mjedisit |
+| llojet_mostrave | id, emri, aktiv | Mostra produktesh · materialesh · mallrash · substancash · Dokumentacion · Nuk janë marrë mostra |
+| llojet_inspektimit | id, titulli, pershkrimi, attachment_id (FK attachments, SET NULL), aktiv, created_at | the 6 types below (no file) |
+| procesverbal_mostrat | procesverbal_id (CASCADE), lloji_mostres_id (RESTRICT) | the samples picked (multi-select) |
+Inspection types seeded: Inspektim i planifikuar (neni 22) · i paplanifikuar / ex officio (neni 23)
+· sipas ankesës/parashtresës (neni 25) · Riinspektim (neni 24) · i përbashkët (neni 26) · i
+jashtëzakonshëm/urgjent (neni 27.4) — each with its description from the request.
+Changed columns:
+- masat_shkallezimi: + kerkon_date (BOOLEAN, default false), + emri_dates (VARCHAR 80, the label).
+- procesverbal_inspektoret: + vullnetar (BOOLEAN, default false).
+- procesverbalet: + lloji_inspektimit_id, + devijimi_arsyeja_id (FK, RESTRICT), + devijimi_tjeter
+  (the "Tjetër" text), + masa_data, + masa_emri_dates (the label the date was saved with);
+  − lloji_inspektimit (enum), − devijimi_arsyeja (enum), − devijimi_shenim, − mostrat (text).
+Carried over: e_rregullt → Inspektim i planifikuar, sipas_ankeses → Inspektim sipas
+ankesës/parashtresës, rikontroll → Riinspektim, e_jashtezakonshme → Inspektim i
+jashtëzakonshëm/urgjent; the 4 deviation values → the 4 seeded reasons.
+Downgrade: the 4 removed columns come back with the values mapped back (the new-only types and
+"Tjetër" become NULL; devijimi_tjeter → devijimi_shenim; the picked samples → mostrat as text).
+
+=========================================================================
+PART 1 — TEAM: voluntary members
+=========================================================================
+On the editor the inspector adds any active inspector to the acting team (not only the case
+team) and removes members; each row keeps its card number (defaulted from the profile,
+editable). On save the SERVER sets vullnetar = true for every inspector who is not on the case
+team (the client cannot set it: a value sent is ignored). The editor shows "Vullnetar" next to
+such a member (also before saving); the PDF prints "(vullnetar)" after the name in the team
+and card-number rows. A voluntary member may open the procesverbal (as before for anyone
+listed on it) but not edit it.
+
+=========================================================================
+PART 2 — "Arsyeja për devijim nga lista e kontrollit": dropdown + "Tjetër"
+=========================================================================
+Admin page "Arsyet e devijimit" (/admin/arsyet-devijimit). In the procesverbal the field is a
+dropdown of the active reasons plus "Tjetër", which reveals a free-text field
+(devijimi_tjeter). A reason and the free text exclude each other (choosing one clears the
+other; sending both = 422 deviation_both). "Shënim për devijimin" is REMOVED: the column, the
+API field (sending it = 422), the UI field and its i18n keys (also the old fixed lists
+procesverbal.types / procesverbal.deviations). PDF: the reason, or "Tjetër: <text>".
+
+=========================================================================
+PART 3 — "Me rastin e inspektimit janë marrë": multi-select
+=========================================================================
+Admin page "Llojet e mostrave" (/admin/llojet-mostrave). In the procesverbal: a multi-select
+(chips + "Shto…"), stored in procesverbal_mostrat. PDF: the names, one per line.
+
+=========================================================================
+PART 4 — "Masa e marrë": a date with a custom label
+=========================================================================
+Admin page "Masat" (/admin/masat): name, description, "Kërkon datë" and the label of the date
+(required when "Kërkon datë" is on: 422 masa_date_label_required). In the procesverbal, picking
+a measure with kerkon_date shows a calendar labelled with emri_dates; the date and that label
+are stored on the procesverbal (masa_data, masa_emri_dates). Picking a measure without a date
+clears both (a date for it = 422 measure_no_date). The date is required to confirm (it is
+listed among the missing fields). PDF, under "Vendimet": "Masa: Afat" and on the next line
+"Afati për përmirësim: 01.12.2026".
+
+=========================================================================
+PART 5 — "Lloji i inspektimit": title + description + optional source PDF
+=========================================================================
+Admin page "Llojet e inspektimit" (/admin/llojet-inspektimit): title, description and an
+optional PDF (the manual the types were taken from), uploaded like the legal-basis library
+(checked by content, PDF only here, max 10 MB, stored as an attachment, served by
+/attachments/{id}/download); the PDF can be replaced or removed. In the procesverbal: a
+dropdown of the active types (the title), the description shown as help under it, and
+"Shiko dokumentin" when the type has a PDF. PDF: the type's title.
+
+=========================================================================
+COMMON RULES
+=========================================================================
+- Admin only: every /admin/arsyet-devijimit, /admin/llojet-mostrave, /admin/llojet-inspektimit,
+  /admin/masat call (director / inspector 403; no menu items; the pages redirect them home).
+  New admin sidebar group "Procesverbali" with the four pages.
+- An entry used by a procesverbal cannot be deleted (409 arsye_in_use / moster_in_use /
+  lloj_inspektimi_in_use): it is deactivated. A deactivated entry stays on the procesverbals
+  that already picked it (and in their dropdown) but cannot be newly picked (422).
+- The editor reads every list from GET /procesverbal/{id}/opsionet (+ ekipi_ids, the case team).
+- The file helpers of the legal-basis library moved to app/services/skedaret.py (shared).
+
+=========================================================================
+SETUP
+=========================================================================
+From backend\ (the venv):  venv\Scripts\python.exe -m alembic upgrade head   (migration 0011)
+No new dependency.
+
+=========================================================================
+TESTS
+=========================================================================
+| Requirement | Test |
+|---|---|
+| the seeds; config CRUD for both name lists; admin-only (403 / 401) | integration test_procesverbal_konfigurimi (test_the_seeds, test_name_list_crud, test_config_is_admin_only) |
+| inspection types: with / without PDF, download, replace, remove, PDF-only, in use → deactivate | test_inspection_type_with_and_without_pdf, _validation, test_an_inspection_type_in_use_is_deactivated_not_deleted |
+| a measure with kerkon_date shows and stores the date + label; required to confirm; cleared by another measure | test_the_admin_sets_a_measure_date, test_a_measure_with_a_date_stores_the_date_and_its_label; Selenium test_qa_step23 |
+| the procesverbal uses the dropdowns; the "Tjetër" free-text path | test_the_deviation_dropdown_and_the_other_reason; Selenium test_qa_step23 |
+| samples multi-select | test_samples_are_a_multi_select; Selenium test_qa_step23 |
+| voluntary team add / remove; the flag is the server's | test_the_inspector_adds_and_removes_a_voluntary_member, test_procesverbal::test_acting_inspectors_can_be_edited; Selenium test_qa_step23, test_qa_step20 |
+| the removed "Shënim për devijimin" is gone | test_the_removed_deviation_note_is_gone, test_procesverbal::test_invalid_values_are_refused; Vitest helpers.test.js; Selenium test_qa_step23 |
+| the PDF renders the new values | test_the_pdf_renders_the_new_values; unit test_procesverbal_unit (type, "Tjetër", samples, measure date, "(vullnetar)"); Selenium test_qa_step23 (real download) |
+| the ankesë default type follows the admin list | test_the_complaint_type_default_follows_the_admin_list, test_procesverbal::test_an_ankese_gets_no_default_type_when_the_complaint_type_is_inactive |
+| admin pages in the browser; only the admin has them | Selenium test_procesverbal_config_ui (4 tests), test_qa_step19 (sidebar of each role) |
+| migration 0011: seed, carry-over, downgrade, upgrade | integration test_migrations_step23 |
+| i18n parity (sq / en / sr) | Vitest i18n.test.js, procesverbal/helpers.test.js, components/nav.test.js |
+The STEP 20 tests (test_procesverbal, test_procesverbal_unit, test_procesverbal_ui,
+test_qa_step20) were moved to the new fields.
+
+Totals (23 Nov 2026):
+- pytest, full suite (unit + integration + Selenium, Gemini mocked): 694 collected → 691 passed,
+  3 skipped (the opt-in live-Gemini tests), 0 failed (38 min). The run showed one SQLAlchemy
+  warning: the new FK llojet_inspektimit.attachment_id closed a cycle (attachments →
+  procesverbalet → llojet_inspektimit → attachments), so the tables could not be sorted; the FK
+  is now declared use_alter in the model (no schema change) and the warning is gone (the
+  affected test_admin / STEP 23 integration tests rerun: 46 passed).
+- Vitest: 127 passed. Lint (oxlint): clean. Build (vite build): OK.

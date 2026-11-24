@@ -1,20 +1,37 @@
 """FastAPI application entrypoint.
 
-Creates the app, allows the frontend to call it from the browser (CORS) and
-registers the routers.
+Creates the app, allows the frontend to call it from the browser (CORS),
+registers the routers and starts the daily deadline alerts (STEP 22).
 """
+
+import asyncio
+import contextlib
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.routes import (
-    admin, admin_users, anulimi, attachments, auth, bazat, caktimi, kategorizim, kerkesa, ligji, procesverbal, pushimet,
-    roles, tituj,
+    admin, admin_users, anulimi, attachments, auth, bazat, caktimi, evidenca, kategorizim, kerkesa, konfigurimi, ligji,
+    llojet, procesverbal, pushimet, roles, tituj,
 )
 from app.core import config
 from app.core.errors import ApiError, api_error_handler
+from app.services import afatet
 
-app = FastAPI(title="inspektorati-ai")
+
+@asynccontextmanager
+async def lifespan(app):
+    """The daily deadline alerts run inside the backend (AFAT_NJOFTIME_AKTIVE=false turns them off)."""
+    task = asyncio.create_task(afatet.daily_alerts_loop()) if config.AFAT_NJOFTIME_AKTIVE else None
+    yield
+    if task:
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+
+
+app = FastAPI(title="inspektorati-ai", lifespan=lifespan)
 app.add_exception_handler(ApiError, api_error_handler)  # adds a translatable "code"
 
 app.add_middleware(
@@ -40,3 +57,6 @@ app.include_router(tituj.router)  # admin: job titles (the director may read the
 app.include_router(admin.router)  # admin: users, categories, statistics, audit
 app.include_router(bazat.router)  # director / admin: legal-basis library; staff read it
 app.include_router(procesverbal.router)  # inspection minutes: draft -> confirmed -> PDF
+app.include_router(konfigurimi.router)  # admin: the procesverbal lists (deviation reasons, samples, types, measures)
+app.include_router(llojet.router)  # submission types + legal deadline days (admin; the director reads them)
+app.include_router(evidenca.router)  # director / admin: case register, statistical report, deadline alerts

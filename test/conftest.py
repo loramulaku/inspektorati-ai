@@ -30,6 +30,8 @@ os.environ["UPLOAD_DIR"] = tempfile.mkdtemp(prefix="inspektorati-test-uploads-")
 os.environ["AI_ENABLED"] = "false"
 # Never send real email in tests; messages are captured in app.services.email.OUTBOX.
 os.environ["EMAIL_ENABLED"] = "false"
+# No daily deadline-alert job in the test servers; the tests call send_daily_alerts themselves.
+os.environ["AFAT_NJOFTIME_AKTIVE"] = "false"
 # The RAG tests build their own small index here, never in backend/data/chroma.
 # It is kept between runs (see rag_index): embedding is slow on CPU.
 os.environ["CHROMA_DIR"] = os.path.join(tempfile.gettempdir(), "inspektorati-test-chroma")

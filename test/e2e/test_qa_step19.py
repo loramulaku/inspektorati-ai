@@ -19,12 +19,16 @@ from app.db.session import SessionLocal
 from helpers import RAG_TARGETS
 
 CATALOG = load_catalog()
-# STEP 20 added "Procesverbalet" and the legal-basis library ("Baza ligjore", NOT the RAG search page)
+# STEP 20 added "Procesverbalet" and the legal-basis library ("Baza ligjore", NOT the RAG search page);
+# STEP 22 the "Evidenca" group (register, report, submission types) for the director and the admin
+REGISTER = ["/evidenca", "/raporti", "/llojet-parashtreses"]
+# STEP 23 the admin's "Procesverbali" group: the lists behind the procesverbal dropdowns
+PV_CONFIG = ["/admin/llojet-inspektimit", "/admin/arsyet-devijimit", "/admin/llojet-mostrave", "/admin/masat"]
 EXPECTED_NAV = {
     "admin": ["/admin", "/admin/perdoruesit", "/admin/titujt", "/admin/kategorite", "/admin/audit",
-              "/admin/baza-ligjore"],
-    "drejtor": ["/drejtor", "/drejtor/caktimi", "/procesverbalet", "/drejtor/baza-ligjore", "/drejtor/inspektore",
-                "/drejtor/pushimet", "/drejtor/anuluara", "/njoftimet"],
+              "/admin/baza-ligjore", *PV_CONFIG, *REGISTER],
+    "drejtor": ["/drejtor", "/drejtor/caktimi", "/procesverbalet", "/drejtor/baza-ligjore", *REGISTER,
+                "/drejtor/inspektore", "/drejtor/pushimet", "/drejtor/anuluara", "/njoftimet"],
     "inspektor": ["/inspektor", "/inspektor/rastet", "/procesverbalet", "/njoftimet"],
 }
 HOME = {"admin": "/admin", "drejtor": "/drejtor", "inspektor": "/inspektor"}
@@ -75,6 +79,9 @@ def test_qa_c2_every_link_opens_its_page_and_becomes_active(app, seed_users):
         "/drejtor/pushimet": "Pushimet", "/drejtor/anuluara": "Rastet e anuluara", "/njoftimet": "Njoftimet",
         "/inspektor/rastet": "Rastet e mia", "/procesverbalet": "Procesverbalet",
         "/admin/baza-ligjore": "Baza ligjore e inspektimit", "/drejtor/baza-ligjore": "Baza ligjore e inspektimit",
+        "/evidenca": "Evidenca e lëndëve", "/raporti": "Raporti statistikor", "/llojet-parashtreses": "Llojet e parashtresës",
+        "/admin/llojet-inspektimit": "Llojet e inspektimit", "/admin/arsyet-devijimit": "Arsyet e devijimit",
+        "/admin/llojet-mostrave": "Llojet e mostrave", "/admin/masat": "Masat",
     }
     for role in ("admin", "drejtor", "inspektor"):
         login(app, seed_users[role], HOME[role])

@@ -158,6 +158,9 @@ class MaseShkallezimi(Base):
     rendi = mapped_column(Integer, nullable=False)
     emri = mapped_column(String(80), nullable=False)
     pershkrimi = mapped_column(String(255))
+    # the procesverbal then asks for a date with this label (e.g. "Afati për përmirësim"; migration 0011)
+    kerkon_date = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    emri_dates = mapped_column(String(80))
     created_at = created_at_column()
 
 
@@ -187,7 +190,48 @@ class Lokacion(Base):
     created_at = created_at_column()
 
 
-class Kerkese(Base):
+class LlojParashtrese(Base):
+    """A submission type and its legal deadline in days (migration 0010). The single source
+    of "how many days does this kind of case have" (LPPA Art. 98: 45 days unless a special
+    law sets another; Art. 127: an appeal within 30 days)."""
+
+    __tablename__ = "llojet_parashtreses"
+    __table_args__ = TABLE_OPTIONS
+
+    id = id_column()
+    emri = mapped_column(String(120), nullable=False)
+    afati_dite = mapped_column(Integer, nullable=False)
+    baza_ligjore = mapped_column(Text)
+    aktiv = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
+    # the type new kërkesa / ankesa get automatically (NULL = none)
+    parazgjedhur_per = mapped_column(Enum("kerkese", "ankese"), unique=True)
+    created_at = created_at_column()
+
+
+REZULTATET = ("ne_proces", "miratuar", "refuzuar", "hedhur_poshte", "pezulluar")
+
+
+class AfatFields:
+    """The register fields of a case, on kerkesat AND ankesat (migration 0010)."""
+
+    # the official protocol number, e.g. "13/31551/26"
+    numri_protokollit = mapped_column(String(40), unique=True)
+    lloji_parashtreses_id = fk_column("llojet_parashtreses.id", "SET NULL")
+    # defaulted from the type, editable per case
+    afati_dite = mapped_column(Integer)
+    # the deadline clock starts here (the protocol / registration date)
+    data_fillimit = mapped_column(Date)
+    # set when the case is decided / closed
+    data_perfundimit = mapped_column(Date)
+    rezultati = mapped_column(Enum(*REZULTATET), nullable=False, server_default="ne_proces")
+    # the one extension allowed by LPPA Art. 99
+    afat_shtyrje_data = mapped_column(Date)
+    afat_shtyrje_arsye = mapped_column(Text)
+    numri_references_dokumentit = mapped_column(String(60))
+    zyrtari_vendosi_id = fk_column("perdoruesit.id", "SET NULL")
+
+
+class Kerkese(AfatFields, Base):
     __tablename__ = "kerkesat"
     __table_args__ = TABLE_OPTIONS
 
@@ -325,26 +369,24 @@ class Procesverbal(Base):
     subjekti = mapped_column(String(160))
     udhehequr_nga = mapped_column(String(160))
     adresa = mapped_column(String(255))
-    lloji_inspektimit = mapped_column(Enum("e_rregullt", "sipas_ankeses", "rikontroll", "e_jashtezakonshme"))
+    lloji_inspektimit_id = fk_column("llojet_inspektimit.id", "RESTRICT")
     me_miratim = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
     arsyeja_pa_miratim = mapped_column(Text)
     pranimi_refuzuar = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
     munguar_perfaqesuesi = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
     miratimi_fizikisht = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
-    devijimi_arsyeja = mapped_column(Enum("interesi_publik", "shendeti_publik", "siguria_publike", "mjedisi"))
-    devijimi_shenim = mapped_column(Text)
+    devijimi_arsyeja_id = fk_column("arsyet_devijimit.id", "RESTRICT")
+    devijimi_tjeter = mapped_column(Text)  # "Tjetër": a reason outside the admin's list
     objekti_inspektuar = mapped_column(Text)
-    mostrat = mapped_column(Text)
     gjetjet = mapped_column(Text)
     pretendimet_subjektit = mapped_column(Text)
     verejtjet_subjektit = mapped_column(Text)
     masa_id = fk_column("masat_shkallezimi.id", "SET NULL")
+    # the date the chosen measure asks for (kerkon_date) and its label at the time it was set
+    masa_data = mapped_column(Date)
+    masa_emri_dates = mapped_column(String(80))
     vendimi_detaje = mapped_column(Text)
-    vendimi_nr_katalogut = mapped_column(Integer)
-    vendimi_neni = mapped_column(String(255))
-    vendimi_gjoba = mapped_column(String(255))
-    # the AI-matched penalty is one of the ~47% the catalog marks as uncertain
-    vendimi_duhet_verifikuar = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    # the legal article(s): the ones confirmed on the request (kerkesa_nenet, migration 0012)
     data_perfundimit = mapped_column(Date)
     ora_perfundimit = mapped_column(Time)
     # what the AI / system suggested at creation ({field: value}); the UI marks a field until it is edited
@@ -369,6 +411,8 @@ class ProcesverbalInspektor(Base):
     email = mapped_column(String(120))
     telefoni = mapped_column(String(30))
     renditja = mapped_column(Integer, nullable=False, server_default=text("0"))
+    # took part voluntarily: not on the case team (set by the server on save)
+    vullnetar = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
 
 
 class ProcesverbalBaza(Base):
@@ -379,6 +423,72 @@ class ProcesverbalBaza(Base):
 
     procesverbal_id = mapped_column(Integer, ForeignKey("procesverbalet.id", ondelete="CASCADE"), primary_key=True)
     baza_id = mapped_column(Integer, ForeignKey("bazat_ligjore.id", ondelete="RESTRICT"), primary_key=True, index=True)
+
+
+class KerkeseNen(Base):
+    """A catalog article (shp_catalog.json, by nr) the inspector confirmed for a request: the AI
+    only suggests it, the inspector decides (migration 0012). neni / shkelja = a snapshot."""
+
+    __tablename__ = "kerkesa_nenet"
+    __table_args__ = (UniqueConstraint("kerkesa_id", "nr_katalogut"), TABLE_OPTIONS)
+
+    id = id_column()
+    kerkesa_id = mapped_column(Integer, ForeignKey("kerkesat.id", ondelete="CASCADE"), nullable=False)
+    nr_katalogut = mapped_column(Integer, nullable=False)
+    neni = mapped_column(String(255), nullable=False)
+    shkelja = mapped_column(Text)
+    konfirmuar_nga = fk_column("perdoruesit.id", "SET NULL")
+    konfirmuar_at = mapped_column(DateTime, nullable=False)
+
+
+class ProcesverbalMoster(Base):
+    """A sample type picked for a procesverbal ("Me rastin e inspektimit janë marrë")."""
+
+    __tablename__ = "procesverbal_mostrat"
+    __table_args__ = TABLE_OPTIONS
+
+    procesverbal_id = mapped_column(Integer, ForeignKey("procesverbalet.id", ondelete="CASCADE"), primary_key=True)
+    lloji_mostres_id = mapped_column(Integer, ForeignKey("llojet_mostrave.id", ondelete="RESTRICT"), primary_key=True,
+                                     index=True)
+
+
+class ArsyeDevijimi(Base):
+    """A reason for deviating from the checklist (admin list, migration 0011)."""
+
+    __tablename__ = "arsyet_devijimit"
+    __table_args__ = TABLE_OPTIONS
+
+    id = id_column()
+    emri = mapped_column(String(160), nullable=False)
+    aktiv = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
+    created_at = created_at_column()
+
+
+class LlojMostre(Base):
+    """A kind of sample taken during an inspection (admin list, migration 0011)."""
+
+    __tablename__ = "llojet_mostrave"
+    __table_args__ = TABLE_OPTIONS
+
+    id = id_column()
+    emri = mapped_column(String(160), nullable=False)
+    aktiv = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
+
+
+class LlojInspektimi(Base):
+    """An inspection type: title, description and the optional source PDF (migration 0011)."""
+
+    __tablename__ = "llojet_inspektimit"
+    __table_args__ = TABLE_OPTIONS
+
+    id = id_column()
+    titulli = mapped_column(String(160), nullable=False)
+    pershkrimi = mapped_column(Text)
+    # use_alter: attachments → procesverbalet → llojet_inspektimit → attachments is a cycle
+    attachment_id = mapped_column(Integer, ForeignKey("attachments.id", ondelete="SET NULL", use_alter=True),
+                                  index=True)
+    aktiv = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
+    created_at = created_at_column()
 
 
 class DokumentLigjor(Base):
@@ -454,7 +564,7 @@ class Vendim(Base):
     updated_at = updated_at_column()
 
 
-class Ankese(Base):
+class Ankese(AfatFields, Base):
     __tablename__ = "ankesat"
     __table_args__ = TABLE_OPTIONS
 
@@ -488,6 +598,8 @@ class Njoftim(Base):
     kodi = mapped_column(String(40))
     # free-text note shown as written (e.g. why a cancellation request was refused)
     shenim = mapped_column(Text)
+    # values for the translated text of `kodi`, e.g. {"afer": 2, "kaluar": 1} (migration 0010)
+    parametrat = mapped_column(JSON)
     lexuar = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
     created_at = created_at_column()
 

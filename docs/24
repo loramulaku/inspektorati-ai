@@ -1,0 +1,166 @@
+STEP 24 — Legal articles confirmed on the request, findings without AI, no penalty field,
+and the procesverbal PDF viewed and printed inside the app
+
+Until now the procesverbal was prefilled by the AI and the local legal search: "Gjetjet" got
+the AI summary + "Shkelja e mundshme: …", "Neni" / the catalog number got the closest article,
+and a penalty line ("Gjoba / dispozita ndëshkuese") with a "Dënimi duhet verifikuar" marker.
+The PDF could only be downloaded. Now:
+- the AI only SUGGESTS legal articles, on the REQUEST; the inspector selects and confirms the
+  ones that fit (human-in-the-loop), and who confirmed and when is recorded;
+- the procesverbal records the articles confirmed on the request;
+- "Gjetjet" is the inspector's own text; the penalty field is gone everywhere;
+- the PDF is shown and printed inside the app, with no download.
+Decisions made with the author: "Neni" and the catalog number are REPLACED by the confirmed
+articles (both fields dropped); the "duhet verifikuar" marker goes with the penalty; the
+confirmed articles are LOCKED while the procesverbal is confirmed (the PDF records them) and
+editable again when the director reopens it. Kept as they were (not asked): the AI prefill of
+"Është inspektuar" (the subject + location the AI extracted), the legal search page
+"Baza ligjore (RAG)", the Excel / PDF exports of the register and the report (STEP 22).
+
+=========================================================================
+DATABASE — migration 0012 (reversible)
+=========================================================================
+kerkesa_nenet: id, kerkesa_id (FK, CASCADE), nr_katalogut, neni, shkelja, konfirmuar_nga (FK
+perdoruesit, SET NULL), konfirmuar_at; UNIQUE (kerkesa_id, nr_katalogut). One or more articles
+per request. The articles are rows of the regulation catalog backend/data/shp_catalog.json
+(by nr) — the table nenet_ligjore is empty and unused — so neni + shkelja are stored as a
+snapshot of the catalog row.
+procesverbalet: − vendimi_gjoba, − vendimi_duhet_verifikuar, − vendimi_neni,
+− vendimi_nr_katalogut. An article an existing procesverbal already had is copied to
+kerkesa_nenet first (confirmed by the procesverbal's author), so nothing chosen is lost.
+Downgrade: the 4 columns come back, filled from the request's first confirmed article.
+
+=========================================================================
+PART 1 — "Gjetjet" without AI
+=========================================================================
+The procesverbal no longer prefills the findings and no longer calls the legal search at all
+(services/procesverbal.suggestions only proposes "Është inspektuar"). "Gjetjet" is a plain
+free-text field; it is still required to confirm.
+
+=========================================================================
+PART 2 — "Nenet përkatëse" on the request (human-in-the-loop)
+=========================================================================
+On the request page (/kerkesat/{id}/kategorizim — the page each case opens from "Rastet e
+mia"), the button "Nenet përkatëse" sits in the request card's action area, beside the request
+(not inside its text), before the procesverbal step. It opens a panel:
+- the suggested articles in detail: the article, the violation, the full description, the
+  subject and source, the similarity, the weak-match warning; and WHY they are suggested
+  ("Sugjeruar nga kërkimi ligjor sipas <përmbledhja e AI-së | teksti i qytetarit>, në fushën:
+  <the subcategory | i gjithë katalogu>");
+- a checkbox per article (the confirmed ones ticked) and "Konfirmo nenet";
+- the confirmed list with who confirmed each and when.
+API: GET /kerkesa/{id}/nenet (inspector, director — as in STEP 19) now also returns
+konfirmuara, mund_te_konfirmoje and bllokuar. PUT /kerkesa/{id}/nenet/konfirmuara
+{nenet: [nr, …]} saves the selection: only an inspector on the case team (director / admin /
+outsider 403, no login 401); not on a cancelled or closed case (409 nenet_case_closed); not
+while the procesverbal is confirmed (409 nenet_locked); each nr must be in the catalog (422
+nen_not_found); at most 20. A new article stores who + when; one already confirmed keeps its
+record; one left out is removed. Every change is in the audit log (veprimi
+"nenet_konfirmuar", old → new list, eshte_ai = false). The director sees the panel read-only.
+
+In the PROCESVERBAL, "Nenet e konfirmuara në kërkesë" lists the confirmed articles (read-only,
+with a link to the request; they are changed only on the request). The PDF prints them under
+"Vendimet": "Neni: <neni> — <shkelja>".
+
+=========================================================================
+PART 3 — no penalty field
+=========================================================================
+"Gjoba / dispozita ndëshkuese" and the "Dënimi duhet verifikuar" marker are removed from the
+database, the API (sending them = 422), the editor, the i18n keys (fields.vendimi_gjoba,
+fields.vendimi_duhet_verifikuar, penaltyUncertain) and the PDF. With "Neni" / the catalog
+number replaced, the keys fields.vendimi_neni, fields.vendimi_nr_katalogut and aiArticle went
+too.
+
+=========================================================================
+PART 4 — the PDF inside the app
+=========================================================================
+"Shkarko PDF" is removed. "Shiko procesverbalin" (a confirmed procesverbal) opens an in-app
+viewer: the PDF is loaded through the API (the session's token), shown in an embedded frame
+without the viewer's toolbar (#toolbar=0, so no download button), and "Printo" prints it
+directly (the frame's print). GET /procesverbal/{id}/pdf answers Content-Disposition: inline.
+
+=========================================================================
+SETUP
+=========================================================================
+From backend\ (the venv):  venv\Scripts\python.exe -m alembic upgrade head   (0011 + 0012)
+No new dependency.
+
+=========================================================================
+TESTS
+=========================================================================
+| Requirement | Test |
+|---|---|
+| "Nenet përkatëse" lists the suggested articles (detail, why, flags) | integration test_kerkesa_nenet::test_the_suggestions_list_the_articles_with_the_confirmation_state; Selenium test_nenet_ui |
+| the inspector selects + confirms; who / when persist; audited; un-confirming | test_the_inspector_confirms_records_who_and_when_and_it_is_audited; Selenium test_the_inspector_selects_and_confirms_the_articles |
+| role guards (director read-only, admin / outsider 403, 401), validation, closed case | test_role_guards_and_validation, test_a_cancelled_case_cannot_change_its_articles; Selenium test_the_director_reads_the_articles_without_confirming |
+| the procesverbal records the confirmed articles; locked while confirmed, unlocked on reopen | test_the_procesverbal_records_the_confirmed_articles_and_locks_them; Selenium test_qa_step24 |
+| the findings field has no AI prefill; the procesverbal never searches the legal index | test_procesverbal::test_only_the_inspected_object_is_ai_prefilled, ::test_the_procesverbal_never_searches_the_legal_index; Vitest helpers.test.js; Selenium test_qa_step20, test_qa_step24 |
+| the penalty field is gone everywhere (API 422, output, UI, i18n, PDF) | test_procesverbal::test_invalid_values_are_refused, ::test_the_pdf_matches_the_fields; unit test_procesverbal_unit; Vitest helpers.test.js; Selenium test_qa_step24 |
+| the PDF opens in-app and prints, no download action, nothing downloaded; served inline | Selenium pdf_view.py used by test_procesverbal_ui, test_qa_step20, test_qa_step23, test_qa_step24; test_procesverbal::test_the_pdf_matches_the_fields (inline) |
+| migration 0012: create, copy, downgrade, upgrade | integration test_migrations_step24 |
+| i18n parity (sq / en / sr), removed keys gone | Vitest i18n.test.js, kategorizim/nenet.test.js, procesverbal/helpers.test.js |
+
+=========================================================================
+FULL FLOW QA (STEP 22–24) — test\e2e\test_qa_full_flow.py, one browser flow
+=========================================================================
+| # | Feature (browser ↔ API ↔ database ↔ PDF) | Result |
+|---|---|---|
+| A | admin: inspection type with its source PDF; a measure that asks for a date (label) | pass |
+| 1 | citizen submits on the public form → ankesë with its default deadline type (30 days) + today | pass |
+| 2 | AI analysis on the request; "Nenet përkatëse" (beside the request) lists the suggested articles in detail, "why" = the AI summary | pass |
+| 2 | the inspector selects + confirms two articles BEFORE the assignment; who / when stored | FIXED — confirming needed the case team, which does not exist before the assignment; now any inspector may confirm while the request is unassigned (as with its categorization), then only the case team (services/nenet.may_decide; integration test test_before_assignment_any_inspector_confirms_then_only_the_team) |
+| 3 | director assigns ("Zgjidh tjetër") and adds a second inspector to the team | pass |
+| 4 | procesverbal: the confirmed articles recorded from the request; "Gjetjet" empty, no AI badge; no penalty / old fields; no download button | pass |
+| 4 | voluntary member added (pill), removed, added again with a card number; vullnetar stored by the server | pass |
+| 4 | admin-managed dropdowns: type + description + "Shiko dokumentin" (the source PDF opens); deviation "Tjetër" + text; 2 samples; measure date with its label | pass |
+| 5 | draft saved, page reloaded, everything kept; confirmed → case "procesverbal" | pass |
+| 5 | the PDF opens IN the app (embedded, no toolbar), shows type / "Tjetër" / samples / "(vullnetar)" / the articles / the measure date, no penalty; "Printo" prints; nothing downloaded | pass |
+| 5 | the request's articles are locked while the procesverbal is confirmed | pass |
+| 6 | register: start date moved so the deadline is due → the daily alert to the inspector + the director's dashboard card | pass |
+| 6 | decision "Miratuar" in Evidenca → within the deadline ("Po"), case "mbyllur", off the card | pass |
+| 6 | Raporti for the same period = the register's numbers | pass |
+| 6 | "Raporti" / "Evidenca" never show numbers of an earlier period under a newer period | FIXED — found by the full run (test_qa_step22: the report showed 35 lëndë for one day, the register 23): when the period changed quickly, a slower answer for the earlier period (1 January – today) could arrive last and overwrite the numbers, under the new period's label. Now only the latest request's answer is shown and the report's label is the period of the numbers on screen (Raporti.jsx, Evidenca.jsx). Regression test test_evidenca_ui::test_a_slower_answer_for_an_earlier_period_never_overwrites_the_report delays the earlier answer by 3 s on purpose; it fails without the fix and passes with it |
+Test-only fixes while writing the flow (no app change): wait for the AI card before reading
+it; close the "Nenet përkatëse" dialog before logging out.
+
+LIVE ON THE REAL DATABASE (23 Nov 2026): a full copy kept first (inspektorati_bak_0010); 0011
++ 0012 rehearsed up → down → up on a second copy of the real data (no rows lost); then
+0010 → 0011 → 0012. The 2 confirmed procesverbals kept their type, deviation reason and their
+article (241 and 52 → kerkesa_nenet, confirmed by their author). The backend restarted on the
+STEP 23 + 24 code: startup clean, the deadline-alerts job logged "0 to inspectors, 0 summaries
+to directors" and no error; the procesverbal (with its confirmed article, no penalty fields),
+the dropdown options, the inline PDF, "Nenet përkatëse" (locked: the procesverbal is
+confirmed), Evidenca, the deadline card and the four admin lists all answered 200; the
+inspector got 403 on the admin lists.
+
+=========================================================================
+QA REVIEW OF EVERY LOGICAL FLOW (24–25 Nov 2026)
+=========================================================================
+Method: (1) every API route (98, from the OpenAPI schema) checked to be exercised by a test;
+(2) an access matrix — every route × (not logged in, inspektor, drejtor, admin) — generated from
+the running app, reviewed route by route and kept as a test; (3) a review of every place a
+case's status changes (assignment, cancellation, register decision, procesverbal confirm /
+reopen, articles) for orders the features can meet in; (4) the full browser flow; (5) the
+browser failures of the long runs investigated one by one.
+| # | Finding | Result |
+|---|---|---|
+| G2 | the director could reopen the procesverbal of a case already decided in the register ("mbyllur") or cancelled: the reopened draft could never be edited or confirmed again | FIXED — refused (409 procesverbal_case_decided, translated) and the "Rihap" button hidden; reopening the decision in the register (Në proces) makes it possible again. test_qa_cross_flows (3 tests) + test_qa_full_flow |
+| G19 | a volunteer the director later put on the case team was still printed "(vullnetar)" (and a member removed from the team was not) | FIXED — the flag is recomputed from the case team when the procesverbal is confirmed. test_qa_cross_flows (2 tests) |
+| G20 | a procesverbal's PDF could be fetched through GET /attachments/{id}/download by an inspector the procesverbal itself refuses (403) — the attachment id was a way around its access rule | FIXED — a procesverbal's files follow the procesverbal's access rule (team, listed inspectors, director, admin). test_qa_cross_flows::test_the_procesverbal_pdf_attachment_follows_the_procesverbal_access |
+| R1 | "Raporti" / "Evidenca": a late answer for an earlier period overwrote the numbers under the newer period's label | FIXED (see the flow table above) |
+| R2 | "Nenet përkatëse": a late answer of a superseded load (React's double effect in development, or a slow search) arrived after the inspector ticked an article and unticked it — "Konfirmo" stayed disabled | FIXED — the answer of a superseded load is ignored. test_qa_races::test_a_late_answer_does_not_untick_the_articles (fails without the fix) |
+| R3 | the procesverbal editor: the same late answer replaced the form — what the inspector had just typed was LOST before the autosave | FIXED — same guard. test_qa_races::test_a_late_answer_does_not_wipe_what_the_inspector_typed (fails without the fix: the field came back empty) |
+| R4 | the request page: the same late answer could reset the subcategory the inspector had chosen | FIXED — same guard (the page's load) |
+| — | access matrix: every admin list admin-only; register / report / deadline card director + admin; assignment, leave, cancellation decisions, reopening the procesverbal: director only; "Rastet e mia", the procesverbal creation, the cancellation request: inspector only; the citizen form and the tracking page public | pass — test_role_matrix (fails when a new route is added without its intended roles) |
+| — | inactive / on-leave inspectors cannot be assigned or added to a team; a deactivated user cannot refresh the session; the public tracking page shows no personal data; cancelled / decided cases get no deadline alerts, cannot be cancelled again or reassigned, lock the draft and the articles | pass (existing tests + test_qa_cross_flows) |
+| — | the long full runs: 4 + 1 + 1 Selenium failures were the headless browser hanging ("browser has closed the connection", renderer timeouts — also why those runs took hours); each passed when rerun | not an app defect |
+Noted, not changed (a design decision of STEP 19, not a defect): every inspector may open any
+request's detail and its citizen attachments — unassigned requests are categorized by whichever
+inspector takes them. Restricting it to the case team would change that workflow; say if you
+want it.
+
+TOTALS (final full run, 25.11.2026, sleep prevented, Gemini mocked):
+- pytest (unit + integration + API + Selenium): 714 passed, 0 failed, 3 skipped — 1 h 06 min,
+  no browser hangs in this run
+- Vitest: 133 passed
+- oxlint: clean; vite build: OK

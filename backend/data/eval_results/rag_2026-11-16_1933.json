@@ -1,6 +1,6 @@
 {
   "data": "2026-11-16T19:33:57",
-  "perditesuar": "2026-11-21T00:37:35",
+  "perditesuar": "2026-11-23T09:00:29",
   "shembuj": 26,
   "modeli_embedding": "BAAI/bge-m3",
   "te_pasuruar": 343,
@@ -27,7 +27,7 @@
         },
         "nenkategoria": null,
         "ngjashmeria_mesatare_top1": 0.591,
-        "kohe_mesatare_sekonda": 63.08
+        "kohe_mesatare_sekonda": 11.51
       },
       "rezultatet": [
         {
@@ -67,7 +67,7 @@
           "id": 1,
           "nr_e_sakte": 15,
           "neni_e_sakte": "Neni 11.2",
-          "sekonda": 1566.21,
+          "sekonda": 196.19,
           "nga_cache": false
         },
         {
@@ -107,7 +107,7 @@
           "id": 2,
           "nr_e_sakte": 34,
           "neni_e_sakte": "Neni 22, fjalia e dytë",
-          "sekonda": 25.24,
+          "sekonda": 6.11,
           "nga_cache": false
         },
         {
@@ -147,7 +147,7 @@
           "id": 3,
           "nr_e_sakte": 253,
           "neni_e_sakte": "Neni 131.1",
-          "sekonda": 3.51,
+          "sekonda": 4.56,
           "nga_cache": false
         },
         {
@@ -187,7 +187,7 @@
           "id": 4,
           "nr_e_sakte": 248,
           "neni_e_sakte": "Neni 129.1",
-          "sekonda": 17.98,
+          "sekonda": 4.06,
           "nga_cache": false
         },
         {
@@ -227,7 +227,7 @@
           "id": 5,
           "nr_e_sakte": 22,
           "neni_e_sakte": "Neni 14.2",
-          "sekonda": 2.13,
+          "sekonda": 4.33,
           "nga_cache": false
         },
         {
@@ -267,7 +267,7 @@
           "id": 6,
           "nr_e_sakte": 55,
           "neni_e_sakte": "Neni 35",
-          "sekonda": 5.02,
+          "sekonda": 4.38,
           "nga_cache": false
         },
         {
@@ -307,7 +307,7 @@
           "id": 7,
           "nr_e_sakte": 79,
           "neni_e_sakte": "Neni 49, pikat a) dhe b)",
-          "sekonda": 2.01,
+          "sekonda": 5.09,
           "nga_cache": false
         },
         {
@@ -347,7 +347,7 @@
           "id": 8,
           "nr_e_sakte": 88,
           "neni_e_sakte": "Neni 53.1.6",
-          "sekonda": 1.5,
+          "sekonda": 4.53,
           "nga_cache": false
         },
         {
@@ -387,7 +387,7 @@
           "id": 9,
           "nr_e_sakte": 168,
           "neni_e_sakte": "Neni 95.3",
-          "sekonda": 1.0,
+          "sekonda": 3.89,
           "nga_cache": false
         },
         {
@@ -427,7 +427,7 @@
           "id": 10,
           "nr_e_sakte": 320,
           "neni_e_sakte": "Neni 150.1.4",
-          "sekonda": 0.99,
+          "sekonda": 4.11,
           "nga_cache": false
         },
         {
@@ -467,7 +467,7 @@
           "id": 11,
           "nr_e_sakte": 311,
           "neni_e_sakte": "Neni 149.22",
-          "sekonda": 0.74,
+          "sekonda": 3.87,
           "nga_cache": false
         },
         {
@@ -507,7 +507,7 @@
           "id": 12,
           "nr_e_sakte": 62,
           "neni_e_sakte": "Neni 36.7",
-          "sekonda": 0.79,
+          "sekonda": 3.88,
           "nga_cache": false
         },
         {
@@ -547,7 +547,7 @@
           "id": 13,
           "nr_e_sakte": 228,
           "neni_e_sakte": "Neni 121.1",
-          "sekonda": 1.34,
+          "sekonda": 3.93,
           "nga_cache": false
         },
         {
@@ -587,7 +587,7 @@
           "id": 14,
           "nr_e_sakte": 125,
           "neni_e_sakte": "Neni 67.2",
-          "sekonda": 1.13,
+          "sekonda": 3.86,
           "nga_cache": false
         },
         {
@@ -627,7 +627,7 @@
           "id": 15,
           "nr_e_sakte": 132,
           "neni_e_sakte": "Neni 72.2",
-          "sekonda": 0.79,
+          "sekonda": 3.97,
           "nga_cache": false
         },
         {
@@ -667,7 +667,7 @@
           "id": 16,
           "nr_e_sakte": 338,
           "neni_e_sakte": "Neni 159.2",
-          "sekonda": 0.78,
+          "sekonda": 3.77,
           "nga_cache": false
         },
         {
@@ -707,7 +707,7 @@
           "id": 17,
           "nr_e_sakte": 340,
           "neni_e_sakte": "Neni 160.2",
-          "sekonda": 1.45,
+          "sekonda": 3.74,
           "nga_cache": false
         },
         {
@@ -747,7 +747,7 @@
           "id": 18,
           "nr_e_sakte": 120,
           "neni_e_sakte": "Neni 64",
-          "sekonda": 0.88,
+          "sekonda": 3.89,
           "nga_cache": false
         },
         {
@@ -787,7 +787,7 @@
           "id": 19,
           "nr_e_sakte": 122,
           "neni_e_sakte": "Neni 66, pika a)",
-          "sekonda": 0.78,
+          "sekonda": 4.05,
           "nga_cache": false
         },
         {
@@ -827,7 +827,7 @@
           "id": 20,
           "nr_e_sakte": 282,
           "neni_e_sakte": "Neni 144",
-          "sekonda": 0.78,
+          "sekonda": 3.77,
           "nga_cache": false
         },
         {
@@ -867,7 +867,7 @@
           "id": 21,
           "nr_e_sakte": 288,
           "neni_e_sakte": "Neni 148.1",
-          "sekonda": 1.29,
+          "sekonda": 3.92,
           "nga_cache": false
         },
         {
@@ -907,7 +907,7 @@
           "id": 22,
           "nr_e_sakte": 166,
           "neni_e_sakte": "Neni 95.1",
-          "sekonda": 0.57,
+          "sekonda": 4.0,
           "nga_cache": false
         },
         {
@@ -947,7 +947,7 @@
           "id": 23,
           "nr_e_sakte": 4,
           "neni_e_sakte": "Neni 4.1 dhe 4.2",
-          "sekonda": 0.73,
+          "sekonda": 3.76,
           "nga_cache": false
         },
         {
@@ -987,7 +987,7 @@
           "id": 24,
           "nr_e_sakte": 241,
           "neni_e_sakte": "Neni 126.3, pika 1",
-          "sekonda": 0.86,
+          "sekonda": 3.72,
           "nga_cache": false
         },
         {
@@ -1027,7 +1027,7 @@
           "id": 25,
           "nr_e_sakte": 196,
           "neni_e_sakte": "Neni 110.1",
-          "sekonda": 0.9,
+          "sekonda": 4.09,
           "nga_cache": false
         },
         {
@@ -1067,7 +1067,7 @@
           "id": 26,
           "nr_e_sakte": 337,
           "neni_e_sakte": "Neni 159.1",
-          "sekonda": 0.58,
+          "sekonda": 3.84,
           "nga_cache": false
         }
       ]
@@ -3298,18 +3298,18 @@
     },
     "gemini_pa_rag": {
       "permbledhje": {
-        "te_pergjigjur": 13,
+        "te_pergjigjur": 26,
         "shembuj": 26,
         "top1": null,
         "top3": null,
         "neni1": {
           "sakte": 0,
-          "nga": 13,
+          "nga": 26,
           "perqindja": 0.0
         },
         "nenkategoria": null,
         "ngjashmeria_mesatare_top1": null,
-        "kohe_mesatare_sekonda": 13.31
+        "kohe_mesatare_sekonda": 14.72
       },
       "rezultatet": [
         {
@@ -3560,172 +3560,250 @@
           "nga_cache": false
         },
         {
-          "pyetja": null,
-          "parashikimi": null,
+          "pyetja": "Një dyqan i ri ka ngjitur reklama të mëdha në murin e shkollës dhe në shtyllat e urës, pa asnjë leje.",
+          "parashikimi": [
+            {
+              "nr": null,
+              "neni": "Neni 41",
+              "ngjashmeria": null
+            }
+          ],
           "top1": null,
           "top3": null,
-          "neni1": null,
-          "gabimi": "BudgetReached: BudgetReached: limiti ditor 16/16 — vazhdon nesër me --resume",
+          "neni1": false,
+          "gabimi": null,
           "id": 14,
           "nr_e_sakte": 125,
           "neni_e_sakte": "Neni 67.2",
-          "sekonda": 0.06,
+          "sekonda": 13.27,
           "nga_cache": false
         },
         {
-          "pyetja": null,
-          "parashikimi": null,
+          "pyetja": "Kafeneja te sheshi është mbyllur para një viti, por tabela e saj e madhe ende qëndron e prishur mbi trotuar.",
+          "parashikimi": [
+            {
+              "nr": null,
+              "neni": "Neni 30",
+              "ngjashmeria": null
+            }
+          ],
           "top1": null,
           "top3": null,
-          "neni1": null,
-          "gabimi": "BudgetReached: BudgetReached: limiti ditor 16/16 — vazhdon nesër me --resume",
+          "neni1": false,
+          "gabimi": null,
           "id": 15,
           "nr_e_sakte": 132,
           "neni_e_sakte": "Neni 72.2",
-          "sekonda": 0.01,
+          "sekonda": 20.81,
           "nga_cache": false
         },
         {
-          "pyetja": null,
-          "parashikimi": null,
+          "pyetja": "Jashtë ka 5 gradë prej tri ditësh, por ngrohja qendrore në bllokun tonë ende nuk është lëshuar.",
+          "parashikimi": [
+            {
+              "nr": null,
+              "neni": "Neni 57.1",
+              "ngjashmeria": null
+            }
+          ],
           "top1": null,
           "top3": null,
-          "neni1": null,
-          "gabimi": "BudgetReached: BudgetReached: limiti ditor 16/16 — vazhdon nesër me --resume",
+          "neni1": false,
+          "gabimi": null,
           "id": 16,
           "nr_e_sakte": 338,
           "neni_e_sakte": "Neni 159.2",
-          "sekonda": 0.0,
+          "sekonda": 22.7,
           "nga_cache": false
         },
         {
-          "pyetja": null,
-          "parashikimi": null,
+          "pyetja": "Në banesë kemi vetëm 15 gradë edhe pse jemi të lidhur me ngrohtoren, kërkuam të shtohet një radiator por na refuzuan.",
+          "parashikimi": [
+            {
+              "nr": null,
+              "neni": "Neni 47.1",
+              "ngjashmeria": null
+            }
+          ],
           "top1": null,
           "top3": null,
-          "neni1": null,
-          "gabimi": "BudgetReached: BudgetReached: limiti ditor 16/16 — vazhdon nesër me --resume",
+          "neni1": false,
+          "gabimi": null,
           "id": 17,
           "nr_e_sakte": 340,
           "neni_e_sakte": "Neni 160.2",
-          "sekonda": 0.0,
+          "sekonda": 14.8,
           "nga_cache": false
         },
         {
-          "pyetja": null,
-          "parashikimi": null,
+          "pyetja": "Gjysma e llambave në rrugën Dëshmorët janë të djegura prej një muaji, natën është terr i plotë.",
+          "parashikimi": [
+            {
+              "nr": null,
+              "neni": "Neni 31",
+              "ngjashmeria": null
+            }
+          ],
           "top1": null,
           "top3": null,
-          "neni1": null,
-          "gabimi": "BudgetReached: BudgetReached: limiti ditor 16/16 — vazhdon nesër me --resume",
+          "neni1": false,
+          "gabimi": null,
           "id": 18,
           "nr_e_sakte": 120,
           "neni_e_sakte": "Neni 64",
-          "sekonda": 0.01,
+          "sekonda": 15.17,
           "nga_cache": false
         },
         {
-          "pyetja": null,
-          "parashikimi": null,
+          "pyetja": "Një shtyllë e ndriçimit publik është thyer pas një aksidenti dhe kabllot e saj janë të zhveshura pranë trotuarit.",
+          "parashikimi": [
+            {
+              "nr": null,
+              "neni": "Neni 28",
+              "ngjashmeria": null
+            }
+          ],
           "top1": null,
           "top3": null,
-          "neni1": null,
-          "gabimi": "BudgetReached: BudgetReached: limiti ditor 16/16 — vazhdon nesër me --resume",
+          "neni1": false,
+          "gabimi": null,
           "id": 19,
           "nr_e_sakte": 122,
           "neni_e_sakte": "Neni 66, pika a)",
-          "sekonda": 0.0,
+          "sekonda": 10.32,
           "nga_cache": false
         },
         {
-          "pyetja": null,
-          "parashikimi": null,
+          "pyetja": "Pas mbylljes së tregut të gjelbër askush nuk e pastron, mbeten arka, perime të kalbura dhe qese deri të nesërmen.",
+          "parashikimi": [
+            {
+              "nr": null,
+              "neni": "Neni 45",
+              "ngjashmeria": null
+            }
+          ],
           "top1": null,
           "top3": null,
-          "neni1": null,
-          "gabimi": "BudgetReached: BudgetReached: limiti ditor 16/16 — vazhdon nesër me --resume",
+          "neni1": false,
+          "gabimi": null,
           "id": 20,
           "nr_e_sakte": 282,
           "neni_e_sakte": "Neni 144",
-          "sekonda": 0.01,
+          "sekonda": 10.4,
           "nga_cache": false
         },
         {
-          "pyetja": null,
-          "parashikimi": null,
+          "pyetja": "Te tregu i drurëve gjithçka është rrëmujë, druri dhe tallashi janë hedhur kudo dhe hyrja është e bllokuar.",
+          "parashikimi": [
+            {
+              "nr": null,
+              "neni": "Neni 41",
+              "ngjashmeria": null
+            }
+          ],
           "top1": null,
           "top3": null,
-          "neni1": null,
-          "gabimi": "BudgetReached: BudgetReached: limiti ditor 16/16 — vazhdon nesër me --resume",
+          "neni1": false,
+          "gabimi": null,
           "id": 21,
           "nr_e_sakte": 288,
           "neni_e_sakte": "Neni 148.1",
-          "sekonda": 0.0,
+          "sekonda": 15.41,
           "nga_cache": false
         },
         {
-          "pyetja": null,
-          "parashikimi": null,
+          "pyetja": "Të rinjtë kërcejnë çdo mbrëmje rrethojën e terrenit sportiv të mbyllur dhe e kanë dëmtuar rrjetën.",
+          "parashikimi": [
+            {
+              "nr": null,
+              "neni": "Neni 49",
+              "ngjashmeria": null
+            }
+          ],
           "top1": null,
           "top3": null,
-          "neni1": null,
-          "gabimi": "BudgetReached: BudgetReached: limiti ditor 16/16 — vazhdon nesër me --resume",
+          "neni1": false,
+          "gabimi": null,
           "id": 22,
           "nr_e_sakte": 166,
           "neni_e_sakte": "Neni 95.1",
-          "sekonda": 0.0,
+          "sekonda": 12.39,
           "nga_cache": false
         },
         {
-          "pyetja": null,
-          "parashikimi": null,
+          "pyetja": "Ndërtesa e vjetër komunale pranë sheshit është lënë pa mirëmbajtje, dritaret janë thyer dhe brenda futen persona të panjohur.",
+          "parashikimi": [
+            {
+              "nr": null,
+              "neni": "Neni 14",
+              "ngjashmeria": null
+            }
+          ],
           "top1": null,
           "top3": null,
-          "neni1": null,
-          "gabimi": "BudgetReached: BudgetReached: limiti ditor 16/16 — vazhdon nesër me --resume",
+          "neni1": false,
+          "gabimi": null,
           "id": 23,
           "nr_e_sakte": 4,
           "neni_e_sakte": "Neni 4.1 dhe 4.2",
-          "sekonda": 0.01,
+          "sekonda": 24.32,
           "nga_cache": false
         },
         {
-          "pyetja": null,
-          "parashikimi": null,
+          "pyetja": "Dikush hedh thasë me mbeturina në lumë poshtë urës, çdo fundjavë grumbulli rritet dhe uji del i ndotur.",
+          "parashikimi": [
+            {
+              "nr": null,
+              "neni": "Neni 35.1",
+              "ngjashmeria": null
+            }
+          ],
           "top1": null,
           "top3": null,
-          "neni1": null,
-          "gabimi": "BudgetReached: BudgetReached: limiti ditor 16/16 — vazhdon nesër me --resume",
+          "neni1": false,
+          "gabimi": null,
           "id": 24,
           "nr_e_sakte": 241,
           "neni_e_sakte": "Neni 126.3, pika 1",
-          "sekonda": 0.01,
+          "sekonda": 16.54,
           "nga_cache": false
         },
         {
-          "pyetja": null,
-          "parashikimi": null,
+          "pyetja": "Një kompani ka hapur një kanal të gjatë në mes të rrugës sonë dhe askush nga komuna nuk ka dhënë leje për këtë gërmim.",
+          "parashikimi": [
+            {
+              "nr": null,
+              "neni": "Neni 27",
+              "ngjashmeria": null
+            }
+          ],
           "top1": null,
           "top3": null,
-          "neni1": null,
-          "gabimi": "BudgetReached: BudgetReached: limiti ditor 16/16 — vazhdon nesër me --resume",
+          "neni1": false,
+          "gabimi": null,
           "id": 25,
           "nr_e_sakte": 196,
           "neni_e_sakte": "Neni 110.1",
-          "sekonda": 0.01,
+          "sekonda": 17.18,
           "nga_cache": false
         },
         {
-          "pyetja": null,
-          "parashikimi": null,
+          "pyetja": "Është 25 tetor, jashtë bën ftohtë, por ngrohja qendrore në lagjen tonë ende nuk ka filluar fare.",
+          "parashikimi": [
+            {
+              "nr": null,
+              "neni": "Neni 68.1",
+              "ngjashmeria": null
+            }
+          ],
           "top1": null,
           "top3": null,
-          "neni1": null,
-          "gabimi": "BudgetReached: BudgetReached: limiti ditor 16/16 — vazhdon nesër me --resume",
+          "neni1": false,
+          "gabimi": null,
           "id": 26,
           "nr_e_sakte": 337,
           "neni_e_sakte": "Neni 159.1",
-          "sekonda": 0.0,
+          "sekonda": 16.4,
           "nga_cache": false
         }
       ]

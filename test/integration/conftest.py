@@ -2,6 +2,8 @@
 MySQL test database. The tables the tests write to are emptied before each test.
 """
 
+import importlib.util
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -11,14 +13,30 @@ from app.db.models import Kategori, Perdorues
 from app.db.session import SessionLocal, engine
 from app.services.admin import PROTECTED_CATEGORIES
 from app.main import app
-from helpers import PASSWORD
+from helpers import BACKEND_DIR, PASSWORD
 
 # kategorite is NOT emptied: it holds the seeded "Shërbime Publike" + 13 subcategories (migration 0003).
 TABLES_TO_EMPTY = [
-    "procesverbal_bazat", "procesverbal_inspektoret", "procesverbalet", "bazat_ligjore", "kerkesa_inspektoret",
-    "audit_log", "njoftimet", "pushimet", "kerkesa_ai", "attachments", "kerkesat", "lokacionet", "refresh_tokens",
-    "perdoruesit",
+    "ankesat", "vendimet", "kerkesa_nenet", "procesverbal_mostrat", "procesverbal_bazat", "procesverbal_inspektoret", "procesverbalet",
+    "bazat_ligjore", "kerkesa_inspektoret", "audit_log", "njoftimet", "pushimet", "kerkesa_ai", "attachments",
+    "kerkesat", "lokacionet", "refresh_tokens", "perdoruesit",
 ]
+
+
+def _migration(name):
+    spec = importlib.util.spec_from_file_location(name, BACKEND_DIR / "migrations" / "versions" / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# The seeds restored before every test (tests add / edit entries).
+SEED_TYPES = _migration("0010_afatet_evidenca").SEED  # submission types
+_m0011 = _migration("0011_procesverbal_konfigurimi")
+SEED_DEVIATIONS = [(name,) for _, name in _m0011.DEVIATIONS]
+SEED_SAMPLES = [(name,) for name in _m0011.SAMPLES]
+SEED_INSPECTION_TYPES = [(title, text) for _, title, text in _m0011.INSPECTION_TYPES]
+SEED_MEASURES = [(name, text, rendi) for rendi, name, text in _migration("0008_procesverbal").MEASURES]
 # titujt_pozites keeps only the title seeded by migration 0005.
 SEEDED_TITLE = "Inspektor i Shërbimeve Publike"
 
@@ -36,6 +54,20 @@ def empty_tables(test_database):
             f"DELETE FROM kategorite WHERE parent_id IS NOT NULL AND emri NOT IN ({', '.join(['%s'] * len(names))})", tuple(names))
         conn.exec_driver_sql(
             f"DELETE FROM kategorite WHERE emri NOT IN ({', '.join(['%s'] * len(names))})", tuple(names))
+        # llojet_parashtreses: back to the seed of migration 0010 (tests add / edit types)
+        conn.exec_driver_sql("TRUNCATE TABLE llojet_parashtreses")
+        conn.exec_driver_sql(
+            "INSERT INTO llojet_parashtreses (emri, afati_dite, baza_ligjore, parazgjedhur_per) VALUES (%s, %s, %s, %s)",
+            SEED_TYPES)
+        # the procesverbal lists of migration 0011, and the 4 measures without a date
+        for table in ("arsyet_devijimit", "llojet_mostrave", "llojet_inspektimit"):
+            conn.exec_driver_sql(f"TRUNCATE TABLE `{table}`")
+        conn.exec_driver_sql("INSERT INTO arsyet_devijimit (emri) VALUES (%s)", SEED_DEVIATIONS)
+        conn.exec_driver_sql("INSERT INTO llojet_mostrave (emri) VALUES (%s)", SEED_SAMPLES)
+        conn.exec_driver_sql("INSERT INTO llojet_inspektimit (titulli, pershkrimi) VALUES (%s, %s)",
+                             SEED_INSPECTION_TYPES)
+        conn.exec_driver_sql("UPDATE masat_shkallezimi SET emri = %s, pershkrimi = %s, kerkon_date = FALSE, "
+                             "emri_dates = NULL WHERE rendi = %s", SEED_MEASURES)
         conn.exec_driver_sql("SET FOREIGN_KEY_CHECKS = 1")
 
 

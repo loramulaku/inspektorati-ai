@@ -9,21 +9,19 @@ The inspector picks entries in the procesverbal (multi-select). The file is
 served by GET /attachments/{attachment_id}/download.
 """
 
-import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Response, UploadFile, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_role
-from app.core import config
 from app.core.errors import ApiError
-from app.db.models import Attachment, BazaLigjore, Kategori, Perdorues, ProcesverbalBaza
+from app.db.models import BazaLigjore, Kategori, Perdorues, ProcesverbalBaza
 from app.db.session import get_db
 from app.schemas.kategorizim import PersonRef
 from app.schemas.procesverbal import BazaOut
-from app.services import kerkesa as uploads
+from app.services import skedaret
 
 router = APIRouter(prefix="/baza-ligjore", tags=["baza ligjore e inspektimit"])
 managers = require_role("drejtor", "admin")
@@ -34,8 +32,6 @@ TITLE_INVALID = "Titulli duhet të ketë 2 deri në 255 karaktere"
 FILE_REQUIRED = "Bashkangjitni skedarin e bazës ligjore"
 CATEGORY_NOT_FOUND = "Kategoria nuk ekziston"
 IN_USE = "Kjo bazë ligjore përdoret në procesverbale: çaktivizojeni në vend që ta fshini"
-FILE_CODES = {uploads.FILE_TYPE_INVALID: "file_type_invalid", uploads.FILE_TOO_BIG: "file_too_big",
-              uploads.FILE_EMPTY: "file_empty"}
 
 
 def _get(db, baza_id):
@@ -77,28 +73,10 @@ def _category(db, kategori_id):
 
 def _save_file(db, upload, user):
     """Check the file by its content (PDF / JPG / PNG, max 10 MB), write it, return its Attachment."""
-    try:
-        [(checked, extension, kind)] = uploads.check_uploads([upload])
-    except HTTPException as error:
-        message = error.detail[0]["msg"]
-        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, FILE_CODES.get(message, "file_invalid"), message) from None
-    except ValueError:  # no file at all
-        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "baza_file_required", FILE_REQUIRED) from None
-    folder = config.UPLOAD_DIR / "bazat"
-    folder.mkdir(parents=True, exist_ok=True)
-    name = f"{uuid.uuid4().hex}.{extension}"
-    uploads._write_file(checked, folder / name)
-    attachment = Attachment(lloji=kind, path=f"bazat/{name}", uploaded_by=user.id)
-    db.add(attachment)
-    db.flush()
-    return attachment
+    return skedaret.save_file(db, upload, user, "bazat", "baza_file_required", FILE_REQUIRED)
 
 
-def _remove_file(db, attachment_id):
-    attachment = db.get(Attachment, attachment_id) if attachment_id else None
-    if attachment is not None:
-        (config.UPLOAD_DIR / attachment.path).unlink(missing_ok=True)
-        db.delete(attachment)
+_remove_file = skedaret.remove_file
 
 
 @router.get("", response_model=list[BazaOut])

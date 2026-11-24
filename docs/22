@@ -1,0 +1,152 @@
+STEP 22 — Case register ("Evidenca e lëndëve"), statistical report ("Raporti statistikor")
+and legal-deadline tracking
+
+Until now the municipal legal officer kept, by hand in Excel, a register of every case with
+its LEGAL DEADLINE and a statistical report of deadline compliance. This step digitises both.
+Legal basis: Law 05/L-031 on General Administrative Procedure (LPPA):
+- Art. 98: a case started by a request is decided within the deadline set by the SPECIAL law
+  for that kind of case; if there is none, within the GENERAL 45 days;
+- Art. 99: the deadline may be extended ONCE, by no more than the initial deadline, with
+  justified notice given within the initial deadline;
+- Art. 127: an appeal is filed within 30 days.
+Access: director and admin (the inspector gets 403 / no menu items). Decisions made with the
+author: the deadline fields are on BOTH kerkesat and ankesat; "numri i ditëve" = the SUM of
+processing days; recording a decision CLOSES the case; alerts are in-app notifications from
+a daily job inside the backend (no email). Not added (optional, ask first): a "zyrtar_ligjor"
+role (the field zyrtari_vendosi_id is ready for it), email alerts, a holiday-editing screen.
+
+=========================================================================
+PART 1 — DEADLINE CONFIGURATION (type → days → legal basis)
+=========================================================================
+Table llojet_parashtreses (migration 0010): id, emri, afati_dite, baza_ligjore, aktiv,
+created_at, and parazgjedhur_per ('kerkese' | 'ankese' | NULL, unique) = the type new
+kërkesa / ankesa get automatically. Seed:
+| Type | Days | Legal note | Default for |
+|---|---|---|---|
+| Afat 7 / 10 / 15 / 30 / 60 ditë | 7, 10, 15, 30, 60 | special law (LPPA Art. 98.1) — the admin writes the concrete law | — |
+| Afat i përgjithshëm (45 ditë) | 45 | LPPA Art. 98.2 | new kërkesa |
+| Ankesë (30 ditë) | 30 | LPPA Art. 127 | new ankesa |
+API (/llojet-parashtreses): GET director + admin (?te_gjitha=true also inactive); POST /
+PATCH / DELETE admin only. Setting a type as default moves the flag from the other type. The
+default type cannot be deactivated or deleted; a type used by a case cannot be deleted
+(409 lloji_in_use) — it is deactivated instead. Page "Llojet e parashtresës"
+(/llojet-parashtreses): the admin adds / edits / deactivates / deletes; the director reads.
+
+=========================================================================
+PART 2 — CASE DEADLINE FIELDS (kerkesat AND ankesat)
+=========================================================================
+Added by migration 0010 (existing kerkesat get the default type of their lloji, its days and
+data_fillimit = the day they were created; new cases get them at submission):
+numri_protokollit (unique), lloji_parashtreses_id, afati_dite (editable per case),
+data_fillimit, data_perfundimit, rezultati (ne_proces | miratuar | refuzuar | hedhur_poshte |
+pezulluar), afat_shtyrje_data + afat_shtyrje_arsye, numri_references_dokumentit,
+zyrtari_vendosi_id. Also njoftimet.parametrat (values for translated notification texts).
+
+Computed on read (backend\app\services\afatet.py; working days in app\core\festat.py):
+- afati_fillestar = data_fillimit + afati_dite calendar days; if that day is a Saturday,
+  Sunday or an official holiday, the deadline ends on the NEXT WORKING DAY. Holidays: 1–2 Jan,
+  7 Jan, 17 Feb, 9 Apr, 1 May, 9 May, 25 Dec, Catholic + Orthodox Easter (calculated), the two
+  Bajrams (dates per year in festat.BAJRAMET — add each new year when announced), and the
+  Monday after a holiday that falls on a Sunday.
+- afati_efektiv = the extension date (also moved to a working day) or afati_fillestar.
+- kohezgjatja_dite = data_perfundimit − data_fillimit (calendar days).
+- brenda_afatit = data_perfundimit <= afati_efektiv (decided cases).
+- dite_mbetur = afati_efektiv − today (open cases; negative = overdue).
+A case is OPEN while rezultati = ne_proces; any other result is a decision and needs
+data_perfundimit (between data_fillimit and today).
+Extension (Art. 99): only once (409 extension_twice); recorded on or before the initial
+deadline (422 extension_late); the new date after the initial deadline and no later than
+data_fillimit + 2 × afati_dite (422 extension_range); a reason is required; not on a decided
+case.
+
+=========================================================================
+PART 3 — "EVIDENCA E LËNDËVE" (the register)
+=========================================================================
+GET /evidenca?nga=&deri=&lloji=&statusi=&brenda_afatit=po|jo → {rreshtat, permbledhje}.
+Rows: every kërkesë / ankesë in kerkesat (cancelled ones excluded) and every appeal in
+ankesat; the period applies to data_fillimit. Columns as in the officer's Excel: protocol
+no., applicant, short description (the AI summary, else the citizen's text cut to 120
+characters), deadline (days), type, status / result, end date, duration, within (Po/Jo),
+deciding officer, document reference — plus the remaining days / alert state of open cases.
+Summary: counts by result (Miratuara / Refuzuara / Hedhur poshtë / Pezulluara / Në proces);
+average decision time (one decimal, rounded half up like Excel); the deadline-category table
+(7/10/15/30/45/60, plus "Të tjera" when a case has another deadline) with number of cases
+DECIDED, number of days (sum of durations) and past the deadline; totals; within count;
+kërkesa vs ankesa.
+PATCH /evidenca/{kerkese|ankese}/{id}: any of the fields above (only those sent change).
+Choosing a type fills its days (still editable). Miratuar / Refuzuar / Hedhur poshtë set the
+case status to "mbyllur"; Pezulluar does not; setting the result back to Në proces reopens
+it (status "procesverbal" if a confirmed procesverbal exists, otherwise "caktuar" /
+"per_caktim"). The deciding officer defaults to the person recording it
+(GET /evidenca/zyrtaret = active directors + admins). Every change is in the audit log
+(veprimi "evidenca_ndryshuar", old → new values).
+Exports: GET /evidenca/eksport.pdf (landscape A4: the register, the summary, the category
+table) and /evidenca/eksport.xlsx (sheets "Evidenca" and "Përmbledhje"), same filters.
+Page "Evidenca e lëndëve" (/evidenca): filters, summary panel, the table, an edit dialog per
+row (case + deadline, the one-time extension, the decision), PDF / Excel buttons.
+
+=========================================================================
+PART 4 — "RAPORTI STATISTIKOR" (the report)
+=========================================================================
+GET /raporti?nga=&deri= → lëndë të drejtuara (all cases registered in the period), të
+shqyrtuara (decided), të shqyrtuara brenda afatit ligjor; per deadline category: numri i
+lëndëve të shqyrtuara, numri i ditëve, numri i lëndëve me tejkalim afati; totals. It is
+computed from the register's rows, so for the same period the numbers are always the
+register's. Exports: /raporti/eksport.pdf and .xlsx with the signature block
+(Më ___ · Nr. protokollit ___ · Nënshkrimi ___). Page "Raporti statistikor" (/raporti):
+period picker (default: 1 January – today), the sheet layout, signature block, PDF / Excel.
+
+=========================================================================
+PART 5 — DEADLINE ALERTS
+=========================================================================
+.env: AFAT_PARALAJMERIM_DITE=2 (near = that many days left or fewer), AFAT_NJOFTIM_ORA=8
+(the hour of the daily run), AFAT_NJOFTIME_AKTIVE=true (false in the tests).
+send_daily_alerts: each open case near its deadline or overdue → an in-app notification
+(type "afat", code afat_afer / afat_kaluar with the days) to its assigned inspector; each
+active director → one daily summary (afat_permbledhje: X near, Y overdue). Never twice on the
+same day. The job is a small loop started with the backend: at startup if today's hour has
+passed (a repeated start sends nothing new), then every day at AFAT_NJOFTIM_ORA.
+GET /afatet/paralajmerime → the near / overdue open cases; shown as the "Afatet ligjore" card
+on the director's dashboard and on the admin overview, linking to the register.
+
+=========================================================================
+SETUP
+=========================================================================
+From backend\ (the venv):
+    venv\Scripts\python.exe -m pip install -r requirements.txt      (adds openpyxl for Excel)
+    venv\Scripts\python.exe -m alembic upgrade head                  (migration 0010)
+Done on the real database on 22 Nov 2026: a full copy was kept first (inspektorati_bak_0009);
+upgrade → downgrade → upgrade was rehearsed on a second copy of the real data (no rows lost);
+then `alembic upgrade head` (0009 → 0010): all 10 columns on kerkesat AND ankesat, the 7 types,
+njoftimet.parametrat, the existing case backfilled (45 days from 12 Nov → deadline 28 Dec, the
+27th being a Sunday). After the restart the job logged "deadline alerts: 0 to inspectors, 0
+summaries to directors" (correct: nothing is near a deadline) and no error; the register, the
+report, the deadline card, the types and the four exports answered 200 for director / admin,
+403 for the inspector.
+
+=========================================================================
+TESTS
+=========================================================================
+| Requirement | Test |
+|---|---|
+| deadline config CRUD; default 45 (kërkesa) and Ankesë 30; the default moves; deactivate / delete in use | integration test_llojet.py |
+| new cases get the default type, its days and today | test_llojet::test_new_cases_get_the_default_type_and_today; Selenium test_qa_step22 |
+| deadline computation: within / over; roll-over (weekend, Christmas, Easter Monday, 1–2 Jan + weekend, Sunday rule); duration; Po/Jo; remaining days | unit test_afatet_unit.py |
+| the one-time extension (Art. 99): once, within the initial deadline, at most the initial deadline again, a reason, not on decided cases | unit test_afatet_unit.py; integration test_evidenca::test_the_one_time_extension; Selenium test_the_one_time_extension_in_the_dialog |
+| register rows + summary numbers; filters; kërkesa vs ankesa split (incl. an ankesat row); cancelled excluded | integration test_evidenca (October data set) |
+| decision → mbyllur, audited; Pezulluar keeps the status; reopening; invalid end / start / officer; type days; unique protocol | integration test_evidenca; Selenium test_the_director_records_a_decision |
+| report totals per deadline category / days / overruns = the register's for the same period | integration test_report_matches_the_register; Selenium test_qa_step22, test_the_report_page_and_the_exports |
+| PDF and Excel exports generate and carry the right numbers | integration test_register_exports, test_report_exports (pypdf / openpyxl); Selenium (real downloads) |
+| alerts: near / overdue detection, notifications once a day, the director's summary, the dashboard card | integration test_evidenca (alerts); Selenium test_deadline_card_and_notifications |
+| role guards: inspector 403 on everything new, no menu items, redirected | integration test_the_inspector_is_refused, test_llojet::test_access; Selenium test_the_inspector_has_no_register |
+| migration 0010: seed, backfill, downgrade, upgrade | integration test_migrations_step22.py |
+| i18n parity of all new keys (sq / en / sr) | Vitest i18n.test.js; helpers in evidenca/helpers.test.js; sidebar nav.test.js |
+
+Totals (22 Nov 2026):
+- pytest, full suite (unit + integration + Selenium, Gemini mocked): 670 collected → 665 passed,
+  3 skipped (the opt-in live-Gemini tests: test_live_journey ×2, test_ai_live), 2 failed. Both failures were
+  test_auth_tokens_ui[drejtor] / [inspektor] with no assertion failing: headless Edge stopped
+  answering ("Timed out receiving message from renderer: 300 s", then "browser has closed the
+  connection"). Rerun on their own: test_auth_tokens_ui.py 5/5 passed, twice (the second time
+  together with test_qa_step22 + test_evidenca_ui: 12/12 passed).
+- Vitest: 120 passed. Lint (oxlint): clean. Build (vite build): OK.

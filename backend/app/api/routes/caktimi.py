@@ -177,7 +177,8 @@ def njoftimet(db: Session = Depends(get_db), user: Perdorues = Depends(require_r
         kerkese = db.get(Kerkese, row.kerkesa_id) if row.kerkesa_id else None
         result.append(NjoftimOut(
             id=row.id, kerkesa_id=row.kerkesa_id, numri_gjurmimit=kerkese.numri_gjurmimit if kerkese else None,
-            lloji=row.lloji, kodi=row.kodi, teksti=row.teksti, shenim=row.shenim, lexuar=row.lexuar,
+            lloji=row.lloji, kodi=row.kodi, teksti=row.teksti, shenim=row.shenim, parametrat=row.parametrat,
+            lexuar=row.lexuar,
             created_at=row.created_at,
         ))
     return result

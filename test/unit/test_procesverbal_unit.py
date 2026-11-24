@@ -1,4 +1,4 @@
-"""Unit tests (STEP 20): the procesverbal serial number and the PDF builder. No database."""
+"""Unit tests (STEP 20 + 23): the procesverbal serial number and the PDF builder. No database."""
 
 from datetime import date, time
 from io import BytesIO
@@ -12,13 +12,16 @@ from app.services.procesverbal import SERIAL_PATTERN, format_serial
 DATA = dict(
     numri_serik="PV-2026-0007", numri_references=None, data_fillimit=date(2026, 11, 13), ora_fillimit=time(9, 30),
     subjekti="Kompania <Ndriçimi> & Co", udhehequr_nga=None, adresa="Rruga Dëshmorët",
-    inspektoret=[dict(emri_plote="Blerim Krasniqi", nr_karteles="K-1001", email="b@vushtrri.org", telefoni="+383 44 100 100"),
-                 dict(emri_plote="Đorđe Čolić", nr_karteles=None, email=None, telefoni=None)],
-    bazat=["Ligji Nr. 06/L-001 për Inspektimet"], lloji_inspektimit="rikontroll", me_miratim=False,
+    inspektoret=[dict(emri_plote="Blerim Krasniqi", nr_karteles="K-1001", email="b@vushtrri.org", telefoni="+383 44 100 100",
+                      vullnetar=False),
+                 dict(emri_plote="Đorđe Čolić", nr_karteles=None, email=None, telefoni=None, vullnetar=True)],
+    bazat=["Ligji Nr. 06/L-001 për Inspektimet"], lloji_inspektimit="Riinspektim", me_miratim=False,
     arsyeja_pa_miratim="Rrezik i menjëhershëm", pranimi_refuzuar=True, munguar_perfaqesuesi=False,
-    miratimi_fizikisht=False, devijimi_arsyeja="mjedisi", devijimi_shenim=None, objekti_inspektuar=None, mostrat=None,
+    miratimi_fizikisht=False, devijimi_arsyeja="Mbrojtja e mjedisit", devijimi_tjeter=None, objekti_inspektuar=None,
+    mostrat=["Mostra produktesh", "Dokumentacion"],
     gjetjet="Rreshti 1\nRreshti 2", pretendimet_subjektit=None, verejtjet_subjektit=None, masa="Gjobë",
-    vendimi_detaje=None, vendimi_neni="Neni 40", vendimi_gjoba="300 €", vendimi_duhet_verifikuar=True,
+    masa_data=None, masa_emri_dates=None,
+    vendimi_detaje=None, nenet=[dict(neni="Neni 40", shkelja="Mosmirëmbajtja e ndriçimit"), dict(neni="Neni 41", shkelja=None)],
     data_perfundimit=date(2026, 11, 14), ora_perfundimit=time(11, 15),
 )
 
@@ -38,21 +41,45 @@ def test_pdf_has_the_two_template_pages():
     assert "REPUBLIKA E KOSOVËS" in first and "PV-2026-0007" in first
     assert "Kompania <Ndriçimi> & Co" in first  # user text is escaped, not read as markup
     assert "Pa miratim — arsyeja: Rrezik i menjëhershëm" in first
-    assert "Rikontroll" in first and "Mjedisi" in first
+    assert "Lloji i inspektimit Riinspektim" in first
+    assert "Arsyeja për devijim nga lista e kontrollit Mbrojtja e mjedisit" in first
+    assert "Me rastin e inspektimit janë marrë Mostra produktesh Dokumentacion" in first
     assert "Pranimi i inspektimit u refuzua Po" in first
-    assert "Blerim Krasniqi: K-1001" in first and "Đorđe Čolić: —" in first
+    # the voluntary member is marked in the team and the card-number rows
+    assert "Blerim Krasniqi: K-1001" in first and "Đorđe Čolić (vullnetar): —" in first
+    assert "Inspektimi realizuar nga Blerim Krasniqi Đorđe Čolić (vullnetar)" in first
     assert "Rreshti 1 Rreshti 2" in second
-    assert "Masa: Gjobë" in second and "Gjoba: 300 € (duhet verifikuar)" in second
+    assert "Masa: Gjobë" in second
+    # the articles confirmed on the request; no penalty field (STEP 24)
+    assert "Neni: Neni 40 — Mosmirëmbajtja e ndriçimit" in second and "Neni: Neni 41" in second
+    assert "Gjoba" not in second and "duhet verifikuar" not in second
     assert "14.11.2026, në orën 11:15" in second
     assert "Faqja 2" in second
 
 
 def test_empty_values_print_as_a_dash():
-    data = {**DATA, "inspektoret": [], "bazat": [], "data_fillimit": None, "ora_fillimit": None, "masa": None}
+    data = {**DATA, "inspektoret": [], "bazat": [], "data_fillimit": None, "ora_fillimit": None, "masa": None,
+            "lloji_inspektimit": None, "devijimi_arsyeja": None, "mostrat": []}
     first, second = pages(procesverbal_pdf.build_pdf(data))
     assert "Data e fillimit të inspektimit —, ora —" in first
     assert "Inspektimi realizuar nga —" in first
+    assert "Lloji i inspektimit —" in first and "Arsyeja për devijim nga lista e kontrollit —" in first
+    assert "Me rastin e inspektimit janë marrë —" in first
     assert "Masa: —" in second
+
+
+def test_the_other_deviation_reason_is_printed_with_its_text():
+    first, _ = pages(procesverbal_pdf.build_pdf({**DATA, "devijimi_arsyeja": None,
+                                                 "devijimi_tjeter": "Mbrojtja e <fëmijëve>"}))
+    assert "Arsyeja për devijim nga lista e kontrollit Tjetër: Mbrojtja e <fëmijëve>" in first
+
+
+def test_a_measure_date_is_printed_with_its_label():
+    data = {**DATA, "masa": "Afat", "masa_data": date(2026, 12, 1), "masa_emri_dates": "Afati për përmirësim"}
+    _, second = pages(procesverbal_pdf.build_pdf(data))
+    assert "Masa: Afat Afati për përmirësim: 01.12.2026" in second
+    _, second = pages(procesverbal_pdf.build_pdf({**data, "masa_data": None}))
+    assert "Afati për përmirësim" not in second
 
 
 def test_helvetica_is_the_fallback_font(tmp_path, monkeypatch):

@@ -5,6 +5,7 @@ import { useAuth } from '../auth/useAuth'
 import AppShell from '../components/AppShell'
 import { Alert, Button, Card, Pill } from '../components/ui'
 import { longDate } from '../utils/date'
+import AfatetCard from './evidenca/AfatetCard'
 import PerKategorizim from './kategorizim/PerKategorizim'
 import Njoftimet from './Njoftimet'
 import RastetEMia from './RastetEMia'
@@ -90,6 +91,7 @@ export default function Dashboard({ role }) {
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <div className="flex flex-col gap-5">
             {role === 'inspektor' && <RastetEMia />}
+            {role === 'drejtor' && <AfatetCard />}
             <PerKategorizim />
           </div>
           <Njoftimet />

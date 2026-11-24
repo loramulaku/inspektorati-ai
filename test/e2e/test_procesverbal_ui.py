@@ -11,13 +11,23 @@ import time
 import uuid
 from datetime import date
 
-from pypdf import PdfReader
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select
 from sqlalchemy import select
 
-from app.db.models import BazaLigjore, KerkesaInspektor, Kerkese, Perdorues, Procesverbal, ProcesverbalBaza
+from app.db.models import (
+    ArsyeDevijimi,
+    BazaLigjore,
+    KerkesaInspektor,
+    Kerkese,
+    LlojMostre,
+    Perdorues,
+    Procesverbal,
+    ProcesverbalBaza,
+    ProcesverbalMoster,
+)
 from app.db.session import SessionLocal
+from pdf_view import open_viewer, pages_text, print_and_close
 
 PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
 
@@ -102,7 +112,7 @@ def test_team_legal_basis_and_procesverbal_end_to_end(app, api, seed_users, tmp_
     rows = app.find("[data-testid=inspektoret-pv]")
     assert [li.get_attribute("data-id") for li in rows.find_elements(By.CSS_SELECTOR, "li")] == [str(first["id"]), str(second["id"])]
     assert rows.find_element(By.CSS_SELECTOR, "[data-field=nr_karteles]").get_attribute("value") == card
-    assert Select(app.find("#pv-lloji_inspektimit")).first_selected_option.get_attribute("value") == "sipas_ankeses"
+    assert Select(app.find("#pv-lloji_inspektimit")).first_selected_option.text == "Inspektim sipas ankesës/parashtresës"
 
     # confirming too early lists what is missing
     app.find("[data-testid=konfirmo]").click()
@@ -111,7 +121,7 @@ def test_team_legal_basis_and_procesverbal_end_to_end(app, api, seed_users, tmp_
 
     # fill mostly with dropdowns, toggles and pickers
     Select(app.find("#pv-bazat")).select_by_visible_text(title)
-    Select(app.find("#pv-devijimi_arsyeja")).select_by_value("siguria_publike")
+    Select(app.find("#pv-devijimi_arsyeja")).select_by_visible_text("Mbrojtja e sigurisë publike")
     app.find("#pv-munguar_perfaqesuesi button[data-value='true']").click()
     Select(app.find("#pv-masa_id")).select_by_index(2)  # 2. Afat
     set_value(app, "#pv-ora_fillimit", "09:30")
@@ -120,20 +130,23 @@ def test_team_legal_basis_and_procesverbal_end_to_end(app, api, seed_users, tmp_
         app.type("#pv-subjekti", "Ndriçimi publik")
     if not app.find("#pv-gjetjet").get_attribute("value"):
         app.type("#pv-gjetjet", "Llambat e djegura në gjysmën e rrugës.")
-    app.type("#pv-mostrat", "Dy fotografi")
+    Select(app.find("#pv-mostrat")).select_by_visible_text("Dokumentacion")
     wait_saved(app)
 
     with SessionLocal() as db:
         pv = db.get(Procesverbal, pv_id)
         picked = db.scalars(select(ProcesverbalBaza.baza_id).where(ProcesverbalBaza.procesverbal_id == pv_id)).all()
-    assert pv.status == "draft" and pv.devijimi_arsyeja == "siguria_publike" and pv.munguar_perfaqesuesi is True
-    assert pv.ora_fillimit.strftime("%H:%M") == "09:30" and pv.mostrat == "Dy fotografi"
+        reason = db.get(ArsyeDevijimi, pv.devijimi_arsyeja_id).emri
+        samples = db.scalars(select(LlojMostre.emri).join(ProcesverbalMoster, ProcesverbalMoster.lloji_mostres_id == LlojMostre.id)
+                             .where(ProcesverbalMoster.procesverbal_id == pv_id)).all()
+    assert pv.status == "draft" and reason == "Mbrojtja e sigurisë publike" and pv.munguar_perfaqesuesi is True
+    assert pv.ora_fillimit.strftime("%H:%M") == "09:30" and samples == ["Dokumentacion"]
     assert picked == [baza.id]
 
     # reopen later: the draft is still there
     app.driver.refresh()
     assert app.find("#pv-ora_fillimit").get_attribute("value") == "09:30"
-    assert Select(app.find("#pv-devijimi_arsyeja")).first_selected_option.get_attribute("value") == "siguria_publike"
+    assert Select(app.find("#pv-devijimi_arsyeja")).first_selected_option.text == "Mbrojtja e sigurisë publike"
     assert title in app.find("[data-testid=bazat-zgjedhura]").text
     app.open("/procesverbalet?tab=draft")
     app.find(f"[data-testid=procesverbalet] li[data-id='{pv_id}']").click()
@@ -143,26 +156,20 @@ def test_team_legal_basis_and_procesverbal_end_to_end(app, api, seed_users, tmp_
     app.find("[data-testid=konfirmo]").click()
     app.find("[data-testid=konfirmo-po]").click()
     app.wait_text(f"Procesverbali {serial} u përfundua.")
-    assert not app.find("#pv-mostrat").is_enabled()
+    assert app.driver.find_elements(By.CSS_SELECTOR, "#pv-mostrat") == []  # no picker once confirmed
+    assert "Dokumentacion" in app.find("[data-testid=mostrat-zgjedhura]").text
     assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=konfirmo]") == []
     pv = db_get(Procesverbal, pv_id)
     assert pv.status == "perfunduar" and pv.data_perfundimit == date.today()
     assert db_get(Kerkese, kerkesa_id).status == "procesverbal"
 
-    # download the PDF and check it
+    # the PDF: viewed and printed inside the app (STEP 24), never downloaded
     downloads = tmp_path / "downloads"
-    downloads.mkdir()
-    app.driver.execute_cdp_cmd("Browser.setDownloadBehavior", {"behavior": "allow", "downloadPath": str(downloads)})
-    app.find("[data-testid=shkarko-pdf]").click()
-    target = downloads / f"{serial}.pdf"
-    deadline = time.time() + 20
-    while not target.exists() and time.time() < deadline:
-        time.sleep(0.25)
-    assert target.exists(), list(downloads.iterdir())
-    text = " ".join(" ".join(p.extract_text() for p in PdfReader(str(target)).pages).split())
-    for expected in (serial, "PROCESVERBAL", "Rruga Dëshmorët", card, title, "Siguria publike", "09:30", "11:15",
-                     "Dy fotografi", "Drita Selenium"):
+    text = " ".join(pages_text(open_viewer(app, downloads)))
+    for expected in (serial, "PROCESVERBAL", "Rruga Dëshmorët", card, title, "Mbrojtja e sigurisë publike", "09:30",
+                     "11:15", "Dokumentacion", "Drita Selenium"):
         assert expected in text, expected
+    print_and_close(app, downloads)
 
     # it is listed under the finalized ones
     app.open("/procesverbalet?tab=perfunduar")

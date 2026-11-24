@@ -1,13 +1,20 @@
 import {
   Ban,
   BadgeCheck,
+  BarChart3,
   Bell,
+  BookOpenCheck,
   Briefcase,
   CalendarDays,
+  ClipboardCheck,
   ClipboardList,
   FileText,
+  FlaskConical,
   FolderTree,
+  Gavel,
+  Hourglass,
   LayoutDashboard,
+  ListChecks,
   Scale,
   ScrollText,
   Users,
@@ -16,6 +23,16 @@ import {
 /* The sidebar of each role: only what that role can use, in this order.
    Groups may have a heading (an i18n key). An item may have sub-items
    (the tabs of "Caktimi i rasteve", opened with ?tab=). */
+
+// "Evidenca": the case register, the statistical report and the deadline types (director + admin)
+const REGISTER_GROUP = {
+  heading: 'nav.groups.register',
+  items: [
+    { label: 'nav.register', to: '/evidenca', icon: BookOpenCheck },
+    { label: 'nav.report', to: '/raporti', icon: BarChart3 },
+    { label: 'nav.deadlineTypes', to: '/llojet-parashtreses', icon: Hourglass },
+  ],
+}
 
 export const NAV = {
   admin: [
@@ -30,6 +47,17 @@ export const NAV = {
         { label: 'nav.legalBases', to: '/admin/baza-ligjore', icon: Scale },
       ],
     },
+    {
+      // the lists behind the procesverbal dropdowns (STEP 23)
+      heading: 'nav.groups.procesverbal',
+      items: [
+        { label: 'nav.inspectionTypes', to: '/admin/llojet-inspektimit', icon: ClipboardCheck },
+        { label: 'nav.deviationReasons', to: '/admin/arsyet-devijimit', icon: ListChecks },
+        { label: 'nav.sampleTypes', to: '/admin/llojet-mostrave', icon: FlaskConical },
+        { label: 'nav.measures', to: '/admin/masat', icon: Gavel },
+      ],
+    },
+    REGISTER_GROUP,
   ],
   drejtor: [
     {
@@ -54,6 +82,7 @@ export const NAV = {
         { label: 'nav.legalBases', to: '/drejtor/baza-ligjore', icon: Scale },
       ],
     },
+    REGISTER_GROUP,
     {
       heading: 'nav.groups.team',
       items: [

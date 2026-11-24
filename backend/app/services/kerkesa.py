@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core import config
-from app.db.models import Attachment, Kerkese, Lokacion
+from app.db.models import Attachment, Kerkese, LlojParashtrese, Lokacion
 
 MAX_FILE_BYTES = 10 * 1024 * 1024
 MAX_FILES = 10
@@ -131,6 +131,8 @@ def create_kerkesa(db: Session, form, uploads, attempts=5):
     """Insert the kërkesë, its location and its files. Returns the Kerkese row."""
     files = check_uploads(uploads)
     written = []
+    # the legal deadline: the default submission type of this lloji (STEP 22), from today
+    deadline_type = db.scalar(select(LlojParashtrese).where(LlojParashtrese.parazgjedhur_per == form.lloji))
     try:
         for attempt in range(attempts):
             location = Lokacion(pershkrimi=form.lokacioni)
@@ -151,6 +153,9 @@ def create_kerkesa(db: Session, form, uploads, attempts=5):
                 aplikuesi_adresa=form.adresa,
                 deklarata_pranuar=True,
                 deklarata_emri=form.deklarata_emri,
+                lloji_parashtreses_id=deadline_type.id if deadline_type else None,
+                afati_dite=deadline_type.afati_dite if deadline_type else None,
+                data_fillimit=datetime.now().date(),
             )
             db.add(kerkese)
             try:

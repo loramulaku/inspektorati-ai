@@ -6,13 +6,26 @@ import { isTabActive, navFor, navLinks } from './nav'
 const labels = (role) => navFor(role).flatMap((g) => g.items.map((item) => i18n.getFixedT('sq')(item.label)))
 
 describe('sidebar per role', () => {
-  it('admin: Përmbledhja · Përdoruesit · Titujt · Kategoritë · Audit · Baza ligjore', () => {
-    expect(labels('admin')).toEqual(['Përmbledhja', 'Përdoruesit', 'Titujt', 'Kategoritë', 'Audit', 'Baza ligjore'])
+  it('admin: Përmbledhja · Përdoruesit · Titujt · Kategoritë · Audit · Baza ligjore · Procesverbali (4) · Evidenca (3)', () => {
+    expect(labels('admin')).toEqual([
+      'Përmbledhja', 'Përdoruesit', 'Titujt', 'Kategoritë', 'Audit', 'Baza ligjore',
+      'Llojet e inspektimit', 'Arsyet e devijimit', 'Llojet e mostrave', 'Masat',
+      'Evidenca e lëndëve', 'Raporti statistikor', 'Llojet e parashtresës',
+    ])
   })
 
-  it('drejtor: Paneli · Caktimi i rasteve (3 tabs) · Procesverbalet · Baza ligjore · Inspektorët · Pushimet · Rastet e anuluara · Njoftimet', () => {
+  it('the procesverbal lists are in the admin sidebar only', () => {
+    const lists = ['/admin/llojet-inspektimit', '/admin/arsyet-devijimit', '/admin/llojet-mostrave', '/admin/masat']
+    expect(navLinks('admin').map((l) => l.to)).toEqual(expect.arrayContaining(lists))
+    for (const role of ['drejtor', 'inspektor']) {
+      expect(navLinks(role).some((l) => lists.includes(l.to)), role).toBe(false)
+    }
+  })
+
+  it('drejtor: Paneli · Caktimi i rasteve (3 tabs) · Procesverbalet · Baza ligjore · Evidenca (3) · Inspektorët · Pushimet · Rastet e anuluara · Njoftimet', () => {
     expect(labels('drejtor')).toEqual([
-      'Paneli', 'Caktimi i rasteve', 'Procesverbalet', 'Baza ligjore', 'Inspektorët', 'Pushimet', 'Rastet e anuluara', 'Njoftimet',
+      'Paneli', 'Caktimi i rasteve', 'Procesverbalet', 'Baza ligjore', 'Evidenca e lëndëve', 'Raporti statistikor',
+      'Llojet e parashtresës', 'Inspektorët', 'Pushimet', 'Rastet e anuluara', 'Njoftimet',
     ])
     const assignment = navFor('drejtor')[0].items[1]
     expect(assignment.children.map((c) => i18n.getFixedT('sq')(c.label))).toEqual(['Për caktim', 'Të caktuara', 'Kërkesa për anulim'])

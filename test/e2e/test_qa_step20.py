@@ -10,20 +10,19 @@
    director's reopen, an edited end date kept, the PDF = the two-page template.
 """
 
-import time
 import uuid
 from datetime import date, timedelta
-from io import BytesIO
 
-from pypdf import PdfReader
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select
 from sqlalchemy import select
 
 from app.db.models import (
+    ArsyeDevijimi,
     BazaLigjore,
     KerkesaInspektor,
     Kerkese,
+    LlojInspektimi,
     MaseShkallezimi,
     Njoftim,
     Procesverbal,
@@ -31,6 +30,7 @@ from app.db.models import (
     ProcesverbalInspektor,
 )
 from app.db.session import SessionLocal
+from pdf_view import open_viewer, print_and_close
 from test_procesverbal_ui import PDF, db_get, set_value, wait_saved
 
 SUMMARY = "Zënia e trotuarit me materiale ndërtimore pa lejen e organit kompetent."  # the fake AI's
@@ -86,18 +86,16 @@ def options(app, css):
     return [o.get_attribute("value") for o in Select(app.find(css)).options]
 
 
-def download_pdf(app, tmp_path, serial):
+def option_texts(app, css):
+    return [o.text for o in Select(app.find(css)).options]
+
+
+def view_pdf(app, tmp_path):
+    """The PDF as the in-app viewer shows it (STEP 24: viewed and printed, never downloaded)."""
     folder = tmp_path / f"dl-{uuid.uuid4().hex[:4]}"
-    folder.mkdir()
-    app.driver.execute_cdp_cmd("Browser.setDownloadBehavior", {"behavior": "allow", "downloadPath": str(folder)})
-    app.find("[data-testid=shkarko-pdf]").click()
-    target = folder / f"{serial}.pdf"
-    deadline = time.time() + 20
-    while not target.exists() and time.time() < deadline:
-        time.sleep(0.25)
-    assert target.exists(), list(folder.iterdir())
-    time.sleep(0.3)
-    return PdfReader(BytesIO(target.read_bytes()))
+    reader = open_viewer(app, folder)
+    print_and_close(app, folder)
+    return reader
 
 
 # --- 1. the team --------------------------------------------------------------------------------------
@@ -200,38 +198,41 @@ def test_qa2_fill_strategy_sessions_confirm_reopen_and_pdf(app, api, seed_users,
         f"KA-{suffix}", f"KB-{suffix}"]                                                # card numbers
     contact = [i.get_attribute("value") for i in rows[0].find_elements(By.CSS_SELECTOR, "input")]
     assert a["email"] in contact                                                       # contact of the first
-    assert Select(app.find("#pv-lloji_inspektimit")).first_selected_option.get_attribute("value") == "sipas_ankeses"
-    assert options(app, "#pv-lloji_inspektimit") == ["", "e_rregullt", "sipas_ankeses", "rikontroll", "e_jashtezakonshme"]
+    assert Select(app.find("#pv-lloji_inspektimit")).first_selected_option.text == "Inspektim sipas ankesës/parashtresës"
+    # the admin's list (STEP 23): the seeded inspection types, in order (other tests may add more)
+    seeded = ["Inspektim i planifikuar", "Inspektim i paplanifikuar (ex officio)", "Inspektim sipas ankesës/parashtresës",
+              "Riinspektim", "Inspektim i përbashkët", "Inspektim i jashtëzakonshëm/urgjent"]
+    assert [t for t in option_texts(app, "#pv-lloji_inspektimit") if t in seeded] == seeded
     assert checked(app, "pv-me_miratim") == "true"
     for toggle in ("pv-pranimi_refuzuar", "pv-munguar_perfaqesuesi", "pv-miratimi_fizikisht"):
         assert checked(app, toggle) == "false", toggle
-    assert options(app, "#pv-devijimi_arsyeja") == ["", "interesi_publik", "shendeti_publik", "siguria_publike", "mjedisi"]
+    assert option_texts(app, "#pv-devijimi_arsyeja") == [
+        "Pa devijim", "Mbrojtja e interesit publik", "Mbrojtja e shëndetit publik", "Mbrojtja e sigurisë publike",
+        "Mbrojtja e mjedisit", "Tjetër"]
     with SessionLocal() as db:
         masat = {m.id: m.emri for m in db.scalars(select(MaseShkallezimi))}
     selected_measure = Select(app.find("#pv-masa_id")).first_selected_option.get_attribute("value")
     assert masat[int(selected_measure)] == "Gjobë"                                    # the escalation step chosen (4)
     assert len(options(app, "#pv-masa_id")) == 5                                       # "Zgjidhni…" + 4 measures
-    # AI suggestions, marked until edited
+    # the AI suggestion (the inspected object), marked until edited; STEP 24: the findings are the
+    # inspector's own text, no article / penalty field (the articles are confirmed on the request)
     assert app.find("#pv-objekti_inspektuar").get_attribute("value") == "Firmë ndërtimi, Lagjja e re"
-    gjetjet = app.find("#pv-gjetjet").get_attribute("value")
-    assert gjetjet.startswith(SUMMARY) and "Shkelja e mundshme:" in gjetjet
-    assert app.find("#pv-vendimi_neni").get_attribute("value").startswith("Neni")
-    assert len(app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=ai-sugjerim]")) >= 3
-    assert "Neni i sugjeruar nga kërkimi ligjor" in app.find("[data-testid=neni-ai]").text
-    for free in ("#pv-mostrat", "#pv-pretendimet_subjektit", "#pv-verejtjet_subjektit", "#pv-vendimi_detaje"):
+    assert app.find("#pv-gjetjet").get_attribute("value") == ""
+    assert len(app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=ai-sugjerim]")) == 1
+    for gone in ("#pv-vendimi_neni", "#pv-vendimi_gjoba", "[data-testid=neni-ai]", "[data-testid=duhet-verifikuar]"):
+        assert app.driver.find_elements(By.CSS_SELECTOR, gone) == [], gone
+    assert app.find("[data-testid=mostrat-zgjedhura]").text == ""                   # samples: nothing picked yet
+    for free in ("#pv-pretendimet_subjektit", "#pv-verejtjet_subjektit", "#pv-vendimi_detaje"):
         assert app.find(free).get_attribute("value") == "", free                     # narrative fields stay free
 
     # --- the inspector works mostly with dropdowns / toggles ------------------------------------------
-    section = app.find("[data-testid=seksioni-gjetjet]")
-    assert section.find_elements(By.CSS_SELECTOR, "[data-testid=ai-sugjerim]")
-    app.find("#pv-gjetjet").send_keys(" U konstatua në vend.")
-    app.wait(lambda d: not d.find_element(By.CSS_SELECTOR, "[data-testid=seksioni-gjetjet]").find_elements(
-        By.CSS_SELECTOR, "[data-testid=ai-sugjerim]"), "the AI badge did not go away after editing")
+    assert not app.find("[data-testid=seksioni-gjetjet]").find_elements(By.CSS_SELECTOR, "[data-testid=ai-sugjerim]")
+    app.find("#pv-gjetjet").send_keys("Materiale ndërtimi në trotuar. U konstatua në vend.")
     click(app, "#pv-me_miratim button[data-value='false']")                     # pa miratim → reason appears
     app.find("#pv-arsyeja_pa_miratim").send_keys("Rrezik i menjëhershëm për këmbësorët")
     click(app, "#pv-pranimi_refuzuar button[data-value='true']")
-    Select(app.find("#pv-devijimi_arsyeja")).select_by_value("shendeti_publik")
-    Select(app.find("#pv-lloji_inspektimit")).select_by_value("e_jashtezakonshme")
+    Select(app.find("#pv-devijimi_arsyeja")).select_by_visible_text("Mbrojtja e shëndetit publik")
+    Select(app.find("#pv-lloji_inspektimit")).select_by_visible_text("Inspektim i jashtëzakonshëm/urgjent")
     assert f"{titles[2]}" not in " ".join(o.text for o in Select(app.find("#pv-bazat")).options)  # inactive: not offered
     Select(app.find("#pv-bazat")).select_by_visible_text(titles[0])
     Select(app.find("#pv-bazat")).select_by_visible_text(titles[1])
@@ -252,9 +253,12 @@ def test_qa2_fill_strategy_sessions_confirm_reopen_and_pdf(app, api, seed_users,
                             .order_by(ProcesverbalInspektor.renditja)).all()
         picked = db.scalars(select(ProcesverbalBaza.baza_id).where(ProcesverbalBaza.procesverbal_id == pv_id)).all()
     assert (pv.me_miratim, pv.arsyeja_pa_miratim, pv.pranimi_refuzuar) == (False, "Rrezik i menjëhershëm për këmbësorët", True)
-    assert (pv.devijimi_arsyeja, pv.lloji_inspektimit) == ("shendeti_publik", "e_jashtezakonshme")
+    with SessionLocal() as db:
+        names = (db.get(ArsyeDevijimi, pv.devijimi_arsyeja_id).emri, db.get(LlojInspektimi, pv.lloji_inspektimit_id).titulli)
+    assert names == ("Mbrojtja e shëndetit publik", "Inspektim i jashtëzakonshëm/urgjent")
     assert pv.gjetjet.endswith("U konstatua në vend.") and pv.status == "draft"
     assert [(r.inspektori_id, r.nr_karteles) for r in acting] == [(a["id"], f"KA-{suffix}-2"), (c["id"], f"KC-{suffix}")]
+    assert [r.vullnetar for r in acting] == [False, True]  # C is not on the case team: took part voluntarily
     assert picked == [ids[titles[1]]]
     app.logout()
 
@@ -303,7 +307,7 @@ def test_qa2_fill_strategy_sessions_confirm_reopen_and_pdf(app, api, seed_users,
     pv = db_get(Procesverbal, pv_id)
     assert pv.status == "perfunduar" and pv.data_perfundimit == date.today() and pv.perfunduar_nga == a["id"]
     assert db_get(Kerkese, kerkesa_id).status == "procesverbal"
-    status, body = api._call("PATCH", f"/procesverbal/{pv_id}", {"mostrat": "x"}, token=api.token(a))
+    status, body = api._call("PATCH", f"/procesverbal/{pv_id}", {"gjetjet": "x"}, token=api.token(a))
     assert status == 409 and body["code"] == "procesverbal_final"
     app.logout()
 
@@ -328,14 +332,14 @@ def test_qa2_fill_strategy_sessions_confirm_reopen_and_pdf(app, api, seed_users,
     assert db_get(Procesverbal, pv_id).data_perfundimit == yesterday                 # the edited value is kept
 
     # --- the PDF = the official two-page template ----------------------------------------------------
-    reader = download_pdf(app, tmp_path, serial)
+    reader = view_pdf(app, tmp_path)
     assert len(reader.pages) == 2
     first, second = (" ".join(p.extract_text().split()) for p in reader.pages)
     for text in ("REPUBLIKA E KOSOVËS", "KOMUNA VUSHTRRI", "DREJTORIA PËR INSPEKTIME", "PROCESVERBAL", serial,
                  date.today().strftime("%d.%m.%Y") + ", ora 08:45", "Firmë ndërtimi", "Rruga Skënderbeu",
-                 f"Arben Selenium: KA-{suffix}-2", f"Cen Selenium: KC-{suffix}", a["email"], titles[1],
-                 "E jashtëzakonshme", "Pa miratim — arsyeja: Rrezik i menjëhershëm për këmbësorët",
-                 "Pranimi i inspektimit u refuzua Po", "Shëndeti publik", "Firmë ndërtimi, Lagjja e re"):
+                 f"Arben Selenium: KA-{suffix}-2", f"Cen Selenium (vullnetar): KC-{suffix}", a["email"], titles[1],
+                 "Inspektim i jashtëzakonshëm/urgjent", "Pa miratim — arsyeja: Rrezik i menjëhershëm për këmbësorët",
+                 "Pranimi i inspektimit u refuzua Po", "Mbrojtja e shëndetit publik", "Firmë ndërtimi, Lagjja e re"):
         assert text in first, text
     assert titles[0] not in first and "Blerta" not in first                         # removed base / inspector
     for text in ("Gjetjet e inspektimit", "U konstatua në vend.", "Materialet do të largohen nesër.", "Masa: Gjobë",

@@ -8,8 +8,9 @@ import { statusLabel, subcategoryLabel } from '../../labels'
 import { longDate } from '../../utils/date'
 import { CancelledTable } from '../caktimi/CaseActions'
 import { fullName } from '../caktimi/helpers'
+import AfatetCard from '../evidenca/AfatetCard'
 
-/* Admin overview (/admin): the key numbers (GET /admin/statistika) and the cancelled cases. */
+/* Admin overview (/admin): the key numbers (GET /admin/statistika), the legal deadlines and the cancelled cases. */
 
 function Tile({ label, value, testid }) {
   return (
@@ -95,6 +96,7 @@ export default function Overview() {
               )}
             </Card>
           </div>
+          <AfatetCard />
           <Card>
             <h2 className="text-card-title font-bold text-ink">{t('adminOverview.byInspector')}</h2>
             {stats.sipas_inspektorit.length === 0 ? none : (

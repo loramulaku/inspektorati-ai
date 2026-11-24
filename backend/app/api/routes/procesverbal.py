@@ -14,18 +14,30 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, status
 from fastapi.responses import FileResponse
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_role
+from app.api.routes.ligji import confirmed_out
 from app.core import config
 from app.core.errors import ApiError
-from app.db.models import BazaLigjore, Kerkese, MaseShkallezimi, Perdorues, Procesverbal
+from app.db.models import (
+    ArsyeDevijimi,
+    BazaLigjore,
+    Kerkese,
+    LlojInspektimi,
+    LlojMostre,
+    MaseShkallezimi,
+    Perdorues,
+    Procesverbal,
+)
 from app.db.session import get_db
 from app.schemas.kategorizim import PersonRef
 from app.schemas.procesverbal import (
     BazaShort,
+    EmerShort,
     InspektorOpsion,
+    LlojInspektimiShort,
     MasaOut,
     ProcesverbalListItem,
     ProcesverbalOpsionet,
@@ -51,6 +63,8 @@ def _person(db, user_id):
 def _out(db, pv, user):
     kerkese = db.get(Kerkese, pv.kerkesa_id)
     masa = db.get(MaseShkallezimi, pv.masa_id) if pv.masa_id else None
+    kind = db.get(LlojInspektimi, pv.lloji_inspektimit_id) if pv.lloji_inspektimit_id else None
+    reason = db.get(ArsyeDevijimi, pv.devijimi_arsyeja_id) if pv.devijimi_arsyeja_id else None
     pdf = service.latest_pdf(db, pv) if pv.status == "perfunduar" else None
     fields = {name: getattr(pv, name) for name in ProcesverbalOut.model_fields if hasattr(Procesverbal, name)}
     return ProcesverbalOut(**{
@@ -59,6 +73,10 @@ def _out(db, pv, user):
         "inspektoret": [PVInspektorOut.model_validate(r) for r in service.inspectors_of(db, pv)],
         "bazat": [BazaShort(id=b.id, titulli=b.titulli, attachment_id=b.attachment_id, aktiv=b.aktiv)
                   for b in service.bazat_of(db, pv)],
+        "lloji_inspektimit": LlojInspektimiShort.model_validate(kind) if kind else None,
+        "devijimi_arsyeja": EmerShort.model_validate(reason) if reason else None,
+        "mostrat": [EmerShort.model_validate(m) for m in service.mostrat_of(db, pv)],
+        "nenet": confirmed_out(db, pv.kerkesa_id),
         "masa": masa.emri if masa else None,
         "pdf_attachment_id": pdf.id if pdf else None,
         "krijuar_nga": _person(db, pv.inspektori_id),
@@ -135,7 +153,9 @@ def pdf(procesverbal_id: int, db: Session = Depends(get_db), user: Perdorues = D
     path = (config.UPLOAD_DIR / attachment.path).resolve()
     if not path.is_relative_to(config.UPLOAD_DIR) or not path.is_file():
         raise ApiError(status.HTTP_404_NOT_FOUND, "file_not_found", "Skedari nuk u gjet")
-    return FileResponse(path, media_type="application/pdf", filename=f"{pv.numri_serik}.pdf")
+    # shown and printed inside the app (STEP 24): inline, never as a download
+    return FileResponse(path, media_type="application/pdf", filename=f"{pv.numri_serik}.pdf",
+                        content_disposition_type="inline")
 
 
 @router.get("/procesverbal/{procesverbal_id}/opsionet", response_model=ProcesverbalOpsionet)
@@ -145,10 +165,23 @@ def options(procesverbal_id: int, db: Session = Depends(get_db), user: Perdorues
     bazat = db.scalars(select(BazaLigjore).order_by(BazaLigjore.titulli))
     inspectors = db.scalars(select(Perdorues).where(Perdorues.role == "inspektor", Perdorues.aktiv.is_(True))
                             .order_by(Perdorues.emri, Perdorues.mbiemri))
+    picked_samples = {m.id for m in service.mostrat_of(db, pv)}
+    # each list: the active entries + an inactive one this procesverbal already uses
+    types = db.scalars(select(LlojInspektimi).where(or_(LlojInspektimi.aktiv.is_(True),
+                                                        LlojInspektimi.id == pv.lloji_inspektimit_id))
+                       .order_by(LlojInspektimi.id))
+    reasons = db.scalars(select(ArsyeDevijimi).where(or_(ArsyeDevijimi.aktiv.is_(True),
+                                                         ArsyeDevijimi.id == pv.devijimi_arsyeja_id))
+                         .order_by(ArsyeDevijimi.id))
+    samples = db.scalars(select(LlojMostre).order_by(LlojMostre.id))
     return ProcesverbalOpsionet(
         masat=[MasaOut.model_validate(m) for m in db.scalars(select(MaseShkallezimi).order_by(MaseShkallezimi.rendi))],
         bazat=[BazaShort(id=b.id, titulli=b.titulli, attachment_id=b.attachment_id, aktiv=b.aktiv)
                for b in bazat if b.aktiv or b.id in picked],
         inspektoret=[InspektorOpsion(id=i.id, emri=i.emri, mbiemri=i.mbiemri, nr_karteles=i.nr_karteles,
                                      email=i.email, telefoni=i.telefoni) for i in inspectors],
+        ekipi_ids=service.team_ids(db, db.get(Kerkese, pv.kerkesa_id)),
+        llojet_inspektimit=[LlojInspektimiShort.model_validate(t) for t in types],
+        arsyet=[EmerShort.model_validate(r) for r in reasons],
+        mostrat=[EmerShort.model_validate(m) for m in samples if m.aktiv or m.id in picked_samples],
     )

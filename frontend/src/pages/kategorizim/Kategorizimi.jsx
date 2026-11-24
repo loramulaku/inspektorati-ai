@@ -12,6 +12,7 @@ import {
   LoaderCircle,
   Megaphone,
   PawPrint,
+  Scale,
   Sparkles,
   Store,
   Trash2,
@@ -28,6 +29,7 @@ import { statusLabel, subcategoryDescription, subcategoryLabel } from '../../lab
 import { dateTime } from '../../utils/date'
 import CaseActions from '../caktimi/CaseActions'
 import { fullName } from '../caktimi/helpers'
+import NenetPerkatese from './NenetPerkatese'
 import {
   OPEN_STATUSES,
   SHKALLEZIMI,
@@ -236,6 +238,7 @@ export default function Kategorizimi() {
   const [analyzing, setAnalyzing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [available, setAvailable] = useState([])
+  const [showArticles, setShowArticles] = useState(false) // the "Nenet përkatëse" panel
 
   const show = useCallback((data) => {
     setDetail(data)
@@ -243,12 +246,18 @@ export default function Kategorizimi() {
   }, [])
 
   useEffect(() => {
+    // a superseded load (React's double effect in development) must not reset a choice already made
+    let current = true
     Promise.all([api.get(`/kerkesa/${id}`), api.get('/kategorite')])
       .then(([kerkesa, kategorite]) => {
+        if (!current) return
         show(kerkesa.data)
         setSubcategories(kategorite.data.nenkategorite)
       })
-      .catch((err) => setLoadError(errorMessage(err)))
+      .catch((err) => current && setLoadError(errorMessage(err)))
+    return () => {
+      current = false
+    }
   }, [id, show])
 
   // the director may reassign: who is available now
@@ -349,9 +358,15 @@ export default function Kategorizimi() {
                 {detail.bashkangjitjet.length ? t('categorization.filesCount', { count: detail.bashkangjitjet.length }) : ''}
               </Row>
             </div>
-            <Link to={`/baza-ligjore?kerkesa=${detail.id}`} className="self-start text-meta font-semibold text-primary hover:underline">
-              {t('categorization.findArticle')}
-            </Link>
+            <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3" data-testid="veprimet-kerkeses">
+              <Button size="sm" variant="soft" onClick={() => setShowArticles(true)} data-testid="nenet-perkatese-btn">
+                <Scale size={15} aria-hidden="true" />
+                {t('articles.button')}
+              </Button>
+              <Link to={`/baza-ligjore?kerkesa=${detail.id}`} className="text-meta font-semibold text-primary hover:underline">
+                {t('categorization.findArticle')}
+              </Link>
+            </div>
           </Card>
 
           <AiCard detail={detail} analyzing={analyzing} onAnalyze={analyze} canAnalyze={open} />
@@ -478,6 +493,7 @@ export default function Kategorizimi() {
           )}
         </div>
       </div>
+      {showArticles && <NenetPerkatese kerkesaId={detail.id} onClose={() => setShowArticles(false)} />}
     </AppShell>
   )
 }

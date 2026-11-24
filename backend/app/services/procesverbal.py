@@ -10,11 +10,12 @@
 - The director may reopen a confirmed procesverbal (audited); the case goes back
   to 'caktuar'.
 
-The AI suggestions reuse what is already saved (the AI summary / extracted
-subject and location) plus the local legal search (no Gemini call, no quota).
+The AI suggestion reuses what is already saved (the subject and location the AI
+extracted; no Gemini call, no quota). The findings ("Gjetjet") are written by the
+inspector, never prefilled (STEP 24). The legal article(s) are the ones confirmed on
+the request (services/nenet.py): the procesverbal shows them and the PDF prints them.
 """
 
-import logging
 import re
 import uuid
 from datetime import date, datetime
@@ -24,29 +25,28 @@ from sqlalchemy import Integer, cast, func, or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.ai import rag
-from app.ai.prompt import SUBCATEGORY_NAMES
 from app.core import config
 from app.core.errors import ApiError
 from app.db.models import (
+    ArsyeDevijimi,
     Attachment,
     AuditLog,
     BazaLigjore,
-    Kategori,
     Kerkese,
+    LlojInspektimi,
+    LlojMostre,
     Lokacion,
     MaseShkallezimi,
     Perdorues,
     Procesverbal,
     ProcesverbalBaza,
     ProcesverbalInspektor,
+    ProcesverbalMoster,
     Subjekt,
 )
-from app.services import ekipi
+from app.services import ekipi, nenet
 from app.services.kategorizim import ai_row, sector
 from app.services.procesverbal_pdf import build_pdf
-
-log = logging.getLogger(__name__)
 
 SERIAL_PATTERN = re.compile(r"^PV-(\d{4})-(\d{4,})$")
 EDITABLE_CASE_STATUS = "caktuar"
@@ -57,20 +57,28 @@ NOT_IN_TEAM = "Vetëm inspektorët e ekipit të kërkesës mund ta plotësojnë 
 CASE_NOT_ACTIVE = "Procesverbali mund të plotësohet vetëm për një kërkesë të caktuar"
 FINAL = "Procesverbali është konfirmuar dhe nuk mund të ndryshohet"
 NOT_FINAL = "Procesverbali nuk është konfirmuar ende"
+CASE_DECIDED = ("Kërkesa është vendosur ose anuluar: procesverbali nuk rihapet (rihapni më parë vendimin "
+                "në Evidencën e lëndëve)")
+CLOSED_CASE_STATUSES = ("mbyllur", "anuluar")
 INCOMPLETE = "Plotësoni fushat e detyrueshme para konfirmimit"
 MEASURE_NOT_FOUND = "Masa e zgjedhur nuk ekziston"
 BAZA_INVALID = "Baza ligjore e zgjedhur nuk ekziston ose është joaktive"
 INSPECTOR_INVALID = "Inspektori i zgjedhur nuk ekziston"
 FORBIDDEN = "Nuk keni qasje në këtë procesverbal"
+TYPE_INVALID = "Lloji i inspektimit i zgjedhur nuk ekziston ose është joaktiv"
+DEVIATION_INVALID = "Arsyeja e zgjedhur nuk ekziston ose është joaktive"
+DEVIATION_BOTH = "Zgjidhni një arsye nga lista ose shkruani një tjetër, jo të dyja"
+SAMPLE_INVALID = "Lloji i mostrës i zgjedhur nuk ekziston ose është joaktiv"
+MEASURE_NO_DATE = "Masa e zgjedhur nuk kërkon datë"
+# new kërkesa of type ankesë get this inspection type (seeded by migration 0011), if it is active
+COMPLAINT_TYPE = "Inspektim sipas ankesës/parashtresës"
 
 # The fields checked by "Konfirmo përfundimin" (the rest may stay empty).
-REQUIRED = ["data_fillimit", "ora_fillimit", "subjekti", "adresa", "inspektoret", "lloji_inspektimit", "gjetjet",
+REQUIRED = ["data_fillimit", "ora_fillimit", "subjekti", "adresa", "inspektoret", "lloji_inspektimit_id", "gjetjet",
             "ora_perfundimit"]
 # The fields an AI suggestion may fill (the UI marks them until they are edited).
-AI_FIELDS = ["objekti_inspektuar", "gjetjet", "vendimi_nr_katalogut", "vendimi_neni", "vendimi_gjoba",
-             "vendimi_duhet_verifikuar"]
-BOOL_FIELDS = {"me_miratim", "pranimi_refuzuar", "munguar_perfaqesuesi", "miratimi_fizikisht",
-               "vendimi_duhet_verifikuar"}
+AI_FIELDS = ["objekti_inspektuar"]
+BOOL_FIELDS = {"me_miratim", "pranimi_refuzuar", "munguar_perfaqesuesi", "miratimi_fizikisht"}
 
 
 # --- serial number ----------------------------------------------------------------------------
@@ -89,47 +97,13 @@ def next_serial(db: Session, year):
 
 # --- defaults -------------------------------------------------------------------------------------
 
-def top_article(query, nenkategoria):
-    """The closest catalog article (local RAG, scoped to the subcategory), or None if the
-    index is not available. Never raises: a missing suggestion must not block the draft."""
-    if not query:
-        return None
-    try:
-        results = rag.search(query, 1, nenkategoria=nenkategoria if nenkategoria in SUBCATEGORY_NAMES else None)
-    except Exception as error:  # index missing, model not downloaded, …
-        log.warning("procesverbal: no article suggestion (%s)", error)
-        return None
-    return results[0] if results else None
-
-
 def suggestions(db: Session, kerkese):
-    """{field: value} the AI suggests, plus the matched article (or {} without AI data)."""
+    """{"fushat": {field: value}} the AI suggests, or None without AI data. Only the inspected
+    object (the subject + location the AI extracted): the findings are the inspector's own text
+    and the legal article is confirmed on the request (STEP 24)."""
     ai = ai_row(db, kerkese)
-    kategori = db.get(Kategori, kerkese.kategori_id) if kerkese.kategori_id else None
-    summary = ai.permbledhja if ai else None
-    fields = {}
     objekt = ", ".join(v for v in ((ai.subjekti_nxjerre, ai.lokacioni_nxjerre) if ai else ()) if v)
-    if objekt:
-        fields["objekti_inspektuar"] = objekt
-    article = top_article(summary or kerkese.teksti_origjinal, kategori.emri if kategori else None)
-    findings = [summary] if summary else []
-    if article:
-        findings.append(f'Shkelja e mundshme: {article["shkelja"]} ({article["neni"]}).')
-        fields.update(
-            vendimi_nr_katalogut=article["nr"],
-            vendimi_neni=article["neni"][:255],
-            vendimi_gjoba=f'{article["gjoba"]} — {article["neni_ndeshkues"]}'[:255],
-            vendimi_duhet_verifikuar=bool(article["denimi_i_pasigurt"]),
-        )
-    if findings:
-        fields["gjetjet"] = "\n".join(findings)
-    if not fields:
-        return None
-    return {
-        "fushat": fields,
-        "neni": {k: article[k] for k in ("nr", "neni", "ngjashmeria", "perputhje_e_dobet", "denimi_i_pasigurt")}
-        if article else None,
-    }
+    return {"fushat": {"objekti_inspektuar": objekt}} if objekt else None
 
 
 def measure_for_level(db: Session, level):
@@ -141,21 +115,29 @@ def measure_for_level(db: Session, level):
         MaseShkallezimi.rendi == level, *( [MaseShkallezimi.kategori_id == parent.id] if parent else [])))
 
 
+def complaint_type(db: Session):
+    """The active inspection type for complaints (matched by its seeded title), or None."""
+    return db.scalar(select(LlojInspektimi).where(LlojInspektimi.titulli == COMPLAINT_TYPE,
+                                                  LlojInspektimi.aktiv.is_(True)).order_by(LlojInspektimi.id).limit(1))
+
+
 def defaults(db: Session, kerkese):
     """Every field the system can fill from the case (subject, address, team, type, measure)."""
     subjekt = db.get(Subjekt, kerkese.subjekt_id) if kerkese.subjekt_id else None
     lokacion = db.get(Lokacion, kerkese.lokacion_id) if kerkese.lokacion_id else None
     ai = ai_row(db, kerkese)
     masa = measure_for_level(db, kerkese.shkallezim_nivel)
+    kind = complaint_type(db) if kerkese.lloji == "ankese" else None
     return dict(
         data_fillimit=date.today(),
         subjekti=(subjekt.emri if subjekt else None) or (ai.subjekti_nxjerre if ai else None),
         udhehequr_nga=subjekt.kontakti if subjekt else None,
         adresa=(subjekt.adresa if subjekt else None) or (lokacion.pershkrimi if lokacion else None)
         or (ai.lokacioni_nxjerre if ai else None),
-        lloji_inspektimit="sipas_ankeses" if kerkese.lloji == "ankese" else None,
+        lloji_inspektimit_id=kind.id if kind else None,
         me_miratim=True,
         masa_id=masa.id if masa else None,
+        masa_emri_dates=masa.emri_dates if masa and masa.kerkon_date else None,
     )
 
 
@@ -194,7 +176,11 @@ def can_edit(db: Session, pv, user):
 
 
 def can_reopen(db: Session, pv, user):
-    return user.role == "drejtor" and pv.status == "perfunduar"
+    """The director, a confirmed procesverbal, and a case still open: a reopened draft of a
+    decided / cancelled case could never be edited or confirmed again."""
+    if user.role != "drejtor" or pv.status != "perfunduar":
+        return False
+    return db.get(Kerkese, pv.kerkesa_id).status not in CLOSED_CASE_STATUSES
 
 
 def check_view(db, pv, user):
@@ -262,17 +248,50 @@ def create(db: Session, kerkese, user, attempts=5):
     return pv
 
 
+def team_ids(db: Session, kerkese):
+    """The inspectors on the case team (anyone else on the procesverbal took part voluntarily)."""
+    return [u.id for u, _ in ekipi.members(db, kerkese)]
+
+
 def _set_inspectors(db, pv, rows):
     ids = [r["inspektori_id"] for r in rows if r.get("inspektori_id")]
     if ids:
         found = set(db.scalars(select(Perdorues.id).where(Perdorues.id.in_(ids), Perdorues.role == "inspektor")))
         if found != set(ids):
             raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "inspector_not_found", INSPECTOR_INVALID)
+    team = set(team_ids(db, db.get(Kerkese, pv.kerkesa_id)))
     for old in db.scalars(select(ProcesverbalInspektor).where(ProcesverbalInspektor.procesverbal_id == pv.id)):
         db.delete(old)
     db.flush()
     for order, row in enumerate(rows):
-        db.add(ProcesverbalInspektor(procesverbal_id=pv.id, renditja=order, **row))
+        # decided here, never by the client: an inspector outside the case team joined voluntarily
+        voluntary = bool(row.get("inspektori_id")) and row["inspektori_id"] not in team
+        db.add(ProcesverbalInspektor(procesverbal_id=pv.id, renditja=order, vullnetar=voluntary, **row))
+
+
+def _check_pick(db, model, value, current, code, message):
+    """A dropdown pick: an entry deactivated after it was picked may stay; a new pick must be active."""
+    if value is None or value == current:
+        return
+    entry = db.get(model, value)
+    if entry is None or not entry.aktiv:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, code, message)
+
+
+def _set_mostrat(db, pv, ids):
+    ids = list(dict.fromkeys(ids))
+    current = set(db.scalars(select(ProcesverbalMoster.lloji_mostres_id)
+                             .where(ProcesverbalMoster.procesverbal_id == pv.id)))
+    if ids:
+        rows = db.scalars(select(LlojMostre).where(LlojMostre.id.in_(ids))).all()
+        valid = {m.id for m in rows if m.aktiv or m.id in current}
+        if valid != set(ids):
+            raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "sample_invalid", SAMPLE_INVALID)
+    for sample_id in current - set(ids):
+        db.delete(db.get(ProcesverbalMoster, (pv.id, sample_id)))
+    for sample_id in ids:
+        if sample_id not in current:
+            db.add(ProcesverbalMoster(procesverbal_id=pv.id, lloji_mostres_id=sample_id))
 
 
 def _set_bazat(db, pv, ids):
@@ -301,12 +320,17 @@ def bazat_of(db, pv):
                       .where(ProcesverbalBaza.procesverbal_id == pv.id).order_by(BazaLigjore.titulli)).all()
 
 
+def mostrat_of(db, pv):
+    return db.scalars(select(LlojMostre).join(ProcesverbalMoster, ProcesverbalMoster.lloji_mostres_id == LlojMostre.id)
+                      .where(ProcesverbalMoster.procesverbal_id == pv.id).order_by(LlojMostre.id)).all()
+
+
 def update(db: Session, pv, changes, user):
     """Autosave: apply only the fields sent. Audited when something actually changed."""
     _check_edit(db, pv, user)
     changed = []
     if "inspektoret" in changes:
-        rows = changes.pop("inspektoret") or []
+        rows = [{k: v for k, v in r.items() if k != "vullnetar"} for r in changes.pop("inspektoret") or []]
         before = [(r.inspektori_id, r.emri_plote, r.nr_karteles, r.email, r.telefoni) for r in inspectors_of(db, pv)]
         after = [(r.get("inspektori_id"), r["emri_plote"], r.get("nr_karteles"), r.get("email"), r.get("telefoni"))
                  for r in rows]
@@ -319,8 +343,37 @@ def update(db: Session, pv, changes, user):
         if before != set(ids):
             _set_bazat(db, pv, ids)
             changed.append("bazat")
-    if changes.get("masa_id") is not None and db.get(MaseShkallezimi, changes["masa_id"]) is None:
-        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "measure_not_found", MEASURE_NOT_FOUND)
+    if "mostrat" in changes:
+        ids = changes.pop("mostrat") or []
+        before = {m.id for m in mostrat_of(db, pv)}
+        if before != set(ids):
+            _set_mostrat(db, pv, ids)
+            changed.append("mostrat")
+    if "lloji_inspektimit_id" in changes:
+        _check_pick(db, LlojInspektimi, changes["lloji_inspektimit_id"], pv.lloji_inspektimit_id,
+                    "inspection_type_invalid", TYPE_INVALID)
+    # the deviation: a reason from the list OR "Tjetër" with free text — choosing one clears the other
+    if changes.get("devijimi_arsyeja_id") is not None and changes.get("devijimi_tjeter"):
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "deviation_both", DEVIATION_BOTH)
+    if "devijimi_arsyeja_id" in changes:
+        _check_pick(db, ArsyeDevijimi, changes["devijimi_arsyeja_id"], pv.devijimi_arsyeja_id,
+                    "deviation_invalid", DEVIATION_INVALID)
+        if changes["devijimi_arsyeja_id"] is not None:
+            changes["devijimi_tjeter"] = None
+    if changes.get("devijimi_tjeter"):
+        changes["devijimi_arsyeja_id"] = None
+    # the measure: one that asks for a date keeps the date and its label; any other clears both
+    if "masa_id" in changes or "masa_data" in changes:
+        masa_id = changes.get("masa_id", pv.masa_id)
+        masa = db.get(MaseShkallezimi, masa_id) if masa_id is not None else None
+        if masa_id is not None and masa is None:
+            raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "measure_not_found", MEASURE_NOT_FOUND)
+        if masa is not None and masa.kerkon_date:
+            changes["masa_emri_dates"] = masa.emri_dates
+        else:
+            if changes.get("masa_data") is not None:
+                raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "measure_no_date", MEASURE_NO_DATE)
+            changes.update(masa_data=None, masa_emri_dates=None)
     for field, value in changes.items():
         if value is None and field in BOOL_FIELDS:
             continue  # yes/no fields are never empty
@@ -341,6 +394,9 @@ def missing_fields(db: Session, pv):
         missing.insert(REQUIRED.index("inspektoret"), "inspektoret")
     if not pv.me_miratim and not pv.arsyeja_pa_miratim:
         missing.append("arsyeja_pa_miratim")
+    masa = db.get(MaseShkallezimi, pv.masa_id) if pv.masa_id else None
+    if masa is not None and masa.kerkon_date and pv.masa_data is None:
+        missing.append("masa_data")  # the measure asks for a date (e.g. "Afati për përmirësim")
     return missing
 
 
@@ -353,6 +409,10 @@ def confirm(db: Session, pv, user):
                        extra={"mungojne": missing})
     if pv.data_perfundimit is None:
         pv.data_perfundimit = date.today()  # an edited date is kept
+    # the record follows the case team AT CONFIRMATION (e.g. a volunteer the director has since added)
+    team = set(team_ids(db, db.get(Kerkese, pv.kerkesa_id)))
+    for row in inspectors_of(db, pv):
+        row.vullnetar = bool(row.inspektori_id) and row.inspektori_id not in team
     pv.status = "perfunduar"
     pv.perfunduar_nga = user.id
     pv.perfunduar_at = datetime.now()
@@ -371,9 +431,11 @@ def confirm(db: Session, pv, user):
 
 def reopen(db: Session, pv, user):
     """The director reopens a confirmed procesverbal (back to draft; the case to 'caktuar')."""
+    kerkese = db.get(Kerkese, pv.kerkesa_id)
+    if user.role == "drejtor" and pv.status == "perfunduar" and kerkese.status in CLOSED_CASE_STATUSES:
+        raise ApiError(status.HTTP_409_CONFLICT, "procesverbal_case_decided", CASE_DECIDED)
     if not can_reopen(db, pv, user):
         raise ApiError(status.HTTP_409_CONFLICT, "procesverbal_not_final", NOT_FINAL)
-    kerkese = db.get(Kerkese, pv.kerkesa_id)
     pv.status = "draft"
     if kerkese.status == "procesverbal":
         kerkese.status = EDITABLE_CASE_STATUS
@@ -387,11 +449,17 @@ def reopen(db: Session, pv, user):
 
 def pdf_data(db: Session, pv):
     masa = db.get(MaseShkallezimi, pv.masa_id) if pv.masa_id else None
+    kind = db.get(LlojInspektimi, pv.lloji_inspektimit_id) if pv.lloji_inspektimit_id else None
+    reason = db.get(ArsyeDevijimi, pv.devijimi_arsyeja_id) if pv.devijimi_arsyeja_id else None
     data = {c.name: getattr(pv, c.name) for c in Procesverbal.__table__.columns}
     data["masa"] = masa.emri if masa else None
+    data["lloji_inspektimit"] = kind.titulli if kind else None
+    data["devijimi_arsyeja"] = reason.emri if reason else None
+    data["mostrat"] = [m.emri for m in mostrat_of(db, pv)]
     data["inspektoret"] = [dict(emri_plote=r.emri_plote, nr_karteles=r.nr_karteles, email=r.email,
-                                telefoni=r.telefoni) for r in inspectors_of(db, pv)]
+                                telefoni=r.telefoni, vullnetar=r.vullnetar) for r in inspectors_of(db, pv)]
     data["bazat"] = [b.titulli for b in bazat_of(db, pv)]
+    data["nenet"] = [dict(neni=n.neni, shkelja=n.shkelja) for n in nenet.confirmed_of(db, pv.kerkesa_id)]
     return data
 
 

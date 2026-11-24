@@ -14,7 +14,17 @@ from app.core import config
 from app.core.errors import ApiError
 from app.db.models import AuditLog, Kategori, Kerkese, Perdorues
 from app.db.session import get_db
-from app.schemas.ligji import KerkesaNenetOut, LigjiKerkoIn, LigjiKerkoOut, NenRezultat
+from app.schemas.kategorizim import PersonRef
+from app.schemas.ligji import (
+    KerkesaNenetOut,
+    LigjiKerkoIn,
+    LigjiKerkoOut,
+    NenetKonfirmoIn,
+    NenetKonfirmuaraOut,
+    NenKonfirmuar,
+    NenRezultat,
+)
+from app.services import nenet as confirmed
 from app.services.kategorizim import ai_row
 
 router = APIRouter(tags=["baza ligjore"])
@@ -84,4 +94,30 @@ def nenet(
         nenkategoria=nenkategoria,
         fusha=scope,
         rezultatet=results,
+        konfirmuara=confirmed_out(db, kerkese.id),
+        mund_te_konfirmoje=confirmed.can_confirm(db, kerkese, user),
+        bllokuar=confirmed.locked(db, kerkese),
     )
+
+
+def confirmed_out(db, kerkesa_id):
+    """The request's confirmed articles with who confirmed them (also used by the procesverbal)."""
+    result = []
+    for row in confirmed.confirmed_of(db, kerkesa_id):
+        person = db.get(Perdorues, row.konfirmuar_nga) if row.konfirmuar_nga else None
+        result.append(NenKonfirmuar(
+            nr_katalogut=row.nr_katalogut, neni=row.neni, shkelja=row.shkelja, konfirmuar_at=row.konfirmuar_at,
+            konfirmuar_nga=PersonRef(id=person.id, emri=person.emri, mbiemri=person.mbiemri) if person else None,
+        ))
+    return result
+
+
+@router.put("/kerkesa/{kerkesa_id}/nenet/konfirmuara", response_model=NenetKonfirmuaraOut)
+def confirm(kerkesa_id: int, data: NenetKonfirmoIn, db: Session = Depends(get_db),
+            user: Perdorues = Depends(staff)):
+    """The inspector selects and confirms the article(s) that fit (human-in-the-loop)."""
+    kerkese = db.get(Kerkese, kerkesa_id)
+    if kerkese is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "kerkesa_not_found", "Kërkesa nuk u gjet")
+    confirmed.set_confirmed(db, kerkese, data.nenet, user)
+    return NenetKonfirmuaraOut(kerkesa_id=kerkese.id, konfirmuara=confirmed_out(db, kerkese.id))

@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from app.schemas.kategorizim import PersonRef
+from app.schemas.ligji import NenKonfirmuar
 from app.schemas.users import CardNumber, Phone
 
 
@@ -19,9 +20,6 @@ Short60 = _text(60)
 Short160 = _text(160)
 Short255 = _text(255)
 Long = _text(10000)
-
-InspectionType = Literal["e_rregullt", "sipas_ankeses", "rikontroll", "e_jashtezakonshme"]
-Deviation = Literal["interesi_publik", "shendeti_publik", "siguria_publike", "mjedisi"]
 
 
 # --- legal-basis library ------------------------------------------------------------------------
@@ -42,6 +40,67 @@ class BazaOut(BazaShort):
     ne_perdorim: int  # how many procesverbals use it (a used one is deactivated, not deleted)
 
 
+# --- the admin's procesverbal lists (STEP 23) --------------------------------------------------------
+
+Name160 = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=160)]
+
+
+class EmerIn(BaseModel):
+    """A deviation reason / a sample type: just a name."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    emri: Name160
+
+
+class EmerPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    emri: Name160 | None = None
+    aktiv: bool | None = None
+
+
+class EmerOut(BaseModel):
+    id: int
+    emri: str
+    aktiv: bool
+    ne_perdorim: int = 0  # how many procesverbals use it (a used one is deactivated, not deleted)
+
+
+class EmerShort(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    emri: str
+    aktiv: bool = True
+
+
+class LlojInspektimiShort(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    titulli: str
+    pershkrimi: str | None
+    attachment_id: int | None
+    aktiv: bool = True
+
+
+class LlojInspektimiOut(LlojInspektimiShort):
+    created_at: datetime | None
+    ne_perdorim: int = 0
+
+
+class MasaPatch(BaseModel):
+    """The admin edits a measure (the 4 escalation steps stay: no add / delete)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    emri: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)] | None = None
+    pershkrimi: Short255 | None = None
+    kerkon_date: bool | None = None
+    emri_dates: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] | None = None
+
+
 # --- procesverbal -------------------------------------------------------------------------------------
 
 class PVInspektorIn(BaseModel):
@@ -54,6 +113,7 @@ class PVInspektorIn(BaseModel):
     nr_karteles: CardNumber | None = None
     email: Short160 | None = None
     telefoni: Phone | None = None
+    vullnetar: bool | None = None  # ignored: the server decides it (an inspector outside the case team)
 
 
 class PVInspektorOut(BaseModel):
@@ -64,6 +124,7 @@ class PVInspektorOut(BaseModel):
     nr_karteles: str | None
     email: str | None
     telefoni: str | None
+    vullnetar: bool = False
 
 
 class ProcesverbalUpdate(BaseModel):
@@ -79,25 +140,22 @@ class ProcesverbalUpdate(BaseModel):
     adresa: Short255 | None = None
     inspektoret: Annotated[list[PVInspektorIn], Field(max_length=10)] | None = None
     bazat: Annotated[list[int], Field(max_length=50)] | None = None
-    lloji_inspektimit: InspectionType | None = None
+    lloji_inspektimit_id: int | None = None
     me_miratim: bool | None = None
     arsyeja_pa_miratim: Long | None = None
     pranimi_refuzuar: bool | None = None
     munguar_perfaqesuesi: bool | None = None
     miratimi_fizikisht: bool | None = None
-    devijimi_arsyeja: Deviation | None = None
-    devijimi_shenim: Long | None = None
+    devijimi_arsyeja_id: int | None = None
+    devijimi_tjeter: Long | None = None  # "Tjetër": a reason outside the list (clears devijimi_arsyeja_id)
     objekti_inspektuar: Long | None = None
-    mostrat: Long | None = None
+    mostrat: Annotated[list[int], Field(max_length=50)] | None = None
     gjetjet: Long | None = None
     pretendimet_subjektit: Long | None = None
     verejtjet_subjektit: Long | None = None
     masa_id: int | None = None
+    masa_data: date | None = None
     vendimi_detaje: Long | None = None
-    vendimi_nr_katalogut: int | None = None
-    vendimi_neni: Short255 | None = None
-    vendimi_gjoba: Short255 | None = None
-    vendimi_duhet_verifikuar: bool | None = None
     data_perfundimit: date | None = None
     ora_perfundimit: time | None = None
 
@@ -109,6 +167,8 @@ class MasaOut(BaseModel):
     rendi: int
     emri: str
     pershkrimi: str | None
+    kerkon_date: bool = False
+    emri_dates: str | None = None
 
 
 class ProcesverbalOut(BaseModel):
@@ -125,26 +185,28 @@ class ProcesverbalOut(BaseModel):
     adresa: str | None
     inspektoret: list[PVInspektorOut]
     bazat: list[BazaShort]
-    lloji_inspektimit: str | None
+    lloji_inspektimit_id: int | None
+    lloji_inspektimit: LlojInspektimiShort | None
     me_miratim: bool
     arsyeja_pa_miratim: str | None
     pranimi_refuzuar: bool
     munguar_perfaqesuesi: bool
     miratimi_fizikisht: bool
-    devijimi_arsyeja: str | None
-    devijimi_shenim: str | None
+    devijimi_arsyeja_id: int | None
+    devijimi_arsyeja: EmerShort | None
+    devijimi_tjeter: str | None
     objekti_inspektuar: str | None
-    mostrat: str | None
+    mostrat: list[EmerShort]
     gjetjet: str | None
     pretendimet_subjektit: str | None
     verejtjet_subjektit: str | None
     masa_id: int | None
     masa: str | None
+    masa_data: date | None
+    masa_emri_dates: str | None
     vendimi_detaje: str | None
-    vendimi_nr_katalogut: int | None
-    vendimi_neni: str | None
-    vendimi_gjoba: str | None
-    vendimi_duhet_verifikuar: bool
+    # the legal article(s): the ones confirmed on the request (read-only here)
+    nenet: list[NenKonfirmuar]
     data_perfundimit: date | None
     ora_perfundimit: time | None
     ai_sugjerime: dict | None
@@ -186,3 +248,7 @@ class ProcesverbalOpsionet(BaseModel):
     masat: list[MasaOut]
     bazat: list[BazaShort]
     inspektoret: list[InspektorOpsion]
+    ekipi_ids: list[int]  # the case team: an inspector outside it takes part voluntarily
+    llojet_inspektimit: list[LlojInspektimiShort]
+    arsyet: list[EmerShort]
+    mostrat: list[EmerShort]

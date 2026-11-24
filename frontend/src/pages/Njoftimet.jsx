@@ -18,7 +18,7 @@ export default function Njoftimet() {
   }, [])
 
   // a known code is translated; anything else is shown as the server wrote it
-  const text = (n) => (n.kodi ? t(`notifications.${n.kodi}`, { numri: n.numri_gjurmimit }) : n.teksti)
+  const text = (n) => (n.kodi ? t(`notifications.${n.kodi}`, { numri: n.numri_gjurmimit, ...(n.parametrat ?? {}) }) : n.teksti)
 
   return (
     <Card data-testid="njoftimet">

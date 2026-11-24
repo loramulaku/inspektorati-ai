@@ -1,17 +1,18 @@
 /* Pure helpers for the procesverbal editor (tested with Vitest). */
 
-export const INSPECTION_TYPES = ['e_rregullt', 'sipas_ankeses', 'rikontroll', 'e_jashtezakonshme']
-export const DEVIATIONS = ['interesi_publik', 'shendeti_publik', 'siguria_publike', 'mjedisi']
 export const AUTOSAVE_DELAY_MS = 1500
+/** The deviation dropdown's extra option: a reason outside the admin's list, written as free text. */
+export const OTHER_REASON = 'tjeter'
 
 /** The fields the editor sends back (everything the inspector can change). */
 export const EDITABLE_FIELDS = [
   'numri_references', 'data_fillimit', 'ora_fillimit', 'subjekti', 'udhehequr_nga', 'adresa', 'inspektoret', 'bazat',
-  'lloji_inspektimit', 'me_miratim', 'arsyeja_pa_miratim', 'pranimi_refuzuar', 'munguar_perfaqesuesi',
-  'miratimi_fizikisht', 'devijimi_arsyeja', 'devijimi_shenim', 'objekti_inspektuar', 'mostrat', 'gjetjet',
-  'pretendimet_subjektit', 'verejtjet_subjektit', 'masa_id', 'vendimi_detaje', 'vendimi_nr_katalogut', 'vendimi_neni',
-  'vendimi_gjoba', 'vendimi_duhet_verifikuar', 'data_perfundimit', 'ora_perfundimit',
+  'lloji_inspektimit_id', 'me_miratim', 'arsyeja_pa_miratim', 'pranimi_refuzuar', 'munguar_perfaqesuesi',
+  'miratimi_fizikisht', 'devijimi_arsyeja_id', 'devijimi_tjeter', 'objekti_inspektuar', 'mostrat', 'gjetjet',
+  'pretendimet_subjektit', 'verejtjet_subjektit', 'masa_id', 'masa_data', 'vendimi_detaje', 'data_perfundimit',
+  'ora_perfundimit',
 ]
+const ID_FIELDS = new Set(['masa_id', 'lloji_inspektimit_id', 'devijimi_arsyeja_id'])
 
 /** "09:30:00" → "09:30" (the value of <input type="time">). */
 export function shortTime(value) {
@@ -23,8 +24,9 @@ export function toForm(pv) {
   const form = {}
   for (const field of EDITABLE_FIELDS) {
     const value = pv[field]
-    if (field === 'bazat') form.bazat = (value ?? []).map((b) => b.id)
+    if (field === 'bazat' || field === 'mostrat') form[field] = (value ?? []).map((b) => b.id)
     else if (field === 'inspektoret') form.inspektoret = (value ?? []).map((r) => ({ ...r }))
+    else if (ID_FIELDS.has(field)) form[field] = value == null ? '' : String(value)
     else if (field.startsWith('ora_')) form[field] = shortTime(value)
     else if (typeof value === 'boolean') form[field] = value
     else form[field] = value ?? ''
@@ -43,8 +45,8 @@ export function toApi(field, value) {
       telefoni: (r.telefoni ?? '').trim() || null,
     }))
   }
-  if (field === 'bazat') return value.map(Number)
-  if (field === 'masa_id' || field === 'vendimi_nr_katalogut') return value === '' || value === null ? null : Number(value)
+  if (field === 'bazat' || field === 'mostrat') return value.map(Number)
+  if (ID_FIELDS.has(field)) return value === '' || value === null ? null : Number(value)
   if (typeof value === 'boolean') return value
   return value === '' ? null : value
 }
@@ -83,6 +85,39 @@ export function inspectorRow(inspector) {
 export function addableInspectors(options, rows) {
   const taken = new Set(rows.map((r) => r.inspektori_id).filter(Boolean))
   return options.filter((i) => !taken.has(i.id))
+}
+
+/** An acting inspector outside the case team took part voluntarily (the server stores the same flag). */
+export function isVoluntary(row, teamIds) {
+  return Boolean(row.inspektori_id) && !(teamIds ?? []).includes(row.inspektori_id)
+}
+
+/** The deviation dropdown's value: a reason id, OTHER_REASON (free text) or '' (no deviation). */
+export function deviationChoice(form, otherChosen) {
+  if (otherChosen || form.devijimi_tjeter) return OTHER_REASON
+  return form.devijimi_arsyeja_id
+}
+
+/** The form fields a pick in the deviation dropdown sets (a reason clears the text and vice versa). */
+export function deviationChange(value) {
+  if (value === OTHER_REASON) return { devijimi_arsyeja_id: '' }
+  return { devijimi_arsyeja_id: value, devijimi_tjeter: '' }
+}
+
+/** The form fields a measure pick sets: a measure that asks for no date clears the date. */
+export function measureChange(masat, value) {
+  const measure = masat.find((m) => String(m.id) === String(value))
+  return measure?.kerkon_date ? { masa_id: value } : { masa_id: value, masa_data: '' }
+}
+
+/** The embedded viewer's address: the PDF without the viewer's toolbar (no download button). */
+export function viewerUrl(blobUrl) {
+  return `${blobUrl}#toolbar=0&navpanes=0`
+}
+
+/** The entry of a dropdown list by its (string or number) id, or undefined. */
+export function byId(items, id) {
+  return (items ?? []).find((item) => String(item.id) === String(id))
 }
 
 /** Toggle an id in a multi-select list. */

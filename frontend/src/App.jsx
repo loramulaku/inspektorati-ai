@@ -7,13 +7,18 @@ import Overview from './pages/admin/Overview'
 import Perdoruesit from './pages/admin/Perdoruesit'
 import Titujt from './pages/admin/Titujt'
 import BazatLigjore from './pages/bazat/BazatLigjore'
+import ListaEmrave from './pages/konfigurimi/ListaEmrave'
+import LlojetInspektimit from './pages/konfigurimi/LlojetInspektimit'
+import Masat from './pages/konfigurimi/Masat'
 import Dashboard from './pages/Dashboard'
 import Anuluara from './pages/caktimi/Anuluara'
 import Caktimi from './pages/caktimi/Caktimi'
 import Pushimet from './pages/caktimi/Pushimet'
 import Inspektoret from './pages/caktimi/Inspektoret'
+import Evidenca from './pages/evidenca/Evidenca'
 import Kategorizimi from './pages/kategorizim/Kategorizimi'
 import BazaLigjore from './pages/ligji/BazaLigjore'
+import LlojetParashtreses from './pages/llojet/LlojetParashtreses'
 import Gjurmo from './pages/kerkese/Gjurmo'
 import KerkesaForm from './pages/kerkese/KerkesaForm'
 import Konfirmim from './pages/kerkese/Konfirmim'
@@ -22,6 +27,7 @@ import Login from './pages/Login'
 import { NjoftimetPage, RastetEMiaPage } from './pages/MyPages'
 import Procesverbali from './pages/procesverbal/Procesverbali'
 import Procesverbalet from './pages/procesverbal/Procesverbalet'
+import Raporti from './pages/raporti/Raporti'
 
 function App() {
   return (
@@ -57,6 +63,11 @@ function App() {
             <Route path="/procesverbalet" element={<Procesverbalet />} />
             <Route path="/procesverbal/:id" element={<Procesverbali />} />
           </Route>
+          <Route element={<ProtectedRoute roles={['drejtor', 'admin']} />}>
+            <Route path="/evidenca" element={<Evidenca />} />
+            <Route path="/raporti" element={<Raporti />} />
+            <Route path="/llojet-parashtreses" element={<LlojetParashtreses />} />
+          </Route>
           <Route element={<ProtectedRoute roles={['admin']} />}>
             <Route path="/admin" element={<Overview />} />
             <Route path="/admin/perdoruesit" element={<Perdoruesit />} />
@@ -64,6 +75,10 @@ function App() {
             <Route path="/admin/kategorite" element={<Kategorite />} />
             <Route path="/admin/audit" element={<Audit />} />
             <Route path="/admin/baza-ligjore" element={<BazatLigjore />} />
+            <Route path="/admin/llojet-inspektimit" element={<LlojetInspektimit />} />
+            <Route path="/admin/arsyet-devijimit" element={<ListaEmrave key="arsyet" endpoint="/admin/arsyet-devijimit" list="deviationReasons" />} />
+            <Route path="/admin/llojet-mostrave" element={<ListaEmrave key="mostrat" endpoint="/admin/llojet-mostrave" list="sampleTypes" />} />
+            <Route path="/admin/masat" element={<Masat />} />
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />

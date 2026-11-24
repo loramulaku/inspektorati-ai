@@ -1,9 +1,10 @@
-"""Integration tests (STEP 20, parts 2 + 4): the procesverbal draft workflow.
+"""Integration tests (STEP 20, parts 2 + 4; STEP 24): the procesverbal draft workflow.
 
 Defaults pulled from the case (subject, address, team, card numbers, contact,
-type, measure) and the AI suggestions; autosave; legal bases; confirm (locks it,
-sets data_perfundimit, moves the case on, generates the PDF); reopen; access.
-The article suggestion is faked except in the test that uses the real local index.
+type, measure) and the AI suggestion of the inspected object; autosave; legal bases;
+confirm (locks it, sets data_perfundimit, moves the case on, generates the PDF); reopen;
+access. STEP 24: the findings are never prefilled, the procesverbal never searches the legal
+index (the articles are confirmed on the request), and there is no penalty field.
 """
 
 from datetime import date
@@ -20,6 +21,8 @@ from app.db.models import (
     Kategori,
     Kerkese,
     KerkeseAI,
+    ArsyeDevijimi,
+    LlojInspektimi,
     MaseShkallezimi,
     Perdorues,
     Procesverbal,
@@ -27,7 +30,9 @@ from app.db.models import (
     TitullPozite,
 )
 from app.services import procesverbal as service
-from helpers import PASSWORD, RAG_TARGETS
+from app.ai import rag
+from app.ai.catalog import load_catalog
+from helpers import PASSWORD
 
 FORM = {
     "lloji": "ankese", "emri": "Arben", "mbiemri": "Krasniqi", "numri_personal": "1234567890",
@@ -35,8 +40,6 @@ FORM = {
     "pershkrimi": "Gjysma e llambave në rrugën tonë janë të djegura prej një muaji.", "deklarata_pranuar": "true",
 }
 SUMMARY = "Mosfunksionimi i ndriçimit publik në rrugën Dëshmorët."
-ARTICLE = {"nr": 120, "neni": "Neni 12", "shkelja": "Mosmirëmbajtja e ndriçimit publik", "gjoba": "100–300 €",
-           "neni_ndeshkues": "Neni 40", "denimi_i_pasigurt": True, "ngjashmeria": 0.61, "perputhje_e_dobet": False}
 PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
 
 
@@ -68,12 +71,6 @@ def make_draft(client, db, make_user, director_headers):
     response = client.post(f"/kerkesa/{kerkesa_id}/procesverbal", headers=_headers(client, inspector.email))
     assert response.status_code == 201, response.text
     return response.json()["id"]
-
-
-@pytest.fixture(autouse=True)
-def fake_article(monkeypatch):
-    """The local search is faked (fast, deterministic); one test uses the real index."""
-    monkeypatch.setattr(service, "top_article", lambda query, nenkategoria: dict(ARTICLE))
 
 
 @pytest.fixture
@@ -109,7 +106,8 @@ def patch(client, team, pv_id, who="first", **body):
 
 
 def complete(client, team, pv_id):
-    response = patch(client, team, pv_id, ora_fillimit="09:30", ora_perfundimit="11:15")
+    response = patch(client, team, pv_id, ora_fillimit="09:30", ora_perfundimit="11:15",
+                     gjetjet="Llambat e djegura në gjysmën e rrugës.")
     assert response.status_code == 200, response.text
     return response.json()
 
@@ -130,11 +128,13 @@ def test_create_fills_every_default_it_can(client, db, team, pv):
     assert pv["udhehequr_nga"] is None
     assert pv["inspektoret"] == [
         {"inspektori_id": first.id, "emri_plote": f"Blerim {first.mbiemri}", "nr_karteles": "K-1001",
-         "email": first.email, "telefoni": "+383 44 100 100"},
+         "email": first.email, "telefoni": "+383 44 100 100", "vullnetar": False},
         {"inspektori_id": second.id, "emri_plote": f"Drita {second.mbiemri}", "nr_karteles": "K-2002",
-         "email": second.email, "telefoni": None},
+         "email": second.email, "telefoni": None, "vullnetar": False},
     ]
-    assert pv["lloji_inspektimit"] == "sipas_ankeses"  # the case is an ankesë
+    # the case is an ankesë: the seeded complaint type
+    assert pv["lloji_inspektimit"]["titulli"] == "Inspektim sipas ankesës/parashtresës"
+    assert pv["lloji_inspektimit_id"] == pv["lloji_inspektimit"]["id"]
     assert pv["me_miratim"] is True
     assert (pv["pranimi_refuzuar"], pv["munguar_perfaqesuesi"], pv["miratimi_fizikisht"]) == (False, False, False)
     db.commit()
@@ -142,22 +142,24 @@ def test_create_fills_every_default_it_can(client, db, team, pv):
     assert pv["mund_ta_ndryshoje"] is True and pv["pdf_attachment_id"] is None
 
 
-def test_ai_suggestions_are_prefilled_and_marked(pv):
+def test_only_the_inspected_object_is_ai_prefilled(pv):
     assert pv["objekti_inspektuar"] == "Ndriçimi publik, Rruga Dëshmorët"
-    assert pv["gjetjet"] == f"{SUMMARY}\nShkelja e mundshme: Mosmirëmbajtja e ndriçimit publik (Neni 12)."
-    assert (pv["vendimi_nr_katalogut"], pv["vendimi_neni"]) == (120, "Neni 12")
-    assert pv["vendimi_gjoba"] == "100–300 € — Neni 40"
-    assert pv["vendimi_duhet_verifikuar"] is True  # the uncertain-penalty flag stays
-    assert set(pv["ai_sugjerime"]["fushat"]) == set(service.AI_FIELDS)
-    assert pv["ai_sugjerime"]["neni"]["nr"] == 120
+    assert pv["ai_sugjerime"] == {"fushat": {"objekti_inspektuar": "Ndriçimi publik, Rruga Dëshmorët"}}
+    # the findings are the inspector's own text (STEP 24): no AI summary, no "Shkelja e mundshme"
+    assert pv["gjetjet"] is None
+    # no penalty and no AI-suggested article in the procesverbal: the articles come from the request
+    for field in ("vendimi_gjoba", "vendimi_duhet_verifikuar", "vendimi_neni", "vendimi_nr_katalogut"):
+        assert field not in pv, field
+    assert pv["nenet"] == []
 
 
 def test_free_fields_stay_free(pv):
-    for field in ("numri_references", "ora_fillimit", "mostrat", "pretendimet_subjektit", "verejtjet_subjektit",
-                  "arsyeja_pa_miratim", "devijimi_arsyeja", "devijimi_shenim", "vendimi_detaje", "data_perfundimit",
-                  "ora_perfundimit"):
+    for field in ("numri_references", "ora_fillimit", "pretendimet_subjektit", "verejtjet_subjektit",
+                  "arsyeja_pa_miratim", "devijimi_arsyeja_id", "devijimi_arsyeja", "devijimi_tjeter", "vendimi_detaje",
+                  "data_perfundimit", "ora_perfundimit", "masa_data", "masa_emri_dates"):
         assert pv[field] is None, field
-    assert pv["bazat"] == []
+    assert pv["bazat"] == [] and pv["mostrat"] == []
+    assert "devijimi_shenim" not in pv  # removed in STEP 23
 
 
 def test_creation_is_audited_and_leaves_the_case_assigned(client, db, team, pv):
@@ -186,11 +188,19 @@ def test_a_kerkese_not_ankese_has_no_default_type(client, db, team, make_user):
     inspector = make_user("inspektor")
     kerkesa_id = _new_case(client, db, team["headers"]["director"], inspector.id, lloji="kerkese")
     body = client.post(f"/kerkesa/{kerkesa_id}/procesverbal", headers=_headers(client, inspector.email)).json()
-    assert body["lloji_inspektimit"] is None
+    assert body["lloji_inspektimit"] is None and body["lloji_inspektimit_id"] is None
+
+
+def test_an_ankese_gets_no_default_type_when_the_complaint_type_is_inactive(client, db, team, make_user):
+    db.query(LlojInspektimi).filter(LlojInspektimi.titulli == service.COMPLAINT_TYPE).update({"aktiv": False})
+    db.commit()
+    inspector = make_user("inspektor")
+    kerkesa_id = _new_case(client, db, team["headers"]["director"], inspector.id)
+    body = client.post(f"/kerkesa/{kerkesa_id}/procesverbal", headers=_headers(client, inspector.email)).json()
+    assert body["lloji_inspektimit_id"] is None
 
 
 def test_without_ai_data_only_the_system_defaults_are_filled(client, db, team, make_user, monkeypatch):
-    monkeypatch.setattr(service, "top_article", lambda query, nenkategoria: None)
     inspector = make_user("inspektor")
     kerkesa_id = _new_case(client, db, team["headers"]["director"], inspector.id, ai=False)
     body = client.post(f"/kerkesa/{kerkesa_id}/procesverbal", headers=_headers(client, inspector.email)).json()
@@ -240,23 +250,24 @@ def test_autosave_changes_only_the_fields_sent(client, db, team, pv):
 
 
 def test_saving_the_same_values_again_is_not_audited(client, db, team, pv):
-    patch(client, team, pv["id"], mostrat="Dy fotografi")
-    patch(client, team, pv["id"], mostrat="Dy fotografi")
+    patch(client, team, pv["id"], objekti_inspektuar="Dy shtylla")
+    patch(client, team, pv["id"], objekti_inspektuar="Dy shtylla")
     assert len(audits(db, "procesverbal_ruajtur")) == 1
 
 
-def test_the_draft_persists_across_sessions(client, team, pv):
+def test_the_draft_persists_across_sessions(client, db, team, pv):
+    reason = db.scalar(select(ArsyeDevijimi.id).where(ArsyeDevijimi.emri == "Mbrojtja e sigurisë publike"))
     patch(client, team, pv["id"], pretendimet_subjektit="Subjekti pretendon se llambat janë porositur.",
-          devijimi_arsyeja="siguria_publike", me_miratim=False, arsyeja_pa_miratim="Rrezik i menjëhershëm")
+          devijimi_arsyeja_id=reason, me_miratim=False, arsyeja_pa_miratim="Rrezik i menjëhershëm")
     # a new login (another day): everything is still there
     fresh = _headers(client, team["people"]["first"].email)
     body = client.get(f"/procesverbal/{pv['id']}", headers=fresh).json()
     assert body["pretendimet_subjektit"] == "Subjekti pretendon se llambat janë porositur."
-    assert (body["devijimi_arsyeja"], body["me_miratim"], body["arsyeja_pa_miratim"]) == (
-        "siguria_publike", False, "Rrezik i menjëhershëm")
+    assert (body["devijimi_arsyeja"]["emri"], body["me_miratim"], body["arsyeja_pa_miratim"]) == (
+        "Mbrojtja e sigurisë publike", False, "Rrezik i menjëhershëm")
     assert body["status"] == "draft"
     # the other team member continues the same draft
-    assert patch(client, team, pv["id"], who="second", mostrat="Mostra e kabllit").status_code == 200
+    assert patch(client, team, pv["id"], who="second", objekti_inspektuar="Kablli").status_code == 200
 
 
 def test_empty_text_clears_a_field_and_yes_no_fields_never_become_empty(client, team, pv):
@@ -271,7 +282,8 @@ def test_acting_inspectors_can_be_edited(client, db, team, pv):
             {"inspektori_id": outsider.id, "emri_plote": "Fatos Inspektor", "nr_karteles": "K-3003",
              "email": "fatos@example.com", "telefoni": "+383 45 300 300"}]
     body = patch(client, team, pv["id"], inspektoret=rows).json()
-    assert body["inspektoret"] == rows  # the second member did not go; another inspector did
+    # the second member did not go; another inspector (not on the case team) went voluntarily
+    assert body["inspektoret"] == [{**rows[0], "vullnetar": False}, {**rows[1], "vullnetar": True}]
     assert audits(db, "procesverbal_ruajtur")[-1].vlera_re == {"fushat": ["inspektoret"]}
     bad = patch(client, team, pv["id"], inspektoret=[{"inspektori_id": team["people"]["director"].id, "emri_plote": "X"}])
     assert bad.status_code == 422 and bad.json()["code"] == "inspector_not_found"
@@ -301,39 +313,43 @@ def test_legal_bases_are_a_multi_select(client, db, team, pv):
 
 def test_invalid_values_are_refused(client, team, pv):
     assert patch(client, team, pv["id"], masa_id=999999).json()["code"] == "measure_not_found"
-    for body in ({"lloji_inspektimit": "sekret"}, {"devijimi_arsyeja": "tjeter"}, {"ora_fillimit": "25:00"},
-                 {"numri_references": "x" * 61}, {"fushe_e_panjohur": 1}):
+    for body in ({"lloji_inspektimit_id": "sekret"}, {"devijimi_arsyeja_id": "tjeter"}, {"ora_fillimit": "25:00"},
+                 {"numri_references": "x" * 61}, {"fushe_e_panjohur": 1}, {"mostrat": "tekst i lirë"},
+                 {"devijimi_shenim": "u hoq"}, {"lloji_inspektimit": "sipas_ankeses"},
+                 {"vendimi_gjoba": "100 €"}, {"vendimi_duhet_verifikuar": True}, {"vendimi_neni": "Neni 12"},
+                 {"vendimi_nr_katalogut": 120}):  # removed in STEP 23 / 24
         assert patch(client, team, pv["id"], **body).status_code == 422, body
 
 
 def test_only_team_inspectors_may_edit(client, team, pv):
-    response = patch(client, team, pv["id"], who="outsider", mostrat="x")
+    response = patch(client, team, pv["id"], who="outsider", gjetjet="x")
     assert response.status_code == 403
-    response = patch(client, team, pv["id"], who="director", mostrat="x")
+    response = patch(client, team, pv["id"], who="director", gjetjet="x")
     assert response.status_code == 403 and response.json()["code"] == "pv_not_in_team"
 
 
 def test_a_removed_team_member_can_no_longer_edit(client, team, pv):
     second = team["people"]["second"]
     client.delete(f"/kerkesa/{team['kerkesa_id']}/ekipi/{second.id}", headers=team["headers"]["director"])
-    assert patch(client, team, pv["id"], who="second", mostrat="x").status_code == 403
+    assert patch(client, team, pv["id"], who="second", gjetjet="x").status_code == 403
 
 
 def test_a_cancelled_case_locks_the_draft(client, team, pv):
     client.post(f"/kerkesa/{team['kerkesa_id']}/anulo", headers=team["headers"]["director"], json={"arsyeja": "Dublikatë"})
-    response = patch(client, team, pv["id"], mostrat="x")
+    response = patch(client, team, pv["id"], gjetjet="x")
     assert response.status_code == 409 and response.json()["code"] == "case_not_active"
 
 
 # --- confirm & PDF -------------------------------------------------------------------------------------------
 
 def test_confirm_lists_the_missing_fields(client, team, pv):
-    patch(client, team, pv["id"], gjetjet="", me_miratim=False)
+    patch(client, team, pv["id"], gjetjet="", me_miratim=False, lloji_inspektimit_id=None)
     response = client.post(f"/procesverbal/{pv['id']}/perfundo", headers=team["headers"]["first"])
     assert response.status_code == 422
     body = response.json()
     assert body["code"] == "procesverbal_incomplete"
-    assert body["mungojne"] == ["ora_fillimit", "gjetjet", "ora_perfundimit", "arsyeja_pa_miratim"]
+    assert body["mungojne"] == ["ora_fillimit", "lloji_inspektimit_id", "gjetjet", "ora_perfundimit",
+                                "arsyeja_pa_miratim"]
 
 
 def test_confirm_finalizes_and_locks(client, db, team, pv):
@@ -349,7 +365,7 @@ def test_confirm_finalizes_and_locks(client, db, team, pv):
     audit = audits(db, "procesverbal_perfunduar")[0]
     assert audit.vlera_re["pdf_attachment_id"] == body["pdf_attachment_id"]
     # read-only now
-    response = patch(client, team, pv["id"], mostrat="x")
+    response = patch(client, team, pv["id"], gjetjet="x")
     assert response.status_code == 409 and response.json()["code"] == "procesverbal_final"
     assert client.post(f"/procesverbal/{pv['id']}/perfundo", headers=team["headers"]["first"]).status_code == 409
 
@@ -365,8 +381,12 @@ def test_the_pdf_matches_the_fields(client, db, team, pv):
     director = team["headers"]["director"]
     baza = client.post("/baza-ligjore", headers=director, data={"titulli": "Ligji Nr. 06/L-001 për Inspektimet"},
                        files={"file": ("l.pdf", PDF, "application/pdf")}).json()["id"]
-    patch(client, team, pv["id"], bazat=[baza], numri_references="REF-12", mostrat="Dy fotografi të shtyllave",
+    patch(client, team, pv["id"], bazat=[baza], numri_references="REF-12", objekti_inspektuar="Dy fotografi të shtyllave",
           verejtjet_subjektit="Nuk ka vërejtje", vendimi_detaje="Afati 15 ditë për riparim")
+    # the legal article confirmed on the request is the procesverbal's article
+    assert client.put(f"/kerkesa/{team['kerkesa_id']}/nenet/konfirmuara", headers=team["headers"]["first"],
+                      json={"nenet": [120]}).status_code == 200
+    article = load_catalog()[120]
     complete(client, team, pv["id"])
     before = client.get(f"/procesverbal/{pv['id']}/pdf", headers=team["headers"]["first"])
     assert before.status_code == 409 and before.json()["code"] == "procesverbal_not_final"
@@ -374,17 +394,20 @@ def test_the_pdf_matches_the_fields(client, db, team, pv):
 
     response = client.get(f"/procesverbal/{pv['id']}/pdf", headers=team["headers"]["first"])
     assert response.status_code == 200 and response.headers["content-type"] == "application/pdf"
-    assert f'{pv["numri_serik"]}.pdf' in response.headers["content-disposition"]
+    # shown inside the app, not downloaded
+    assert response.headers["content-disposition"].startswith("inline")
     reader = PdfReader(BytesIO(response.content))
     assert len(reader.pages) == 2  # the official template has two pages
     first_page, second_page = (" ".join(p.extract_text().split()) for p in reader.pages)
     for text in ("REPUBLIKA E KOSOVËS", "KOMUNA VUSHTRRI", "DREJTORIA PËR INSPEKTIME", "PROCESVERBAL",
                  pv["numri_serik"], "REF-12", "Ndriçimi publik", "Rruga Dëshmorët", "Blerim", "K-1001", "K-2002",
-                 "+383 44 100 100", "Ligji Nr. 06/L-001 për Inspektimet", "Sipas ankesës", "Me miratim",
+                 "+383 44 100 100", "Ligji Nr. 06/L-001 për Inspektimet", "Inspektim sipas ankesës/parashtresës",
+                 "Me miratim",
                  "Dy fotografi të shtyllave", date.today().strftime("%d.%m.%Y"), "09:30"):
         assert text in first_page, text
-    for text in ("Gjetjet e inspektimit", SUMMARY, "Afat", "Afati 15 ditë për riparim", "Neni 12",
-                 "(duhet verifikuar)", "Nuk ka vërejtje", "11:15", "Inspektori/ët", "Përfaqësuesi i subjektit",
+    assert "Gjoba" not in second_page and "duhet verifikuar" not in second_page  # no penalty field
+    for text in ("Gjetjet e inspektimit", "Llambat e djegura në gjysmën e rrugës.", "Afat", "Afati 15 ditë për riparim",
+                 f"Neni: {article['neni']}", "Nuk ka vërejtje", "11:15", "Inspektori/ët", "Përfaqësuesi i subjektit",
                  "Drita"):
         assert text in second_page, text
     db.commit()
@@ -407,7 +430,7 @@ def test_the_director_may_reopen_and_the_inspector_confirms_again(client, db, te
     again = client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["director"])
     assert again.status_code == 409 and again.json()["code"] == "procesverbal_not_final"
     # edit and confirm again: a new PDF
-    patch(client, team, pv["id"], mostrat="Mostër shtesë")
+    patch(client, team, pv["id"], objekti_inspektuar="Mostër shtesë")
     second_pdf = client.post(f"/procesverbal/{pv['id']}/perfundo", headers=team["headers"]["first"]).json()["pdf_attachment_id"]
     assert second_pdf != first_pdf
     text = PdfReader(BytesIO(client.get(f"/procesverbal/{pv['id']}/pdf", headers=team["headers"]["first"]).content)).pages[0].extract_text()
@@ -475,20 +498,13 @@ def test_card_number_is_optional_and_admin_can_edit_it(client, db, team, make_us
     assert created.status_code == 201 and created.json()["nr_karteles"] == "K-5005"
 
 
-# --- the real local search (no fake) ---------------------------------------------------------------------------
+# --- no legal search inside the procesverbal (STEP 24) ------------------------------------------------------------
 
-def test_article_suggestion_uses_the_real_local_index(client, db, team, rag_index, monkeypatch):
-    monkeypatch.undo()  # the real top_article
-    body = create(client, team).json()
-    assert body["vendimi_nr_katalogut"] == RAG_TARGETS["ndricimi"]  # scoped to "Ndriçim publik"
-    assert body["vendimi_duhet_verifikuar"] is True  # its penalty is one of the uncertain ones
-    assert body["ai_sugjerime"]["neni"]["nr"] == RAG_TARGETS["ndricimi"]
+def test_the_procesverbal_never_searches_the_legal_index(client, team, monkeypatch):
+    def forbidden(*args, **kwargs):
+        raise AssertionError("the procesverbal must not search the legal index")
 
-
-def test_a_missing_index_never_blocks_the_draft(client, team, tmp_path, monkeypatch):
-    monkeypatch.undo()
-    monkeypatch.setattr(config, "CHROMA_DIR", tmp_path)
+    monkeypatch.setattr(rag, "search", forbidden)
     response = create(client, team)
-    assert response.status_code == 201
-    body = response.json()
-    assert body["gjetjet"] == SUMMARY and body["vendimi_nr_katalogut"] is None
+    assert response.status_code == 201, response.text
+    assert response.json()["gjetjet"] is None and response.json()["nenet"] == []
