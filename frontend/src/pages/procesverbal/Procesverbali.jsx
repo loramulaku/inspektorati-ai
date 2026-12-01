@@ -19,6 +19,7 @@ import {
   isAiSuggestion,
   isVoluntary,
   measureChange,
+  refusalChange,
   toForm,
   toggleId,
 } from './helpers'
@@ -484,10 +485,16 @@ export default function Procesverbali() {
         <div className="grid gap-3.5 sm:grid-cols-3">
           {['pranimi_refuzuar', 'munguar_perfaqesuesi', 'miratimi_fizikisht'].map((field) => (
             <Field key={field} label={label(field)}>
-              <Toggle id={`pv-${field}`} value={form[field]} onChange={set(field)} disabled={disabled} />
+              <Toggle
+                id={`pv-${field}`}
+                value={form[field]}
+                onChange={field === 'pranimi_refuzuar' ? (value) => setMany(refusalChange(value)) : set(field)}
+                disabled={disabled}
+              />
             </Field>
           ))}
         </div>
+        {form.pranimi_refuzuar && textField('pranimi_refuzuar_pershkrimi', { area: true })}
         <div className="grid gap-3.5 sm:grid-cols-2">
           <Field label={label('devijimi_arsyeja_id')} htmlFor="pv-devijimi_arsyeja">
             <Select

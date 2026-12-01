@@ -70,6 +70,7 @@ DEVIATION_INVALID = "Arsyeja e zgjedhur nuk ekziston ose është joaktive"
 DEVIATION_BOTH = "Zgjidhni një arsye nga lista ose shkruani një tjetër, jo të dyja"
 SAMPLE_INVALID = "Lloji i mostrës i zgjedhur nuk ekziston ose është joaktiv"
 MEASURE_NO_DATE = "Masa e zgjedhur nuk kërkon datë"
+REFUSAL_TEXT_ALONE = "Përshkrimi i refuzimit plotësohet vetëm kur pranimi i inspektimit është refuzuar"
 # new kërkesa of type ankesë get this inspection type (seeded by migration 0011), if it is active
 COMPLAINT_TYPE = "Inspektim sipas ankesës/parashtresës"
 
@@ -374,6 +375,16 @@ def update(db: Session, pv, changes, user):
             if changes.get("masa_data") is not None:
                 raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "measure_no_date", MEASURE_NO_DATE)
             changes.update(masa_data=None, masa_emri_dates=None)
+    # the refusal in words belongs only to a refused inspection: "Jo" clears it
+    if "pranimi_refuzuar" in changes or "pranimi_refuzuar_pershkrimi" in changes:
+        refused = changes.get("pranimi_refuzuar")
+        if refused is None:
+            refused = pv.pranimi_refuzuar
+        if not refused:
+            if changes.get("pranimi_refuzuar_pershkrimi"):
+                raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "refusal_text_without_refusal",
+                               REFUSAL_TEXT_ALONE)
+            changes["pranimi_refuzuar_pershkrimi"] = None
     for field, value in changes.items():
         if value is None and field in BOOL_FIELDS:
             continue  # yes/no fields are never empty

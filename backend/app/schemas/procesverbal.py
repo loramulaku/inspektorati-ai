@@ -144,6 +144,7 @@ class ProcesverbalUpdate(BaseModel):
     me_miratim: bool | None = None
     arsyeja_pa_miratim: Long | None = None
     pranimi_refuzuar: bool | None = None
+    pranimi_refuzuar_pershkrimi: Long | None = None  # the refusal in words; only when pranimi_refuzuar
     munguar_perfaqesuesi: bool | None = None
     miratimi_fizikisht: bool | None = None
     devijimi_arsyeja_id: int | None = None
@@ -190,6 +191,7 @@ class ProcesverbalOut(BaseModel):
     me_miratim: bool
     arsyeja_pa_miratim: str | None
     pranimi_refuzuar: bool
+    pranimi_refuzuar_pershkrimi: str | None
     munguar_perfaqesuesi: bool
     miratimi_fizikisht: bool
     devijimi_arsyeja_id: int | None

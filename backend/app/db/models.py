@@ -373,6 +373,7 @@ class Procesverbal(Base):
     me_miratim = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
     arsyeja_pa_miratim = mapped_column(Text)
     pranimi_refuzuar = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    pranimi_refuzuar_pershkrimi = mapped_column(Text)  # the refusal in words (only with pranimi_refuzuar)
     munguar_perfaqesuesi = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
     miratimi_fizikisht = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
     devijimi_arsyeja_id = fk_column("arsyet_devijimit.id", "RESTRICT")

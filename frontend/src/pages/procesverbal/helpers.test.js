@@ -12,6 +12,7 @@ import {
   isAiSuggestion,
   isVoluntary,
   measureChange,
+  refusalChange,
   shortTime,
   toApi,
   toForm,
@@ -33,6 +34,7 @@ const PV = {
   me_miratim: true,
   arsyeja_pa_miratim: null,
   pranimi_refuzuar: false,
+  pranimi_refuzuar_pershkrimi: null,
   munguar_perfaqesuesi: false,
   miratimi_fizikisht: false,
   devijimi_arsyeja_id: null,
@@ -177,6 +179,24 @@ describe('a measure that asks for a date', () => {
     expect(measureChange(masat, '')).toEqual({ masa_id: '', masa_data: '' })
     expect(byId(masat, '3').emri_dates).toBe('Data e riinspektimit')
     expect(byId(masat, 9)).toBeUndefined()
+  })
+})
+
+describe('the refusal of the inspection (STEP 25)', () => {
+  it('"Po" keeps the text field, "Jo" clears the refusal in words', () => {
+    expect(refusalChange(true)).toEqual({ pranimi_refuzuar: true })
+    expect(refusalChange(false)).toEqual({ pranimi_refuzuar: false, pranimi_refuzuar_pershkrimi: '' })
+  })
+
+  it('the refusal text is sent with the form: empty as null', () => {
+    expect(EDITABLE_FIELDS).toContain('pranimi_refuzuar_pershkrimi')
+    expect(toForm(PV).pranimi_refuzuar_pershkrimi).toBe('')
+    const form = toForm(PV)
+    expect(changedFields(form, { ...form, pranimi_refuzuar: true, pranimi_refuzuar_pershkrimi: 'Pronari refuzoi hyrjen.' }))
+      .toEqual({ pranimi_refuzuar: true, pranimi_refuzuar_pershkrimi: 'Pronari refuzoi hyrjen.' })
+    const refused = { ...form, pranimi_refuzuar: true, pranimi_refuzuar_pershkrimi: 'x' }
+    expect(changedFields(refused, { ...refused, ...refusalChange(false) }))
+      .toEqual({ pranimi_refuzuar: false, pranimi_refuzuar_pershkrimi: null })
   })
 })
 

@@ -7,8 +7,8 @@ export const OTHER_REASON = 'tjeter'
 /** The fields the editor sends back (everything the inspector can change). */
 export const EDITABLE_FIELDS = [
   'numri_references', 'data_fillimit', 'ora_fillimit', 'subjekti', 'udhehequr_nga', 'adresa', 'inspektoret', 'bazat',
-  'lloji_inspektimit_id', 'me_miratim', 'arsyeja_pa_miratim', 'pranimi_refuzuar', 'munguar_perfaqesuesi',
-  'miratimi_fizikisht', 'devijimi_arsyeja_id', 'devijimi_tjeter', 'objekti_inspektuar', 'mostrat', 'gjetjet',
+  'lloji_inspektimit_id', 'me_miratim', 'arsyeja_pa_miratim', 'pranimi_refuzuar', 'pranimi_refuzuar_pershkrimi',
+  'munguar_perfaqesuesi', 'miratimi_fizikisht', 'devijimi_arsyeja_id', 'devijimi_tjeter', 'objekti_inspektuar', 'mostrat', 'gjetjet',
   'pretendimet_subjektit', 'verejtjet_subjektit', 'masa_id', 'masa_data', 'vendimi_detaje', 'data_perfundimit',
   'ora_perfundimit',
 ]
@@ -108,6 +108,11 @@ export function deviationChange(value) {
 export function measureChange(masat, value) {
   const measure = masat.find((m) => String(m.id) === String(value))
   return measure?.kerkon_date ? { masa_id: value } : { masa_id: value, masa_data: '' }
+}
+
+/** The form fields the refusal toggle sets: "Jo" clears the refusal in words. */
+export function refusalChange(value) {
+  return value ? { pranimi_refuzuar: true } : { pranimi_refuzuar: false, pranimi_refuzuar_pershkrimi: '' }
 }
 
 /** The embedded viewer's address: the PDF without the viewer's toolbar (no download button). */

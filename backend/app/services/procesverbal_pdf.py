@@ -86,6 +86,9 @@ def build_pdf(data):
     contact_text = (f'E-mail: {_text(contact.get("email"))}<br/>Tel: {_text(contact.get("telefoni"))}'
                     if contact else EMPTY)
     approval = "Me miratim" if data["me_miratim"] else f'Pa miratim — arsyeja: {_text(data["arsyeja_pa_miratim"])}'
+    refusal = _yes_no(data["pranimi_refuzuar"])
+    if data["pranimi_refuzuar"] and data.get("pranimi_refuzuar_pershkrimi"):
+        refusal += f' — {_text(data["pranimi_refuzuar_pershkrimi"])}'
     if data["devijimi_arsyeja"]:
         deviation = _text(data["devijimi_arsyeja"])
     elif data["devijimi_tjeter"]:
@@ -125,7 +128,7 @@ def build_pdf(data):
             ("Baza ligjore e inspektimit", "<br/>".join(_text(b) for b in data["bazat"]) or EMPTY),
             ("Lloji i inspektimit", _text(data["lloji_inspektimit"])),
             ("Inspektimi", approval),
-            ("Pranimi i inspektimit u refuzua", _yes_no(data["pranimi_refuzuar"])),
+            ("Pranimi i inspektimit u refuzua", refusal),
             ("Ka munguar përfaqësuesi i subjektit", _yes_no(data["munguar_perfaqesuesi"])),
             ("Miratimi u vendos fizikisht", _yes_no(data["miratimi_fizikisht"])),
             ("Arsyeja për devijim nga lista e kontrollit", deviation),

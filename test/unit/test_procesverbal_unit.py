@@ -16,7 +16,8 @@ DATA = dict(
                       vullnetar=False),
                  dict(emri_plote="Đorđe Čolić", nr_karteles=None, email=None, telefoni=None, vullnetar=True)],
     bazat=["Ligji Nr. 06/L-001 për Inspektimet"], lloji_inspektimit="Riinspektim", me_miratim=False,
-    arsyeja_pa_miratim="Rrezik i menjëhershëm", pranimi_refuzuar=True, munguar_perfaqesuesi=False,
+    arsyeja_pa_miratim="Rrezik i menjëhershëm", pranimi_refuzuar=True, pranimi_refuzuar_pershkrimi=None,
+    munguar_perfaqesuesi=False,
     miratimi_fizikisht=False, devijimi_arsyeja="Mbrojtja e mjedisit", devijimi_tjeter=None, objekti_inspektuar=None,
     mostrat=["Mostra produktesh", "Dokumentacion"],
     gjetjet="Rreshti 1\nRreshti 2", pretendimet_subjektit=None, verejtjet_subjektit=None, masa="Gjobë",
@@ -72,6 +73,14 @@ def test_the_other_deviation_reason_is_printed_with_its_text():
     first, _ = pages(procesverbal_pdf.build_pdf({**DATA, "devijimi_arsyeja": None,
                                                  "devijimi_tjeter": "Mbrojtja e <fëmijëve>"}))
     assert "Arsyeja për devijim nga lista e kontrollit Tjetër: Mbrojtja e <fëmijëve>" in first
+
+
+def test_the_refusal_is_printed_in_words_only_with_po():
+    text = "Pronari <Arben> refuzoi hyrjen"
+    first, _ = pages(procesverbal_pdf.build_pdf({**DATA, "pranimi_refuzuar_pershkrimi": text}))
+    assert f"Pranimi i inspektimit u refuzua Po — {text}" in first  # escaped, not read as markup
+    first, _ = pages(procesverbal_pdf.build_pdf({**DATA, "pranimi_refuzuar": False, "pranimi_refuzuar_pershkrimi": text}))
+    assert "Pranimi i inspektimit u refuzua Jo" in first and text not in first
 
 
 def test_a_measure_date_is_printed_with_its_label():
