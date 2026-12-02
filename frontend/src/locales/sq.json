@@ -273,7 +273,9 @@
     "nenet_not_in_team": "Vetëm inspektorët e ekipit të kërkesës mund t’i konfirmojnë nenet.",
     "nenet_locked": "Procesverbali është konfirmuar: nenet e kërkesës nuk ndryshohen (drejtori mund ta rihapë).",
     "nenet_case_closed": "Kërkesa është mbyllur ose anuluar: nenet nuk ndryshohen.",
-    "procesverbal_case_decided": "Kërkesa është vendosur ose anuluar: procesverbali nuk rihapet (rihapni më parë vendimin në Evidencën e lëndëve)."
+    "procesverbal_case_decided": "Kërkesa është vendosur ose anuluar: procesverbali nuk rihapet (rihapni më parë vendimin në Evidencën e lëndëve).",
+    "lloji_not_allowed": "Llojin dhe afatin i konfirmon inspektori i kërkesës (ose drejtori).",
+    "lloji_case_closed": "Kërkesa është mbyllur ose anuluar: lloji dhe afati nuk ndryshohen."
   },
   "landing": {
     "eyebrow": "Inspektorati komunal · Komuna e Vushtrrisë",
@@ -1075,7 +1077,9 @@
     "used": "Përdoret në lëndë: {{count}}",
     "readOnly": "Vetëm administratori i ndryshon llojet e parashtresës.",
     "nameInvalid": "Emri duhet të ketë 2 deri në 120 karaktere.",
-    "daysInvalid": "Afati duhet të jetë nga 1 deri në 365 ditë."
+    "daysInvalid": "Afati duhet të jetë nga 1 deri në 365 ditë.",
+    "description": "Përshkrimi",
+    "descriptionHint": "Çfarë lloj parashtrese është — AI e lexon për të sugjeruar llojin."
   },
   "deadlines": {
     "title": "Afatet ligjore",
@@ -1154,5 +1158,28 @@
     "saved": "Nenet u konfirmuan.",
     "locked": "Procesverbali është konfirmuar: nenet nuk ndryshohen (drejtori mund ta rihapë).",
     "readOnly": "Vetëm inspektorët e ekipit të kërkesës i konfirmojnë nenet."
+  },
+  "submissionType": {
+    "title": "Lloji i parashtresës dhe afati",
+    "current": "Lloji dhe afati i lëndës",
+    "confirmed": "I konfirmuar",
+    "provisional": "pa konfirmuar",
+    "confirmedBy": "Konfirmuar nga {{name}} · {{date}}",
+    "aiSuggests": "AI sugjeron",
+    "confidence": "Besueshmëria {{value}}",
+    "lowConfidence": "Besueshmëri e ulët — verifikoni",
+    "legalBasis": "Baza ligjore",
+    "basisExact": "Neni i bazës ligjore, nga baza e njohurive ligjore",
+    "basisByMeaning": "Gjetur në bazën e njohurive ligjore sipas kuptimit ({{value}})",
+    "summaryNote": "përmbledhje — verifikojeni në tekstin zyrtar të ligjit",
+    "noSuggestion": "AI nuk ka sugjeruar lloj për këtë kërkesë: zgjidhni llojin dhe afatin.",
+    "type": "Lloji",
+    "chooseType": "Zgjidhni llojin",
+    "days": "Afati (ditë)",
+    "daysInvalid": "Afati duhet të jetë numër i plotë ditësh, nga {{min}} deri në {{max}}.",
+    "confirm": "Konfirmo llojin dhe afatin",
+    "saved": "Lloji dhe afati u konfirmuan.",
+    "readOnly": "Llojin dhe afatin i konfirmon inspektori i kërkesës ose drejtori.",
+    "locked": "Kërkesa është mbyllur ose anuluar: lloji dhe afati nuk ndryshohen."
   }
 }

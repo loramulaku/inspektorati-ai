@@ -104,3 +104,18 @@ def rag_index():
         assert result["count"] == len(RAG_TEST_ROWS)
         stamp_path.write_text(json.dumps(stamp), encoding="utf-8")
     return config.CHROMA_DIR
+
+
+@pytest.fixture(scope="session")
+def legal_kb(test_database):
+    """The legal knowledge base (STEP 26) of this test run: the reference's laws stored in the
+    fresh test database and embedded with the LOCAL model into the "ligjet" collection of
+    CHROMA_DIR (about twenty articles: a few seconds)."""
+    from app.ai import ligjet
+    from app.db.session import SessionLocal
+
+    with SessionLocal() as db:
+        stored = ligjet.ingest(db, ligjet.load_reference(), skedari=ligjet.REFERENCE.name)
+        index = ligjet.build_index(db, rebuild=True)
+    assert index["count"] == stored["nene"]
+    return {**stored, **index}

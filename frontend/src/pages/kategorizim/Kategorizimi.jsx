@@ -29,6 +29,7 @@ import { statusLabel, subcategoryDescription, subcategoryLabel } from '../../lab
 import { dateTime } from '../../utils/date'
 import CaseActions from '../caktimi/CaseActions'
 import { fullName } from '../caktimi/helpers'
+import LlojiAfati from './LlojiAfati'
 import NenetPerkatese from './NenetPerkatese'
 import {
   OPEN_STATUSES,
@@ -239,6 +240,7 @@ export default function Kategorizimi() {
   const [saving, setSaving] = useState(false)
   const [available, setAvailable] = useState([])
   const [showArticles, setShowArticles] = useState(false) // the "Nenet përkatëse" panel
+  const [analyses, setAnalyses] = useState(0) // a new analysis brings a new type suggestion
 
   const show = useCallback((data) => {
     setDetail(data)
@@ -286,6 +288,7 @@ export default function Kategorizimi() {
     try {
       const { data } = await api.post(`/kerkesa/${id}/analyze`)
       show(data)
+      setAnalyses((n) => n + 1)
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -370,6 +373,7 @@ export default function Kategorizimi() {
           </Card>
 
           <AiCard detail={detail} analyzing={analyzing} onAnalyze={analyze} canAnalyze={open} />
+          <LlojiAfati kerkesaId={detail.id} refresh={analyses} />
         </div>
 
         <div className="flex flex-col gap-5">

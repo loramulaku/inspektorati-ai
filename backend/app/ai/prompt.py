@@ -13,6 +13,11 @@
   otherwise the evaluation would test the model on examples it was shown.
 - build_instructions(): the system prompt (Albanian).
 - RESPONSE_SCHEMA: the JSON the model must return (Gemini structured output).
+- TYPE_FEW_SHOT (STEP 26): example texts → submission type, grounded in
+  backend/data/ligjet/referenca-ligjore-afatet.md (ankesë: contesting a decision, LPPA 127;
+  a general request to act, LPPA 98.2; an information request, Ligji 06/L-081). Written for
+  this purpose: none of them is a text of an evaluation set (a unit test checks it). The
+  active types (the admin's list) and the examples whose type is active go into the request.
 """
 
 from app.ai.catalog import load_catalog
@@ -75,6 +80,8 @@ Rregullat:
 6. info_mungon: listë e shkurtër (2–5 fjalë secila) e informacioneve që i duhen inspektorit për të dalë në terren dhe që MUNGOJNË në tekst (p.sh. "Adresa e saktë", "Emri i firmës", "Data e fillimit", "Foto e vendit"). Listë bosh nëse nuk mungon asgjë e rëndësishme.
 7. besueshmeria: numër nga 0 deri në 1, sa i sigurt je për kategorinë.
 8. permbledhja: NJË fjali që e përshkruan shkeljen me gjuhë formale, si në rregullore (p.sh. "Zënia e trotuarit me materiale ndërtimore pa lejen e organit kompetent."). Pa emra personash, pa adresa dhe pa data.
+9. lloji_parashtreses_propozuar: kur mesazhi jep "Llojet e parashtresës", zgjidh SAKTËSISHT emrin e njërit prej tyre, sipas përshkrimit dhe bazës ligjore të secilit. Një lloj me afat nga ligj i veçantë zgjidhe vetëm kur teksti e bën të qartë atë rast. Nëse mesazhi nuk jep lista, kthe "".
+10. besueshmeria_llojit: numër nga 0 deri në 1, sa i sigurt je për llojin e parashtresës (0 kur nuk ka lista).
 Mos shpik të dhëna që nuk janë në tekst. Shkruaj vlerat në shqip."""
 
 
@@ -90,11 +97,46 @@ def build_instructions():
     return "\n".join(lines)
 
 
-def build_request(text, lokacioni=None):
-    """The user message for one complaint."""
+# (example text, the seeded type it belongs to) — see the module docstring
+TYPE_FEW_SHOT = [
+    ("Kundërshtoj vendimin e inspektorit për mbylljen e lokalit tim, që më është dorëzuar javën e kaluar, "
+     "dhe kërkoj që të rishqyrtohet.", "Ankesë (30 ditë)"),
+    ("Nuk pajtohem me gjobën që më është shqiptuar dhe kërkoj anulimin e saj.", "Ankesë (30 ditë)"),
+    ("Kërkoj që inspektorët të dalin në vend: fqinji e ka zënë trotuarin me materiale ndërtimi prej disa ditësh.",
+     "Afat i përgjithshëm (45 ditë)"),
+    ("Ju lutem ndërhyni, para shkollës janë hedhur mbeturina dhe askush nuk i largon.",
+     "Afat i përgjithshëm (45 ditë)"),
+    ("Kërkoj kopjen e procesverbalit të inspektimit që është kryer në objektin tonë muajin e kaluar.",
+     "Kërkesë për qasje në dokumente publike / informatë"),
+    ("Dëshiroj të di sa leje për zënie të hapësirës publike janë lëshuar këtë vit në qendër të qytetit.",
+     "Kërkesë për qasje në dokumente publike / informatë"),
+]
+
+
+def types_block(types):
+    """The active submission types (dicts: emri, pershkrimi, afati_dite, baza_ligjore) and the
+    examples whose type is among them."""
+    lines = ["Llojet e parashtresës (zgjidh njërin, me emrin e saktë):"]
+    for kind in types:
+        details = f"afati {kind['afati_dite']} ditë"
+        if kind.get("baza_ligjore"):
+            details += f"; baza: {kind['baza_ligjore']}"
+        lines.append(f'- "{kind["emri"]}": {kind.get("pershkrimi") or ""} ({details})')
+    names = {kind["emri"] for kind in types}
+    examples = [(text, name) for text, name in TYPE_FEW_SHOT if name in names]
+    if examples:
+        lines += ["", "Shembuj (teksti → lloji):"]
+        lines += [f'- "{text}" → {name}' for text, name in examples]
+    return "\n".join(lines)
+
+
+def build_request(text, lokacioni=None, types=None):
+    """The user message for one complaint (with the submission types to choose from, if given)."""
     parts = [f'Kërkesa e qytetarit:\n"""{text.strip()}"""']
     if lokacioni:
         parts.append(f"Lokacioni i shënuar nga qytetari në formular: {lokacioni}")
+    if types:
+        parts.append(types_block(types))
     return "\n\n".join(parts)
 
 
@@ -115,6 +157,8 @@ RESPONSE_SCHEMA = {
         "info_mungon": {"type": "array", "items": _string()},
         "besueshmeria": {"type": "number"},
         "permbledhja": _string(),
+        "lloji_parashtreses_propozuar": _string(),
+        "besueshmeria_llojit": {"type": "number"},
     },
     "required": [
         "kategoria_propozuar",
@@ -125,5 +169,7 @@ RESPONSE_SCHEMA = {
         "info_mungon",
         "besueshmeria",
         "permbledhja",
+        "lloji_parashtreses_propozuar",
+        "besueshmeria_llojit",
     ],
 }

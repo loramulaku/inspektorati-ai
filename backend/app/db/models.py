@@ -202,6 +202,8 @@ class LlojParashtrese(Base):
     emri = mapped_column(String(120), nullable=False)
     afati_dite = mapped_column(Integer, nullable=False)
     baza_ligjore = mapped_column(Text)
+    # what the type is: the AI reads it to suggest a type (migration 0014)
+    pershkrimi = mapped_column(Text)
     aktiv = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
     # the type new kërkesa / ankesa get automatically (NULL = none)
     parazgjedhur_per = mapped_column(Enum("kerkese", "ankese"), unique=True)
@@ -296,6 +298,9 @@ class Kerkese(AfatFields, Base):
     deklarata_pranuar = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
     # the exact name shown in the declaration, kept for the record
     deklarata_emri = mapped_column(String(160), nullable=False)
+    # who confirmed the type / deadline and when (migration 0014); NULL = the provisional default
+    lloji_konfirmuar_nga = fk_column("perdoruesit.id", "SET NULL")
+    lloji_konfirmuar_at = mapped_column(DateTime)
 
 
 class KerkeseAI(Base):
@@ -314,6 +319,9 @@ class KerkeseAI(Base):
     besueshmeria = mapped_column(Float)
     # one formal sentence about the violation; the RAG search embeds it (migration 0004)
     permbledhja = mapped_column(String(500))
+    # the submission type the AI suggests and how sure it is (only a suggestion: migration 0014)
+    lloji_propozuar_id = fk_column("llojet_parashtreses.id", "SET NULL")
+    besueshmeria_llojit = mapped_column(Float)
     model_perdorur = mapped_column(String(40))
     created_at = created_at_column()
 
@@ -498,6 +506,8 @@ class DokumentLigjor(Base):
 
     id = id_column()
     titulli = mapped_column(String(200), nullable=False)
+    # the law's number, e.g. "05/L-031" (migration 0014)
+    numri = mapped_column(String(30))
     skedari_path = mapped_column(String(255))
     versioni = mapped_column(String(20))
     statusi = mapped_column(
@@ -523,6 +533,8 @@ class NenLigjor(Base):
     faqja = mapped_column(Integer)
     # id of this article's embedding in Chroma
     vector_ref = mapped_column(String(80))
+    # true = the exact official wording; false = a faithful summary (migration 0014)
+    tekst_zyrtar = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
     created_at = created_at_column()
 
 

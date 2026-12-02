@@ -19,7 +19,7 @@ from app.ai import gemini
 from app.ai.prompt import FALLBACK_SUBCATEGORY
 from app.core import config
 from app.core.errors import ApiError
-from app.db.models import AuditLog, Kategori, Kerkese, KerkeseAI, Lokacion
+from app.db.models import AuditLog, Kategori, Kerkese, KerkeseAI, LlojParashtrese, Lokacion
 from app.db.session import SessionLocal
 
 log = logging.getLogger(__name__)
@@ -89,6 +89,12 @@ def ensure_open(kerkese):
 
 # --- the AI step -------------------------------------------------------------------
 
+def active_types(db: Session):
+    """The admin's active submission types: the AI chooses among them (STEP 26)."""
+    return db.scalars(select(LlojParashtrese).where(LlojParashtrese.aktiv.is_(True))
+                      .order_by(LlojParashtrese.afati_dite, LlojParashtrese.emri)).all()
+
+
 def analyze(db: Session, kerkese, user=None):
     """Run the AI on one complaint and store its proposal. Never raises for AI problems:
     on failure the proposal is marked failed (categorize manually). Either way the
@@ -96,8 +102,11 @@ def analyze(db: Session, kerkese, user=None):
     ensure_open(kerkese)
     model_name = config.GEMINI_MODEL
     lokacion = db.get(Lokacion, kerkese.lokacion_id) if kerkese.lokacion_id else None
+    types = active_types(db)
+    choices = [dict(emri=t.emri, pershkrimi=t.pershkrimi, afati_dite=t.afati_dite, baza_ligjore=t.baza_ligjore)
+               for t in types]
     try:
-        result = gemini.classify(kerkese.teksti_origjinal, lokacion.pershkrimi if lokacion else None)
+        result = gemini.classify(kerkese.teksti_origjinal, lokacion.pershkrimi if lokacion else None, types=choices)
         error = None
     except gemini.AIError as failure:
         result, error = None, str(failure)
@@ -108,9 +117,15 @@ def analyze(db: Session, kerkese, user=None):
         ["kategoria_propozuar", "lokacioni_nxjerre", "subjekti_nxjerre", "kohezgjatja",
          "urgjenca_propozuar", "info_mungon", "besueshmeria", "permbledhja"]
     )
-    fields.update(result or {})
+    fields.update({k: v for k, v in (result or {}).items() if k in fields})
     for field, value in fields.items():
         setattr(row, field, value)
+    # the submission type: ONLY a suggestion (the case's type / deadline change when an officer
+    # confirms it, app/services/lloji.py); an unknown name is no suggestion
+    by_name = {t.emri: t.id for t in types}
+    suggested = (result or {}).get("lloji_parashtreses_propozuar")
+    row.lloji_propozuar_id = by_name.get(suggested)
+    row.besueshmeria_llojit = (result or {}).get("besueshmeria_llojit") if row.lloji_propozuar_id else None
     row.model_perdorur = model_name
 
     if result:

@@ -105,6 +105,7 @@ def test_clean_result_keeps_a_valid_answer():
         "kategoria_propozuar": "Parkim", "lokacioni_nxjerre": "Lagjja e re", "subjekti_nxjerre": None,
         "kohezgjatja": "~2 javë", "urgjenca_propozuar": "mesme", "info_mungon": ["Targa e makinës"],
         "besueshmeria": 0.94, "permbledhja": "Parkimi i automjeteve në trotuar.",
+        "lloji_parashtreses_propozuar": None, "besueshmeria_llojit": None,  # no type list was given
     }
 
 

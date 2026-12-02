@@ -26,6 +26,8 @@ CHROMA_DIR = Path(os.getenv("CHROMA_DIR", str(BACKEND_DIR / "data" / "chroma")))
 RAG_TOP_K = int(os.getenv("RAG_TOP_K", "5"))
 # Human in the loop: below these the screen asks the inspector to verify.
 AI_MIN_CONFIDENCE = float(os.getenv("AI_MIN_CONFIDENCE", "0.70"))  # the AI's subcategory
+# below this the suggested submission type shows "Besueshmëri e ulët — verifikoni" (STEP 26)
+LLOJI_MIN_CONFIDENCE = float(os.getenv("LLOJI_MIN_CONFIDENCE", "0.70"))
 RAG_MIN_SIMILARITY = float(os.getenv("RAG_MIN_SIMILARITY", "0.45"))  # an article match (calibrated, docs/19)
 
 # Email to inspectors on assignment. Disabled by default: messages are only captured (app/services/email.py).

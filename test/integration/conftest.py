@@ -31,7 +31,10 @@ def _migration(name):
 
 
 # The seeds restored before every test (tests add / edit entries).
-SEED_TYPES = _migration("0010_afatet_evidenca").SEED  # submission types
+_m0014 = _migration("0014_lloji_sugjerimi_ligjet")
+# submission types: the seed of migration 0010 with the descriptions + the information type of 0014
+SEED_TYPES = [(*row, _m0014.DESCRIPTIONS.get(row[0])) for row in _migration("0010_afatet_evidenca").SEED]
+SEED_TYPES.append(_m0014.INFO_TYPE)
 _m0011 = _migration("0011_procesverbal_konfigurimi")
 SEED_DEVIATIONS = [(name,) for _, name in _m0011.DEVIATIONS]
 SEED_SAMPLES = [(name,) for name in _m0011.SAMPLES]
@@ -54,11 +57,11 @@ def empty_tables(test_database):
             f"DELETE FROM kategorite WHERE parent_id IS NOT NULL AND emri NOT IN ({', '.join(['%s'] * len(names))})", tuple(names))
         conn.exec_driver_sql(
             f"DELETE FROM kategorite WHERE emri NOT IN ({', '.join(['%s'] * len(names))})", tuple(names))
-        # llojet_parashtreses: back to the seed of migration 0010 (tests add / edit types)
+        # llojet_parashtreses: back to the seed of migrations 0010 + 0014 (tests add / edit types)
         conn.exec_driver_sql("TRUNCATE TABLE llojet_parashtreses")
         conn.exec_driver_sql(
-            "INSERT INTO llojet_parashtreses (emri, afati_dite, baza_ligjore, parazgjedhur_per) VALUES (%s, %s, %s, %s)",
-            SEED_TYPES)
+            "INSERT INTO llojet_parashtreses (emri, afati_dite, baza_ligjore, parazgjedhur_per, pershkrimi) "
+            "VALUES (%s, %s, %s, %s, %s)", SEED_TYPES)
         # the procesverbal lists of migration 0011, and the 4 measures without a date
         for table in ("arsyet_devijimit", "llojet_mostrave", "llojet_inspektimit"):
             conn.exec_driver_sql(f"TRUNCATE TABLE `{table}`")

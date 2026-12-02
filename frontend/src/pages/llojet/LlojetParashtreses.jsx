@@ -10,13 +10,19 @@ import { Alert, Button, Card, Field, Input, Pill, Select, Textarea } from '../..
    sets another; Art. 127: an appeal within 30 days). The admin manages them; the director
    reads them. A type in use is deactivated, never deleted. */
 
-const EMPTY = { emri: '', afati_dite: '', baza_ligjore: '', parazgjedhur_per: '' }
+const EMPTY = { emri: '', afati_dite: '', baza_ligjore: '', pershkrimi: '', parazgjedhur_per: '' }
 
 function TypeForm({ type, onSaved, onCancel }) {
   const { t } = useTranslation()
   const [form, setForm] = useState(
     type
-      ? { emri: type.emri, afati_dite: String(type.afati_dite), baza_ligjore: type.baza_ligjore ?? '', parazgjedhur_per: type.parazgjedhur_per ?? '' }
+      ? {
+          emri: type.emri,
+          afati_dite: String(type.afati_dite),
+          baza_ligjore: type.baza_ligjore ?? '',
+          pershkrimi: type.pershkrimi ?? '',
+          parazgjedhur_per: type.parazgjedhur_per ?? '',
+        }
       : EMPTY,
   )
   const [error, setError] = useState('')
@@ -29,7 +35,12 @@ function TypeForm({ type, onSaved, onCancel }) {
     const days = Number(form.afati_dite)
     if (form.emri.trim().length < 2 || form.emri.trim().length > 120) return setError(t('deadlineTypes.nameInvalid'))
     if (!Number.isInteger(days) || days < 1 || days > 365) return setError(t('deadlineTypes.daysInvalid'))
-    const body = { emri: form.emri.trim(), afati_dite: days, baza_ligjore: form.baza_ligjore.trim() || null }
+    const body = {
+      emri: form.emri.trim(),
+      afati_dite: days,
+      baza_ligjore: form.baza_ligjore.trim() || null,
+      pershkrimi: form.pershkrimi.trim() || null,
+    }
     // the default is only sent when chosen (it moves from the other type); it cannot be removed here
     if (form.parazgjedhur_per && form.parazgjedhur_per !== (type?.parazgjedhur_per ?? '')) body.parazgjedhur_per = form.parazgjedhur_per
     setSaving(true)
@@ -56,6 +67,9 @@ function TypeForm({ type, onSaved, onCancel }) {
         </Field>
         <Field label={t('deadlineTypes.legalBasis')} htmlFor="l-baza" optional>
           <Textarea id="l-baza" value={form.baza_ligjore} onChange={set('baza_ligjore')} className="!h-[80px]" />
+        </Field>
+        <Field label={t('deadlineTypes.description')} htmlFor="l-pershkrimi" optional hint={t('deadlineTypes.descriptionHint')}>
+          <Textarea id="l-pershkrimi" value={form.pershkrimi} onChange={set('pershkrimi')} maxLength={2000} className="!h-[80px]" />
         </Field>
         <Field label={t('deadlineTypes.defaultFor')} htmlFor="l-default" optional>
           <Select id="l-default" value={form.parazgjedhur_per} onChange={set('parazgjedhur_per')} disabled={Boolean(type?.parazgjedhur_per)}>

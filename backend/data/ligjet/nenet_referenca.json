@@ -1,0 +1,66 @@
+{
+  "burimi": "referenca-ligjore-afatet.md",
+  "shenim": "Nenet e transkriptuara VETËM nga referenca. tekst_zyrtar=true: teksti i saktë i ligjit; false: përmbledhje besnike (verifikojeni nga teksti zyrtar). Neni i panjohur lihet null, nuk shpiket.",
+  "ligjet": [
+    {
+      "numri": "05/L-031",
+      "titulli": "Ligji Nr. 05/L-031 për Procedurën e Përgjithshme Administrative (LPPA)",
+      "nenet": [
+        {
+          "neni": "98",
+          "titulli": "Afati për përfundimin e procedurës administrative",
+          "tekst_zyrtar": true,
+          "teksti": "1. Procedura administrative nisur sipas kërkesës, do të përfundojë sa më shpejt që të jetë e mundur, por jo më vonë se sa afati i përcaktuar me ligj të veçantë për atë lloj procedure.\n2. Në rast se ligji i veçantë nuk ka paraparë një afat, afati i përgjithshëm i zbatueshëm për përfundimin e procedurës administrative është dyzetepesë (45) ditë nga fillimi i saj.\n3. Nëse me ligj parashihet detyrimi i palës për të parashtruar një dokument apo për të kryer një veprim procedural si pjesë e kërkesës, afati fillon të llogaritet nga parashtrimi i atij dokumenti/veprimi."
+        },
+        {
+          "neni": "99",
+          "titulli": "Shtyrja e afatit",
+          "tekst_zyrtar": false,
+          "teksti": "Afati fillestar mund të shtyhet vetëm një herë, për shkak të kompleksitetit të çështjes. Shtyrja nuk mund të jetë më e gjatë se afati fillestar. Vendimi i shtyrjes i njoftohet palës brenda afatit fillestar dhe duhet të jetë i arsyetuar."
+        },
+        {
+          "neni": "127",
+          "titulli": "Afati për ankesë",
+          "tekst_zyrtar": false,
+          "teksti": "Ankesa parashtrohet brenda tridhjetë (30) ditëve nga data kur pala është njoftuar për aktin administrativ. Pala e tretë e panjoftuar: 30 ditë nga marrja dijeni, por jo më vonë se 6 muaj nga nxjerrja. Nëse akti u lëshua pa këshillë juridike: afati është 3 muaj."
+        }
+      ]
+    },
+    {
+      "numri": "08/L-067",
+      "titulli": "Ligji Nr. 08/L-067 për Inspektimet",
+      "nenet": [
+        {"neni": "22", "titulli": "Inspektimi i planifikuar", "tekst_zyrtar": false,
+         "teksti": "Inspektimi i planifikuar kryhet sipas planit vjetor, bazuar në rrezik."},
+        {"neni": "23", "titulli": "Inspektimi i paplanifikuar / sipas detyrës zyrtare (ex officio)", "tekst_zyrtar": false,
+         "teksti": "Inspektimi i paplanifikuar, sipas detyrës zyrtare (ex officio), kryhet kur ka dyshim të bazuar."},
+        {"neni": "24", "titulli": "Riinspektimi", "tekst_zyrtar": false,
+         "teksti": "Riinspektimi është verifikim i përmbushjes së masave dhe kryhet vetëm pas afatit."},
+        {"neni": "25", "titulli": "Inspektimi sipas ankesës/parashtresës", "tekst_zyrtar": false,
+         "teksti": "Inspektimi sipas ankesës/parashtresës është inspektim i nisur nga ankesa."},
+        {"neni": "26", "titulli": "Inspektimi i përbashkët", "tekst_zyrtar": false,
+         "teksti": "Inspektimi i përbashkët kryhet me institucione të tjera."},
+        {"neni": "27.4", "titulli": "Inspektimi i jashtëzakonshëm/urgjent", "tekst_zyrtar": false,
+         "teksti": "Inspektimi i jashtëzakonshëm/urgjent kryhet në rast flagrance ose incidenti urgjent, pa autorizim paraprak."},
+        {"neni": "40", "titulli": "Masat urgjente", "tekst_zyrtar": false,
+         "teksti": "Masat urgjente: njoftim brenda 24 orësh."},
+        {"neni": "41", "titulli": "Ankesa e veçantë ndaj masës urgjente", "tekst_zyrtar": false,
+         "teksti": "Ankesa e veçantë ndaj masës urgjente paraqitet te kryeinspektori brenda 5 ditësh."},
+        {"neni": "44", "titulli": "Procesverbali", "tekst_zyrtar": false,
+         "teksti": "Procesverbali mbahet në vend dhe nënshkruhet."},
+        {"neni": "47", "titulli": "Vendimi dhe masat", "tekst_zyrtar": false,
+         "teksti": "Vendimi dhe masat e inspektimit."},
+        {"neni": "49", "titulli": "Ankesa ndaj vendimit final", "tekst_zyrtar": false,
+         "teksti": "Ankesa ndaj vendimit final shqyrtohet nga organi kolegjial i komunës."}
+      ]
+    },
+    {
+      "numri": "06/L-081",
+      "titulli": "Ligji Nr. 06/L-081 për Qasje në Dokumente Publike",
+      "nenet": [
+        {"neni": null, "titulli": "Afati për kërkesat për qasje në dokumente publike / informata", "tekst_zyrtar": false,
+         "teksti": "Kërkesa për qasje në dokumente publike / informatë trajtohet zakonisht brenda 7 ditëve (pune), me zgjatje deri në 15. Afatin e saktë dhe numrin e nenit konfirmojini nga teksti zyrtar (PDF) i ligjit."}
+      ]
+    }
+  ]
+}

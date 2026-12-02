@@ -123,7 +123,7 @@ def seed_users(test_database):
 
 
 @pytest.fixture(scope="session")
-def servers(seed_users, rag_index, tmp_path_factory):
+def servers(seed_users, rag_index, legal_kb, tmp_path_factory):
     for port in (API_PORT, WEB_PORT):
         if _port_in_use(port):
             pytest.fail(f"Port {port} is already in use; the Selenium tests need it free.")

@@ -231,7 +231,14 @@ export default function Evidenca() {
                     <td className="px-3 py-2.5">
                       <DeadlineNote row={row} />
                     </td>
-                    <td className="px-3 py-2.5">{row.lloji_parashtreses?.emri ?? '—'}</td>
+                    <td className="px-3 py-2.5" data-testid="lloji">
+                      {row.lloji_parashtreses?.emri ?? '—'}
+                      {row.lloji_konfirmuar === false && (
+                        <div className="mt-1" data-testid="pa-konfirmuar">
+                          <Pill tone="amber">{t('submissionType.provisional')}</Pill>
+                        </div>
+                      )}
+                    </td>
                     <td className="px-3 py-2.5" data-testid="rezultati">
                       <Pill tone={RESULT_TONE[row.rezultati]}>{t(`results.${row.rezultati}`)}</Pill>
                     </td>

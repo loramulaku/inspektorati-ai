@@ -83,15 +83,20 @@ def _text(value, limit):
     return str(value or "").strip()[:limit] or None
 
 
+def _unit(value):
+    """A confidence clamped to 0..1, or None."""
+    try:
+        return min(1.0, max(0.0, float(value)))
+    except (TypeError, ValueError):
+        return None
+
+
 def clean_result(raw):
     """Make the model's JSON safe to store: valid names, lengths, ranges."""
     category = raw.get("kategoria_propozuar")
     urgency = raw.get("urgjenca_propozuar")
     missing = raw.get("info_mungon") or []
-    try:
-        confidence = min(1.0, max(0.0, float(raw.get("besueshmeria"))))
-    except (TypeError, ValueError):
-        confidence = None
+    confidence = _unit(raw.get("besueshmeria"))
     return {
         "kategoria_propozuar": category if category in SUBCATEGORY_NAMES else FALLBACK_SUBCATEGORY,
         "lokacioni_nxjerre": _text(raw.get("lokacioni_nxjerre"), 160),
@@ -101,15 +106,19 @@ def clean_result(raw):
         "info_mungon": [str(item).strip()[:80] for item in missing if str(item).strip()][:8],
         "besueshmeria": confidence,
         "permbledhja": _text(raw.get("permbledhja"), 500),
+        # only a suggestion: the caller maps the name to an active type (STEP 26)
+        "lloji_parashtreses_propozuar": _text(raw.get("lloji_parashtreses_propozuar"), 120),
+        "besueshmeria_llojit": _unit(raw.get("besueshmeria_llojit")),
     }
 
 
-def classify(text, lokacioni=None, model_name=None):
-    """Structured categorization of one complaint (dict), or AIError."""
+def classify(text, lokacioni=None, model_name=None, types=None):
+    """Structured categorization of one complaint (dict), or AIError. `types`: the active
+    submission types to choose from (dicts: emri, pershkrimi, afati_dite, baza_ligjore)."""
     if not config.GEMINI_API_KEY:
         raise AIError("GEMINI_API_KEY mungon në backend/.env")
     model_name = model_name or config.GEMINI_MODEL
-    request = build_request(text, lokacioni)
+    request = build_request(text, lokacioni, types)
     global ATTEMPTS
     last_error = None
     for attempt in (1, 2):

@@ -37,8 +37,9 @@ def fake_ai(monkeypatch):
     """Replace Gemini. Returns a dict to tweak: answer / error / calls."""
     state = {"answer": dict(AI_ANSWER), "error": None, "calls": []}
 
-    def classify(text, lokacioni=None, model_name=None):
+    def classify(text, lokacioni=None, model_name=None, types=None):
         state["calls"].append((text, lokacioni))
+        state["types"] = types
         if state["error"]:
             raise state["error"]
         return dict(state["answer"])

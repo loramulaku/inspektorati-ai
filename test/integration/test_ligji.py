@@ -46,7 +46,7 @@ def with_summary(client, staff, kerkesa_id, monkeypatch, summary):
         "kohezgjatja": None, "urgjenca_propozuar": "mesme", "info_mungon": [], "besueshmeria": 0.9,
         "permbledhja": summary,
     }
-    monkeypatch.setattr(gemini, "classify", lambda text, lokacioni=None, model_name=None: dict(answer))
+    monkeypatch.setattr(gemini, "classify", lambda text, lokacioni=None, model_name=None, types=None: dict(answer))
     assert client.post(f"/kerkesa/{kerkesa_id}/analyze", headers=staff).status_code == 200
 
 
@@ -105,7 +105,7 @@ def test_complaint_with_ai_summary_searches_the_summary(client, staff, kerkesa_i
 
 
 def test_failed_ai_falls_back_to_the_citizen_text(client, staff, kerkesa_id, monkeypatch):
-    def broken(text, lokacioni=None, model_name=None):
+    def broken(text, lokacioni=None, model_name=None, types=None):
         raise gemini.AIError("no answer")
 
     monkeypatch.setattr(gemini, "classify", broken)

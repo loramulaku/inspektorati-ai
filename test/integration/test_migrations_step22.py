@@ -52,7 +52,7 @@ def test_seed_backfill_downgrade_and_upgrade(scratch):
     command.upgrade(alembic, "head")
     cursor.execute("SELECT emri, afati_dite, parazgjedhur_per FROM llojet_parashtreses ORDER BY id")
     types = cursor.fetchall()
-    assert [t[1] for t in types] == [7, 10, 15, 30, 45, 60, 30]
+    assert [t[1] for t in types] == [7, 10, 15, 30, 45, 60, 30, 7]  # + 0014's information-request type
     assert ("Afat i përgjithshëm (45 ditë)", 45, "kerkese") in types and ("Ankesë (30 ditë)", 30, "ankese") in types
     assert FIELDS <= columns(cursor, "kerkesat") and FIELDS <= columns(cursor, "ankesat")
     assert "parametrat" in columns(cursor, "njoftimet")

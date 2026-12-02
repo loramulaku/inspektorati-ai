@@ -47,7 +47,7 @@ def _get(db, lloji_id):
 
 def _out(db, lloji):
     return LlojOut(id=lloji.id, emri=lloji.emri, afati_dite=lloji.afati_dite, baza_ligjore=lloji.baza_ligjore,
-                   aktiv=lloji.aktiv, parazgjedhur_per=lloji.parazgjedhur_per, ne_perdorim=usage(db, lloji.id))
+                   pershkrimi=lloji.pershkrimi, aktiv=lloji.aktiv, parazgjedhur_per=lloji.parazgjedhur_per, ne_perdorim=usage(db, lloji.id))
 
 
 def _make_default(db, lloji, kind):
@@ -68,7 +68,8 @@ def list_types(te_gjitha: bool = False, db: Session = Depends(get_db), user=Depe
 @router.post("", response_model=LlojOut, status_code=status.HTTP_201_CREATED)
 def create(data: LlojIn, db: Session = Depends(get_db), user=Depends(admin)):
     lloji = LlojParashtrese(emri=data.emri.strip(), afati_dite=data.afati_dite,
-                            baza_ligjore=(data.baza_ligjore or "").strip() or None)
+                            baza_ligjore=(data.baza_ligjore or "").strip() or None,
+                            pershkrimi=(data.pershkrimi or "").strip() or None)
     db.add(lloji)
     db.flush()
     if data.parazgjedhur_per:
@@ -89,6 +90,8 @@ def edit(lloji_id: int, data: LlojPatch, db: Session = Depends(get_db), user=Dep
         lloji.afati_dite = changes["afati_dite"]
     if "baza_ligjore" in changes:
         lloji.baza_ligjore = (changes["baza_ligjore"] or "").strip() or None
+    if "pershkrimi" in changes:
+        lloji.pershkrimi = (changes["pershkrimi"] or "").strip() or None
     if "parazgjedhur_per" in changes:
         if changes["parazgjedhur_per"]:
             _make_default(db, lloji, changes["parazgjedhur_per"])

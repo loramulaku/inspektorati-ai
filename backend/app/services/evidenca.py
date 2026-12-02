@@ -5,7 +5,7 @@ Rows are every kërkesë / ankesë in `kerkesat` (except cancelled ones) and eve
 computed from the very same rows, so its numbers always match the register's.
 """
 
-from datetime import date
+from datetime import date, datetime
 
 from fastapi import status
 from sqlalchemy import func, select
@@ -56,6 +56,8 @@ def _row(db, case, burimi, lloji, numri_gjurmimit, parashtruesi, pershkrimi, tod
         "id": case.id, "burimi": burimi, "lloji": lloji, "numri_gjurmimit": numri_gjurmimit,
         "numri_protokollit": case.numri_protokollit, "parashtruesi": parashtruesi, "pershkrimi": pershkrimi,
         "afati_dite": days, "lloji_parashtreses": {"id": kind.id, "emri": kind.emri} if kind else None,
+        # a kërkesë's type / deadline confirmed by an officer (false = the provisional default)
+        "lloji_konfirmuar": getattr(case, "lloji_konfirmuar_at", None) is not None if burimi == "kerkese" else True,
         "rezultati": case.rezultati, "status": getattr(case, "status", None), "data_fillimit": start,
         "data_perfundimit": case.data_perfundimit, "afat_shtyrje_data": case.afat_shtyrje_data,
         "afat_shtyrje_arsye": case.afat_shtyrje_arsye,
@@ -152,6 +154,11 @@ def update_case(db: Session, burimi, case, data, user, today=None):
             case.afati_dite = kind.afati_dite  # the type's days, unless edited in the same request
     if changes.get("afati_dite") is not None:
         case.afati_dite = changes["afati_dite"]
+    if burimi == "kerkese" and (changes.get("lloji_parashtreses_id") is not None
+                                or changes.get("afati_dite") is not None):
+        # the director set the type / deadline: a human confirmation (STEP 26)
+        case.lloji_konfirmuar_nga = user.id
+        case.lloji_konfirmuar_at = datetime.now().replace(microsecond=0)
     if changes.get("data_fillimit") is not None:
         case.data_fillimit = changes["data_fillimit"]
     if "numri_references_dokumentit" in changes:

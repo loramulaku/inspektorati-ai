@@ -273,7 +273,9 @@
     "nenet_not_in_team": "Only the request's team inspectors can confirm the articles.",
     "nenet_locked": "The minutes are confirmed: the request's articles do not change (the director can reopen them).",
     "nenet_case_closed": "The request is closed or cancelled: the articles do not change.",
-    "procesverbal_case_decided": "The request is decided or cancelled: the minutes cannot be reopened (first reopen the decision in the case register)."
+    "procesverbal_case_decided": "The request is decided or cancelled: the minutes cannot be reopened (first reopen the decision in the case register).",
+    "lloji_not_allowed": "The type and deadline are confirmed by the request's inspector (or the director).",
+    "lloji_case_closed": "The request is closed or cancelled: the type and deadline do not change."
   },
   "landing": {
     "eyebrow": "Municipal inspectorate · Municipality of Vushtrri",
@@ -1078,7 +1080,9 @@
     "used": "Used in cases: {{count}}",
     "readOnly": "Only the administrator changes the submission types.",
     "nameInvalid": "The name must have 2 to 120 characters.",
-    "daysInvalid": "The deadline must be 1 to 365 days."
+    "daysInvalid": "The deadline must be 1 to 365 days.",
+    "description": "Description",
+    "descriptionHint": "What kind of submission this is — the AI reads it to suggest the type."
   },
   "deadlines": {
     "title": "Legal deadlines",
@@ -1157,5 +1161,28 @@
     "saved": "The articles were confirmed.",
     "locked": "The minutes are confirmed: the articles do not change (the director can reopen them).",
     "readOnly": "Only the request's team inspectors confirm the articles."
+  },
+  "submissionType": {
+    "title": "Submission type and deadline",
+    "current": "The case's type and deadline",
+    "confirmed": "Confirmed",
+    "provisional": "not confirmed",
+    "confirmedBy": "Confirmed by {{name}} · {{date}}",
+    "aiSuggests": "AI suggests",
+    "confidence": "Confidence {{value}}",
+    "lowConfidence": "Low confidence — please verify",
+    "legalBasis": "Legal basis",
+    "basisExact": "The legal-basis article, from the legal knowledge base",
+    "basisByMeaning": "Found in the legal knowledge base by meaning ({{value}})",
+    "summaryNote": "summary — verify it in the official text of the law",
+    "noSuggestion": "The AI has not suggested a type for this request: choose the type and the deadline.",
+    "type": "Type",
+    "chooseType": "Choose the type",
+    "days": "Deadline (days)",
+    "daysInvalid": "The deadline must be a whole number of days, from {{min}} to {{max}}.",
+    "confirm": "Confirm the type and deadline",
+    "saved": "The type and deadline were confirmed.",
+    "readOnly": "The type and deadline are confirmed by the request's inspector or the director.",
+    "locked": "The request is closed or cancelled: the type and deadline do not change."
   }
 }

@@ -273,7 +273,9 @@
     "nenet_not_in_team": "Samo inspektori tima zahteva mogu da potvrde članove.",
     "nenet_locked": "Zapisnik je potvrđen: članovi zahteva se ne menjaju (direktor ga može ponovo otvoriti).",
     "nenet_case_closed": "Zahtev je zatvoren ili otkazan: članovi se ne menjaju.",
-    "procesverbal_case_decided": "Zahtev je rešen ili otkazan: zapisnik se ne može ponovo otvoriti (najpre ponovo otvorite odluku u evidenciji predmeta)."
+    "procesverbal_case_decided": "Zahtev je rešen ili otkazan: zapisnik se ne može ponovo otvoriti (najpre ponovo otvorite odluku u evidenciji predmeta).",
+    "lloji_not_allowed": "Vrstu i rok potvrđuje inspektor zahteva (ili direktor).",
+    "lloji_case_closed": "Zahtev je zatvoren ili otkazan: vrsta i rok se ne menjaju."
   },
   "landing": {
     "eyebrow": "Opštinski inspektorat · Opština Vučitrn",
@@ -1085,7 +1087,9 @@
     "used": "Koristi se u predmetima: {{count}}",
     "readOnly": "Samo administrator menja vrste podnesaka.",
     "nameInvalid": "Naziv mora imati od 2 do 120 znakova.",
-    "daysInvalid": "Rok mora biti od 1 do 365 dana."
+    "daysInvalid": "Rok mora biti od 1 do 365 dana.",
+    "description": "Opis",
+    "descriptionHint": "Kakva je ovo vrsta podneska — AI ga čita da bi predložio vrstu."
   },
   "deadlines": {
     "title": "Zakonski rokovi",
@@ -1164,5 +1168,28 @@
     "saved": "Članovi su potvrđeni.",
     "locked": "Zapisnik je potvrđen: članovi se ne menjaju (direktor ga može ponovo otvoriti).",
     "readOnly": "Samo inspektori tima zahteva potvrđuju članove."
+  },
+  "submissionType": {
+    "title": "Vrsta podneska i rok",
+    "current": "Vrsta i rok predmeta",
+    "confirmed": "Potvrđeno",
+    "provisional": "nije potvrđeno",
+    "confirmedBy": "Potvrdio/la {{name}} · {{date}}",
+    "aiSuggests": "AI predlaže",
+    "confidence": "Pouzdanost {{value}}",
+    "lowConfidence": "Niska pouzdanost — proverite",
+    "legalBasis": "Pravni osnov",
+    "basisExact": "Član pravnog osnova, iz pravne baze znanja",
+    "basisByMeaning": "Pronađeno u pravnoj bazi znanja po značenju ({{value}})",
+    "summaryNote": "sažetak — proverite u zvaničnom tekstu zakona",
+    "noSuggestion": "AI nije predložio vrstu za ovaj zahtev: izaberite vrstu i rok.",
+    "type": "Vrsta",
+    "chooseType": "Izaberite vrstu",
+    "days": "Rok (dana)",
+    "daysInvalid": "Rok mora biti ceo broj dana, od {{min}} do {{max}}.",
+    "confirm": "Potvrdi vrstu i rok",
+    "saved": "Vrsta i rok su potvrđeni.",
+    "readOnly": "Vrstu i rok potvrđuje inspektor zahteva ili direktor.",
+    "locked": "Zahtev je zatvoren ili otkazan: vrsta i rok se ne menjaju."
   }
 }

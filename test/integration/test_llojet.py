@@ -30,11 +30,24 @@ def by_name(client, h, name):
 
 def test_the_seed_and_the_defaults(client, admin):
     types = client.get("/llojet-parashtreses", headers=admin).json()
-    assert sorted(t["afati_dite"] for t in types) == [7, 10, 15, 30, 30, 45, 60]
+    # the 7 of migration 0010 + the information-request type of migration 0014 (7 days)
+    assert sorted(t["afati_dite"] for t in types) == [7, 7, 10, 15, 30, 30, 45, 60]
     defaults = {t["parazgjedhur_per"]: t for t in types if t["parazgjedhur_per"]}
     assert defaults["kerkese"]["afati_dite"] == 45 and "98.2" in defaults["kerkese"]["baza_ligjore"]
     assert defaults["ankese"]["afati_dite"] == 30 and "127" in defaults["ankese"]["baza_ligjore"]
     assert all(t["baza_ligjore"] for t in types) and all(t["aktiv"] for t in types)
+    assert all(t["pershkrimi"] for t in types)  # the AI reads each type's description (STEP 26)
+    info = next(t for t in types if t["emri"] == "Kërkesë për qasje në dokumente publike / informatë")
+    assert info["afati_dite"] == 7 and "06/L-081" in info["baza_ligjore"] and info["parazgjedhur_per"] is None
+
+
+def test_the_admin_edits_a_type_description(client, admin):
+    kind = by_name(client, admin, "Afat i përgjithshëm (45 ditë)")
+    response = client.patch(f"/llojet-parashtreses/{kind['id']}", headers=admin, json={"pershkrimi": "  Përshkrim i ri.  "})
+    assert response.status_code == 200 and response.json()["pershkrimi"] == "Përshkrim i ri."
+    created = client.post("/llojet-parashtreses", headers=admin,
+                          json={"emri": "Lloj me përshkrim", "afati_dite": 20, "pershkrimi": "Për testim."})
+    assert created.status_code == 201 and created.json()["pershkrimi"] == "Për testim."
 
 
 def test_admin_crud(client, admin):

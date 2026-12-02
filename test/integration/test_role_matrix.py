@@ -87,6 +87,8 @@ EXPECTED = {
     'POST /kerkesa/{kerkesa_id}/kerko-anulim': '401 A 403 403',
     'GET /kerkesa/{kerkesa_id}/nenet': '401 A A 403',
     'PUT /kerkesa/{kerkesa_id}/nenet/konfirmuara': '401 A A 403',
+    'GET /kerkesa/{kerkesa_id}/lloji': '401 A A 403',
+    'PUT /kerkesa/{kerkesa_id}/lloji': '401 A A 403',
     'POST /kerkesa/{kerkesa_id}/procesverbal': '401 A 403 403',
     'POST /kerkesa/{kerkesa_id}/refuzo-anulim': '401 403 A 403',
     'POST /ligji/kerko': '401 A A 403',

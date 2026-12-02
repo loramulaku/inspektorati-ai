@@ -1,0 +1,140 @@
+STEP 26 — The AI suggests the submission type + legal deadline (an officer confirms), grounded
+in a legal knowledge base
+
+Until now a case's type and deadline came only from the citizen's own choice on the portal
+(kërkesë → "Afat i përgjithshëm (45 ditë)", ankesë → "Ankesë (30 ditë)") and only the director
+could change them, in Evidenca. Now the AI also SUGGESTS the type (with a confidence), the
+deadline follows the type and the legal basis is retrieved from a legal knowledge base; an
+officer confirms it or picks another type, the days stay editable, and who confirmed and when is
+recorded. The AI never applies anything on its own (human in the loop: the legal deadline is a
+human decision).
+Decisions made with the author: (1) the citizen-based default stays as a PROVISIONAL value (the
+deadline keeps running from submission, LPPA) and is marked "pa konfirmuar" until confirmed;
+(2) the type "Kërkesë për qasje në dokumente publike / informatë" is added (7 days, Ligji
+06/L-081 — to verify from the official text; the admin may edit or deactivate it); (3) who
+confirms: inspectors as for "Nenet përkatëse" (any inspector while unassigned, then only the case
+team) and the director; locked once the case is closed or cancelled.
+Grounding: backend/data/ligjet/referenca-ligjore-afatet.md (the verified reference, moved there
+from the repository root). Not added: anything beyond the request (no model training, no extra
+Gemini call — the type rides on the existing single categorization call).
+
+=========================================================================
+PART A — THE LEGAL KNOWLEDGE BASE
+=========================================================================
+- backend/data/ligjet/nenet_referenca.json: the articles transcribed ONLY from the reference,
+  each with the law's number / title, the article number, its heading, the text and
+  tekst_zyrtar (true = the exact official wording, false = a faithful summary):
+  | Law | Articles | Text |
+  |---|---|---|
+  | Ligji 05/L-031 (LPPA) | 98 (deadline: special law, else 45 days), 99 (one extension), 127 (appeal: 30 days) | 98 exact; 99, 127 summarized |
+  | Ligji 08/L-067 (Inspektimet) | 22–26, 27.4 (inspection types), 40, 41 (urgent measures / appeal), 44 (procesverbal), 47 (decision / measures), 49 (appeal of the final decision) | summaries |
+  | Ligji 06/L-081 (Qasje në Dokumente Publike) | the information-request deadline (article number not given by the reference: left empty, not invented) | summary |
+- app/ai/ligjet.py: parse_law_text() splits a law at its "Neni N" headings (for the official
+  PDFs later); ingest() stores dokumentet_ligjore / nenet_ligjore (idempotent; an official text
+  is never replaced by a summary); build_index() embeds the active articles with the SAME local
+  model (bge-m3) into Chroma — its own collection "ligjet" (the SHP catalog collection is
+  untouched); search() = retrieval by meaning; find_article() = exact law + article lookup.
+- scripts/build_legal_kb.py [--rebuild] [--pdf <file> --numri <nr> --titulli <title>]: stores,
+  indexes, and ends with a sanity check (a question in other words must return LPPA Art. 127,
+  another Art. 98).
+- MISSING LAW TEXTS (not attached): the full official PDFs of Ligji 08/L-067 (inspections) and
+  Ligji 06/L-081 (access to public documents) would enrich the knowledge base the most (today
+  they are summaries from the reference; 06/L-081 has no article number); also the full
+  05/L-031, 04/L-184, UA 01/2017 and UA 01/2021. Each can be added with
+  scripts/build_legal_kb.py --pdf … — its articles then replace the summary of that law.
+
+=========================================================================
+DATABASE — migration 0014 (reversible)
+=========================================================================
+- llojet_parashtreses: + pershkrimi (what the type is; the AI reads it, the admin edits it). The
+  seeded types get descriptions (matched by name; a renamed type keeps none); the information-
+  request type is added.
+- kerkesa_ai: + lloji_propozuar_id (FK, SET NULL), + besueshmeria_llojit — the AI's suggestion.
+- kerkesat: + lloji_konfirmuar_nga (FK, SET NULL), + lloji_konfirmuar_at — who confirmed and when
+  (NULL = the provisional default).
+- dokumentet_ligjore: + numri (the law number); nenet_ligjore: + tekst_zyrtar.
+- Downgrade: the columns are dropped and the added type deleted (a case using it loses its type:
+  the foreign key sets it to NULL).
+
+=========================================================================
+PART B — THE AI SUGGESTS, THE OFFICER CONFIRMS
+=========================================================================
+- The prompt (app/ai/prompt.py): rules 9–10 (choose exactly one of the given types by its
+  description and legal basis; a special-law type only when the text makes that case clear;
+  besueshmeria_llojit 0..1). The request message carries the ACTIVE types (name, description,
+  days, legal basis) and the few-shot examples (TYPE_FEW_SHOT) whose type is active: 2 × ankesë
+  (contesting a decision, LPPA 127), 2 × kërkesë to act (LPPA 98.2), 2 × information request
+  (06/L-081). The examples were written for this and are none of the evaluation texts (unit
+  test). Without a type list the request is byte-for-byte as before (the evaluation cache stays
+  valid).
+- The AI step (kategorizim.analyze) stores the suggestion in kerkesa_ai; it never changes the
+  case's type or deadline. An unknown name = no suggestion; an AI failure = the officer picks.
+- GET /kerkesa/{id}/lloji (inspector, director): the current type + days (confirmed or
+  provisional, by whom / when), the suggestion (type, days, confidence, verifiko when below
+  LLOJI_MIN_CONFIDENCE in .env — default 0.70), its legal basis from the knowledge base (the exact
+  article when the type's basis names a stored law + article, e.g. "LPPA … Neni 127"; otherwise
+  the closest article by meaning, with its similarity), the active types, may-confirm, locked.
+- PUT /kerkesa/{id}/lloji {lloji_parashtreses_id, afati_dite 1–365}: the officer's decision → the
+  case's type / days + lloji_konfirmuar_nga / _at; audit lloji_konfirmuar (= the AI's type and
+  days), lloji_korrigjuar (different), lloji_manual (no suggestion), eshte_ai=false, with the old
+  values and the AI's suggestion. 403 lloji_not_allowed, 409 lloji_case_closed, 422 lloji_invalid.
+- The deadline tracking, Evidenca and Raporti already read the case's own type / days: the
+  confirmed values flow into them unchanged. A director's Evidenca edit of the type / days is a
+  human confirmation too (who / when recorded). Register rows of a kërkesë carry
+  lloji_konfirmuar ("pa konfirmuar" pill).
+
+=========================================================================
+FRONTEND (Albanian by default; sq / en / sr, same keys)
+=========================================================================
+- The request page: the card "Lloji i parashtresës dhe afati" — the current type + days with
+  "pa konfirmuar" or "Konfirmuar nga … · date"; "AI sugjeron": the type, its days, the confidence,
+  the amber "Besueshmëri e ulët — verifikoni", the legal basis (law · article — heading, the text,
+  exact / by meaning, "përmbledhje — verifikojeni në tekstin zyrtar"); the type dropdown
+  (prefilled with the suggestion while unconfirmed), the editable days, "Konfirmo llojin dhe
+  afatin". Read-only for whoever may not confirm; locked on closed cases. Reloads after "Analizo".
+- "Llojet e parashtresës" (admin): the "Përshkrimi" field. Evidenca: "pa konfirmuar" next to an
+  unconfirmed kërkesë's type.
+
+=========================================================================
+TESTS (Gemini mocked; the knowledge base uses the REAL local model)
+=========================================================================
+- Unit test_ligjet_unit (7): the law parser; the reference articles (Art. 98 word for word);
+  the legal-basis reference parser; the few-shot leakage guard; the request with the active
+  types / examples (unchanged without types); rules + schema; clean_result.
+- Integration test_ligjet_kb (9): the laws stored as articles (+ vector_ref); four known articles
+  found by meaning (LPPA 127, 98, 99; 08/L-067 Art. 44); the exact lookup; rebuild idempotent;
+  an official text kept; a missing knowledge base reported.
+- Integration test_lloji_parashtreses (11): the AI suggestion never changes the case; unknown
+  type = no suggestion; the view (type, days, exact basis LPPA 127; by-meaning basis 06/L-081);
+  low confidence → verifiko; the inspector confirms (who / when, audit); another type with edited
+  days flows into the deadline tracking and the register; manual choice; who may confirm
+  (anonymous 401, admin 403, outsider 403, team + director); invalid input / inactive type /
+  closed case; an Evidenca edit is a confirmation.
+- Migration test_migrations_step26: 0013 → head (seeds, columns) → 0013 → head.
+- test_llojet: the 8 seeded types with descriptions; the admin edits a description.
+- Role matrix: the 2 new routes (inspector + director; admin 403).
+- Selenium test_qa_step26: the suggestion with its legal basis and the amber warning; another
+  type + edited days confirmed ("Konfirmuar nga …", database checked); the register's deadline
+  and the "pa konfirmuar" pill; the admin writes a type description.
+- Vitest lloji.test.js (5) + the i18n parity test.
+
+LIVE (real database, 2 Dec 2026):
+- Backup inspektorati_bak_0013 (29 tables, 160 rows, same as the source); 0013 → 0014 applied: the
+  8 types carry descriptions (the information-request type added), the new columns present.
+- scripts/build_legal_kb.py --rebuild on the real index: 3 laws, 15 articles in "ligjet" (69 s);
+  sanity check OK (LPPA Art. 127 at 0.71, Art. 98 at 0.64); "shp_catalog" untouched (343).
+- Backend reloaded; read-only check: GET /kerkesa/{id}/lloji 200 for the director and the
+  inspector, 403 for the admin; the two existing kërkesa show their provisional default
+  ("pa konfirmuar") and no suggestion yet (they were analyzed before STEP 26 — "Analizo" again
+  produces one); every type's legal basis resolves (LPPA 98 / 127 exact; 06/L-081 by meaning,
+  0.94); Evidenca, Raporti, the deadline alerts and both procesverbals 200.
+
+TOTALS (final full run, 2 Dec 2026, sleep prevented, Gemini mocked, the knowledge base on the real local model):
+- pytest (unit + integration + API + Selenium): 754 passed, 1 failed, 3 skipped — 1 h 16 min. The one
+  failure was a browser timing flake in an untouched STEP 19 test (test_qa_step19::
+  test_qa_c8_sidebar_in_english_and_serbian: a stale element while the sidebar re-rendered after
+  the language switch); rerun on its own: passed. So 755 passed, 3 skipped.
+- The previous full run's real failure (test_migrations_step22 expected the seeded types without
+  0014's information-request type) was fixed in that test.
+- Vitest: 140 passed
+- oxlint: clean; vite build: OK
