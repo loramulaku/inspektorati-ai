@@ -236,3 +236,6 @@ pnpm-debug.log*
 backend/uploads/
 # Local RAG index (rebuild with backend/scripts/build_rag_index.py)
 backend/data/chroma/
+
+# database dumps (.sql backups before migrations)
+backend/backups/
