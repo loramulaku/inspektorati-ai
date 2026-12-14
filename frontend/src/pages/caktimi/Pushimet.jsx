@@ -4,6 +4,7 @@ import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import { Alert, Button, Card, Field, Input, Pill, Select, Textarea } from '../../components/ui'
 import { LEAVE_TYPES, fullName, inspectorState, returnMark, shortDate, todayIso } from './helpers'
+import { useToast } from '../../components/Toast'
 
 /* "Pushimet" (director): set an inspector's leave, record the actual return.
    On leave = not proposed and not pickable; back = available again at once. */
@@ -65,7 +66,7 @@ export default function Pushimet() {
   const [form, setForm] = useState(EMPTY)
   const [returning, setReturning] = useState(null)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
 
@@ -90,7 +91,6 @@ export default function Pushimet() {
   async function saveLeave(event) {
     event.preventDefault()
     setError('')
-    setNotice('')
     if (!form.inspektori_id || !form.data_fillimit || !form.data_parashikuar_kthimit) {
       setError(t('leave.missing'))
       return
@@ -104,7 +104,7 @@ export default function Pushimet() {
         verejtje: form.verejtje.trim() || null,
       })
       const inspector = inspectors.find((i) => String(i.id) === String(form.inspektori_id))
-      setNotice(t('leave.saved', { name: fullName(inspector) }))
+      toast(t('leave.saved', { name: fullName(inspector) }))
       setForm(EMPTY)
       await load()
     } catch (err) {
@@ -116,13 +116,12 @@ export default function Pushimet() {
 
   async function returned() {
     setReturning(null)
-    setNotice(t('leave.returnSaved'))
+    toast(t('leave.returnSaved'))
     await load()
   }
 
   return (
-    <AppShell title={t('leave.title')} subtitle={t('leave.subtitle')}>
-      {notice && <Alert tone="green">{notice}</Alert>}
+    <AppShell section="nav.leave" title={t('leave.title')} subtitle={t('leave.subtitle')}>
       {error && <Alert>{error}</Alert>}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">

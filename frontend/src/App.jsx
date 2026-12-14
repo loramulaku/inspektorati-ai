@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import ProtectedRoute from './auth/ProtectedRoute'
+import { ToastProvider } from './components/Toast'
 import Audit from './pages/admin/Audit'
 import Kategorite from './pages/admin/Kategorite'
 import Overview from './pages/admin/Overview'
@@ -33,56 +34,58 @@ function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
-          {/* public (citizens have no account) */}
-          <Route path="/" element={<Landing />} />
-          <Route path="/kerkese" element={<KerkesaForm />} />
-          <Route path="/kerkese/konfirmim/:numri" element={<Konfirmim />} />
-          <Route path="/gjurmo" element={<Gjurmo />} />
-          <Route path="/gjurmo/:numri" element={<Gjurmo />} />
-          <Route path="/kycu" element={<Login />} />
+        <ToastProvider>
+          <Routes>
+            {/* public (citizens have no account) */}
+            <Route path="/" element={<Landing />} />
+            <Route path="/kerkese" element={<KerkesaForm />} />
+            <Route path="/kerkese/konfirmim/:numri" element={<Konfirmim />} />
+            <Route path="/gjurmo" element={<Gjurmo />} />
+            <Route path="/gjurmo/:numri" element={<Gjurmo />} />
+            <Route path="/kycu" element={<Login />} />
 
-          {/* staff, by role */}
-          <Route element={<ProtectedRoute roles={['inspektor']} />}>
-            <Route path="/inspektor" element={<Dashboard role="inspektor" />} />
-            <Route path="/inspektor/rastet" element={<RastetEMiaPage />} />
-          </Route>
-          <Route element={<ProtectedRoute roles={['drejtor']} />}>
-            <Route path="/drejtor" element={<Dashboard role="drejtor" />} />
-            <Route path="/drejtor/caktimi" element={<Caktimi />} />
-            <Route path="/drejtor/anuluara" element={<Anuluara />} />
-            <Route path="/drejtor/pushimet" element={<Pushimet />} />
-            <Route path="/drejtor/inspektore" element={<Inspektoret />} />
-            <Route path="/drejtor/inspektore/regjistro" element={<Navigate to="/drejtor/inspektore" replace />} />
-            <Route path="/drejtor/baza-ligjore" element={<BazatLigjore />} />
-          </Route>
-          <Route element={<ProtectedRoute roles={['inspektor', 'drejtor']} />}>
-            <Route path="/kerkesat/:id/kategorizim" element={<Kategorizimi />} />
-            <Route path="/baza-ligjore" element={<BazaLigjore />} />
-            <Route path="/njoftimet" element={<NjoftimetPage />} />
-            <Route path="/procesverbalet" element={<Procesverbalet />} />
-            <Route path="/procesverbal/:id" element={<Procesverbali />} />
-          </Route>
-          <Route element={<ProtectedRoute roles={['drejtor', 'admin']} />}>
-            <Route path="/evidenca" element={<Evidenca />} />
-            <Route path="/raporti" element={<Raporti />} />
-            <Route path="/llojet-parashtreses" element={<LlojetParashtreses />} />
-          </Route>
-          <Route element={<ProtectedRoute roles={['admin']} />}>
-            <Route path="/admin" element={<Overview />} />
-            <Route path="/admin/perdoruesit" element={<Perdoruesit />} />
-            <Route path="/admin/titujt" element={<Titujt />} />
-            <Route path="/admin/kategorite" element={<Kategorite />} />
-            <Route path="/admin/audit" element={<Audit />} />
-            <Route path="/admin/baza-ligjore" element={<BazatLigjore />} />
-            <Route path="/admin/llojet-inspektimit" element={<LlojetInspektimit />} />
-            <Route path="/admin/arsyet-devijimit" element={<ListaEmrave key="arsyet" endpoint="/admin/arsyet-devijimit" list="deviationReasons" />} />
-            <Route path="/admin/llojet-mostrave" element={<ListaEmrave key="mostrat" endpoint="/admin/llojet-mostrave" list="sampleTypes" />} />
-            <Route path="/admin/masat" element={<Masat />} />
-          </Route>
+            {/* staff, by role */}
+            <Route element={<ProtectedRoute roles={['inspektor']} />}>
+              <Route path="/inspektor" element={<Dashboard role="inspektor" />} />
+              <Route path="/inspektor/rastet" element={<RastetEMiaPage />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={['drejtor']} />}>
+              <Route path="/drejtor" element={<Dashboard role="drejtor" />} />
+              <Route path="/drejtor/caktimi" element={<Caktimi />} />
+              <Route path="/drejtor/anuluara" element={<Anuluara />} />
+              <Route path="/drejtor/pushimet" element={<Pushimet />} />
+              <Route path="/drejtor/inspektore" element={<Inspektoret />} />
+              <Route path="/drejtor/inspektore/regjistro" element={<Navigate to="/drejtor/inspektore" replace />} />
+              <Route path="/drejtor/baza-ligjore" element={<BazatLigjore />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={['inspektor', 'drejtor']} />}>
+              <Route path="/kerkesat/:id/kategorizim" element={<Kategorizimi />} />
+              <Route path="/baza-ligjore" element={<BazaLigjore />} />
+              <Route path="/njoftimet" element={<NjoftimetPage />} />
+              <Route path="/procesverbalet" element={<Procesverbalet />} />
+              <Route path="/procesverbal/:id" element={<Procesverbali />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={['drejtor', 'admin']} />}>
+              <Route path="/evidenca" element={<Evidenca />} />
+              <Route path="/raporti" element={<Raporti />} />
+              <Route path="/llojet-parashtreses" element={<LlojetParashtreses />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={['admin']} />}>
+              <Route path="/admin" element={<Overview />} />
+              <Route path="/admin/perdoruesit" element={<Perdoruesit />} />
+              <Route path="/admin/titujt" element={<Titujt />} />
+              <Route path="/admin/kategorite" element={<Kategorite />} />
+              <Route path="/admin/audit" element={<Audit />} />
+              <Route path="/admin/baza-ligjore" element={<BazatLigjore />} />
+              <Route path="/admin/llojet-inspektimit" element={<LlojetInspektimit />} />
+              <Route path="/admin/arsyet-devijimit" element={<ListaEmrave key="arsyet" endpoint="/admin/arsyet-devijimit" list="deviationReasons" />} />
+              <Route path="/admin/llojet-mostrave" element={<ListaEmrave key="mostrat" endpoint="/admin/llojet-mostrave" list="sampleTypes" />} />
+              <Route path="/admin/masat" element={<Masat />} />
+            </Route>
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </ToastProvider>
       </BrowserRouter>
     </AuthProvider>
   )

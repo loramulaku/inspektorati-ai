@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import LanguageSwitcher from './LanguageSwitcher'
+import PageHeader from './PageHeader'
+import { panelPath } from '../nav/back'
 import { isTabActive, navFor } from './nav'
 import { Stema } from './ui'
 
@@ -67,7 +69,7 @@ function Sidebar({ user, open, onClose, onLogout }) {
           <span className="text-card-title font-bold text-on-dark">Inspektorati AI</span>
           <span className="text-caption text-on-dark-2">{t('brand.municipality')}</span>
         </div>
-        <button type="button" onClick={onClose} aria-label={t('nav.closeMenu')} className="rounded-sm p-1 text-on-dark-2 hover:text-on-dark md:hidden">
+        <button type="button" onClick={onClose} aria-label={t('nav.closeMenu')} title={t('nav.closeMenu')} className="rounded-sm p-1 text-on-dark-2 hover:text-on-dark md:hidden">
           <X size={18} />
         </button>
       </div>
@@ -111,11 +113,18 @@ function Sidebar({ user, open, onClose, onLogout }) {
   )
 }
 
-/** Staff app shell (spec 5.1): sidebar + 72px top bar + content area. On a phone
-    the sidebar is hidden behind a ☰ button and closes after choosing a page. */
-export default function AppShell({ title, subtitle, children }) {
+/** Staff app shell (spec 5.1): sidebar + top bar + content area. On a phone the sidebar is
+    hidden behind a ☰ button and closes after choosing a page. STEP 27: the page's own header
+    (← Kthehu, the breadcrumb, the title and what the page is for) opens the content area;
+    `back` = the parent page when there is no history (dashboards pass none). A page directly
+    under the panel passes only `section` (its nav i18n key): back → the panel, and the
+    breadcrumb "Paneli › <section>". */
+export default function AppShell({ title, subtitle, back, crumbs, section, actions, children }) {
   const { t } = useTranslation()
   const { user, logout } = useAuth()
+  const panel = panelPath(user.role)
+  const trail = crumbs ?? (section ? [{ key: 'nav.panel', to: panel }, { key: section }] : undefined)
+  const parent = back ?? (section ? panel : undefined)
   const navigate = useNavigate()
   const location = useLocation()
   const [open, setOpen] = useState(false)
@@ -144,32 +153,34 @@ export default function AppShell({ title, subtitle, children }) {
       {open && <div className="fixed inset-0 z-30 bg-ink/40 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
       <Sidebar user={user} open={open} onClose={() => setOpen(false)} onLogout={handleLogout} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-[72px] shrink-0 items-center justify-between gap-4 border-b border-line bg-white px-4 sm:px-7">
-          <div className="flex min-w-0 items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setOpen(true)}
-              aria-label={t('nav.menu')}
-              aria-controls="sidebar"
-              aria-expanded={open}
-              data-testid="menu"
-              className="rounded-sm border border-line p-2 text-ink-2 hover:text-ink md:hidden"
-            >
-              <Menu size={18} />
-            </button>
-            <div className="flex min-w-0 flex-col gap-0.5">
-              <h1 className="truncate text-page-title font-bold text-ink">{title}</h1>
-              {subtitle && <p className="truncate text-meta text-ink-2">{subtitle}</p>}
-            </div>
-          </div>
+        <header className="flex h-[60px] shrink-0 items-center justify-between gap-4 border-b border-line bg-white px-4 sm:px-7">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label={t('nav.menu')}
+            title={t('nav.menu')}
+            aria-controls="sidebar"
+            aria-expanded={open}
+            data-testid="menu"
+            className="rounded-sm border border-line p-2 text-ink-2 hover:text-ink md:hidden"
+          >
+            <Menu size={18} />
+          </button>
+          <div className="hidden md:block" />
           <div className="flex items-center gap-3">
             <LanguageSwitcher />
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint text-meta font-bold text-primary">
+            <div
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint text-meta font-bold text-primary"
+              title={`${user.emri} ${user.mbiemri}`}
+            >
               {initials(user)}
             </div>
           </div>
         </header>
-        <main className="flex flex-1 flex-col gap-5 px-4 py-6 sm:px-7">{children}</main>
+        <main className="flex flex-1 flex-col gap-5 px-4 py-6 sm:px-7">
+          <PageHeader title={title} subtitle={subtitle} back={parent} crumbs={trail} actions={actions} />
+          {children}
+        </main>
       </div>
     </div>
   )

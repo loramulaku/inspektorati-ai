@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, Field, Input, Pill, Select, Textarea } from '../../components/ui'
+import { Alert, Button, Card, Field, Input, Loading, Pill, Select, Textarea } from '../../components/ui'
 import { dateTime } from '../../utils/date'
 import { openFile } from '../../utils/download'
 import {
@@ -24,6 +24,10 @@ import {
   toggleId,
 } from './helpers'
 import PdfShikuesi from './PdfShikuesi'
+import { useToast } from '../../components/Toast'
+import { statusTone } from '../../labels'
+import { useAuth } from '../../auth/useAuth'
+import { caseCrumbs, panelPath } from '../../nav/back'
 
 /* The procesverbal editor: the two pages of the official template as sections.
    Defaults and AI suggestions are already filled by the server; the inspector
@@ -75,7 +79,7 @@ function Section({ title, page, children, testid }) {
       <div className="flex items-center gap-2">
         <h2 className="text-card-title font-bold text-ink">{title}</h2>
         <div className="flex-1" />
-        {page && <span className="text-caption text-ink-3">{t('procesverbal.page', { page })}</span>}
+        {page && <span className="text-caption text-ink-2">{t('procesverbal.page', { page })}</span>}
       </div>
       {children}
     </Card>
@@ -101,12 +105,13 @@ function SaveIndicator({ state }) {
 
 export default function Procesverbali() {
   const { t } = useTranslation()
+  const { user } = useAuth()
   const { id } = useParams()
   const [pv, setPv] = useState(null)
   const [options, setOptions] = useState(null)
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
   const [missing, setMissing] = useState([])
   const [saveState, setSaveState] = useState({ state: 'idle' })
   const [confirming, setConfirming] = useState(false)
@@ -185,7 +190,7 @@ export default function Procesverbali() {
 
   async function saveNow() {
     setError('')
-    if (await save()) setNotice(t('procesverbal.draftSaved'))
+    if (await save()) toast(t('procesverbal.draftSaved'))
   }
 
   async function confirm() {
@@ -200,7 +205,7 @@ export default function Procesverbali() {
       setPv(data)
       setForm(fresh)
       setMissing([])
-      setNotice(t('procesverbal.confirmed', { serial: data.numri_serik }))
+      toast(t('procesverbal.confirmed', { serial: data.numri_serik }))
     } catch (err) {
       const body = err.response?.data
       if (body?.code === 'procesverbal_incomplete') setMissing(body.mungojne ?? [])
@@ -217,7 +222,7 @@ export default function Procesverbali() {
     try {
       const { data } = await api.post(`/procesverbal/${id}/rihap`)
       setPv(data)
-      setNotice(t('procesverbal.reopened'))
+      toast(t('procesverbal.reopened'))
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -228,8 +233,9 @@ export default function Procesverbali() {
 
   if (!pv || !form || !options) {
     return (
-      <AppShell title={t('procesverbal.title')}>
-        {error ? <Alert>{error}</Alert> : <p className="text-meta text-ink-2">{t('common.loading')}</p>}
+      <AppShell title={t('procesverbal.title')} back={pv ? `/kerkesat/${pv.kerkesa_id}/kategorizim` : '/procesverbalet'}
+        crumbs={[{ key: 'nav.panel', to: panelPath(user.role) }, { key: 'nav.procesverbals', to: '/procesverbalet' }, { key: 'procesverbal.title' }]}>
+        {error ? <Alert>{error}</Alert> : <Loading />}
       </AppShell>
     )
   }
@@ -267,9 +273,11 @@ export default function Procesverbali() {
     <AppShell
       title={t('procesverbal.titleWithSerial', { serial: pv.numri_serik })}
       subtitle={t('procesverbal.subtitle', { numri: pv.numri_gjurmimit })}
+      back={`/kerkesat/${pv.kerkesa_id}/kategorizim`}
+      crumbs={caseCrumbs(user.role, { id: pv.kerkesa_id, numri: pv.numri_gjurmimit }, { text: t('procesverbal.titleWithSerial', { serial: pv.numri_serik }) })}
     >
       <div className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2.5 rounded-card border border-line bg-white/95 px-4 py-3 backdrop-blur">
-        <Pill tone={pv.status === 'draft' ? 'amber' : 'green'}>{t(`procesverbal.status.${pv.status}`)}</Pill>
+        <Pill tone={statusTone('procesverbal', pv.status)}>{t(`procesverbal.status.${pv.status}`)}</Pill>
         {editable && <SaveIndicator state={saveState} />}
         {!editable && pv.status === 'perfunduar' && (
           <span className="text-meta text-ink-2">
@@ -280,9 +288,6 @@ export default function Procesverbali() {
           </span>
         )}
         <div className="flex-1" />
-        <Link to="/procesverbalet" className="text-meta font-semibold text-primary hover:underline">
-          {t('procesverbal.backToList')}
-        </Link>
         {editable && (
           <>
             <Button size="sm" variant="secondary" onClick={saveNow} disabled={busy} data-testid="ruaj-draft">
@@ -296,7 +301,7 @@ export default function Procesverbali() {
           </>
         )}
         {pv.pdf_attachment_id && (
-          <Button size="sm" onClick={() => setViewing(true)} data-testid="shiko-pdf">
+          <Button size="sm" variant="secondary" onClick={() => setViewing(true)} data-testid="shiko-pdf">
             <Eye size={15} aria-hidden="true" />
             {t('procesverbal.viewPdf')}
           </Button>
@@ -309,7 +314,6 @@ export default function Procesverbali() {
         )}
       </div>
 
-      {notice && <Alert tone="green" onClose={() => setNotice('')}>{notice}</Alert>}
       {error && (
         <Alert onClose={() => setError('')}>
           {error}
@@ -360,7 +364,7 @@ export default function Procesverbali() {
                   <button
                     type="button"
                     onClick={() => set('inspektoret')(rows.filter((_, i) => i !== index))}
-                    aria-label={t('procesverbal.removeInspector', { name: row.emri_plote })}
+                    aria-label={t('procesverbal.removeInspector', { name: row.emri_plote })} title={t('procesverbal.removeInspector', { name: row.emri_plote })}
                     className="rounded-sm p-1 text-ink-2 hover:bg-white hover:text-danger"
                     data-testid="hiq-inspektor"
                   >
@@ -424,7 +428,7 @@ export default function Procesverbali() {
                 baza.titulli
               )}
               {editable && (
-                <button type="button" onClick={() => set('bazat')(toggleId(form.bazat, baza.id))} aria-label={t('procesverbal.removeBase', { title: baza.titulli })} className="rounded-full p-0.5 hover:bg-white">
+                <button type="button" onClick={() => set('bazat')(toggleId(form.bazat, baza.id))} aria-label={t('procesverbal.removeBase', { title: baza.titulli })} title={t('procesverbal.removeBase', { title: baza.titulli })} className="rounded-full p-0.5 hover:bg-white">
                   <X size={13} />
                 </button>
               )}
@@ -528,7 +532,7 @@ export default function Procesverbali() {
               <li key={sample.id} className="flex items-center gap-1.5 rounded-pill bg-primary-tint py-1 pr-1.5 pl-3 text-meta font-semibold text-primary" data-id={sample.id}>
                 {sample.emri}
                 {editable && (
-                  <button type="button" onClick={() => set('mostrat')(toggleId(form.mostrat, sample.id))} aria-label={t('procesverbal.removeSample', { name: sample.emri })} className="rounded-full p-0.5 hover:bg-white">
+                  <button type="button" onClick={() => set('mostrat')(toggleId(form.mostrat, sample.id))} aria-label={t('procesverbal.removeSample', { name: sample.emri })} title={t('procesverbal.removeSample', { name: sample.emri })} className="rounded-full p-0.5 hover:bg-white">
                     <X size={13} />
                   </button>
                 )}

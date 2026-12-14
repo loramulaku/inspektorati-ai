@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useParams } from 'react-router-dom'
+import { BackButton } from '../../components/PageHeader'
 import PublicHeader from '../../components/PublicHeader'
 import { Button } from '../../components/ui'
 
@@ -16,6 +17,9 @@ export default function Konfirmim() {
       <PublicHeader />
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="flex w-full max-w-[516px] flex-col items-center gap-4 text-center">
+          <div className="self-start">
+            <BackButton parent="/" />
+          </div>
           <div className="flex h-[72px] w-[72px] items-center justify-center rounded-full bg-success-bg text-success">
             <Check size={30} strokeWidth={2.5} />
           </div>
@@ -35,9 +39,14 @@ export default function Konfirmim() {
             <p className="mt-1.5 text-body leading-5 text-primary">{t('confirmation.nextText')}</p>
           </div>
 
-          <Button to={`/gjurmo/${numri}`} size="lg" className="mt-2">
-            {t('confirmation.track')}
-          </Button>
+          <div className="mt-2 flex flex-wrap justify-center gap-2.5">
+            <Button to={`/gjurmo/${numri}`} size="lg">
+              {t('confirmation.track')}
+            </Button>
+            <Button to="/" size="lg" variant="secondary" data-testid="kthehu-kreu">
+              {t('confirmation.home')}
+            </Button>
+          </div>
         </div>
       </main>
     </div>

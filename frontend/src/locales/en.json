@@ -7,7 +7,13 @@
     "optional": "(optional)",
     "you": "(you)",
     "coatOfArms": "Coat of arms",
-    "email": "Email"
+    "email": "Email",
+    "delete": "Delete",
+    "yes": "Yes",
+    "no": "No",
+    "noMatches": "Nothing matches your search.",
+    "noMatchesHint": "Try another word or clear the search.",
+    "emptyAddHint": "Add the first one with the form on this page."
   },
   "language": {
     "choose": "Choose language"
@@ -28,7 +34,7 @@
     "logout": "Log out",
     "titles": "Job titles",
     "categories": "Categories",
-    "audit": "Audit",
+    "audit": "Audit log",
     "cancelled": "Cancelled cases",
     "overview": "Overview",
     "inspectors": "Inspectors",
@@ -52,7 +58,9 @@
     "inspectionTypes": "Inspection types",
     "deviationReasons": "Deviation reasons",
     "sampleTypes": "Sample types",
-    "measures": "Measures"
+    "measures": "Measures",
+    "back": "Back",
+    "breadcrumb": "You are here"
   },
   "roles": {
     "inspektor": "Inspector",
@@ -315,7 +323,7 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Today's overview · {{date}}",
+    "subtitle": "Your work for today and shortcuts · {{date}}",
     "hello": "Welcome, {{emri}}",
     "placeholder": "The dashboard module for the {{role}} role will be built in later phases. For now this page confirms that login and role-based access work.",
     "manageUsers": "Manage users →",
@@ -331,6 +339,10 @@
       "inspektor": "Inspector dashboard",
       "drejtor": "Director dashboard",
       "admin": "Administrator dashboard"
+    },
+    "intro": {
+      "inspektor": "Start your day here: the cases assigned to you, the inspection reports you are filling in and new notifications.",
+      "drejtor": "Start your day here: requests awaiting assignment, the case register with its deadlines and the statistical report."
     }
   },
   "notifications": {
@@ -347,7 +359,9 @@
     "ekip_hequr": "You were removed from the team of request {{numri}}.",
     "afat_afer": "Case {{numri}} has {{dite}} day(s) left until its deadline.",
     "afat_kaluar": "The deadline of case {{numri}} passed {{dite}} day(s) ago.",
-    "afat_permbledhje": "Deadlines today: {{afer}} case(s) near the deadline, {{kaluar}} past it."
+    "afat_permbledhje": "Deadlines today: {{afer}} case(s) near the deadline, {{kaluar}} past it.",
+    "subtitle": "Assignments, deadlines and changes to your cases, newest first.",
+    "emptyHint": "Assignments, deadlines and changes to your cases appear here."
   },
   "pending": {
     "title": "Requests to categorize",
@@ -396,7 +410,7 @@
     "lowConfidence": "Low confidence — check the subcategory before saving."
   },
   "legal": {
-    "title": "Legal database (RAG)",
+    "title": "Legal search",
     "subtitle": "Find the article of the Public Services Regulation that fits the case",
     "searchPlaceholder": "Search the legal database…",
     "searchLabel": "Search the legal database",
@@ -431,7 +445,7 @@
   },
   "admin": {
     "title": "Users & roles",
-    "subtitle": "{{count}} users · {{active}} active",
+    "subtitle": "Staff accounts and their roles · {{count}} users · {{active}} active",
     "add": "+ Add user",
     "addTitle": "Add user",
     "editTitle": "Edit user",
@@ -464,12 +478,13 @@
     "titleHint": "Required for inspectors",
     "delete": "Delete",
     "confirmDelete": "Delete the account of {{name}} for good? Allowed only when it has no history.",
-    "deleted": "The account of {{name}} was deleted."
+    "deleted": "The account of {{name}} was deleted.",
+    "search": "Search by name or email"
   },
   "assignment": {
     "title": "Case assignment",
-    "subtitle_one": "{{count}} request awaiting assignment",
-    "subtitle_other": "{{count}} requests awaiting assignment",
+    "subtitle_one": "Assign an inspector to each new request · {{count}} request awaiting assignment",
+    "subtitle_other": "Assign an inspector to each new request · {{count}} requests awaiting assignment",
     "intro": "The rotation algorithm proposes the next inspector in turn; a case is assigned only when you confirm.",
     "empty": "There are no requests awaiting assignment.",
     "noInspector": "No inspector is available (inactive or on leave). The requests stay waiting until someone returns.",
@@ -496,7 +511,8 @@
     "noAssigned": "There are no assigned cases.",
     "noRequests": "There are no cancellation requests.",
     "reassigned": "Request {{numri}} was reassigned to {{name}}.",
-    "lowConfidence": "Low confidence"
+    "lowConfidence": "Low confidence",
+    "emptyHint": "New requests appear here as soon as the AI has analyzed them."
   },
   "registerInspector": {
     "title": "Register inspector",
@@ -594,7 +610,8 @@
     "submit": "Confirm and send",
     "submitting": "Sending…",
     "clear": "Clear the form",
-    "privacy": "Your data is used only to handle this submission. After sending you get a tracking number."
+    "privacy": "Your data is used only to handle this submission. After sending you get a tracking number.",
+    "phoneHint": "We only contact you about this request, e.g. +383 44 123 456."
   },
   "validation": {
     "required": "This field is required",
@@ -618,7 +635,8 @@
     "keep": "Keep this number to follow the status",
     "next": "What happens next",
     "nextText": "The system categorizes the request → the responsible inspector verifies it on site → you are informed of the decision.",
-    "track": "Track the status now"
+    "track": "Track the status now",
+    "home": "Back to the home page"
   },
   "tracking": {
     "title": "Track your request",
@@ -660,7 +678,12 @@
     "procesverbal_krijuar": "Minutes created",
     "procesverbal_ruajtur": "Minutes saved (draft)",
     "procesverbal_perfunduar": "Minutes finalized",
-    "procesverbal_rihapur": "Minutes reopened"
+    "procesverbal_rihapur": "Minutes reopened",
+    "lloji_konfirmuar": "Type and deadline confirmed",
+    "lloji_korrigjuar": "Type and deadline corrected",
+    "lloji_manual": "Type and deadline chosen",
+    "nenet_konfirmuar": "Articles confirmed",
+    "evidenca_ndryshuar": "Register changed"
   },
   "auditEntities": {
     "kerkesa": "Request",
@@ -688,23 +711,28 @@
     "cancelled": "Case {{numri}} was cancelled.",
     "requestSent": "The cancellation request was sent to the director.",
     "refused": "The cancellation request was refused; the case continues.",
-    "banner": "The case was cancelled on {{date}} by {{name}}. Reason: {{reason}}"
+    "banner": "The case was cancelled on {{date}} by {{name}}. Reason: {{reason}}",
+    "confirmTitle": "Cancel case {{numri}}?",
+    "confirmText": "The case is closed as cancelled and the inspector is notified. This cannot be undone."
   },
   "cancelled": {
     "title": "Cancelled cases",
     "subtitle": "Reason, who cancelled, when and the original inspector",
     "empty": "There are no cancelled cases.",
     "by": "Cancelled by",
-    "when": "When"
+    "when": "When",
+    "emptyHint": "Cancelled cases appear here, with the reason and who cancelled them."
   },
   "myCases": {
     "title": "My cases",
     "empty": "You have no active cases.",
-    "cancelled": "Cancelled"
+    "cancelled": "Cancelled",
+    "subtitle": "The cases the director assigned to you, with the next step for each.",
+    "emptyHint": "Cases the director assigns to you appear here."
   },
   "adminOverview": {
     "title": "Overview",
-    "subtitle": "Structure, users and statistics · {{date}}",
+    "subtitle": "System status: cases, users and statistics · {{date}}",
     "total": "Requests in total",
     "activeInspectors": "Active inspectors",
     "cancelled": "Cancelled",
@@ -751,9 +779,9 @@
     "confirmDelete": "Delete “{{name}}”?"
   },
   "audit": {
-    "title": "Audit",
-    "subtitle_one": "{{count}} recorded action",
-    "subtitle_other": "{{count}} recorded actions",
+    "title": "Audit log",
+    "subtitle_one": "Every action recorded in the system, newest first · {{count}} action",
+    "subtitle_other": "Every action recorded in the system, newest first · {{count}} actions",
     "entity": "Entity",
     "action": "Action",
     "user": "User",
@@ -768,7 +796,8 @@
     "empty": "No actions for these filters.",
     "prev": "‹ Previous",
     "next": "Next ›",
-    "page": "Page {{page}} of {{pages}}"
+    "page": "Page {{page}} of {{pages}}",
+    "emptyHint": "Change or clear the filters to see more actions."
   },
   "cardNumber": {
     "label": "Card number",
@@ -783,7 +812,10 @@
     "removeLabel": "Remove {{name}} from the team",
     "added": "{{name}} was added to the team of {{numri}}.",
     "removed": "{{name}} was removed from the team of {{numri}}.",
-    "noneFree": "No other inspector is available."
+    "noneFree": "No other inspector is available.",
+    "removeTitle": "Remove {{name}} from the team?",
+    "removeText": "The inspector will no longer see case {{numri}} and is notified of the change.",
+    "removeConfirm": "Remove from team"
   },
   "bases": {
     "title": "Legal bases of inspection",
@@ -827,7 +859,9 @@
       "perfunduar": "No finalized minutes."
     },
     "confirmedAt": "Finalized on {{date}}",
-    "updatedAt": "Saved on {{date}}"
+    "updatedAt": "Saved on {{date}}",
+    "emptyHint": "An inspection report is created from the request page, with “Create inspection report”.",
+    "search": "Search by number, tracking number or party"
   },
   "procesverbal": {
     "title": "Inspection minutes",
@@ -1020,7 +1054,8 @@
       "save": "Save",
       "saved": "The case was saved.",
       "nothing": "There are no changes to save."
-    }
+    },
+    "emptyHint": "Change the filters or the period to see other cases."
   },
   "report": {
     "title": "Statistical report",
@@ -1160,7 +1195,9 @@
     "confirm": "Confirm the articles",
     "saved": "The articles were confirmed.",
     "locked": "The minutes are confirmed: the articles do not change (the director can reopen them).",
-    "readOnly": "Only the request's team inspectors confirm the articles."
+    "readOnly": "Only the request's team inspectors confirm the articles.",
+    "backToCase": "Back to the request",
+    "emptyHint": "Search for the article in “Legal search” with words from the case description."
   },
   "submissionType": {
     "title": "Submission type and deadline",
@@ -1184,5 +1221,76 @@
     "saved": "The type and deadline were confirmed.",
     "readOnly": "The type and deadline are confirmed by the request's inspector or the director.",
     "locked": "The request is closed or cancelled: the type and deadline do not change."
+  },
+  "steps": {
+    "title": "Inspection steps",
+    "hint": "Follow the steps in order; the next step is highlighted.",
+    "nenet": {
+      "title": "1. Relevant articles",
+      "action": "Open relevant articles"
+    },
+    "procesverbal": {
+      "title": "2. Inspection report"
+    },
+    "perfundimi": {
+      "title": "3. Confirm completion",
+      "action": "Open the inspection report"
+    },
+    "state": {
+      "done": "Done",
+      "current": "Next step",
+      "upcoming": "Later"
+    }
+  },
+  "auditFields": {
+    "status": "Status",
+    "kerkesa_status": "Request status",
+    "urgjenca": "Urgency",
+    "urgjenca_ai": "Urgency (AI)",
+    "urgjenca_propozuar": "Proposed urgency",
+    "kategoria": "Category",
+    "kategoria_ai": "Category (AI)",
+    "kategoria_propozuar": "Proposed category",
+    "kategori_id": "Category (no.)",
+    "besueshmeria": "Confidence",
+    "besueshmeria_llojit": "Type confidence",
+    "permbledhja": "Summary",
+    "lokacioni_nxjerre": "Location found",
+    "subjekti_nxjerre": "Party found",
+    "kohezgjatja": "Duration",
+    "info_mungon": "Missing information",
+    "sugjerime_ai": "AI suggestions",
+    "model": "Model",
+    "modeli": "Model",
+    "gabimi": "Error",
+    "burimi_i_pyetjes": "Query source",
+    "fusha": "Area",
+    "rezultatet": "Articles found",
+    "nenet": "Articles",
+    "inspektori_id": "Inspector (no.)",
+    "propozuar_id": "Proposed (no.)",
+    "override": "Changed by the director",
+    "shkallezim_nivel": "Escalation level",
+    "arsyeja": "Reason",
+    "shenim": "Note",
+    "lloji": "Type",
+    "lloji_parashtreses_id": "Submission type (no.)",
+    "lloji_parashtreses_propozuar": "Proposed type",
+    "afati_dite": "Deadline (days)",
+    "data_fillimit": "Start date",
+    "data_parashikuar_kthimit": "Expected return",
+    "data_reale_kthimit": "Actual return",
+    "data_perfundimit": "End date",
+    "ne_kohe": "On time",
+    "numri_serik": "Serial number",
+    "pdf_attachment_id": "PDF (no.)",
+    "fushat": "Fields changed",
+    "inspektoret": "Inspectors (no.)",
+    "bazat": "Legal bases",
+    "devijimi_arsyeja": "Deviation reason",
+    "lloji_inspektimit": "Inspection type",
+    "me_miratim": "With approval",
+    "rezultati": "Result",
+    "role": "Role"
   }
 }

@@ -1,13 +1,14 @@
-import { AlertTriangle, CheckCircle2, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, CheckCircle2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
-import { Alert, Button, Pill } from '../../components/ui'
+import { Alert, Button, EmptyState, Pill } from '../../components/ui'
 import { dateTime } from '../../utils/date'
 import { subcategoryLabel } from '../../labels'
 import { toggleId } from '../procesverbal/helpers'
 import { formatMatch } from '../ligji/helpers'
 import { confirmedNumbers, panelArticles, selectionChanged } from './nenet'
+import { useToast } from '../../components/Toast'
 
 /* "Nenet përkatëse" (STEP 24), opened from the request: the articles the local legal search
    SUGGESTS for this complaint, in detail (text, why suggested, similarity, weak-match warning).
@@ -19,7 +20,7 @@ export default function NenetPerkatese({ kerkesaId, onClose }) {
   const [data, setData] = useState(null)
   const [selected, setSelected] = useState([])
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -47,13 +48,12 @@ export default function NenetPerkatese({ kerkesaId, onClose }) {
 
   async function confirm() {
     setError('')
-    setNotice('')
     setSaving(true)
     try {
       const { data: saved } = await api.put(`/kerkesa/${kerkesaId}/nenet/konfirmuara`, { nenet: selected })
       setData((current) => ({ ...current, konfirmuara: saved.konfirmuara }))
       setSelected(confirmedNumbers(saved))
-      setNotice(t('articles.saved'))
+      toast(t('articles.saved'))
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -79,16 +79,24 @@ export default function NenetPerkatese({ kerkesaId, onClose }) {
         onMouseDown={(event) => event.stopPropagation()}
         className="flex max-h-full w-full max-w-[760px] flex-col gap-3 overflow-y-auto rounded-card border border-line bg-white p-5 shadow-xl"
       >
+        <button
+          type="button"
+          onClick={onClose}
+          className="inline-flex items-center gap-1.5 self-start rounded-sm text-meta font-semibold text-primary hover:underline focus-visible:ring-[3px] focus-visible:ring-primary/30 focus-visible:outline-none"
+          data-testid="kthehu-te-kerkesa"
+        >
+          <ArrowLeft size={15} aria-hidden="true" />
+          {t('articles.backToCase')}
+        </button>
         <div className="flex items-center gap-2">
           <h2 className="text-card-title font-bold text-ink">{t('articles.title')}</h2>
           <div className="flex-1" />
-          <button type="button" onClick={onClose} aria-label={t('common.close')} className="rounded-sm p-1.5 text-ink-2 hover:bg-sunken">
+          <button type="button" onClick={onClose} aria-label={t('common.close')} title={t('common.close')} className="rounded-sm p-1.5 text-ink-2 hover:bg-sunken">
             <X size={18} />
           </button>
         </div>
         <p className="text-caption text-ink-2">{t('legal.disclaimer')}</p>
         {error && <Alert onClose={() => setError('')}>{error}</Alert>}
-        {notice && <Alert tone="green" onClose={() => setNotice('')}>{notice}</Alert>}
         {!data && !error && <p className="text-meta text-ink-2">{t('legal.searching')}</p>}
         {data?.bllokuar && <Alert tone="teal">{t('articles.locked')}</Alert>}
         {data && !data.mund_te_konfirmoje && !data.bllokuar && <Alert tone="teal">{t('articles.readOnly')}</Alert>}
@@ -96,7 +104,7 @@ export default function NenetPerkatese({ kerkesaId, onClose }) {
 
         {data && (
           <ul className="flex flex-col gap-2.5" data-testid="nenet-sugjeruara">
-            {panelArticles(data).length === 0 && <li className="text-meta text-ink-2">{t('legal.noResults')}</li>}
+            {panelArticles(data).length === 0 && <li><EmptyState title={t('legal.noResults')} hint={t('articles.emptyHint')} /></li>}
             {panelArticles(data).map((article) => {
               const checked = selected.includes(article.nr)
               return (

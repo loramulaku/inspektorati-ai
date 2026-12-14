@@ -1,7 +1,8 @@
+import { Bell } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../api/client'
-import { Alert, Card, Pill } from '../components/ui'
+import { Alert, Card, EmptyState, Loading, Pill } from '../components/ui'
 import { dateTime } from '../utils/date'
 
 /** Dashboard card: the user's latest in-app notifications (GET /njoftimet). */
@@ -24,8 +25,8 @@ export default function Njoftimet() {
     <Card data-testid="njoftimet">
       <h2 className="text-card-title font-bold text-ink">{t('notifications.title')}</h2>
       {error && <Alert>{error}</Alert>}
-      {!items && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}
-      {items?.length === 0 && <p className="text-body text-ink-2">{t('notifications.empty')}</p>}
+      {!items && !error && <Loading />}
+      {items?.length === 0 && <EmptyState icon={Bell} title={t('notifications.empty')} hint={t('notifications.emptyHint')} />}
       {items?.length > 0 && (
         <ul className="flex flex-col">
           {items.map((n) => (

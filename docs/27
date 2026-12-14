@@ -1,0 +1,185 @@
+STEP 27 — Navigation and a user-friendly design pass
+
+The application worked, but moving around it and reading it was harder than it needed to be:
+inner pages had no way back except the sidebar (only the procesverbal had "← Procesverbalet",
+pointing to the list, not to its request), nothing told the user where they were, the dashboard
+still showed developer leftovers ("Qasja në API", LEJUAR), the audit log printed internal codes
+("status: per_caktim", untranslated actions), deleting used the browser's native confirm
+("localhost says…"), some irreversible actions were not confirmed at all, success messages were
+banners that pushed the page down, and nothing guided the inspector through a case.
+Scope (as asked): navigation, layout, wording and visual clarity only — the features work as
+before. The design system (teal / navy, Inter, the ui.jsx building blocks) is unchanged; every new
+text is in sq / en / sr with the same keys; the UI stays Albanian by default.
+Decisions made with the author: the title block lives in the content area (← Kthehu, breadcrumb,
+title, one explanatory sentence) and the top bar keeps only the menu, language and avatar;
+success = a toast, errors stay inline; screenshots from the test database; the dashboard's
+developer card becomes a short role intro with shortcuts.
+One small backend addition (read-only): the request detail carries nenet_konfirmuara (how many
+articles are confirmed) for the step indicator. The other source of that number,
+GET /kerkesa/{id}/nenet, runs a legal search and writes an audit row on every call, so it must not
+run on each page load.
+
+=========================================================================
+SHARED BUILDING BLOCKS (frontend/src/components, frontend/src/nav)
+=========================================================================
+- PageHeader (rendered by AppShell at the top of every staff page): "← Kthehu"
+  (data-testid=kthehu) always top-left, the breadcrumb under it (nav aria-label "Ku ndodheni",
+  data-testid=breadcrumb; every crumb but the last is a link, the last has aria-current=page),
+  the h1 title and one sentence on what the page is for. AppShell props: back (the logical
+  parent), crumbs, or section (= Paneli › that page). Dashboards have no back button.
+- nav/back.js: useBack(parent) goes to the previous page when the user came from inside the app,
+  otherwise (a direct link, a new tab) to the logical parent. "Inside the app" is decided by
+  React Router's history index (history.state.idx > 0), not by location.key: a reload or a
+  replace keeps the key, which made the first version go back out of the app after a reload.
+  panelPath / caseListPath / caseCrumbs give each role's panel, case list and case trail
+  (inspector: Paneli › Rastet e mia › VU-…; director: Paneli › Caktimi i rasteve › VU-…).
+- One status colour map (labels.js STATUS_TONES: request, procesverbal, register result):
+  amber = waiting for someone, teal = in progress, green = done, red = a problem, neutral =
+  cancelled; the wording always comes from i18n, never the code. It replaces the separate maps
+  of the request page, the public tracking page, Rastet e mia and the procesverbal pills.
+- ConfirmDialog / useConfirm (ui.jsx): a styled alertdialog with "Anulo" and a red confirm button
+  that takes the focus; Esc or a click outside cancels. It replaces every window.confirm
+  (categories, titles, users, legal bases, procesverbal lists, inspection types, submission
+  types, measures) and is added where an irreversible action had none: the director approving
+  an inspector's cancellation request, removing a team member (×).
+- Toasts (Toast.jsx, useToast): success messages bottom-right, role=status / aria-live, hidden
+  after 5 s, closable, waiting while the pointer is on their × or the focus is in them. A toast
+  never blocks the page: clicks go through it to the button under it (only the × is clickable)
+  — the first version did block, which the Selenium suite caught on buttons at the bottom right.
+  Errors stay as inline Alerts next to their form or card.
+- EmptyState (what is missing + what to do), Loading (aria-busy), IconButton (an icon-only button
+  with a visible tooltip on hover and keyboard focus); the other icon-only buttons (close, remove
+  an inspector / legal basis / sample / file, show password, menu) got a title tooltip next to
+  their aria-label. Keyboard focus keeps the existing global focus ring; low-contrast text
+  (ink-3 used as text) moved to ink-2.
+- HapatInspektorit (the request page): 1. Nenet përkatëse → 2. Procesverbal → 3. Konfirmo
+  përfundimin. Done = at least one confirmed article / a procesverbal exists / it is
+  "perfunduar"; the first step not done is highlighted (aria-current=step) with its action —
+  opening the existing articles dialog, the existing "Krijo / Hap procesverbalin", opening the
+  procesverbal where its Konfirmo button is. Shown once the case has an inspector; the director
+  sees it without the actions.
+
+=========================================================================
+PER PAGE — the problem → the fix
+=========================================================================
+Citizen portal
+- Header: on a phone the links and the language menu overflowed → it wraps (the portal line is
+  hidden below 640 px).
+- Paraqit kërkesë: no way back, errors only after "Konfirmo dhe dërgo" → ← Kthehu (to Kreu) and
+  Kreu › Paraqit kërkesë; a filled-in field is checked when it is left (the same rules as on
+  sending, kerkese/validation.js); a hint under the phone number.
+- Konfirmimi: no way home → ← Kthehu and a quieter "Kthehu në faqen kryesore" beside
+  "Gjurmo statusin tani".
+- Gjurmo: ← Kthehu and Kreu › Gjurmo kërkesën › VU-… . Kyçu: ← Kthehu (to Kreu).
+
+Staff (all roles)
+- Top bar: the title moved into the page header (menu, language, avatar remain).
+- Paneli (inspector, director): the "Qasja në API" card and the "do të ndërtohet në fazat e
+  ardhshme" text are gone → one sentence on what the role does and shortcuts (inspector: Rastet
+  e mia, Procesverbalet; director: Caktimi, Evidenca, Raporti); the subtitle explains the page.
+- Njoftimet, Rastet e mia: a subtitle and an explained empty state with a hint.
+- The request page: ← Kthehu (inspector → Rastet e mia, director → Caktimi), the breadcrumb, the
+  step indicator; "Analizo me AI" no longer competes as a second primary button; the loading and
+  error states have the header too.
+- Nenet përkatëse (dialog): "← Kthehu te kërkesa" top-left; the empty result explains how to
+  search.
+- Procesverbali: "← Procesverbalet" (to the list) → the standard ← Kthehu to its request, with
+  … › VU-… › Procesverbal PV-…; "Shiko PDF" is secondary (Konfirmo stays the one primary).
+- Procesverbalet: a search by serial number, tracking number or party; empty states.
+- Kërkim në bazën ligjore (was "Baza ligjore (RAG)"): ← Kthehu to the request it was opened from
+  (?kerkesa=), otherwise to the panel.
+
+Director
+- Caktimi: the subtitle was only a count → purpose + count; the empty queue has a hint.
+- Approving a cancellation request and removing a team member are confirmed first; × has a
+  tooltip.
+- Anuluara, Inspektorët, Pushimet, Baza ligjore e inspektimit, Llojet e parashtresës, Evidenca,
+  Raporti: ← Kthehu, breadcrumb, the dialog for deletes; the empty lists of Anuluara, Baza
+  ligjore, Llojet e parashtresës and Evidenca have a hint.
+- Evidenca: the table header stays visible while scrolling.
+
+Admin
+- Përmbledhja: the subtitle explains the page.
+- Përdoruesit: purpose + count; a search by name or email; the header stays visible; the new /
+  edit form checks name, surname, email and password when a field is left; deactivate / delete
+  use the dialog.
+- Auditimi (was "Audit"): the details are shown in words — field labels and code values
+  (status, urgency, result, role, procesverbal status, query source, leave type) as labels, a
+  list of articles as "Neni 33, Neni 40"; an unknown field is spelled out instead of shown as a
+  code; the five actions that had no label got one (lloji_konfirmuar, lloji_korrigjuar,
+  lloji_manual, nenet_konfirmuar, evidenca_ndryshuar); the header stays visible.
+- Kategoritë, Titujt, Baza ligjore, Llojet e inspektimit, Arsyet e devijimit, Llojet e mostrave,
+  Masat: ← Kthehu (to the panel), the breadcrumb, the dialog for deletes; the empty lists of
+  Titujt, Baza ligjore, Llojet e inspektimit, Arsyet e devijimit and Llojet e mostrave have a
+  hint.
+
+=========================================================================
+SCREENSHOTS — docs/27-screenshots/before | after
+=========================================================================
+Taken by test/e2e/screenshots_step27.py (opt-in: skipped unless SCREENSHOTS_DIR is set; not
+collected by a normal run) on the e2e stack — test database, fake AI, fictional cases; desktop
+1440 px plus two phone views at 390 px. "before" was taken before any change, "after" at the end.
+| Pair | Page |
+|---|---|
+| 01-landing | Citizen home |
+| 02-kerkese-formulari | The citizen form |
+| 03-gjurmo | Tracking a request |
+| 04-kycu | Staff login |
+| 05-inspektor-paneli | Inspector panel (before: the API card; after: role intro + shortcuts) |
+| 06-rastet-e-mia | Inspector's cases |
+| 07-kerkesa | The request page (after: back, breadcrumb, step indicator) |
+| 08-procesverbal | The procesverbal |
+| 09-drejtor-paneli | Director panel |
+| 10-caktimi | Assignment |
+| 11-evidenca | Case register |
+| 12-raporti | Statistical report |
+| 13-admin-paneli | Admin overview |
+| 14-perdoruesit | Users (after: search) |
+| 15-auditimi | Audit log (before: codes; after: labels) |
+| 16-lista-mostrave | An admin list |
+| 17-konfirmo-fshirjen | Delete confirmation — only "after": before it was the browser's native dialog, which a screenshot cannot capture |
+| 18-telefon-kerkesa | The request page on a phone |
+| 19-telefon-formulari | The citizen form on a phone |
+
+=========================================================================
+TESTS
+=========================================================================
+- Selenium test/e2e/test_qa_step27.py:
+  1. ← Kthehu with history: panel → Rastet e mia → request → back to Rastet e mia → back to the
+     panel; Rastet e mia → create the procesverbal → back to Rastet e mia. The panel has no back
+     button.
+  2. ← Kthehu without history (direct links): procesverbal → its request; request → Rastet e mia
+     (inspector) / Caktimi (director); Procesverbalet, Njoftimet → panel; Evidenca → panel; the
+     legal search opened for a request → that request; public /kerkese → /, /gjurmo/VU-… →
+     /gjurmo, /gjurmo → /, /kycu → /.
+  3. Breadcrumb: the crumbs, links and aria-current on the request page (inspector and director),
+     the procesverbal and Evidenca; clicking a crumb navigates.
+  4. The step indicator: step 1 current (its action opens the articles dialog, "← Kthehu te
+     kërkesa" closes it) → step 2 after an article is confirmed → creating the procesverbal from
+     step 2 → back → step 3 with "Hap procesverbalin"; the director sees the steps, no actions.
+  5. ConfirmDialog: Anulo and Esc keep the user (row in the database), confirm deletes it; the
+     focus starts on the confirm button; the success message is a toast (role=status).
+  6. No internal codes (per_caktim, e_larte, rag_nenet, data_…, …) in the text of Caktimi, the
+     request page, Evidenca, Anuluara, Përmbledhja, Auditimi, Rastet e mia, Procesverbalet.
+- Vitest: the back target (history index, direct link, the key fallback), the role paths and case
+  breadcrumbs, the status colour map covers every status with a label in each language, the
+  inspector steps, the audit details in words and the label of every audit action, the users
+  search and field checks.
+- Existing Selenium tests updated: the seven that accepted the browser's confirm now confirm the
+  app's dialog (App.confirm() in conftest); the cancellation approval and the team removal
+  confirm first; the four that waited for "LEJUAR" check the role intro; the renamed titles
+  ("Auditimi", "Kërkim në bazën ligjore"); the citizen-form test picks its file row by name (the
+  breadcrumb is now the page's first list).
+
+TOTALS (Gemini mocked; the full run spanned a PC sleep, finished 14 Dec 2026)
+- pytest full run (unit + integration + API + Selenium): 755 passed, 6 failed, 3 skipped. All six
+  failures came from the machine sleeping mid-run (the clock shows 2 days 18 h): the browser lost
+  its renderer ("session deleted as the browser has closed the connection") in four Selenium
+  tests, a login timed out in a fifth, and an integration test's token expired (401). Rerun on
+  their own: 8 passed (the auth test runs once per role) — so 761 passed, 3 skipped.
+- Before the full run, the affected Selenium tests (13 files, 112 tests) caught three real
+  problems, all fixed: the toast covering a button at the bottom right (twice), and the
+  citizen-form test picking the page's first list (now the breadcrumb).
+- Vitest: 157 passed (140 before this step)
+- oxlint: clean; vite build: OK
+- After screenshots: 19 of 19 taken (17 only exists in "after").

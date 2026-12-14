@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
+import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
+import { caseCrumbs, panelPath } from '../../nav/back'
 import { Alert, Button, Card, Input, Pill } from '../../components/ui'
 import { subcategoryLabel } from '../../labels'
 import {
@@ -120,6 +122,7 @@ function OtherResults({ results, onSelect }) {
 export default function BazaLigjore() {
   const { t } = useTranslation()
   const location = useLocation()
+  const { user } = useAuth()
   const complaintId = complaintIdFromSearch(location.search)
   const [query, setQuery] = useState('')
   const [results, setResults] = useState(null)
@@ -171,7 +174,14 @@ export default function BazaLigjore() {
   const { main, others } = splitResults(results ?? [], selectedNr)
 
   return (
-    <AppShell title={t('legal.title')} subtitle={t('legal.subtitle')}>
+    <AppShell
+      title={t('legal.title')}
+      subtitle={t('legal.subtitle')}
+      back={complaintId ? `/kerkesat/${complaintId}/kategorizim` : panelPath(user.role)}
+      crumbs={complaintId
+        ? caseCrumbs(user.role, { id: complaintId, numri: complaint?.numri_gjurmimit ?? `#${complaintId}` }, { key: 'legal.title' })
+        : [{ key: 'nav.panel', to: panelPath(user.role) }, { key: 'legal.title' }]}
+    >
       <form onSubmit={search} className="flex gap-2.5" role="search">
         <div className="relative flex-1">
           <Search size={16} className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-ink-3" />

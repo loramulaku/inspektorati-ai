@@ -19,7 +19,7 @@ export default function Anuluara() {
   }, [])
 
   return (
-    <AppShell title={t('cancelled.title')} subtitle={t('cancelled.subtitle')}>
+    <AppShell section="nav.cancelled" title={t('cancelled.title')} subtitle={t('cancelled.subtitle')}>
       {error && <Alert>{error}</Alert>}
       <Card>
         {!rows && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}

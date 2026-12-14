@@ -5,6 +5,7 @@ import AppShell from '../../components/AppShell'
 import { Alert, Button, Card, Field, Input, Select } from '../../components/ui'
 import { fullName } from './helpers'
 import { StatePill } from './Pushimet'
+import { useToast } from '../../components/Toast'
 
 /* "Inspektorët" (director): the inspectors (title, at work / on leave) and the
    form to register a new one, who joins the assignment rotation at once. */
@@ -17,7 +18,7 @@ export default function Inspektoret() {
   const [titles, setTitles] = useState([])
   const [form, setForm] = useState(EMPTY)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
   const [saving, setSaving] = useState(false)
 
   const loadInspectors = useCallback(
@@ -46,7 +47,6 @@ export default function Inspektoret() {
   async function submit(event) {
     event.preventDefault()
     setError('')
-    setNotice('')
     if (!form.emri.trim() || !form.mbiemri.trim() || !form.email.trim() || !form.password || !form.titull_id) {
       setError(t('registerInspector.missing'))
       return
@@ -62,7 +62,7 @@ export default function Inspektoret() {
         telefoni: form.telefoni.trim() || null,
         nr_karteles: form.nr_karteles.trim() || null,
       })
-      setNotice(t('registerInspector.done', { name: `${data.emri} ${data.mbiemri}` }))
+      toast(t('registerInspector.done', { name: `${data.emri} ${data.mbiemri}` }))
       setForm({ ...EMPTY, titull_id: titles.length === 1 ? String(titles[0].id) : '' })
       await loadInspectors()
     } catch (err) {
@@ -73,8 +73,7 @@ export default function Inspektoret() {
   }
 
   return (
-    <AppShell title={t('nav.inspectors')} subtitle={t('registerInspector.subtitle')}>
-      {notice && <Alert tone="green">{notice}</Alert>}
+    <AppShell section="nav.inspectors" title={t('nav.inspectors')} subtitle={t('registerInspector.subtitle')}>
       {error && <Alert>{error}</Alert>}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
         <Card data-testid="inspektoret">

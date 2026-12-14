@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import { Alert, Button, Card, Field, Input, Pill } from '../../components/ui'
+import { useToast } from '../../components/Toast'
 
 /* "Masat" (admin): the 4 measures of the escalation steps. The admin edits their name and
    description and decides whether the procesverbal asks for a date with the measure (e.g.
@@ -84,7 +85,7 @@ export default function Masat() {
   const [rows, setRows] = useState(null)
   const [editing, setEditing] = useState(null)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
 
   const load = useCallback(
     () =>
@@ -101,13 +102,12 @@ export default function Masat() {
 
   function saved(message) {
     setEditing(null)
-    setNotice(message)
+    toast(message)
     load()
   }
 
   return (
-    <AppShell title={t('measures.title')} subtitle={t('measures.subtitle')}>
-      {notice && <Alert tone="green" onClose={() => setNotice('')}>{notice}</Alert>}
+    <AppShell section="nav.measures" title={t('measures.title')} subtitle={t('measures.subtitle')}>
       {error && <Alert onClose={() => setError('')}>{error}</Alert>}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
         <Card data-testid="masat">

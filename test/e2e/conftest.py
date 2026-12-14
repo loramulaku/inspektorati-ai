@@ -262,6 +262,11 @@ class App:
     def type(self, css, value):
         self.find(css).send_keys(value)
 
+    def confirm(self):
+        """STEP 27: accept the app's "are you sure?" dialog (it replaced the browser's confirm)."""
+        self.find("[data-testid=confirm-dialog] [data-testid=confirm-ok]").click()
+        self.wait(lambda d: not d.find_elements(By.CSS_SELECTOR, "[data-testid=confirm-dialog]"), "confirm dialog stayed open")
+
     def local_storage(self, key):
         return self.driver.execute_script("return window.localStorage.getItem(arguments[0])", key)
 

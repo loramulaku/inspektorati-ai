@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, Field, Input, Pill, Select, Textarea } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, Input, Pill, Select, Textarea, useConfirm } from '../../components/ui'
+import { useToast } from '../../components/Toast'
 
 /* "Llojet e parashtresës": each kind of case and its legal deadline in days — the single
    source of "how many days does this case have" (LPPA Art. 98: 45 days unless a special law
@@ -95,13 +96,14 @@ function TypeForm({ type, onSaved, onCancel }) {
 
 export default function LlojetParashtreses() {
   const { t } = useTranslation()
+  const [ask, confirmDialog] = useConfirm()
   const { user } = useAuth()
   const canManage = user.role === 'admin'
   const [rows, setRows] = useState(null)
   const [editing, setEditing] = useState(null)
   const [formKey, setFormKey] = useState(0)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
 
   const load = useCallback(
     () =>
@@ -118,10 +120,9 @@ export default function LlojetParashtreses() {
 
   async function act(call, message) {
     setError('')
-    setNotice('')
     try {
       await call()
-      setNotice(message)
+      toast(message)
       await load()
     } catch (err) {
       setError(errorMessage(err))
@@ -130,28 +131,27 @@ export default function LlojetParashtreses() {
 
   const toggle = (type) =>
     act(() => api.patch(`/llojet-parashtreses/${type.id}`, { aktiv: !type.aktiv }), type.aktiv ? t('deadlineTypes.deactivated') : t('deadlineTypes.activated'))
-  const remove = (type) => {
-    if (!window.confirm(t('deadlineTypes.confirmDelete', { name: type.emri }))) return
+  const remove = async (type) => {
+    if (!(await ask({ title: t('deadlineTypes.confirmDelete', { name: type.emri }), confirmLabel: t('common.delete') }))) return
     act(() => api.delete(`/llojet-parashtreses/${type.id}`), t('deadlineTypes.deleted'))
   }
 
   function saved(message) {
     setEditing(null)
     setFormKey((k) => k + 1)
-    setNotice(message)
+    toast(message)
     load()
   }
 
   return (
-    <AppShell title={t('deadlineTypes.title')} subtitle={t('deadlineTypes.subtitle')}>
-      {notice && <Alert tone="green" onClose={() => setNotice('')}>{notice}</Alert>}
+    <AppShell section="nav.deadlineTypes" title={t('deadlineTypes.title')} subtitle={t('deadlineTypes.subtitle')}>
       {error && <Alert onClose={() => setError('')}>{error}</Alert>}
       {!canManage && <Alert tone="teal">{t('deadlineTypes.readOnly')}</Alert>}
       <div className={canManage ? 'grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start' : ''}>
         <Card data-testid="llojet">
           <h2 className="text-card-title font-bold text-ink">{t('deadlineTypes.list')}</h2>
           {!rows && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}
-          {rows?.length === 0 && <p className="text-body text-ink-2">{t('deadlineTypes.empty')}</p>}
+          {rows?.length === 0 && <EmptyState title={t('deadlineTypes.empty')} hint={t('common.emptyAddHint')} />}
           <ul className="flex flex-col">
             {rows?.map((type) => (
               <li key={type.id} className="flex flex-col gap-2 border-b border-line py-3 last:border-b-0" data-id={type.id}>
@@ -192,6 +192,7 @@ export default function LlojetParashtreses() {
             <TypeForm key={`new-${formKey}`} onSaved={saved} />
           ))}
       </div>
+      {confirmDialog}
     </AppShell>
   )
 }

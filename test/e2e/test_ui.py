@@ -137,8 +137,7 @@ def test_role_logs_in_to_own_dashboard_with_welcome(app, seed_users, role):
     if role == "admin":
         app.wait_text("Sipas statusit")  # the admin's overview: statistics from /admin/statistika
     else:
-        app.wait_text("LEJUAR")  # the role's protected API route answered 200
-        assert f"GET /{role}/paneli" in app.text()
+        app.find("[data-testid=roli-pershkrim]")  # STEP 27: the role intro replaced the API check card
     text = app.text()
     assert f"{user['emri']} {user['mbiemri']}" in text
     assert ROLE_TITLE[role] in text
@@ -166,7 +165,7 @@ def test_logged_in_user_opening_login_goes_to_dashboard(app, seed_users):
 def test_only_admin_sees_user_management_menu(app, seed_users):
     inspektor = seed_users["inspektor"]
     app.login(inspektor["email"], inspektor["password"], expect_path="/inspektor")
-    app.wait_text("LEJUAR")
+    app.find("[data-testid=roli-pershkrim]")
     assert "Përdoruesit" not in app.find("aside").text
 
 
@@ -182,7 +181,7 @@ def test_welcome_can_be_closed_and_shows_only_once(app, seed_users):
     app.wait_text_gone(welcome)
 
     app.driver.refresh()
-    app.wait_text("LEJUAR")
+    app.find("[data-testid=roli-pershkrim]")
     assert welcome not in app.text()
 
 
@@ -193,7 +192,7 @@ def test_session_survives_page_reload(app, seed_users):
     assert app.local_storage("inspektorati.refreshToken") is None  # ...the refresh token never (httpOnly cookie)
 
     app.driver.refresh()
-    app.wait_text("LEJUAR")
+    app.find("[data-testid=roli-pershkrim]")
     assert app.path == "/drejtor"
     assert f"{drejtor['emri']} {drejtor['mbiemri']}" in app.text()
 
@@ -277,7 +276,7 @@ def test_admin_deactivates_and_reactivates_user(app, seed_users, api):
     app.open("/admin/perdoruesit")
 
     row_for(app, user["email"]).find_element(By.XPATH, ".//button[normalize-space()='Çaktivizo']").click()
-    app.wait(lambda d: d.switch_to.alert).accept()  # the "are you sure?" dialog
+    app.confirm()  # the app's "are you sure?" dialog
     app.wait_text(f"Llogaria e {user['emri']} {user['mbiemri']} u çaktivizua.")
     assert "Joaktiv" in row_for(app, user["email"]).text
 

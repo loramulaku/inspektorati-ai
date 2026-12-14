@@ -22,6 +22,7 @@ from app.schemas.kategorizim import (
 )
 from app.services import kategorizim as service
 from app.services.anulimi import case_fields
+from app.services.nenet import confirmed_of
 
 router = APIRouter(tags=["kategorizimi"])
 staff = require_role("inspektor", "drejtor")
@@ -85,6 +86,7 @@ def _detail(db, kerkese):
         aplikuesi_email=kerkese.aplikuesi_email,
         bashkangjitjet=[Bashkangjitje(id=f.id, lloji=f.lloji) for f in files],
         ai=ai,
+        nenet_konfirmuara=len(confirmed_of(db, kerkese.id)),
     )
 
 

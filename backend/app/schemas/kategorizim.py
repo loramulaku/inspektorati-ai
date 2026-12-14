@@ -110,6 +110,8 @@ class KerkesaDetail(KerkesaListItem, CaseFields):
     aplikuesi_email: str | None
     bashkangjitjet: list[Bashkangjitje]
     ai: AIRezultat | None
+    # STEP 27: how many articles the inspector confirmed (the request page's step indicator)
+    nenet_konfirmuara: int = 0
 
 
 class KategorizimIn(BaseModel):

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, Field, Input, Pill } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, Input, Pill, useConfirm } from '../../components/ui'
+import { useToast } from '../../components/Toast'
 
 /* An admin list behind a procesverbal dropdown where each entry is just a name: the reasons
    for deviating from the checklist (/admin/arsyet-devijimit) and the kinds of samples taken
@@ -56,11 +57,12 @@ function NameForm({ endpoint, entry, onSaved, onCancel }) {
 
 export default function ListaEmrave({ endpoint, list }) {
   const { t } = useTranslation()
+  const [ask, confirmDialog] = useConfirm()
   const [rows, setRows] = useState(null)
   const [editing, setEditing] = useState(null)
   const [formKey, setFormKey] = useState(0)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
 
   const load = useCallback(
     () =>
@@ -77,10 +79,9 @@ export default function ListaEmrave({ endpoint, list }) {
 
   async function act(call, message) {
     setError('')
-    setNotice('')
     try {
       await call()
-      setNotice(message)
+      toast(message)
       await load()
     } catch (err) {
       setError(errorMessage(err))
@@ -89,27 +90,26 @@ export default function ListaEmrave({ endpoint, list }) {
 
   const toggle = (entry) =>
     act(() => api.patch(`${endpoint}/${entry.id}`, { aktiv: !entry.aktiv }), entry.aktiv ? t('pvConfig.deactivated') : t('pvConfig.activated'))
-  const remove = (entry) => {
-    if (!window.confirm(t('pvConfig.confirmDelete', { name: entry.emri }))) return
+  const remove = async (entry) => {
+    if (!(await ask({ title: t('pvConfig.confirmDelete', { name: entry.emri }), confirmLabel: t('common.delete') }))) return
     act(() => api.delete(`${endpoint}/${entry.id}`), t('pvConfig.deleted'))
   }
 
   function saved(message) {
     setEditing(null)
     setFormKey((k) => k + 1)
-    setNotice(message)
+    toast(message)
     load()
   }
 
   return (
     <AppShell title={t(`${list}.title`)} subtitle={t(`${list}.subtitle`)}>
-      {notice && <Alert tone="green" onClose={() => setNotice('')}>{notice}</Alert>}
       {error && <Alert onClose={() => setError('')}>{error}</Alert>}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
         <Card data-testid="lista">
           <h2 className="text-card-title font-bold text-ink">{t('pvConfig.list')}</h2>
           {!rows && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}
-          {rows?.length === 0 && <p className="text-body text-ink-2">{t('pvConfig.empty')}</p>}
+          {rows?.length === 0 && <EmptyState title={t('pvConfig.empty')} hint={t('common.emptyAddHint')} />}
           <ul className="flex flex-col">
             {rows?.map((entry) => (
               <li key={entry.id} className="flex flex-wrap items-center gap-2 border-b border-line py-3 last:border-b-0" data-id={entry.id}>
@@ -141,6 +141,7 @@ export default function ListaEmrave({ endpoint, list }) {
           <NameForm key={`new-${formKey}`} endpoint={endpoint} onSaved={saved} />
         )}
       </div>
+      {confirmDialog}
     </AppShell>
   )
 }

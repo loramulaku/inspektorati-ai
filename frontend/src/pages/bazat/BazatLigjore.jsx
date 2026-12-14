@@ -4,9 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, Field, Input, Pill, Select, Textarea } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, Input, Pill, Select, Textarea, useConfirm } from '../../components/ui'
 import { subcategoryLabel } from '../../labels'
 import { openFile } from '../../utils/download'
+import { useToast } from '../../components/Toast'
 
 /* "Baza ligjore e inspektimit" (director, admin): the legal bases an inspector
    picks in the procesverbal. Each is a title + an uploaded file. An entry used by
@@ -99,12 +100,13 @@ function BazaForm({ baza, categories, onSaved, onCancel }) {
 
 export default function BazatLigjore() {
   const { t } = useTranslation()
+  const [ask, confirmDialog] = useConfirm()
   const { user } = useAuth()
   const [rows, setRows] = useState(null)
   const [categories, setCategories] = useState([])
   const [editing, setEditing] = useState(null)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
   const [formKey, setFormKey] = useState(0)
 
   const load = useCallback(
@@ -129,10 +131,9 @@ export default function BazatLigjore() {
 
   async function act(call, message) {
     setError('')
-    setNotice('')
     try {
       await call()
-      setNotice(message)
+      toast(message)
       await load()
     } catch (err) {
       setError(errorMessage(err))
@@ -144,27 +145,26 @@ export default function BazatLigjore() {
     data.append('aktiv', String(!baza.aktiv))
     return act(() => api.patch(`/baza-ligjore/${baza.id}`, data), baza.aktiv ? t('bases.deactivated') : t('bases.activated'))
   }
-  const remove = (baza) => {
-    if (!window.confirm(t('bases.confirmDelete', { title: baza.titulli }))) return
+  const remove = async (baza) => {
+    if (!(await ask({ title: t('bases.confirmDelete', { title: baza.titulli }), confirmLabel: t('common.delete') }))) return
     act(() => api.delete(`/baza-ligjore/${baza.id}`), t('bases.deleted'))
   }
 
   function saved(message) {
     setEditing(null)
     setFormKey((k) => k + 1)
-    setNotice(message)
+    toast(message)
     load()
   }
 
   return (
-    <AppShell title={t('bases.title')} subtitle={t('bases.subtitle')}>
-      {notice && <Alert tone="green" onClose={() => setNotice('')}>{notice}</Alert>}
+    <AppShell section="nav.legalBases" title={t('bases.title')} subtitle={t('bases.subtitle')}>
       {error && <Alert onClose={() => setError('')}>{error}</Alert>}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start">
         <Card data-testid="bazat">
           <h2 className="text-card-title font-bold text-ink">{t('bases.list')}</h2>
           {!rows && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}
-          {rows?.length === 0 && <p className="text-body text-ink-2">{t('bases.empty')}</p>}
+          {rows?.length === 0 && <EmptyState title={t('bases.empty')} hint={t('common.emptyAddHint')} />}
           <ul className="flex flex-col">
             {rows?.map((baza) => (
               <li key={baza.id} className="flex flex-col gap-2 border-b border-line py-3 last:border-b-0" data-id={baza.id}>
@@ -205,6 +205,7 @@ export default function BazatLigjore() {
           <BazaForm key={`new-${formKey}`} categories={categories} onSaved={saved} />
         )}
       </div>
+      {confirmDialog}
     </AppShell>
   )
 }

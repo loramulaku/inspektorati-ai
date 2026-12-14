@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
+import { BackButton, Breadcrumb } from '../../components/PageHeader'
 import PublicHeader from '../../components/PublicHeader'
 import { Alert, Field, Input, Textarea } from '../../components/ui'
 import { messageText } from '../../labels'
@@ -121,8 +122,8 @@ function FileRow({ file, onRemove }) {
       <button
         type="button"
         onClick={onRemove}
-        aria-label={t('form.remove', { name: file.name })}
-        className="flex h-7 w-7 items-center justify-center rounded-sm text-ink-3 hover:bg-neutral-tint hover:text-ink"
+        aria-label={t('form.remove', { name: file.name })} title={t('form.remove', { name: file.name })}
+        className="flex h-7 w-7 items-center justify-center rounded-sm text-ink-2 hover:bg-neutral-tint hover:text-ink"
       >
         <X size={16} strokeWidth={1.75} />
       </button>
@@ -162,6 +163,12 @@ export default function KerkesaForm() {
     name: field,
     value: values[field],
     onChange: (event) => set(field, event.target.value),
+    // STEP 27: a filled-in field is checked when it is left (the same rules as on sending)
+    onBlur: () => {
+      if (!(values[field] ?? '').trim()) return
+      const problem = validateForm(values)[field]
+      if (problem) setErrors((current) => ({ ...current, [field]: problem }))
+    },
     invalid: !!errors[field],
     'aria-invalid': !!errors[field],
   })
@@ -254,7 +261,11 @@ export default function KerkesaForm() {
   return (
     <div className="min-h-screen bg-page">
       <PublicHeader />
-      <main className="mx-auto max-w-[840px] px-4 pt-10 pb-16">
+      <main className="mx-auto max-w-[840px] px-4 pt-6 pb-16">
+        <div className="mb-4 flex flex-col gap-1.5">
+          <BackButton parent="/" />
+          <Breadcrumb crumbs={[{ key: 'nav.home', to: '/' }, { key: 'nav.submit' }]} />
+        </div>
         <div className="flex flex-col items-start gap-2">
           <span className="rounded-pill bg-primary-tint px-3 py-[5px] text-caption font-semibold text-primary">
             {t('form.badge')}
@@ -305,7 +316,7 @@ export default function KerkesaForm() {
               <Field label={t('common.email')} htmlFor="email" error={show(errors.email)} hint={t('form.emailHint')}>
                 <Input {...bind('email')} type="email" autoComplete="email" placeholder={t('form.emailPlaceholder')} />
               </Field>
-              <Field label={t('form.phone')} required htmlFor="telefoni" error={show(errors.telefoni)}>
+              <Field label={t('form.phone')} required htmlFor="telefoni" error={show(errors.telefoni)} hint={t('form.phoneHint')}>
                 <Input {...bind('telefoni')} type="tel" autoComplete="tel" placeholder="+383 44 000 000" />
               </Field>
               <Field label={t('form.address')} htmlFor="adresa" error={show(errors.adresa)}>
@@ -354,7 +365,7 @@ export default function KerkesaForm() {
             >
               <Upload size={26} strokeWidth={1.75} className="text-primary" />
               <span className="text-body font-semibold text-ink">{t('form.drop')}</span>
-              <span className="text-caption text-ink-3">{t('form.dropHint')}</span>
+              <span className="text-caption text-ink-2">{t('form.dropHint')}</span>
             </button>
             <ErrorText id="files-error">{fileErrorText}</ErrorText>
 
@@ -379,7 +390,7 @@ export default function KerkesaForm() {
               <p className="text-card-title font-bold text-ink">{t('form.declarationName', { name: fullName || '…' })}</p>
               <p className="mt-1 text-body-lg text-ink">{t('form.declarationText')}</p>
             </div>
-            <p className="-mt-1 text-caption text-ink-3">{t('form.declarationNote')}</p>
+            <p className="-mt-1 text-caption text-ink-2">{t('form.declarationNote')}</p>
             <label className="flex cursor-pointer items-start gap-3">
               <input
                 id="deklarata_pranuar"

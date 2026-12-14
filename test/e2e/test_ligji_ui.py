@@ -47,7 +47,7 @@ def others(app):
 def test_manual_search_shows_the_best_article_and_flags_an_uncertain_penalty(app, seed_users):
     login(app, seed_users)
     app.open("/baza-ligjore")  # reached from a case; not in the sidebar
-    app.wait_text("Baza ligjore (RAG)")
+    app.wait_text("Kërkim në bazën ligjore")
 
     search(app, LIGHTING)
     app.wait(lambda d: main_article(app) == neni("ndricimi"))

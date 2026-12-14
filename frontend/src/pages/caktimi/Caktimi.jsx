@@ -4,13 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, Pill } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Pill } from '../../components/ui'
 import { subcategoryLabel } from '../../labels'
 import { dateTime } from '../../utils/date'
 import { URGJENCA } from '../kategorizim/helpers'
 import CaseActions, { InspectorPicker } from './CaseActions'
 import Ekipi from './Ekipi'
 import { fullName } from './helpers'
+import { useToast } from '../../components/Toast'
 
 /* "Caktimi i rasteve" (director). Tabs:
    - Për caktim: round-robin PROPOSES the next inspector; nothing is assigned until
@@ -116,7 +117,7 @@ export default function Caktimi() {
   const [queue, setQueue] = useState(null)
   const [assigned, setAssigned] = useState([])
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(
@@ -136,11 +137,10 @@ export default function Caktimi() {
 
   async function assign(item, inspector) {
     setError('')
-    setNotice('')
     setBusy(true)
     try {
       await api.post(`/kerkesa/${item.id}/cakto`, { inspektori_id: inspector.id })
-      setNotice(t('assignment.assigned', { numri: item.numri_gjurmimit, name: fullName(inspector) }))
+      toast(t('assignment.assigned', { numri: item.numri_gjurmimit, name: fullName(inspector) }))
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -151,7 +151,7 @@ export default function Caktimi() {
 
   async function changed(message) {
     setError('')
-    setNotice(message)
+    toast(message)
     await load()
   }
 
@@ -161,7 +161,7 @@ export default function Caktimi() {
   const available = queue?.te_lire ?? []
 
   return (
-    <AppShell title={t('assignment.title')} subtitle={queue ? t('assignment.subtitle', { count: waiting.length }) : ''}>
+    <AppShell section="nav.assignment" title={t('assignment.title')} subtitle={queue ? t('assignment.subtitle', { count: waiting.length }) : ''}>
       <div role="tablist" className="flex gap-1.5 border-b border-line">
         {TABS.map((name) => (
           <button
@@ -183,7 +183,6 @@ export default function Caktimi() {
         ))}
       </div>
 
-      {notice && <Alert tone="green">{notice}</Alert>}
       {error && <Alert>{error}</Alert>}
       {!queue && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}
 
@@ -197,7 +196,7 @@ export default function Caktimi() {
           )}
           {waiting.length === 0 && (
             <Card>
-              <p className="text-body text-ink-2">{t('assignment.empty')}</p>
+              <EmptyState title={t('assignment.empty')} hint={t('assignment.emptyHint')} />
             </Card>
           )}
           {waiting.map((item) => (

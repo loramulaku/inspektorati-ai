@@ -8,7 +8,7 @@ import RastetEMia from './RastetEMia'
 export function RastetEMiaPage() {
   const { t } = useTranslation()
   return (
-    <AppShell title={t('myCases.title')}>
+    <AppShell section="nav.myCases" title={t('myCases.title')} subtitle={t('myCases.subtitle')}>
       <RastetEMia />
     </AppShell>
   )
@@ -17,7 +17,7 @@ export function RastetEMiaPage() {
 export function NjoftimetPage() {
   const { t } = useTranslation()
   return (
-    <AppShell title={t('notifications.title')}>
+    <AppShell section="nav.notifications" title={t('notifications.title')} subtitle={t('notifications.subtitle')}>
       <Njoftimet />
     </AppShell>
   )

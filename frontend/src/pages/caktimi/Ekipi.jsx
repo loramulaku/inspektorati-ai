@@ -2,7 +2,7 @@ import { Users, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
-import { Alert, Button, Pill } from '../../components/ui'
+import { Alert, Button, IconButton, Pill, useConfirm } from '../../components/ui'
 import { InspectorPicker } from './CaseActions'
 import { fullName } from './helpers'
 
@@ -15,6 +15,7 @@ export default function Ekipi({ rast, editable, onChanged }) {
   const [free, setFree] = useState(null) // null = picker closed
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [ask, confirmDialog] = useConfirm()
   const team = rast.ekipi?.length ? rast.ekipi : rast.inspektori ? [{ ...rast.inspektori, kryesor: true }] : []
 
   async function run(call, message) {
@@ -44,12 +45,23 @@ export default function Ekipi({ rast, editable, onChanged }) {
   const add = (inspector) =>
     run(() => api.post(`/kerkesa/${rast.id}/ekipi`, { inspektori_id: inspector.id }),
       t('team.added', { name: fullName(inspector), numri: rast.numri_gjurmimit }))
-  const remove = (member) =>
+  // STEP 27: removing a member is asked first (the × is easy to hit by mistake).
+  async function remove(member) {
+    const ok = await ask({
+      title: t('team.removeTitle', { name: fullName(member) }),
+      text: t('team.removeText', { numri: rast.numri_gjurmimit }),
+      confirmLabel: t('team.removeConfirm'),
+      tone: 'danger',
+    })
+    if (ok) await removeNow(member)
+  }
+  const removeNow = (member) =>
     run(() => api.delete(`/kerkesa/${rast.id}/ekipi/${member.id}`),
       t('team.removed', { name: fullName(member), numri: rast.numri_gjurmimit }))
 
   return (
     <div className="flex flex-col gap-2" data-testid="ekipi">
+      {confirmDialog}
       {error && <Alert>{error}</Alert>}
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex items-center gap-1.5 text-meta font-semibold text-ink-2">
@@ -66,16 +78,15 @@ export default function Ekipi({ rast, editable, onChanged }) {
             {fullName(member)}
             {member.kryesor && <Pill tone="teal">{t('team.primary')}</Pill>}
             {editable && !member.kryesor && (
-              <button
-                type="button"
+              <IconButton
                 onClick={() => remove(member)}
                 disabled={busy}
-                aria-label={t('team.removeLabel', { name: fullName(member) })}
-                className="rounded-full p-0.5 text-ink-2 hover:bg-danger-bg hover:text-danger"
+                label={t('team.removeLabel', { name: fullName(member) })}
+                className="!rounded-full !p-0.5 hover:!bg-danger-bg hover:!text-danger"
                 data-testid="hiq-nga-ekipi"
               >
                 <X size={13} />
-              </button>
+              </IconButton>
             )}
           </span>
         ))}

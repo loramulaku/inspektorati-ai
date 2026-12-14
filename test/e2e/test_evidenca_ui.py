@@ -202,7 +202,7 @@ def test_the_admin_manages_the_types_and_the_director_reads_them(app, seed_users
     app.wait_text("Lloji u çaktivizua.")
     app.wait(lambda d: "Joaktiv" in item().text)
     next(b for b in item().find_elements(By.TAG_NAME, "button") if b.text == "Fshi").click()
-    app.driver.switch_to.alert.accept()
+    app.confirm()
     app.wait_text("Lloji u fshi.")
     app.wait(lambda d: name not in d.find_element(By.CSS_SELECTOR, "[data-testid=llojet]").text)
     app.logout()

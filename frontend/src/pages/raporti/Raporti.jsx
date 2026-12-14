@@ -52,7 +52,7 @@ export default function Raporti() {
   }
 
   return (
-    <AppShell title={t('report.title')} subtitle={t('report.subtitle')}>
+    <AppShell section="nav.report" title={t('report.title')} subtitle={t('report.subtitle')}>
       {error && <Alert onClose={() => setError('')}>{error}</Alert>}
       <Card data-testid="raporti-periudha">
         <div className="flex flex-wrap items-end gap-3">

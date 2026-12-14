@@ -75,7 +75,7 @@ def test_qa_c1_each_role_sees_exactly_its_sidebar(app, seed_users):
 def test_qa_c2_every_link_opens_its_page_and_becomes_active(app, seed_users):
     titles = {
         "/admin/perdoruesit": "Përdoruesit & rolet", "/admin/titujt": "Titujt e pozitës", "/admin/kategorite": "Kategoritë",
-        "/admin/audit": "Audit", "/drejtor/caktimi": "Caktimi i rasteve", "/drejtor/inspektore": "Inspektorët",
+        "/admin/audit": "Auditimi", "/drejtor/caktimi": "Caktimi i rasteve", "/drejtor/inspektore": "Inspektorët",
         "/drejtor/pushimet": "Pushimet", "/drejtor/anuluara": "Rastet e anuluara", "/njoftimet": "Njoftimet",
         "/inspektor/rastet": "Rastet e mia", "/procesverbalet": "Procesverbalet",
         "/admin/baza-ligjore": "Baza ligjore e inspektimit", "/drejtor/baza-ligjore": "Baza ligjore e inspektimit",

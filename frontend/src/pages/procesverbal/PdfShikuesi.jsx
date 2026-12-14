@@ -62,7 +62,7 @@ export default function PdfShikuesi({ path, title, onClose }) {
             <Printer size={15} aria-hidden="true" />
             {t('procesverbal.print')}
           </Button>
-          <button type="button" onClick={onClose} aria-label={t('common.close')} className="rounded-sm p-1.5 text-ink-2 hover:bg-sunken" data-testid="mbyll-pdf">
+          <button type="button" onClick={onClose} aria-label={t('common.close')} title={t('common.close')} className="rounded-sm p-1.5 text-ink-2 hover:bg-sunken" data-testid="mbyll-pdf">
             <X size={18} />
           </button>
         </div>

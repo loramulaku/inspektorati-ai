@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
-import { Alert, Button, Pill, ReasonDialog } from '../../components/ui'
+import { Alert, Button, EmptyState, Pill, ReasonDialog, useConfirm } from '../../components/ui'
 import { dateTime } from '../../utils/date'
 import { fullName, pickList } from './helpers'
 
@@ -63,6 +63,7 @@ export default function CaseActions({ rast, role, userId, available = [], onChan
   const [mode, setMode] = useState(null) // null | 'reassign' | 'cancel' | 'request' | 'refuse'
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [ask, confirmDialog] = useConfirm()
   const pending = rast.anulim_kerkuar
 
   async function run(call, message) {
@@ -87,6 +88,16 @@ export default function CaseActions({ rast, role, userId, available = [], onChan
       t('cancellation.cancelled', { numri: rast.numri_gjurmimit }))
   const request = (arsyeja) =>
     run(() => api.post(`/kerkesa/${rast.id}/kerko-anulim`, { arsyeja }), t('cancellation.requestSent'))
+  // STEP 27: approving the inspector's request cancels the case for good, so ask first.
+  async function approve() {
+    const ok = await ask({
+      title: t('cancellation.confirmTitle', { numri: rast.numri_gjurmimit }),
+      text: t('cancellation.confirmText'),
+      confirmLabel: t('cancellation.confirm'),
+      tone: 'danger',
+    })
+    if (ok) await cancel('')
+  }
   const refuse = (arsyeja) =>
     run(() => api.post(`/kerkesa/${rast.id}/refuzo-anulim`, { arsyeja: arsyeja || null }), t('cancellation.refused'))
 
@@ -96,12 +107,13 @@ export default function CaseActions({ rast, role, userId, available = [], onChan
 
   return (
     <div className="flex flex-col gap-2.5" data-testid="veprimet-rastit">
+      {confirmDialog}
       {error && !mode && <Alert>{error}</Alert>}
       {pending && <RequestBadge request={pending} />}
       <div className="flex flex-wrap gap-2">
         {isDirector && pending && (
           <>
-            <Button size="sm" variant="destructive" disabled={busy} onClick={() => cancel('')}>
+            <Button size="sm" variant="destructive" disabled={busy} onClick={approve}>
               {t('cancellation.confirm')}
             </Button>
             <Button size="sm" variant="secondary" disabled={busy} onClick={() => setMode('refuse')}>
@@ -179,7 +191,7 @@ export default function CaseActions({ rast, role, userId, available = [], onChan
 /** Table of cancelled cases (director page, admin dashboard). */
 export function CancelledTable({ rows }) {
   const { t } = useTranslation()
-  if (rows.length === 0) return <p className="text-body text-ink-2">{t('cancelled.empty')}</p>
+  if (rows.length === 0) return <EmptyState title={t('cancelled.empty')} hint={t('cancelled.emptyHint')} />
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[760px] border-collapse text-left" data-testid="te-anuluarat">

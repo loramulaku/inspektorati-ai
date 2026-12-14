@@ -83,7 +83,7 @@ def name_list_round_trip(app, path, model, title):
         stored = db.get(model, entry_id)
         assert (stored.emri, stored.aktiv) == (renamed, False)
     click_in_row(app, "lista", renamed, "fshi")
-    app.wait(lambda d: d.switch_to.alert).accept()
+    app.confirm()  # the app's "are you sure?" dialog
     app.wait_text("U fshi.")
     with SessionLocal() as db:
         assert db.get(model, entry_id) is None
@@ -136,7 +136,7 @@ def test_the_admin_adds_an_inspection_type_with_its_source_pdf(app, seed_users, 
 
     app.wait(no_document, "the PDF link did not go away")
     click_in_row(app, "llojet-inspektimit", title, "fshi")
-    app.wait(lambda d: d.switch_to.alert).accept()
+    app.confirm()  # the app's "are you sure?" dialog
     app.wait_text("U fshi.")
     with SessionLocal() as db:
         assert db.scalar(select(LlojInspektimi).where(LlojInspektimi.titulli == title)) is None

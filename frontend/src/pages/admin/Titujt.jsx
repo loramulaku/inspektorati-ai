@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, Field, Input, Select } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, Input, Select, useConfirm } from '../../components/ui'
 import { subcategoryLabel } from '../../labels'
+import { useToast } from '../../components/Toast'
 
 /* "Titujt e pozitës" (admin): job titles, each linked to a category
    (the basis for per-category assignment later). */
@@ -12,12 +13,13 @@ const EMPTY = { emri: '', kategori_id: '', pershkrimi: '' }
 
 export default function Titujt() {
   const { t } = useTranslation()
+  const [ask, confirmDialog] = useConfirm()
   const [titles, setTitles] = useState([])
   const [sectors, setSectors] = useState([])
   const [form, setForm] = useState(EMPTY)
   const [editing, setEditing] = useState(null) // null = add, else the title being edited
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
   const [saving, setSaving] = useState(false)
 
   const load = useCallback(
@@ -46,7 +48,6 @@ export default function Titujt() {
   async function save(event) {
     event.preventDefault()
     setError('')
-    setNotice('')
     setSaving(true)
     const payload = {
       emri: form.emri.trim(),
@@ -56,7 +57,7 @@ export default function Titujt() {
     try {
       if (editing) await api.patch(`/admin/tituj/${editing.id}`, payload)
       else await api.post('/admin/tituj', payload)
-      setNotice(editing ? t('adminTitles.saved') : t('adminTitles.created'))
+      toast(editing ? t('adminTitles.saved') : t('adminTitles.created'))
       setEditing(null)
       setForm(EMPTY)
       await load()
@@ -68,12 +69,11 @@ export default function Titujt() {
   }
 
   async function remove(title) {
-    if (!window.confirm(t('adminTitles.confirmDelete', { name: title.emri }))) return
+    if (!(await ask({ title: t('adminTitles.confirmDelete', { name: title.emri }), confirmLabel: t('common.delete') }))) return
     setError('')
-    setNotice('')
     try {
       await api.delete(`/admin/tituj/${title.id}`)
-      setNotice(t('adminTitles.deleted'))
+      toast(t('adminTitles.deleted'))
       await load()
     } catch (err) {
       setError(errorMessage(err))
@@ -81,12 +81,11 @@ export default function Titujt() {
   }
 
   return (
-    <AppShell title={t('adminTitles.title')} subtitle={t('adminTitles.subtitle')}>
-      {notice && <Alert tone="green">{notice}</Alert>}
+    <AppShell section="nav.titles" title={t('adminTitles.title')} subtitle={t('adminTitles.subtitle')}>
       {error && <Alert>{error}</Alert>}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <Card data-testid="titujt">
-          {titles.length === 0 && <p className="text-body text-ink-2">{t('adminTitles.empty')}</p>}
+          {titles.length === 0 && <EmptyState title={t('adminTitles.empty')} hint={t('common.emptyAddHint')} />}
           <ul className="flex flex-col">
             {titles.map((title) => (
               <li key={title.id} className="flex items-center gap-3 border-b border-line py-3 last:border-b-0">
@@ -139,6 +138,7 @@ export default function Titujt() {
           </form>
         </Card>
       </div>
+      {confirmDialog}
     </AppShell>
   )
 }

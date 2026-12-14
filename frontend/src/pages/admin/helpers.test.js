@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import i18n from '../../i18n'
-import { auditParams, auditValues, pageCount } from './helpers'
+import { auditDetails, auditParams, auditValues, matchUsers, pageCount, userFieldError } from './helpers'
 
 describe('auditParams', () => {
   it('sends only the filters that are set', () => {
@@ -43,5 +43,69 @@ describe('step 18 labels', () => {
     }
     expect(i18n.getFixedT('en')('status.anuluar')).toBe('Cancelled')
     expect(i18n.getFixedT('sr')('publicStatus.anuluar')).toBe('Zatvoreno')
+  })
+})
+
+describe('auditDetails (STEP 27)', () => {
+  const t = i18n.getFixedT('sq')
+
+  it('shows field names and code values in words, never the raw code', () => {
+    const details = auditDetails(t, { status: 'per_caktim', urgjenca: 'e_larte', override: true, data_fillimit: '2026-11-03' })
+    expect(details).toEqual([
+      { key: 'status', label: 'Statusi', text: 'Për caktim' },
+      { key: 'urgjenca', label: 'Urgjenca', text: 'E lartë' },
+      { key: 'override', label: 'Ndryshuar nga drejtori', text: 'Po' },
+      { key: 'data_fillimit', label: 'Data e fillimit', text: '2026-11-03' },
+    ])
+  })
+
+  it('tells a procesverbal status from a request status, and lists arrays as text', () => {
+    expect(auditDetails(t, { status: 'perfunduar' })[0].text).toBe('I përfunduar')
+    expect(auditDetails(t, { fushat: ['bazat', 'me_miratim'] })[0].text).toBe('Bazat ligjore, Me miratim')
+    expect(auditDetails(t, { rezultatet: [{ nr: 1, neni: 'Neni 33' }, { nr: 2, neni: 'Neni 40' }] })[0].text).toBe('Neni 33, Neni 40')
+    expect(auditDetails(t, { nenet: [] })[0].text).toBe('—')
+  })
+
+  it('spells out an unknown field instead of showing the code, and is empty when nothing was recorded', () => {
+    expect(auditDetails(t, { fusha_e_re: 'x' })[0].label).toBe('Fusha e re')
+    expect(auditDetails(t, null)).toEqual([])
+  })
+
+  it('has a label for every audit action the backend records, in every language', () => {
+    const actions = ['ai_kategorizim', 'ai_kategorizim_deshtoi', 'kategorizim_konfirmuar', 'kategorizim_korrigjuar',
+      'kategorizim_manual', 'rag_nenet', 'caktim_propozuar', 'caktim_ndryshuar', 'rikaktim', 'pushim_caktuar',
+      'pushim_kthim', 'anulim', 'anulim_kerkese', 'anulim_refuzuar', 'inspektor_shtuar', 'inspektor_hequr',
+      'procesverbal_krijuar', 'procesverbal_ruajtur', 'procesverbal_perfunduar', 'procesverbal_rihapur',
+      'lloji_konfirmuar', 'lloji_korrigjuar', 'lloji_manual', 'nenet_konfirmuar', 'evidenca_ndryshuar']
+    for (const language of ['sq', 'en', 'sr']) {
+      for (const action of actions) {
+        expect(i18n.exists(`auditActions.${action}`, { lng: language }), `${language}: ${action}`).toBe(true)
+      }
+    }
+  })
+})
+
+describe('users page helpers (STEP 27)', () => {
+  const users = [
+    { emri: 'Agim', mbiemri: 'Berisha', email: 'agim@vushtrri.test' },
+    { emri: 'Drita', mbiemri: 'Gashi', email: 'drita@vushtrri.test' },
+  ]
+
+  it('finds users by name or email, case ignored', () => {
+    expect(matchUsers(users, '')).toHaveLength(2)
+    expect(matchUsers(users, 'gashi').map((u) => u.emri)).toEqual(['Drita'])
+    expect(matchUsers(users, 'AGIM@').map((u) => u.emri)).toEqual(['Agim'])
+    expect(matchUsers(users, 'zzz')).toEqual([])
+  })
+
+  it('checks a field when it is left', () => {
+    expect(userFieldError('emri', '')).toBe('validation.required')
+    expect(userFieldError('emri', 'A')).toBe('validation.name')
+    expect(userFieldError('emri', 'Ana')).toBe('')
+    expect(userFieldError('email', 'jo-email')).toBe('validation.email')
+    expect(userFieldError('email', 'ana@vushtrri.test')).toBe('')
+    expect(userFieldError('password', 'short')).toBe('admin.passwordHint')
+    expect(userFieldError('password', 'longenough')).toBe('')
+    expect(userFieldError('telefoni', '')).toBe('')
   })
 })

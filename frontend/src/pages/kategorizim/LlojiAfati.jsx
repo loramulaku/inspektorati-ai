@@ -6,6 +6,7 @@ import { Alert, Button, Card, Field, Input, Pill, Select } from '../../component
 import { dateTime } from '../../utils/date'
 import { formatConfidence } from './helpers'
 import { MAX_DAYS, MIN_DAYS, articleLabel, initialTypeChoice, sameAsConfirmed, typeBody, typeChange } from './lloji'
+import { useToast } from '../../components/Toast'
 
 /* "Lloji i parashtresës dhe afati" (STEP 26), on the request page: the AI SUGGESTS the type,
    its deadline comes from the type and its legal basis from the legal knowledge base; the
@@ -17,7 +18,7 @@ export default function LlojiAfati({ kerkesaId, refresh }) {
   const [data, setData] = useState(null)
   const [choice, setChoice] = useState({ lloji_id: '', afati: '' })
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
@@ -40,13 +41,12 @@ export default function LlojiAfati({ kerkesaId, refresh }) {
     const body = typeBody(choice)
     if (!body) return setError(t('submissionType.daysInvalid', { min: MIN_DAYS, max: MAX_DAYS }))
     setError('')
-    setNotice('')
     setSaving(true)
     try {
       const { data: saved } = await api.put(`/kerkesa/${kerkesaId}/lloji`, body)
       setData(saved)
       setChoice(initialTypeChoice(saved))
-      setNotice(t('submissionType.saved'))
+      toast(t('submissionType.saved'))
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -71,7 +71,6 @@ export default function LlojiAfati({ kerkesaId, refresh }) {
     <Card data-testid="lloji-afati">
       <h2 className="text-card-title font-bold text-ink">{t('submissionType.title')}</h2>
       {error && <Alert onClose={() => setError('')}>{error}</Alert>}
-      {notice && <Alert tone="green" onClose={() => setNotice('')}>{notice}</Alert>}
 
       <div className="flex flex-col gap-1" data-testid="lloji-aktual">
         <span className="text-eyebrow font-semibold text-ink-2 uppercase">{t('submissionType.current')}</span>

@@ -5,6 +5,7 @@ import { errorMessage } from '../api/client'
 import { ROLE_HOME } from '../auth/roles'
 import { useAuth } from '../auth/useAuth'
 import AuthLayout from '../components/AuthLayout'
+import { BackButton } from '../components/PageHeader'
 import BrandName from '../components/BrandName'
 import { Stema } from '../components/ui'
 
@@ -57,6 +58,7 @@ export default function Login() {
   return (
     <AuthLayout>
       <div className="w-full max-w-[440px] rounded-[22px] border border-white/10 bg-[#172036]/75 px-6 py-9 backdrop-blur sm:px-10 sm:py-10">
+        <BackButton parent="/" className="mb-5 text-teal-300 hover:text-teal-200" />
         <div className="flex items-center gap-3">
           <Stema className="h-9" />
           <BrandName className="text-[20px]" />
@@ -106,7 +108,7 @@ export default function Login() {
               <button
                 type="button"
                 onClick={() => setShowPassword((shown) => !shown)}
-                aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')}
+                aria-label={showPassword ? t('login.hidePassword') : t('login.showPassword')} title={showPassword ? t('login.hidePassword') : t('login.showPassword')}
                 className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-slate-300 hover:text-white"
               >
                 <EyeIcon open={showPassword} />

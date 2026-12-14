@@ -4,8 +4,11 @@ import { api, errorMessage } from '../../api/client'
 import { ROLES } from '../../auth/roles'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, Field, Input, Pill, Select } from '../../components/ui'
+import { Search } from 'lucide-react'
+import { Alert, Button, Card, EmptyState, Field, Input, Pill, Select, useConfirm } from '../../components/ui'
 import { dateTime } from '../../utils/date'
+import { useToast } from '../../components/Toast'
+import { matchUsers, userFieldError } from './helpers'
 
 /* "Përdoruesit & rolet" (admin): users of every role (incl. directors).
    An inspector needs a job title. Delete only works for a user with no history;
@@ -32,8 +35,12 @@ function UserForm({ user, titles, onSaved, onCancel }) {
   )
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [touched, setTouched] = useState({})
 
   const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }))
+  const leave = (field) => () => setTouched((current) => ({ ...current, [field]: true }))
+  const problem = (field) => (touched[field] ? userFieldError(field, form[field]) : '')
+  const errorOf = (field) => (problem(field) ? t(problem(field)) : '')
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -67,14 +74,14 @@ function UserForm({ user, titles, onSaved, onCancel }) {
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5" noValidate>
         {error && <Alert>{error}</Alert>}
         <div className="grid gap-3.5 md:grid-cols-3">
-          <Field label={t('admin.name')} htmlFor="u-emri">
-            <Input id="u-emri" value={form.emri} onChange={update('emri')} />
+          <Field label={t('admin.name')} required htmlFor="u-emri" error={errorOf('emri')}>
+            <Input id="u-emri" value={form.emri} onChange={update('emri')} onBlur={leave('emri')} invalid={Boolean(problem('emri'))} aria-invalid={Boolean(problem('emri'))} />
           </Field>
-          <Field label={t('admin.surname')} htmlFor="u-mbiemri">
-            <Input id="u-mbiemri" value={form.mbiemri} onChange={update('mbiemri')} />
+          <Field label={t('admin.surname')} required htmlFor="u-mbiemri" error={errorOf('mbiemri')}>
+            <Input id="u-mbiemri" value={form.mbiemri} onChange={update('mbiemri')} onBlur={leave('mbiemri')} invalid={Boolean(problem('mbiemri'))} aria-invalid={Boolean(problem('mbiemri'))} />
           </Field>
-          <Field label={t('common.email')} htmlFor="u-email">
-            <Input id="u-email" type="email" value={form.email} onChange={update('email')} placeholder={t('login.emailPlaceholder')} />
+          <Field label={t('common.email')} required htmlFor="u-email" error={errorOf('email')}>
+            <Input id="u-email" type="email" value={form.email} onChange={update('email')} onBlur={leave('email')} invalid={Boolean(problem('email'))} aria-invalid={Boolean(problem('email'))} placeholder={t('login.emailPlaceholder')} />
           </Field>
           <Field label={t('admin.role')} htmlFor="u-role">
             <Select id="u-role" value={form.role} onChange={update('role')}>
@@ -102,8 +109,8 @@ function UserForm({ user, titles, onSaved, onCancel }) {
             <Input id="u-kartela" value={form.nr_karteles} onChange={update('nr_karteles')} maxLength={40} autoComplete="off" />
           </Field>
           {!user && (
-            <Field label={t('admin.initialPassword')} htmlFor="u-password" hint={t('admin.passwordHint')}>
-              <Input id="u-password" type="password" autoComplete="new-password" value={form.password} onChange={update('password')} />
+            <Field label={t('admin.initialPassword')} required htmlFor="u-password" hint={t('admin.passwordHint')} error={errorOf('password')}>
+              <Input id="u-password" type="password" autoComplete="new-password" value={form.password} onChange={update('password')} onBlur={leave('password')} invalid={Boolean(problem('password'))} aria-invalid={Boolean(problem('password'))} />
             </Field>
           )}
         </div>
@@ -122,14 +129,16 @@ function UserForm({ user, titles, onSaved, onCancel }) {
 
 export default function Perdoruesit() {
   const { t } = useTranslation()
+  const [ask, confirmDialog] = useConfirm()
   const { user: me } = useAuth()
   const [users, setUsers] = useState([])
   const [titles, setTitles] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
   // null = no form, 'new' = create form, a user object = edit form
   const [editing, setEditing] = useState(null)
+  const [query, setQuery] = useState('')
 
   const load = useCallback(
     () =>
@@ -151,47 +160,56 @@ export default function Perdoruesit() {
 
   async function act(call, message) {
     setError('')
-    setNotice('')
     try {
       await call()
-      setNotice(message)
+      toast(message)
       await load()
     } catch (err) {
       setError(errorMessage(err))
     }
   }
 
-  function toggleActive(user) {
+  async function toggleActive(user) {
     const name = `${user.emri} ${user.mbiemri}`
     if (user.aktiv) {
-      if (!window.confirm(t('admin.confirmDeactivate', { name }))) return
+      if (!(await ask({ title: t('admin.confirmDeactivate', { name }), confirmLabel: t('admin.deactivate') }))) return
       return act(() => api.patch(`/admin/perdorues/${user.id}`, { aktiv: false }), t('admin.deactivated', { name }))
     }
     return act(() => api.patch(`/admin/perdorues/${user.id}`, { aktiv: true }), t('admin.activated', { name }))
   }
 
-  function remove(user) {
+  async function remove(user) {
     const name = `${user.emri} ${user.mbiemri}`
-    if (!window.confirm(t('admin.confirmDelete', { name }))) return
+    if (!(await ask({ title: t('admin.confirmDelete', { name }), confirmLabel: t('common.delete') }))) return
     return act(() => api.delete(`/admin/perdorues/${user.id}`), t('admin.deleted', { name }))
   }
 
   async function handleSaved(message) {
     setEditing(null)
-    setNotice(message)
+    toast(message)
     await load()
   }
 
   const activeCount = users.filter((u) => u.aktiv).length
+  const shown = matchUsers(users, query)
 
   return (
-    <AppShell title={t('admin.title')} subtitle={t('admin.subtitle', { count: users.length, active: activeCount })}>
-      <div className="flex items-center gap-2.5">
-        <div className="flex-1">
-          {notice && <Alert tone="green">{notice}</Alert>}
-          {error && <Alert>{error}</Alert>}
+    <AppShell section="nav.users" title={t('admin.title')} subtitle={t('admin.subtitle', { count: users.length, active: activeCount })}>
+      {error && <Alert>{error}</Alert>}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="relative w-full sm:w-[320px]">
+          <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-2" aria-hidden="true" />
+          <Input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t('admin.search')}
+            aria-label={t('admin.search')}
+            className="py-2.5 pl-9"
+            data-testid="kerko"
+          />
         </div>
-        <Button onClick={() => { setNotice(''); setEditing('new') }}>{t('admin.add')}</Button>
+        <Button className="sm:ml-auto" onClick={() => setEditing('new')}>{t('admin.add')}</Button>
       </div>
 
       {editing && (
@@ -204,9 +222,9 @@ export default function Perdoruesit() {
         />
       )}
 
-      <div className="overflow-x-auto rounded-card border border-line bg-white">
+      <div className="max-h-[70vh] overflow-auto rounded-card border border-line bg-white">
         <table className="w-full min-w-[860px] border-collapse text-left" data-testid="perdoruesit">
-          <thead className="bg-sunken">
+          <thead className="sticky top-0 z-10 bg-sunken">
             <tr className="text-eyebrow font-bold text-ink-2 uppercase">
               <th className="px-5 py-[13px]">{t('admin.name')}</th>
               <th className="px-3 py-[13px]">{t('common.email')}</th>
@@ -222,7 +240,14 @@ export default function Perdoruesit() {
                 <td colSpan={6} className="px-5 py-12 text-center text-meta text-ink-2">{t('common.loading')}</td>
               </tr>
             )}
-            {users.map((u) => (
+            {!loading && shown.length === 0 && (
+              <tr>
+                <td colSpan={6}>
+                  <EmptyState title={t('common.noMatches')} hint={t('common.noMatchesHint')} />
+                </td>
+              </tr>
+            )}
+            {shown.map((u) => (
               <tr key={u.id} className="border-t border-line" data-email={u.email}>
                 <td className="px-5 py-3.5 whitespace-nowrap">
                   <div className="text-body font-semibold text-ink">
@@ -241,7 +266,7 @@ export default function Perdoruesit() {
                 </td>
                 <td className="px-5 py-3.5">
                   <div className="flex justify-end gap-2">
-                    <Button size="sm" variant="secondary" onClick={() => { setNotice(''); setEditing(u) }}>
+                    <Button size="sm" variant="secondary" onClick={() => setEditing(u)}>
                       {t('admin.edit')}
                     </Button>
                     {u.id !== me.id && (
@@ -261,6 +286,7 @@ export default function Perdoruesit() {
           </tbody>
         </table>
       </div>
+      {confirmDialog}
     </AppShell>
   )
 }

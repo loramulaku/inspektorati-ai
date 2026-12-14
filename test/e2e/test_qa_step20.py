@@ -122,6 +122,7 @@ def test_qa1_team_add_remove_and_ricakto_keep_the_primary_in_sync(app, api, seed
     assert team.find_element(By.CSS_SELECTOR, f"[data-id='{first['id']}']").find_elements(
         By.CSS_SELECTOR, "[data-testid=hiq-nga-ekipi]") == []
     team.find_element(By.CSS_SELECTOR, f"[data-id='{second['id']}'] [data-testid=hiq-nga-ekipi]").click()
+    app.confirm()  # STEP 27: removing a member is asked first
     app.wait_text(f"Besnik Selenium u hoq nga ekipi i {numri}.")
     assert team_rows(kerkesa_id) == {first["id"]: (True, True), second["id"]: (False, False)}
     with SessionLocal() as db:

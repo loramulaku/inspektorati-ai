@@ -7,7 +7,13 @@
     "optional": "(opciono)",
     "you": "(vi)",
     "coatOfArms": "Grb",
-    "email": "Email"
+    "email": "Email",
+    "delete": "Obriši",
+    "yes": "Da",
+    "no": "Ne",
+    "noMatches": "Ništa ne odgovara pretrazi.",
+    "noMatchesHint": "Pokušajte drugu reč ili obrišite pretragu.",
+    "emptyAddHint": "Dodajte prvi pomoću obrasca na ovoj stranici."
   },
   "language": {
     "choose": "Izaberite jezik"
@@ -52,7 +58,9 @@
     "inspectionTypes": "Vrste inspekcije",
     "deviationReasons": "Razlozi odstupanja",
     "sampleTypes": "Vrste uzoraka",
-    "measures": "Mere"
+    "measures": "Mere",
+    "back": "Nazad",
+    "breadcrumb": "Nalazite se ovde"
   },
   "roles": {
     "inspektor": "Inspektor",
@@ -315,7 +323,7 @@
   },
   "dashboard": {
     "title": "Kontrolna tabla",
-    "subtitle": "Pregled dana · {{date}}",
+    "subtitle": "Vaš posao za danas i prečice · {{date}}",
     "hello": "Dobro došli, {{emri}}",
     "placeholder": "Modul kontrolne table za ulogu {{role}} biće izgrađen u narednim fazama. Za sada ova stranica potvrđuje da prijava i pristup po ulozi rade.",
     "manageUsers": "Upravljaj korisnicima →",
@@ -331,6 +339,10 @@
       "inspektor": "Tabla inspektora",
       "drejtor": "Tabla direktora",
       "admin": "Tabla administratora"
+    },
+    "intro": {
+      "inspektor": "Ovde počinjete dan: predmeti koji su vam dodeljeni, zapisnici koje popunjavate i nova obaveštenja.",
+      "drejtor": "Ovde počinjete dan: zahtevi koji čekaju dodelu, evidencija predmeta sa rokovima i statistički izveštaj."
     }
   },
   "notifications": {
@@ -347,7 +359,9 @@
     "ekip_hequr": "Uklonjeni ste iz tima zahteva {{numri}}.",
     "afat_afer": "Predmetu {{numri}} do roka je ostalo dana: {{dite}}.",
     "afat_kaluar": "Rok predmeta {{numri}} je istekao pre {{dite}} dana.",
-    "afat_permbledhje": "Rokovi danas: blizu roka {{afer}}, van roka {{kaluar}}."
+    "afat_permbledhje": "Rokovi danas: blizu roka {{afer}}, van roka {{kaluar}}.",
+    "subtitle": "Dodele, rokovi i promene u vašim predmetima, najnovije na vrhu.",
+    "emptyHint": "Ovde se pojavljuju dodele, rokovi i promene u vašim predmetima."
   },
   "pending": {
     "title": "Zahtevi za kategorizaciju",
@@ -397,7 +411,7 @@
     "lowConfidence": "Niska pouzdanost — proverite podkategoriju pre čuvanja."
   },
   "legal": {
-    "title": "Pravna baza (RAG)",
+    "title": "Pretraga pravne baze",
     "subtitle": "Pronađite član Pravilnika o javnim uslugama koji odgovara slučaju",
     "searchPlaceholder": "Pretraži pravnu bazu…",
     "searchLabel": "Pretraži pravnu bazu",
@@ -432,7 +446,7 @@
   },
   "admin": {
     "title": "Korisnici i uloge",
-    "subtitle": "{{count}} korisnika · {{active}} aktivnih",
+    "subtitle": "Nalozi osoblja i njihove uloge · {{count}} korisnika · {{active}} aktivnih",
     "add": "+ Dodaj korisnika",
     "addTitle": "Dodaj korisnika",
     "editTitle": "Izmeni korisnika",
@@ -465,13 +479,14 @@
     "titleHint": "Obavezno za inspektore",
     "delete": "Obriši",
     "confirmDelete": "Trajno obrisati nalog korisnika {{name}}? Dozvoljeno samo ako nema istorije.",
-    "deleted": "Nalog korisnika {{name}} je obrisan."
+    "deleted": "Nalog korisnika {{name}} je obrisan.",
+    "search": "Pretraga po imenu ili e-pošti"
   },
   "assignment": {
     "title": "Dodela predmeta",
-    "subtitle_one": "{{count}} zahtev čeka dodelu",
-    "subtitle_few": "{{count}} zahteva čekaju dodelu",
-    "subtitle_other": "{{count}} zahteva čeka dodelu",
+    "subtitle_one": "Dodelite inspektora svakom novom zahtevu · {{count}} zahtev čeka dodelu",
+    "subtitle_few": "Dodelite inspektora svakom novom zahtevu · {{count}} zahteva čekaju dodelu",
+    "subtitle_other": "Dodelite inspektora svakom novom zahtevu · {{count}} zahteva čeka dodelu",
     "intro": "Algoritam rotacije predlaže sledećeg inspektora po redu; predmet se dodeljuje tek kada vi potvrdite.",
     "empty": "Nema zahteva koji čekaju dodelu.",
     "noInspector": "Nijedan inspektor nije dostupan (neaktivni ili na odsustvu). Zahtevi čekaju dok se neko ne vrati.",
@@ -498,7 +513,8 @@
     "noAssigned": "Nema dodeljenih predmeta.",
     "noRequests": "Nema zahteva za otkazivanje.",
     "reassigned": "Zahtev {{numri}} je ponovo dodeljen inspektoru {{name}}.",
-    "lowConfidence": "Niska pouzdanost"
+    "lowConfidence": "Niska pouzdanost",
+    "emptyHint": "Novi zahtevi se pojavljuju ovde čim ih AI analizira."
   },
   "registerInspector": {
     "title": "Registruj inspektora",
@@ -596,7 +612,8 @@
     "submit": "Potvrdi i pošalji",
     "submitting": "Slanje…",
     "clear": "Obriši obrazac",
-    "privacy": "Vaši podaci se koriste samo za obradu ovog podneska. Posle slanja dobijate broj za praćenje."
+    "privacy": "Vaši podaci se koriste samo za obradu ovog podneska. Posle slanja dobijate broj za praćenje.",
+    "phoneHint": "Kontaktiramo vas samo u vezi sa ovim zahtevom, npr. +383 44 123 456."
   },
   "validation": {
     "required": "Ovo polje je obavezno",
@@ -620,7 +637,8 @@
     "keep": "Sačuvajte ovaj broj da biste pratili status",
     "next": "Šta se dalje dešava",
     "nextText": "Sistem kategorizuje zahtev → nadležni inspektor ga proverava na terenu → bićete obavešteni o odluci.",
-    "track": "Prati status sada"
+    "track": "Prati status sada",
+    "home": "Nazad na početnu stranicu"
   },
   "tracking": {
     "title": "Pratite svoj zahtev",
@@ -662,7 +680,12 @@
     "procesverbal_krijuar": "Zapisnik kreiran",
     "procesverbal_ruajtur": "Zapisnik sačuvan (nacrt)",
     "procesverbal_perfunduar": "Zapisnik završen",
-    "procesverbal_rihapur": "Zapisnik ponovo otvoren"
+    "procesverbal_rihapur": "Zapisnik ponovo otvoren",
+    "lloji_konfirmuar": "Vrsta i rok potvrđeni",
+    "lloji_korrigjuar": "Vrsta i rok ispravljeni",
+    "lloji_manual": "Vrsta i rok izabrani",
+    "nenet_konfirmuar": "Članovi potvrđeni",
+    "evidenca_ndryshuar": "Evidencija izmenjena"
   },
   "auditEntities": {
     "kerkesa": "Zahtev",
@@ -690,23 +713,28 @@
     "cancelled": "Predmet {{numri}} je otkazan.",
     "requestSent": "Zahtev za otkazivanje je poslat direktoru.",
     "refused": "Zahtev za otkazivanje je odbijen; predmet se nastavlja.",
-    "banner": "Predmet je otkazao {{name}} {{date}}. Razlog: {{reason}}"
+    "banner": "Predmet je otkazao {{name}} {{date}}. Razlog: {{reason}}",
+    "confirmTitle": "Otkazati predmet {{numri}}?",
+    "confirmText": "Predmet se zatvara kao otkazan i inspektor se obaveštava. Ovo se ne može poništiti."
   },
   "cancelled": {
     "title": "Otkazani predmeti",
     "subtitle": "Razlog, ko je otkazao, kada i prvobitni inspektor",
     "empty": "Nema otkazanih predmeta.",
     "by": "Otkazao",
-    "when": "Kada"
+    "when": "Kada",
+    "emptyHint": "Otkazani predmeti se pojavljuju ovde, sa razlogom i ko ih je otkazao."
   },
   "myCases": {
     "title": "Moji predmeti",
     "empty": "Nemate aktivnih predmeta.",
-    "cancelled": "Otkazani"
+    "cancelled": "Otkazani",
+    "subtitle": "Predmeti koje vam je dodelio direktor, sa sledećim korakom za svaki.",
+    "emptyHint": "Predmeti koje vam dodeli direktor pojavljuju se ovde."
   },
   "adminOverview": {
     "title": "Pregled",
-    "subtitle": "Struktura, korisnici i statistika · {{date}}",
+    "subtitle": "Stanje sistema: predmeti, korisnici i statistika · {{date}}",
     "total": "Ukupno zahteva",
     "activeInspectors": "Aktivni inspektori",
     "cancelled": "Otkazano",
@@ -755,8 +783,8 @@
   },
   "audit": {
     "title": "Revizija",
-    "subtitle_one": "{{count}} evidentirana radnja",
-    "subtitle_other": "{{count}} evidentiranih radnji",
+    "subtitle_one": "Svaka radnja evidentirana u sistemu, najnovija na vrhu · {{count}} radnja",
+    "subtitle_other": "Svaka radnja evidentirana u sistemu, najnovija na vrhu · {{count}} radnji",
     "entity": "Entitet",
     "action": "Radnja",
     "user": "Korisnik",
@@ -772,7 +800,8 @@
     "prev": "‹ Prethodna",
     "next": "Sledeća ›",
     "page": "Strana {{page}} od {{pages}}",
-    "subtitle_few": "{{count}} evidentirane radnje"
+    "subtitle_few": "Svaka radnja evidentirana u sistemu, najnovija na vrhu · {{count}} radnje",
+    "emptyHint": "Promenite ili obrišite filtere da biste videli više radnji."
   },
   "cardNumber": {
     "label": "Br. legitimacije",
@@ -787,7 +816,10 @@
     "removeLabel": "Ukloni {{name}} iz tima",
     "added": "{{name}} je dodat u tim za {{numri}}.",
     "removed": "{{name}} je uklonjen iz tima za {{numri}}.",
-    "noneFree": "Nijedan drugi inspektor nije dostupan."
+    "noneFree": "Nijedan drugi inspektor nije dostupan.",
+    "removeTitle": "Ukloniti {{name}} iz tima?",
+    "removeText": "Inspektor više neće videti predmet {{numri}} i biće obavešten o promeni.",
+    "removeConfirm": "Ukloni iz tima"
   },
   "bases": {
     "title": "Pravni osnovi inspekcije",
@@ -831,7 +863,9 @@
       "perfunduar": "Nema završenih zapisnika."
     },
     "confirmedAt": "Završeno {{date}}",
-    "updatedAt": "Sačuvano {{date}}"
+    "updatedAt": "Sačuvano {{date}}",
+    "emptyHint": "Zapisnik se kreira sa stranice zahteva, dugmetom „Kreiraj zapisnik”.",
+    "search": "Pretraga po broju, broju za praćenje ili subjektu"
   },
   "procesverbal": {
     "title": "Zapisnik",
@@ -1027,7 +1061,8 @@
       "save": "Sačuvaj",
       "saved": "Predmet je sačuvan.",
       "nothing": "Nema izmena za čuvanje."
-    }
+    },
+    "emptyHint": "Promenite filtere ili period da biste videli druge predmete."
   },
   "report": {
     "title": "Statistički izveštaj",
@@ -1167,7 +1202,9 @@
     "confirm": "Potvrdi članove",
     "saved": "Članovi su potvrđeni.",
     "locked": "Zapisnik je potvrđen: članovi se ne menjaju (direktor ga može ponovo otvoriti).",
-    "readOnly": "Samo inspektori tima zahteva potvrđuju članove."
+    "readOnly": "Samo inspektori tima zahteva potvrđuju članove.",
+    "backToCase": "Nazad na zahtev",
+    "emptyHint": "Potražite član u „Pretraga pravne baze” rečima iz opisa predmeta."
   },
   "submissionType": {
     "title": "Vrsta podneska i rok",
@@ -1191,5 +1228,76 @@
     "saved": "Vrsta i rok su potvrđeni.",
     "readOnly": "Vrstu i rok potvrđuje inspektor zahteva ili direktor.",
     "locked": "Zahtev je zatvoren ili otkazan: vrsta i rok se ne menjaju."
+  },
+  "steps": {
+    "title": "Koraci inspekcije",
+    "hint": "Pratite korake redom; sledeći korak je istaknut.",
+    "nenet": {
+      "title": "1. Relevantni članovi",
+      "action": "Otvori relevantne članove"
+    },
+    "procesverbal": {
+      "title": "2. Zapisnik"
+    },
+    "perfundimi": {
+      "title": "3. Potvrdi završetak",
+      "action": "Otvori zapisnik"
+    },
+    "state": {
+      "done": "Završeno",
+      "current": "Sledeći korak",
+      "upcoming": "Kasnije"
+    }
+  },
+  "auditFields": {
+    "status": "Status",
+    "kerkesa_status": "Status zahteva",
+    "urgjenca": "Hitnost",
+    "urgjenca_ai": "Hitnost (AI)",
+    "urgjenca_propozuar": "Predložena hitnost",
+    "kategoria": "Kategorija",
+    "kategoria_ai": "Kategorija (AI)",
+    "kategoria_propozuar": "Predložena kategorija",
+    "kategori_id": "Kategorija (br.)",
+    "besueshmeria": "Pouzdanost",
+    "besueshmeria_llojit": "Pouzdanost vrste",
+    "permbledhja": "Sažetak",
+    "lokacioni_nxjerre": "Pronađena lokacija",
+    "subjekti_nxjerre": "Pronađeni subjekt",
+    "kohezgjatja": "Trajanje",
+    "info_mungon": "Informacije koje nedostaju",
+    "sugjerime_ai": "Predlozi AI",
+    "model": "Model",
+    "modeli": "Model",
+    "gabimi": "Greška",
+    "burimi_i_pyetjes": "Izvor upita",
+    "fusha": "Oblast",
+    "rezultatet": "Pronađeni članovi",
+    "nenet": "Članovi",
+    "inspektori_id": "Inspektor (br.)",
+    "propozuar_id": "Predloženi (br.)",
+    "override": "Promenio direktor",
+    "shkallezim_nivel": "Nivo eskalacije",
+    "arsyeja": "Razlog",
+    "shenim": "Napomena",
+    "lloji": "Vrsta",
+    "lloji_parashtreses_id": "Vrsta podneska (br.)",
+    "lloji_parashtreses_propozuar": "Predložena vrsta",
+    "afati_dite": "Rok (dana)",
+    "data_fillimit": "Datum početka",
+    "data_parashikuar_kthimit": "Očekivani povratak",
+    "data_reale_kthimit": "Stvarni povratak",
+    "data_perfundimit": "Datum završetka",
+    "ne_kohe": "U roku",
+    "numri_serik": "Serijski broj",
+    "pdf_attachment_id": "PDF (br.)",
+    "fushat": "Izmenjena polja",
+    "inspektoret": "Inspektori (br.)",
+    "bazat": "Pravne osnove",
+    "devijimi_arsyeja": "Razlog odstupanja",
+    "lloji_inspektimit": "Vrsta inspekcije",
+    "me_miratim": "Uz odobrenje",
+    "rezultati": "Rezultat",
+    "role": "Uloga"
   }
 }

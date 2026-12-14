@@ -1,14 +1,14 @@
-import { ArrowRight, FileText } from 'lucide-react'
+import { ArrowRight, Briefcase, FileText } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, errorMessage } from '../api/client'
-import { Alert, Button, Card, Pill } from '../components/ui'
-import { statusLabel, subcategoryLabel } from '../labels'
+import { Alert, Button, Card, EmptyState, Loading, Pill } from '../components/ui'
+import { statusLabel, statusTone, subcategoryLabel } from '../labels'
 import { dateTime } from '../utils/date'
 
 /** "Krijo procesverbal" (an assigned case without one) or "Hap procesverbalin". */
-function ProcesverbalAction({ item, onError }) {
+export function ProcesverbalAction({ item, onError }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [busy, setBusy] = useState(false)
@@ -41,7 +41,7 @@ function ProcesverbalAction({ item, onError }) {
   )
 }
 
-function CaseRow({ item, tone, onError }) {
+function CaseRow({ item, onError }) {
   const { t } = useTranslation()
   return (
     <li className="flex items-center gap-2 border-b border-line last:border-b-0" data-id={item.id}>
@@ -56,7 +56,7 @@ function CaseRow({ item, tone, onError }) {
           </span>
         </span>
         {item.anulim_kerkuar && <Pill tone="amber">{t('cancellation.requested')}</Pill>}
-        <Pill tone={tone}>{statusLabel(t, item.status)}</Pill>
+        <Pill tone={statusTone('kerkesa', item.status)}>{statusLabel(t, item.status)}</Pill>
         <ArrowRight size={16} className="text-ink-3" />
       </Link>
       {onError && <ProcesverbalAction item={item} onError={onError} />}
@@ -88,12 +88,12 @@ export default function RastetEMia() {
         {active && <Pill tone="teal">{active.length}</Pill>}
       </div>
       {error && <Alert>{error}</Alert>}
-      {!active && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}
-      {active?.length === 0 && <p className="text-body text-ink-2">{t('myCases.empty')}</p>}
+      {!active && !error && <Loading />}
+      {active?.length === 0 && <EmptyState icon={Briefcase} title={t('myCases.empty')} hint={t('myCases.emptyHint')} />}
       {active?.length > 0 && (
         <ul className="flex flex-col" data-testid="aktive">
           {active.map((item) => (
-            <CaseRow key={item.id} item={item} tone="green" onError={setError} />
+            <CaseRow key={item.id} item={item} onError={setError} />
           ))}
         </ul>
       )}
@@ -102,7 +102,7 @@ export default function RastetEMia() {
           <span className="text-eyebrow font-semibold text-ink-2 uppercase">{t('myCases.cancelled')}</span>
           <ul className="flex flex-col" data-testid="anuluara">
             {cancelled.map((item) => (
-              <CaseRow key={item.id} item={item} tone="neutral" />
+              <CaseRow key={item.id} item={item} />
             ))}
           </ul>
         </>

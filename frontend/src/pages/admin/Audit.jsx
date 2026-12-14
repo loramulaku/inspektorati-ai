@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, Field, Input, Pill, Select } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, Input, Loading, Pill, Select } from '../../components/ui'
 import { dateTime } from '../../utils/date'
 import { fullName } from '../caktimi/helpers'
-import { auditParams, auditValues, pageCount } from './helpers'
+import { auditDetails, auditParams, pageCount } from './helpers'
 
 /* "Auditimi" (admin, read-only): every recorded action, filterable by entity,
    action, user and date, newest first, 25 per page. */
@@ -39,7 +39,7 @@ export default function Audit() {
   const pages = data ? pageCount(data.total, data.per_page) : 1
 
   return (
-    <AppShell title={t('audit.title')} subtitle={data ? t('audit.subtitle', { count: data.total }) : ''}>
+    <AppShell section="nav.audit" title={t('audit.title')} subtitle={data ? t('audit.subtitle', { count: data.total }) : ''}>
       {error && <Alert>{error}</Alert>}
       <Card>
         <div className="grid gap-3.5 md:grid-cols-5" data-testid="filtrat">
@@ -88,12 +88,12 @@ export default function Audit() {
       </Card>
 
       <Card>
-        {!data && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}
-        {data?.rreshtat.length === 0 && <p className="text-body text-ink-2">{t('audit.empty')}</p>}
+        {!data && !error && <Loading />}
+        {data?.rreshtat.length === 0 && <EmptyState title={t('audit.empty')} hint={t('audit.emptyHint')} />}
         {data?.rreshtat.length > 0 && (
-          <div className="overflow-x-auto">
+          <div className="max-h-[70vh] overflow-auto">
             <table className="w-full min-w-[900px] border-collapse text-left" data-testid="audit">
-              <thead>
+              <thead className="sticky top-0 z-10 bg-white">
                 <tr className="text-eyebrow font-bold text-ink-2 uppercase">
                   <th className="py-2 pr-3">{t('audit.when')}</th>
                   <th className="py-2 pr-3">{t('audit.user')}</th>
@@ -113,7 +113,20 @@ export default function Audit() {
                     <td className="py-2.5 pr-3 text-meta font-semibold text-ink">{actionLabel(row.veprimi)}</td>
                     <td className="py-2.5 pr-3 text-meta text-ink-2">{entityLabel(row.entiteti)}</td>
                     <td className="py-2.5 pr-3 text-meta text-ink-2">{row.numri_gjurmimit ?? '—'}</td>
-                    <td className="py-2.5 text-caption break-all text-ink-2">{auditValues(row.vlera_re)}</td>
+                    <td className="py-2.5 text-caption text-ink-2" data-testid="detajet">
+                      {auditDetails(t, row.vlera_re).length === 0
+                        ? '—'
+                        : (
+                          <dl className="grid gap-0.5">
+                            {auditDetails(t, row.vlera_re).map((item) => (
+                              <div key={item.key} className="break-words">
+                                {item.label && <dt className="inline font-semibold text-ink">{item.label}: </dt>}
+                                <dd className="inline">{item.text}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        )}
+                    </td>
                   </tr>
                 ))}
               </tbody>

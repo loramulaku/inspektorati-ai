@@ -3,17 +3,19 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, Field, Input, Pill, Select } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, Input, Loading, Pill, Select } from '../../components/ui'
 import { downloadFile } from '../../utils/download'
 import EvidencaDialog from './EvidencaDialog'
 import { RESULTS, SUMMARY_RESULTS, bucketLabel, deadlineTone, exportName, filterParams, shortDate, yesNo } from './helpers'
+import { useToast } from '../../components/Toast'
+import { STATUS_TONES } from '../../labels'
 
 /* "Evidenca e lëndëve" (director, admin): every kërkesë / ankesë with its legal deadline,
    the decision and whether it was taken within the deadline — the officer's Excel register,
    with its summary, filters and PDF / Excel export. */
 
 const NO_FILTERS = { nga: '', deri: '', lloji: '', statusi: '', brenda_afatit: '' }
-const RESULT_TONE = { miratuar: 'green', refuzuar: 'red', hedhur_poshte: 'neutral', pezulluar: 'amber', ne_proces: 'teal' }
+const RESULT_TONE = STATUS_TONES.rezultati
 
 function DeadlineNote({ row }) {
   const { t } = useTranslation()
@@ -107,7 +109,7 @@ export default function Evidenca() {
   const [officers, setOfficers] = useState([])
   const [editing, setEditing] = useState(null)
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
 
   const latest = useRef(0)
   const load = useCallback((current) => {
@@ -140,13 +142,12 @@ export default function Evidenca() {
 
   function saved(message) {
     setEditing(null)
-    setNotice(message)
+    toast(message)
     load(filters)
   }
 
   return (
-    <AppShell title={t('register.title')} subtitle={t('register.subtitle')}>
-      {notice && <Alert tone="green" onClose={() => setNotice('')}>{notice}</Alert>}
+    <AppShell section="nav.register" title={t('register.title')} subtitle={t('register.subtitle')}>
       {error && <Alert onClose={() => setError('')}>{error}</Alert>}
 
       <Card data-testid="evidenca-filters">
@@ -200,12 +201,12 @@ export default function Evidenca() {
       {data && <Summary summary={data.permbledhje} />}
 
       <Card className="!px-0" data-testid="evidenca">
-        {!data && !error && <p className="px-5 text-meta text-ink-2">{t('common.loading')}</p>}
-        {data?.rreshtat.length === 0 && <p className="px-5 text-body text-ink-2">{t('register.empty')}</p>}
+        {!data && !error && <div className="px-5"><Loading /></div>}
+        {data?.rreshtat.length === 0 && <EmptyState title={t('register.empty')} hint={t('register.emptyHint')} />}
         {data?.rreshtat.length > 0 && (
-          <div className="overflow-x-auto">
+          <div className="max-h-[75vh] overflow-auto">
             <table className="w-full min-w-[1100px] text-meta" data-testid="evidenca-table">
-              <thead>
+              <thead className="sticky top-0 z-10 bg-white">
                 <tr className="border-b border-line text-left align-bottom text-ink-2">
                   {['protocol', 'applicant', 'description', 'deadline', 'type', 'result', 'endDate', 'duration', 'within', 'officer', 'reference', 'actions'].map(
                     (column) => (

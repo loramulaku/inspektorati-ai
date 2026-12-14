@@ -3,8 +3,9 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, Field, Input, Pill, Select } from '../../components/ui'
+import { Alert, Button, Card, Field, Input, Pill, Select, useConfirm } from '../../components/ui'
 import { subcategoryDescription, subcategoryLabel } from '../../labels'
+import { useToast } from '../../components/Toast'
 
 /* "Kategoritë" (admin): categories (sectors) and their subcategories.
    The 14 seeded rows the system and the AI rely on are protected: only their
@@ -46,12 +47,13 @@ function Badges({ row }) {
 
 export default function Kategorite() {
   const { t } = useTranslation()
+  const [ask, confirmDialog] = useConfirm()
   const [sectors, setSectors] = useState([])
   const [form, setForm] = useState(EMPTY)
   // { kind: 'kategori' | 'nenkategori', row?: existing row being edited }
   const [target, setTarget] = useState({ kind: 'kategori' })
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
   const [saving, setSaving] = useState(false)
 
   const load = useCallback(
@@ -84,7 +86,6 @@ export default function Kategorite() {
   async function save(event) {
     event.preventDefault()
     setError('')
-    setNotice('')
     setSaving(true)
     const base = target.kind === 'kategori' ? '/admin/kategorite' : '/admin/nenkategorite'
     const payload = { pershkrimi: form.pershkrimi.trim() || null }
@@ -94,7 +95,7 @@ export default function Kategorite() {
     try {
       if (target.row) await api.patch(`${base}/${target.row.id}`, payload)
       else await api.post(base, payload)
-      setNotice(target.row ? t('adminCategories.saved') : t('adminCategories.created'))
+      toast(target.row ? t('adminCategories.saved') : t('adminCategories.created'))
       startAdd(target.kind)
       await load()
     } catch (err) {
@@ -105,12 +106,11 @@ export default function Kategorite() {
   }
 
   async function remove(kind, row) {
-    if (!window.confirm(t('adminCategories.confirmDelete', { name: row.emri }))) return
+    if (!(await ask({ title: t('adminCategories.confirmDelete', { name: row.emri }), confirmLabel: t('common.delete') }))) return
     setError('')
-    setNotice('')
     try {
       await api.delete(`${kind === 'kategori' ? '/admin/kategorite' : '/admin/nenkategorite'}/${row.id}`)
-      setNotice(t('adminCategories.deleted'))
+      toast(t('adminCategories.deleted'))
       await load()
     } catch (err) {
       setError(errorMessage(err))
@@ -120,8 +120,7 @@ export default function Kategorite() {
   const editingProtected = Boolean(target.row?.mbrojtur)
 
   return (
-    <AppShell title={t('adminCategories.title')} subtitle={t('adminCategories.subtitle')}>
-      {notice && <Alert tone="green">{notice}</Alert>}
+    <AppShell section="nav.categories" title={t('adminCategories.title')} subtitle={t('adminCategories.subtitle')}>
       {error && <Alert>{error}</Alert>}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <div className="flex flex-col gap-5">
@@ -204,6 +203,7 @@ export default function Kategorite() {
           </form>
         </Card>
       </div>
+      {confirmDialog}
     </AppShell>
   )
 }

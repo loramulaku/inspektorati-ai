@@ -6,9 +6,9 @@ import { isTabActive, navFor, navLinks } from './nav'
 const labels = (role) => navFor(role).flatMap((g) => g.items.map((item) => i18n.getFixedT('sq')(item.label)))
 
 describe('sidebar per role', () => {
-  it('admin: Përmbledhja · Përdoruesit · Titujt · Kategoritë · Audit · Baza ligjore · Procesverbali (4) · Evidenca (3)', () => {
+  it('admin: Përmbledhja · Përdoruesit · Titujt · Kategoritë · Auditimi · Baza ligjore · Procesverbali (4) · Evidenca (3)', () => {
     expect(labels('admin')).toEqual([
-      'Përmbledhja', 'Përdoruesit', 'Titujt', 'Kategoritë', 'Audit', 'Baza ligjore',
+      'Përmbledhja', 'Përdoruesit', 'Titujt', 'Kategoritë', 'Auditimi', 'Baza ligjore',
       'Llojet e inspektimit', 'Arsyet e devijimit', 'Llojet e mostrave', 'Masat',
       'Evidenca e lëndëve', 'Raporti statistikor', 'Llojet e parashtresës',
     ])

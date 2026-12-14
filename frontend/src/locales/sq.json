@@ -7,7 +7,13 @@
     "optional": "(opsionale)",
     "you": "(ju)",
     "coatOfArms": "Stema",
-    "email": "Email"
+    "email": "Email",
+    "delete": "Fshi",
+    "yes": "Po",
+    "no": "Jo",
+    "noMatches": "Asgjë nuk përputhet me kërkimin.",
+    "noMatchesHint": "Provoni një fjalë tjetër ose fshini kërkimin.",
+    "emptyAddHint": "Shtoni të parin me formularin në këtë faqe."
   },
   "language": {
     "choose": "Zgjidh gjuhën"
@@ -28,7 +34,7 @@
     "logout": "Dil",
     "titles": "Titujt",
     "categories": "Kategoritë",
-    "audit": "Audit",
+    "audit": "Auditimi",
     "cancelled": "Rastet e anuluara",
     "overview": "Përmbledhja",
     "inspectors": "Inspektorët",
@@ -52,7 +58,9 @@
     "inspectionTypes": "Llojet e inspektimit",
     "deviationReasons": "Arsyet e devijimit",
     "sampleTypes": "Llojet e mostrave",
-    "measures": "Masat"
+    "measures": "Masat",
+    "back": "Kthehu",
+    "breadcrumb": "Ku ndodheni"
   },
   "roles": {
     "inspektor": "Inspektor",
@@ -315,7 +323,7 @@
   },
   "dashboard": {
     "title": "Paneli",
-    "subtitle": "Përmbledhje e ditës · {{date}}",
+    "subtitle": "Puna juaj e ditës dhe shkurtoret · {{date}}",
     "hello": "Mirë se vini, {{emri}}",
     "placeholder": "Moduli i panelit për rolin {{role}} do të ndërtohet në fazat e ardhshme. Tani për tani kjo faqe konfirmon që kyçja dhe qasja sipas rolit funksionojnë.",
     "manageUsers": "Menaxho përdoruesit →",
@@ -331,6 +339,10 @@
       "inspektor": "Paneli i inspektorit",
       "drejtor": "Paneli i drejtorit",
       "admin": "Paneli i administratorit"
+    },
+    "intro": {
+      "inspektor": "Këtu nisni ditën: rastet që ju janë caktuar, procesverbalet që po plotësoni dhe njoftimet e reja.",
+      "drejtor": "Këtu nisni ditën: kërkesat që presin caktim, evidenca e lëndëve me afatet dhe raporti statistikor."
     }
   },
   "notifications": {
@@ -347,7 +359,9 @@
     "ekip_hequr": "U hoqët nga ekipi i kërkesës {{numri}}.",
     "afat_afer": "Lënda {{numri}} ka edhe {{dite}} ditë deri në afat.",
     "afat_kaluar": "Afati i lëndës {{numri}} ka kaluar {{dite}} ditë më parë.",
-    "afat_permbledhje": "Afatet sot: {{afer}} lëndë afër afatit, {{kaluar}} jashtë afatit."
+    "afat_permbledhje": "Afatet sot: {{afer}} lëndë afër afatit, {{kaluar}} jashtë afatit.",
+    "subtitle": "Caktimet, afatet dhe ndryshimet në rastet tuaja, më e reja në krye.",
+    "emptyHint": "Këtu shfaqen caktimet, afatet dhe ndryshimet në rastet tuaja."
   },
   "pending": {
     "title": "Kërkesa për kategorizim",
@@ -396,7 +410,7 @@
     "lowConfidence": "Besueshmëri e ulët — verifikoni nënkategorinë para se ta ruani."
   },
   "legal": {
-    "title": "Baza ligjore (RAG)",
+    "title": "Kërkim në bazën ligjore",
     "subtitle": "Gjej nenin e Rregullores për shërbime publike që i përshtatet rastit",
     "searchPlaceholder": "Kërko në bazën ligjore…",
     "searchLabel": "Kërko në bazën ligjore",
@@ -431,7 +445,7 @@
   },
   "admin": {
     "title": "Përdoruesit & rolet",
-    "subtitle": "{{count}} përdorues · {{active}} aktivë",
+    "subtitle": "Llogaritë e stafit dhe rolet e tyre · {{count}} përdorues · {{active}} aktivë",
     "add": "+ Shto përdorues",
     "addTitle": "Shto përdorues",
     "editTitle": "Modifiko përdoruesin",
@@ -464,12 +478,13 @@
     "titleHint": "I detyrueshëm për inspektorët",
     "delete": "Fshi",
     "confirmDelete": "Ta fshini përgjithmonë llogarinë e {{name}}? Kjo lejohet vetëm nëse nuk ka asnjë histori.",
-    "deleted": "Llogaria e {{name}} u fshi."
+    "deleted": "Llogaria e {{name}} u fshi.",
+    "search": "Kërko sipas emrit ose email-it"
   },
   "assignment": {
     "title": "Caktimi i rasteve",
-    "subtitle_one": "{{count}} kërkesë pret caktim",
-    "subtitle_other": "{{count}} kërkesa presin caktim",
+    "subtitle_one": "Caktoni inspektorin për çdo kërkesë të re · {{count}} kërkesë pret caktim",
+    "subtitle_other": "Caktoni inspektorin për çdo kërkesë të re · {{count}} kërkesa presin caktim",
     "intro": "Algoritmi i rotacionit propozon inspektorin e radhës; caktimi bëhet vetëm me konfirmimin tuaj.",
     "empty": "Nuk ka kërkesa që presin caktim.",
     "noInspector": "Asnjë inspektor nuk është i disponueshëm (joaktivë ose në pushim). Kërkesat mbeten në pritje derisa dikush të kthehet.",
@@ -496,7 +511,8 @@
     "noAssigned": "Nuk ka raste të caktuara.",
     "noRequests": "Nuk ka kërkesa për anulim.",
     "reassigned": "Kërkesa {{numri}} u ricaktua te {{name}}.",
-    "lowConfidence": "Besueshmëri e ulët"
+    "lowConfidence": "Besueshmëri e ulët",
+    "emptyHint": "Kërkesat e reja shfaqen këtu sapo AI-ja t’i analizojë."
   },
   "registerInspector": {
     "title": "Regjistro inspektor",
@@ -594,7 +610,8 @@
     "submit": "Konfirmo dhe dërgo",
     "submitting": "Duke dërguar…",
     "clear": "Pastro formularin",
-    "privacy": "Të dhënat tuaja përdoren vetëm për trajtimin e kësaj paraqitjeje. Pas dërgimit merrni një numër gjurmimi."
+    "privacy": "Të dhënat tuaja përdoren vetëm për trajtimin e kësaj paraqitjeje. Pas dërgimit merrni një numër gjurmimi.",
+    "phoneHint": "Ju kontaktojmë vetëm për këtë kërkesë, p.sh. +383 44 123 456."
   },
   "validation": {
     "required": "Kjo fushë është e detyrueshme",
@@ -618,7 +635,8 @@
     "keep": "Ruajeni këtë numër për të ndjekur statusin",
     "next": "Çfarë ndodh më pas",
     "nextText": "Sistemi e kategorizon kërkesën → inspektori përkatës e verifikon në terren → ju njoftoheni për vendimin.",
-    "track": "Gjurmo statusin tani"
+    "track": "Gjurmo statusin tani",
+    "home": "Kthehu në faqen kryesore"
   },
   "tracking": {
     "title": "Gjurmo kërkesën tënde",
@@ -660,7 +678,12 @@
     "procesverbal_krijuar": "Procesverbal i krijuar",
     "procesverbal_ruajtur": "Procesverbal i ruajtur (draft)",
     "procesverbal_perfunduar": "Procesverbal i përfunduar",
-    "procesverbal_rihapur": "Procesverbal i rihapur"
+    "procesverbal_rihapur": "Procesverbal i rihapur",
+    "lloji_konfirmuar": "Lloji dhe afati i konfirmuar",
+    "lloji_korrigjuar": "Lloji dhe afati i korrigjuar",
+    "lloji_manual": "Lloji dhe afati i zgjedhur",
+    "nenet_konfirmuar": "Nenet e konfirmuara",
+    "evidenca_ndryshuar": "Evidenca e ndryshuar"
   },
   "auditEntities": {
     "kerkesa": "Kërkesë",
@@ -688,23 +711,28 @@
     "cancelled": "Rasti {{numri}} u anulua.",
     "requestSent": "Kërkesa për anulim u dërgua te drejtori.",
     "refused": "Kërkesa për anulim u refuzua; rasti vazhdon.",
-    "banner": "Rasti u anulua më {{date}} nga {{name}}. Arsyeja: {{reason}}"
+    "banner": "Rasti u anulua më {{date}} nga {{name}}. Arsyeja: {{reason}}",
+    "confirmTitle": "Të anulohet rasti {{numri}}?",
+    "confirmText": "Rasti mbyllet si i anuluar dhe inspektori njoftohet. Ky veprim nuk kthehet mbrapsht."
   },
   "cancelled": {
     "title": "Rastet e anuluara",
     "subtitle": "Arsyeja, kush e anuloi, kur dhe inspektori fillestar",
     "empty": "Nuk ka raste të anuluara.",
     "by": "Anuluar nga",
-    "when": "Kur"
+    "when": "Kur",
+    "emptyHint": "Rastet e anuluara shfaqen këtu, me arsyen dhe kush i anuloi."
   },
   "myCases": {
     "title": "Rastet e mia",
     "empty": "Nuk keni raste aktive.",
-    "cancelled": "Të anuluara"
+    "cancelled": "Të anuluara",
+    "subtitle": "Rastet që ju ka caktuar drejtori, me hapin e radhës për secilin.",
+    "emptyHint": "Rastet që ju cakton drejtori shfaqen këtu."
   },
   "adminOverview": {
     "title": "Përmbledhja",
-    "subtitle": "Struktura, përdoruesit dhe statistikat · {{date}}",
+    "subtitle": "Gjendja e sistemit: rastet, përdoruesit dhe statistikat · {{date}}",
     "total": "Kërkesa gjithsej",
     "activeInspectors": "Inspektorë aktivë",
     "cancelled": "Të anuluara",
@@ -751,9 +779,9 @@
     "confirmDelete": "Ta fshini “{{name}}”?"
   },
   "audit": {
-    "title": "Audit",
-    "subtitle_one": "{{count}} veprim i regjistruar",
-    "subtitle_other": "{{count}} veprime të regjistruara",
+    "title": "Auditimi",
+    "subtitle_one": "Çdo veprim i regjistruar në sistem, më i riu në krye · {{count}} veprim",
+    "subtitle_other": "Çdo veprim i regjistruar në sistem, më i riu në krye · {{count}} veprime",
     "entity": "Entiteti",
     "action": "Veprimi",
     "user": "Përdoruesi",
@@ -768,7 +796,8 @@
     "empty": "Asnjë veprim për këto filtra.",
     "prev": "‹ Para",
     "next": "Pas ›",
-    "page": "Faqja {{page}} nga {{pages}}"
+    "page": "Faqja {{page}} nga {{pages}}",
+    "emptyHint": "Ndryshoni ose pastroni filtrat për të parë më shumë veprime."
   },
   "cardNumber": {
     "label": "Nr. i kartelës",
@@ -783,7 +812,10 @@
     "removeLabel": "Hiq {{name}} nga ekipi",
     "added": "{{name}} u shtua në ekipin e {{numri}}.",
     "removed": "{{name}} u hoq nga ekipi i {{numri}}.",
-    "noneFree": "Asnjë inspektor tjetër nuk është i disponueshëm."
+    "noneFree": "Asnjë inspektor tjetër nuk është i disponueshëm.",
+    "removeTitle": "Të hiqet {{name}} nga ekipi?",
+    "removeText": "Inspektori nuk do ta shohë më rastin {{numri}} dhe njoftohet për ndryshimin.",
+    "removeConfirm": "Hiq nga ekipi"
   },
   "bases": {
     "title": "Baza ligjore e inspektimit",
@@ -827,7 +859,9 @@
       "perfunduar": "Nuk ka procesverbale të përfunduara."
     },
     "confirmedAt": "Përfunduar më {{date}}",
-    "updatedAt": "Ruajtur më {{date}}"
+    "updatedAt": "Ruajtur më {{date}}",
+    "emptyHint": "Procesverbali krijohet nga faqja e kërkesës, me “Krijo procesverbalin”.",
+    "search": "Kërko sipas numrit, numrit të gjurmimit ose subjektit"
   },
   "procesverbal": {
     "title": "Procesverbal",
@@ -1017,7 +1051,8 @@
       "save": "Ruaj",
       "saved": "Lënda u ruajt.",
       "nothing": "Nuk ka ndryshime për t’u ruajtur."
-    }
+    },
+    "emptyHint": "Ndryshoni filtrat ose periudhën për të parë lëndë të tjera."
   },
   "report": {
     "title": "Raporti statistikor",
@@ -1157,7 +1192,9 @@
     "confirm": "Konfirmo nenet",
     "saved": "Nenet u konfirmuan.",
     "locked": "Procesverbali është konfirmuar: nenet nuk ndryshohen (drejtori mund ta rihapë).",
-    "readOnly": "Vetëm inspektorët e ekipit të kërkesës i konfirmojnë nenet."
+    "readOnly": "Vetëm inspektorët e ekipit të kërkesës i konfirmojnë nenet.",
+    "backToCase": "Kthehu te kërkesa",
+    "emptyHint": "Kërkoni nenin në “Baza ligjore” me fjalë nga përshkrimi i rastit."
   },
   "submissionType": {
     "title": "Lloji i parashtresës dhe afati",
@@ -1181,5 +1218,76 @@
     "saved": "Lloji dhe afati u konfirmuan.",
     "readOnly": "Llojin dhe afatin i konfirmon inspektori i kërkesës ose drejtori.",
     "locked": "Kërkesa është mbyllur ose anuluar: lloji dhe afati nuk ndryshohen."
+  },
+  "steps": {
+    "title": "Hapat e inspektimit",
+    "hint": "Ndiqni hapat me radhë; hapi i radhës është i theksuar.",
+    "nenet": {
+      "title": "1. Nenet përkatëse",
+      "action": "Hap nenet përkatëse"
+    },
+    "procesverbal": {
+      "title": "2. Procesverbal"
+    },
+    "perfundimi": {
+      "title": "3. Konfirmo përfundimin",
+      "action": "Hap procesverbalin"
+    },
+    "state": {
+      "done": "I kryer",
+      "current": "Hapi i radhës",
+      "upcoming": "Më vonë"
+    }
+  },
+  "auditFields": {
+    "status": "Statusi",
+    "kerkesa_status": "Statusi i kërkesës",
+    "urgjenca": "Urgjenca",
+    "urgjenca_ai": "Urgjenca (AI)",
+    "urgjenca_propozuar": "Urgjenca e propozuar",
+    "kategoria": "Kategoria",
+    "kategoria_ai": "Kategoria (AI)",
+    "kategoria_propozuar": "Kategoria e propozuar",
+    "kategori_id": "Kategoria (nr.)",
+    "besueshmeria": "Besueshmëria",
+    "besueshmeria_llojit": "Besueshmëria e llojit",
+    "permbledhja": "Përmbledhja",
+    "lokacioni_nxjerre": "Lokacioni i gjetur",
+    "subjekti_nxjerre": "Subjekti i gjetur",
+    "kohezgjatja": "Kohëzgjatja",
+    "info_mungon": "Informata që mungojnë",
+    "sugjerime_ai": "Sugjerime të AI-së",
+    "model": "Modeli",
+    "modeli": "Modeli",
+    "gabimi": "Gabimi",
+    "burimi_i_pyetjes": "Burimi i pyetjes",
+    "fusha": "Fusha",
+    "rezultatet": "Nenet e gjetura",
+    "nenet": "Nenet",
+    "inspektori_id": "Inspektori (nr.)",
+    "propozuar_id": "I propozuari (nr.)",
+    "override": "Ndryshuar nga drejtori",
+    "shkallezim_nivel": "Niveli i shkallëzimit",
+    "arsyeja": "Arsyeja",
+    "shenim": "Shënimi",
+    "lloji": "Lloji",
+    "lloji_parashtreses_id": "Lloji i parashtresës (nr.)",
+    "lloji_parashtreses_propozuar": "Lloji i propozuar",
+    "afati_dite": "Afati (ditë)",
+    "data_fillimit": "Data e fillimit",
+    "data_parashikuar_kthimit": "Kthimi i parashikuar",
+    "data_reale_kthimit": "Kthimi i vërtetë",
+    "data_perfundimit": "Data e përfundimit",
+    "ne_kohe": "Në afat",
+    "numri_serik": "Numri serik",
+    "pdf_attachment_id": "PDF (nr.)",
+    "fushat": "Fushat e ndryshuara",
+    "inspektoret": "Inspektorët (nr.)",
+    "bazat": "Bazat ligjore",
+    "devijimi_arsyeja": "Arsyeja e devijimit",
+    "lloji_inspektimit": "Lloji i inspektimit",
+    "me_miratim": "Me miratim",
+    "rezultati": "Rezultati",
+    "role": "Roli"
   }
 }

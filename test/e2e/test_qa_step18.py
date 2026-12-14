@@ -251,6 +251,7 @@ def test_qa_5_cancellation_both_paths_and_what_each_side_sees(app, api, seed_use
     app.find("[role=tab][data-tab='requests']").click()
     app.find(f"[data-testid=rast-caktuar][data-id='{confirmed}']").find_element(
         By.XPATH, ".//button[normalize-space()='Konfirmo anulimin']").click()
+    app.confirm()  # STEP 27: approving the request is asked first
     app.wait_text(f"Rasti {kerkese(confirmed).numri_gjurmimit} u anulua.")
     assert kerkese(confirmed).arsyeja_anulimit == "U zgjidh nga pronari"  # the inspector's reason is kept
     app.find(f"[data-testid=rast-caktuar][data-id='{refused}']").find_element(

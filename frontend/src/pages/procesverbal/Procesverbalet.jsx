@@ -1,12 +1,13 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, FileText, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Card, Pill } from '../../components/ui'
+import { Alert, Card, EmptyState, Input, Loading, Pill } from '../../components/ui'
 import { dateTime } from '../../utils/date'
 import { shortDate } from '../caktimi/helpers'
+import { statusTone } from '../../labels'
 
 /* "Procesverbalet": open drafts vs confirmed ones. An inspector sees their team's;
    the director sees all. */
@@ -27,12 +28,16 @@ export default function Procesverbalet() {
       .catch((err) => setError(errorMessage(err)))
   }, [])
 
-  const shown = (rows ?? []).filter((r) => r.status === tab)
+  const [query, setQuery] = useState('')
+  const needle = query.trim().toLowerCase()
+  const matches = (r) => !needle || [r.numri_serik, r.numri_gjurmimit, r.subjekti].some((v) => (v ?? '').toLowerCase().includes(needle))
+  const shown = (rows ?? []).filter((r) => r.status === tab && matches(r))
   const count = (status) => (rows ?? []).filter((r) => r.status === status).length
 
   return (
-    <AppShell title={t('nav.procesverbals')} subtitle={t('procesverbalList.subtitle')}>
+    <AppShell section="nav.procesverbals" title={t('nav.procesverbals')} subtitle={t('procesverbalList.subtitle')}>
       {error && <Alert>{error}</Alert>}
+      <div className="flex flex-wrap items-center gap-3">
       <div role="tablist" className="flex gap-1.5">
         {TABS.map((name) => (
           <button
@@ -50,9 +55,28 @@ export default function Procesverbalet() {
           </button>
         ))}
       </div>
+        <div className="relative w-full sm:ml-auto sm:w-[300px]">
+          <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-2" aria-hidden="true" />
+          <Input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={t('procesverbalList.search')}
+            aria-label={t('procesverbalList.search')}
+            className="py-2.5 pl-9"
+            data-testid="kerko"
+          />
+        </div>
+      </div>
       <Card data-testid="procesverbalet">
-        {!rows && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}
-        {rows && shown.length === 0 && <p className="text-body text-ink-2">{t(`procesverbalList.empty.${tab}`)}</p>}
+        {!rows && !error && <Loading />}
+        {rows && shown.length === 0 && (
+          <EmptyState
+            icon={FileText}
+            title={needle ? t('common.noMatches') : t(`procesverbalList.empty.${tab}`)}
+            hint={needle ? t('common.noMatchesHint') : t('procesverbalList.emptyHint')}
+          />
+        )}
         <ul className="flex flex-col">
           {shown.map((row) => (
             <li key={row.id} className="border-b border-line last:border-b-0" data-id={row.id}>
@@ -70,7 +94,7 @@ export default function Procesverbalet() {
                     ? t('procesverbalList.confirmedAt', { date: dateTime(row.perfunduar_at) })
                     : t('procesverbalList.updatedAt', { date: dateTime(row.updated_at) })}
                 </span>
-                <Pill tone={row.status === 'draft' ? 'amber' : 'green'}>{t(`procesverbal.status.${row.status}`)}</Pill>
+                <Pill tone={statusTone('procesverbal', row.status)}>{t(`procesverbal.status.${row.status}`)}</Pill>
                 <ArrowRight size={16} className="text-ink-3" />
               </Link>
             </li>

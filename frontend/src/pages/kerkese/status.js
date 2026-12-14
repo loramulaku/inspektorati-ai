@@ -1,19 +1,8 @@
+import { STATUS_TONES } from '../../labels'
+
 // Colour of each request status on the public pages (design spec 6.3);
 // the wording is translated: publicStatus.<status>. Request types: types.<lloji>.
-export const PUBLIC_STATUS_TONE = {
-  e_re: 'teal',
-  kategorizuar: 'amber',
-  per_caktim: 'amber',
-  caktuar: 'amber',
-  ne_terren: 'teal',
-  procesverbal: 'teal',
-  vendim_propozuar: 'amber',
-  vendim_miratuar: 'amber',
-  mase_aktive: 'amber',
-  riinspektim: 'amber',
-  ankese: 'amber',
-  mbyllur: 'green',
-  anuluar: 'neutral',
-}
+// STEP 27: the same colours as the staff pages (labels.js); the public wording differs
+export const PUBLIC_STATUS_TONE = STATUS_TONES.kerkesa
 
 export const TRACKING_PATTERN = /^VU-\d{4}-\d{4,}$/

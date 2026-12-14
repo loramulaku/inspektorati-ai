@@ -8,6 +8,7 @@ const BUTTON_VARIANTS = {
   primary: 'bg-primary text-white hover:bg-primary-hover',
   secondary: 'bg-white border border-line text-ink-2 hover:bg-sunken hover:border-line-strong',
   destructive: 'bg-white border border-danger text-danger hover:bg-danger-bg',
+  danger: 'bg-danger text-white hover:bg-danger/90',
   soft: 'bg-page border border-line text-primary hover:bg-neutral-tint',
 }
 
@@ -129,6 +130,104 @@ export function Alert({ tone = 'red', onClose, children }) {
       )}
     </div>
   )
+}
+
+/** Icon-only button (STEP 27): aria-label + a tooltip shown on hover AND on keyboard focus. */
+export function IconButton({ label, className = '', children, ...props }) {
+  return (
+    <span className="group/tip relative inline-flex">
+      <button type="button" aria-label={label} className={`rounded-sm p-1.5 text-ink-2 hover:bg-neutral-tint hover:text-ink ${className}`} {...props}>
+        {children}
+      </button>
+      <span
+        role="tooltip"
+        className="pointer-events-none absolute top-full left-1/2 z-40 mt-1 hidden -translate-x-1/2 rounded-sm bg-ink px-2 py-1 text-caption font-medium whitespace-nowrap text-white group-focus-within/tip:block group-hover/tip:block"
+      >
+        {label}
+      </span>
+    </span>
+  )
+}
+
+/** An empty list (STEP 27): what is missing + what to do, and an optional action. */
+export function EmptyState({ icon: Icon, title, hint, action, testid }) {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-item border border-dashed border-line-strong bg-sunken px-5 py-7 text-center" data-testid={testid ?? 'empty-state'}>
+      {Icon && (
+        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-tint text-ink-2">
+          <Icon size={18} aria-hidden="true" />
+        </span>
+      )}
+      <p className="text-body font-semibold text-ink">{title}</p>
+      {hint && <p className="max-w-[440px] text-meta text-ink-2">{hint}</p>}
+      {action}
+    </div>
+  )
+}
+
+/** Loading placeholder (STEP 27). */
+export function Loading({ className = '' }) {
+  const { t } = useTranslation()
+  return (
+    <div className={`flex items-center gap-2.5 py-2 text-meta text-ink-2 ${className}`} aria-busy="true" role="status">
+      <span className="h-4 w-4 animate-spin rounded-full border-2 border-line border-t-primary" aria-hidden="true" />
+      {t('common.loading')}
+    </div>
+  )
+}
+
+/** "Are you sure?" (STEP 27), replacing the browser's window.confirm. The confirm button gets the
+    focus; Esc or a click outside cancels. `tone="danger"` for deleting / cancelling. */
+export function ConfirmDialog({ title, text, confirmLabel, tone = 'danger', busy, onConfirm, onClose }) {
+  const { t } = useTranslation()
+  return (
+    <div
+      className="fixed inset-0 z-40 flex items-center justify-center bg-ink/40 px-4"
+      onMouseDown={onClose}
+      onKeyDown={(event) => event.key === 'Escape' && onClose()}
+    >
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-label={title}
+        data-testid="confirm-dialog"
+        onMouseDown={(event) => event.stopPropagation()}
+        className="flex w-full max-w-[440px] flex-col gap-3 rounded-card border border-line bg-white px-5 py-[18px] shadow-xl"
+      >
+        <h2 className="text-card-title font-bold text-ink">{title}</h2>
+        {text && <p className="text-body text-ink-2">{text}</p>}
+        <div className="mt-1 flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose} data-testid="confirm-cancel">
+            {t('common.cancel')}
+          </Button>
+          <Button
+            variant={tone === 'danger' ? 'danger' : 'primary'}
+            onClick={onConfirm}
+            disabled={busy}
+            autoFocus
+            data-testid="confirm-ok"
+          >
+            {busy ? t('common.saving') : confirmLabel}
+          </Button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** useConfirm(): `ask({title, text, confirmLabel}).then(ok => …)` + the dialog element to render. */
+// eslint-disable-next-line react-refresh/only-export-components
+export function useConfirm() {
+  const [request, setRequest] = useState(null)
+  const ask = (options) => new Promise((resolve) => setRequest({ ...options, resolve }))
+  const finish = (ok) => {
+    request?.resolve(ok)
+    setRequest(null)
+  }
+  const dialog = request ? (
+    <ConfirmDialog {...request} onConfirm={() => finish(true)} onClose={() => finish(false)} />
+  ) : null
+  return [ask, dialog]
 }
 
 /** Dialog asking for a free-text reason / note (cancel, request, refuse).

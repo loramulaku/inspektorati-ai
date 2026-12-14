@@ -24,11 +24,14 @@ import { Link, useParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, Pill } from '../../components/ui'
+import { useToast } from '../../components/Toast'
+import { Alert, Button, Card, Loading, Pill } from '../../components/ui'
 import { statusLabel, subcategoryDescription, subcategoryLabel } from '../../labels'
+import { caseCrumbs, caseListPath } from '../../nav/back'
 import { dateTime } from '../../utils/date'
 import CaseActions from '../caktimi/CaseActions'
 import { fullName } from '../caktimi/helpers'
+import HapatInspektorit from './HapatInspektorit'
 import LlojiAfati from './LlojiAfati'
 import NenetPerkatese from './NenetPerkatese'
 import {
@@ -42,6 +45,7 @@ import {
   initialChoice,
   isCorrection,
   orderSubcategories,
+  showsInspectorSteps,
   stepState,
 } from './helpers'
 
@@ -71,7 +75,7 @@ function Row({ label, children }) {
   return (
     <div className="flex gap-3">
       <span className="w-[104px] shrink-0 text-meta font-medium text-ink-2">{label}</span>
-      <span className="min-w-0 text-body font-semibold text-ink">{children || <span className="font-normal text-ink-3">—</span>}</span>
+      <span className="min-w-0 text-body font-semibold text-ink">{children || <span className="font-normal text-ink-2">—</span>}</span>
     </div>
   )
 }
@@ -97,7 +101,7 @@ function AiCard({ detail, analyzing, onAnalyze, canAnalyze }) {
         <div className="flex flex-col items-start gap-3">
           <p className="text-body text-ink-2">{t('categorization.notAnalyzed')}</p>
           {canAnalyze && (
-            <Button size="sm" onClick={onAnalyze}>
+            <Button size="sm" variant="soft" onClick={onAnalyze}>
               <Sparkles size={14} /> {t('categorization.analyze')}
             </Button>
           )}
@@ -235,7 +239,7 @@ export default function Kategorizimi() {
   const [choice, setChoice] = useState(null)
   const [loadError, setLoadError] = useState('')
   const [error, setError] = useState('')
-  const [notice, setNotice] = useState('')
+  const toast = useToast()
   const [analyzing, setAnalyzing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [available, setAvailable] = useState([])
@@ -273,7 +277,7 @@ export default function Kategorizimi() {
 
   async function caseChanged(message) {
     setError('')
-    setNotice(message)
+    toast(message)
     try {
       show((await api.get(`/kerkesa/${id}`)).data)
     } catch (err) {
@@ -283,7 +287,6 @@ export default function Kategorizimi() {
 
   async function analyze() {
     setError('')
-    setNotice('')
     setAnalyzing(true)
     try {
       const { data } = await api.post(`/kerkesa/${id}/analyze`)
@@ -306,7 +309,7 @@ export default function Kategorizimi() {
     try {
       const { data } = await api.patch(`/kerkesa/${id}/kategorizim`, choice)
       show(data)
-      setNotice(t('categorization.saved'))
+      toast(t('categorization.saved'))
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -314,17 +317,18 @@ export default function Kategorizimi() {
     }
   }
 
+  const back = caseListPath(user.role)
   if (loadError) {
     return (
-      <AppShell title={t('categorization.title')}>
+      <AppShell title={t('categorization.title')} back={back} crumbs={caseCrumbs(user.role)}>
         <Alert>{loadError}</Alert>
       </AppShell>
     )
   }
   if (!detail || !choice) {
     return (
-      <AppShell title={t('categorization.title')}>
-        <p className="text-meta text-ink-2">{t('common.loading')}</p>
+      <AppShell title={t('categorization.title')} back={back} crumbs={caseCrumbs(user.role)}>
+        <Loading />
       </AppShell>
     )
   }
@@ -334,11 +338,19 @@ export default function Kategorizimi() {
   const ordered = orderSubcategories(subcategories, ai?.kategori_id_propozuar)
   const set = (field) => (value) => setChoice((current) => ({ ...current, [field]: value }))
   const correcting = isCorrection(detail, choice)
+  const onTeam = user.role === 'inspektor' && (detail.inspektori?.id === user.id || (detail.ekipi ?? []).some((m) => m.id === user.id))
 
   return (
-    <AppShell title={t('categorization.title')} subtitle={t('categorization.subtitle', { numri: detail.numri_gjurmimit })}>
-      {notice && <Alert tone="green">{notice}</Alert>}
+    <AppShell
+      title={t('categorization.title')}
+      subtitle={t('categorization.subtitle', { numri: detail.numri_gjurmimit })}
+      back={back}
+      crumbs={caseCrumbs(user.role, { id: detail.id, numri: detail.numri_gjurmimit })}
+    >
       {error && <Alert>{error}</Alert>}
+      {showsInspectorSteps(detail) && (
+        <HapatInspektorit detail={detail} canAct={onTeam} onOpenArticles={() => setShowArticles(true)} onError={setError} />
+      )}
 
       <div className="grid gap-5 lg:grid-cols-[430px_minmax(0,1fr)] lg:items-start">
         <div className="flex flex-col gap-5">
@@ -497,7 +509,16 @@ export default function Kategorizimi() {
           )}
         </div>
       </div>
-      {showArticles && <NenetPerkatese kerkesaId={detail.id} onClose={() => setShowArticles(false)} />}
+      {showArticles && (
+        <NenetPerkatese
+          kerkesaId={detail.id}
+          onClose={() => {
+            setShowArticles(false)
+            // the confirmed articles move the step indicator on
+            api.get(`/kerkesa/${id}`).then(({ data }) => setDetail(data)).catch(() => {})
+          }}
+        />
+      )}
     </AppShell>
   )
 }

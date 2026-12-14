@@ -166,7 +166,7 @@ def test_attached_files_can_be_downloaded_and_removed(app, sample_files):
     assert "leja_e_ndertimit.pdf" in text and "foto_trotuari.jpg" in text
     assert "Dokument ·" in text and "Foto ·" in text
 
-    pdf_row = app.find("li")  # first file row
+    pdf_row = app.driver.find_element(By.XPATH, "//li[.//*[normalize-space()='leja_e_ndertimit.pdf']]")  # the PDF's row
     pdf_row.find_element(By.XPATH, ".//button[normalize-space()='Shkarko']").click()
     assert app.driver.execute_script("return window.__downloads") == [len(PDF)]
 

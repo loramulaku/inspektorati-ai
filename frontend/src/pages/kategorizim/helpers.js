@@ -1,3 +1,5 @@
+import { STATUS_TONES } from '../../labels'
+
 /* Pure helpers for the "Kategorizimi & verifikimi" screen (tested with Vitest). */
 
 // Labels are translated: urgency.<value>, escalation.<nivel>, status.<status>.
@@ -12,13 +14,8 @@ export const URGJENCA = Object.fromEntries(URGJENCAT.map((u) => [u.value, u]))
 // The legal escalation ladder (design spec 6.7).
 export const SHKALLEZIMI = [1, 2, 3, 4]
 
-export const STATUS_TONE = {
-  e_re: 'teal',
-  kategorizuar: 'amber',
-  per_caktim: 'amber',
-  caktuar: 'green',
-  anuluar: 'neutral',
-}
+// STEP 27: the one colour map of every request status (labels.js)
+export const STATUS_TONE = STATUS_TONES.kerkesa
 
 // Until the director assigns it, the categorization may still change here.
 export const OPEN_STATUSES = ['e_re', 'per_caktim']
@@ -68,4 +65,23 @@ export function stepState(nivel, chosen) {
   if (nivel < chosen) return 'done'
   if (nivel === chosen) return 'current'
   return 'upcoming'
+}
+
+/* STEP 27: the inspector's steps on an assigned case — 1. Nenet përkatëse, 2. Procesverbal,
+   3. Konfirmo përfundimin. Each is done / current (the first one not done) / upcoming. */
+export const INSPECTOR_STEPS = ['nenet', 'procesverbal', 'perfundimi']
+
+export function inspectorSteps(detail) {
+  const done = {
+    nenet: (detail.nenet_konfirmuara ?? 0) > 0,
+    procesverbal: Boolean(detail.procesverbal_id),
+    perfundimi: detail.procesverbal_status === 'perfunduar',
+  }
+  const current = INSPECTOR_STEPS.find((step) => !done[step]) ?? null
+  return INSPECTOR_STEPS.map((step) => ({ step, state: done[step] ? 'done' : step === current ? 'current' : 'upcoming' }))
+}
+
+/** The steps are shown once the case is assigned (not while it waits, not when cancelled). */
+export function showsInspectorSteps(detail) {
+  return Boolean(detail.inspektori) && !OPEN_STATUSES.includes(detail.status) && detail.status !== 'anuluar'
 }

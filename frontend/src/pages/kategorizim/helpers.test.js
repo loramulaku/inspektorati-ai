@@ -3,8 +3,10 @@ import {
   aiChoice,
   formatConfidence,
   initialChoice,
+  inspectorSteps,
   isCorrection,
   orderSubcategories,
+  showsInspectorSteps,
   stepState,
 } from './helpers'
 
@@ -79,5 +81,29 @@ describe('aiChoice and isCorrection', () => {
 describe('stepState', () => {
   it('marks steps before, at and after the chosen level', () => {
     expect([1, 2, 3, 4].map((n) => stepState(n, 2))).toEqual(['done', 'current', 'upcoming', 'upcoming'])
+  })
+})
+
+describe('inspectorSteps (STEP 27)', () => {
+  const states = (detail) => inspectorSteps(detail).map((s) => `${s.step}:${s.state}`)
+
+  it('highlights the articles first, then the procesverbal, then its confirmation', () => {
+    expect(states({ nenet_konfirmuara: 0 })).toEqual(['nenet:current', 'procesverbal:upcoming', 'perfundimi:upcoming'])
+    expect(states({ nenet_konfirmuara: 2 })).toEqual(['nenet:done', 'procesverbal:current', 'perfundimi:upcoming'])
+    expect(states({ nenet_konfirmuara: 2, procesverbal_id: 5, procesverbal_status: 'draft' }))
+      .toEqual(['nenet:done', 'procesverbal:done', 'perfundimi:current'])
+    expect(states({ nenet_konfirmuara: 1, procesverbal_id: 5, procesverbal_status: 'perfunduar' }))
+      .toEqual(['nenet:done', 'procesverbal:done', 'perfundimi:done'])
+  })
+
+  it('keeps the first step not done as the current one, even if a later one is done', () => {
+    expect(states({ nenet_konfirmuara: 0, procesverbal_id: 5, procesverbal_status: 'draft' }))
+      .toEqual(['nenet:current', 'procesverbal:done', 'perfundimi:upcoming'])
+  })
+
+  it('is shown only once the case has an inspector and is not cancelled', () => {
+    expect(showsInspectorSteps({ inspektori: { id: 1 }, status: 'caktuar' })).toBe(true)
+    expect(showsInspectorSteps({ inspektori: null, status: 'per_caktim' })).toBe(false)
+    expect(showsInspectorSteps({ inspektori: { id: 1 }, status: 'anuluar' })).toBe(false)
   })
 })
