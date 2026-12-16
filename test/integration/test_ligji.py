@@ -4,6 +4,8 @@ The search uses the REAL local embedding model on the small test index
 (fixture rag_index). Gemini is faked where a complaint needs an AI summary.
 """
 
+import inspect
+
 import pytest
 from sqlalchemy import select
 
@@ -211,3 +213,39 @@ def test_weak_matches_are_flagged(client, staff, monkeypatch):
     monkeypatch.setattr(config, "RAG_MIN_SIMILARITY", 0.0)
     results = client.post("/ligji/kerko", headers=staff, json={"query": LIGHTING}).json()["rezultatet"]
     assert not any(r["perputhje_e_dobet"] for r in results)
+
+
+# --- the page is purely local: no Gemini call, even with the AI on -------------------------------------
+
+@pytest.mark.parametrize("summary", [DIGGING_SUMMARY, None])
+def test_the_legal_search_never_calls_gemini(client, db, staff, kerkesa_id, monkeypatch, summary):
+    if summary:
+        with_summary(client, staff, kerkesa_id, monkeypatch, summary)  # the STORED summary is the query
+    calls = []
+
+    def forbidden(*args, **kwargs):
+        calls.append(args)
+        raise gemini.AIError("quota")
+
+    # the AI is on and has a key: nothing but the code itself keeps Gemini out
+    monkeypatch.setattr(config, "AI_ENABLED", True)
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(gemini, "classify", forbidden)
+    monkeypatch.setattr(gemini, "_model", forbidden)
+    monkeypatch.setattr(gemini.genai.GenerativeModel, "generate_content", forbidden)
+    attempts = gemini.ATTEMPTS
+
+    response = client.get(f"/kerkesa/{kerkesa_id}/nenet", headers=staff)
+    assert response.status_code == 200
+    assert response.json()["pyetja"] == (summary or LIGHTING)  # no summary: the citizen's text, at once
+    assert response.json()["rezultatet"]
+    assert client.post("/ligji/kerko", json={"query": LIGHTING}, headers=staff).status_code == 200
+    assert calls == [] and gemini.ATTEMPTS == attempts
+
+
+def test_the_search_runs_in_the_thread_pool():
+    """FastAPI runs a plain "def" route in a worker thread; an "async def" one would block every
+    other request while the model embeds the question."""
+    from app.api.routes import ligji
+
+    assert not inspect.iscoroutinefunction(ligji.nenet) and not inspect.iscoroutinefunction(ligji.kerko)

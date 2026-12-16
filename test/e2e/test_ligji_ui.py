@@ -129,3 +129,27 @@ def test_admin_has_no_legal_search(app, seed_users):
     assert app.driver.find_elements(By.CSS_SELECTOR, "aside a[data-nav='/baza-ligjore']") == []
     app.open("/baza-ligjore")
     app.wait_path("/admin")
+
+
+def test_a_search_without_an_answer_ends_with_a_message_and_a_retry(app, api, seed_users):
+    """The spinner is never endless: after 20 s the page says why and offers "Provo përsëri"."""
+    def latency(milliseconds):
+        app.driver.execute_cdp_cmd("Network.emulateNetworkConditions", {
+            "offline": False, "latency": milliseconds, "downloadThroughput": -1, "uploadThroughput": -1})
+
+    kerkesa_id = api.create_kerkesa(f"{LIGHTING} (rasti {uuid.uuid4().hex[:6]}).")
+    login(app, seed_users)
+    app.open(f"/kerkesat/{kerkesa_id}/kategorizim")
+    app.wait_text("Gjej nenin në bazën ligjore →")
+    app.driver.execute_cdp_cmd("Network.enable", {})
+    latency(60000)  # the backend "does not answer"
+    app.click_text("Gjej nenin në bazën ligjore →", "a")
+    app.wait_text("Duke kërkuar në bazën ligjore")
+    app.wait_text("Kërkimi po zgjat më shumë se zakonisht")
+    assert "Duke kërkuar në bazën ligjore" not in app.text()
+
+    latency(0)
+    app.find("[data-testid=provo-perseri]").click()
+    app.wait(lambda d: main_article(app) == neni("ndricimi"))
+    assert "Kërkimi po zgjat" not in app.text()
+    assert not app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=provo-perseri]")

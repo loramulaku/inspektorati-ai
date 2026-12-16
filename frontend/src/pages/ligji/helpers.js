@@ -1,6 +1,16 @@
 /* Pure helpers for the "Baza ligjore (RAG)" screen (tested with Vitest). */
 
+import { errorMessage } from '../../api/client'
 import i18n from '../../i18n'
+
+/* A search takes well under a second; only in the first seconds after the backend starts (the
+   model is still loading) can it take longer. Past this the screen says so instead of spinning. */
+export const SEARCH_TIMEOUT_MS = 20000
+
+/** The message of a failed legal search; a timeout says what to do, not "the server is off". */
+export function searchError(error) {
+  return error.code === 'ETIMEDOUT' ? i18n.t('legal.timeout') : errorMessage(error)
+}
 
 // Which text the complaint search used (GET /kerkesa/{id}/nenet → burimi_i_pyetjes) → translation key.
 export const QUERY_SOURCE = {

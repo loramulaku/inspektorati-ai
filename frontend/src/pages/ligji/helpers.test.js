@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { QUERY_SOURCE, complaintIdFromSearch, formatMatch, penaltyLines, splitResults } from './helpers'
+import { QUERY_SOURCE, complaintIdFromSearch, formatMatch, penaltyLines, searchError, splitResults } from './helpers'
 
 const result = (nr, extra = {}) => ({
   nr,
@@ -76,5 +76,16 @@ describe('complaintIdFromSearch', () => {
 describe('QUERY_SOURCE', () => {
   it('names both possible query sources', () => {
     expect(Object.keys(QUERY_SOURCE)).toEqual(['permbledhja_ai', 'teksti_qytetarit'])
+  })
+})
+
+describe('searchError', () => {
+  it('explains a timeout instead of saying the server is off', () => {
+    expect(searchError({ code: 'ETIMEDOUT' })).toMatch(/^Kërkimi po zgjat më shumë se zakonisht/)
+  })
+
+  it('keeps the usual messages for every other failure', () => {
+    expect(searchError({ code: 'ERR_NETWORK' })).toMatch(/^Serveri nuk përgjigjet/)
+    expect(searchError({ response: { status: 404, data: { code: 'kerkesa_not_found' } } })).toBe('Kërkesa nuk u gjet')
   })
 })

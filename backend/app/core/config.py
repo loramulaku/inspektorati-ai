@@ -24,6 +24,8 @@ AI_TIMEOUT_SECONDS = int(os.getenv("AI_TIMEOUT_SECONDS", "30"))
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")
 CHROMA_DIR = Path(os.getenv("CHROMA_DIR", str(BACKEND_DIR / "data" / "chroma"))).resolve()
 RAG_TOP_K = int(os.getenv("RAG_TOP_K", "5"))
+# Load the embedding model when the backend starts, not on the first search; false = e.g. in tests
+RAG_WARMUP = os.getenv("RAG_WARMUP", "true").strip().lower() in ("1", "true", "yes", "on")
 # Human in the loop: below these the screen asks the inspector to verify.
 AI_MIN_CONFIDENCE = float(os.getenv("AI_MIN_CONFIDENCE", "0.70"))  # the AI's subcategory
 # below this the suggested submission type shows "Besueshmëri e ulët — verifikoni" (STEP 26)

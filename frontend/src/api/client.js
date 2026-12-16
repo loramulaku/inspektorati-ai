@@ -67,7 +67,12 @@ export function setSessionExpiredHandler(handler) {
 }
 
 // withCredentials: the browser sends / stores the httpOnly refresh cookie on cross-origin calls.
-export const api = axios.create({ baseURL: API_URL, withCredentials: true })
+// clarifyTimeoutError: a request over its `timeout` fails with code ETIMEDOUT, not the ECONNABORTED of any abort.
+export const api = axios.create({
+  baseURL: API_URL,
+  withCredentials: true,
+  transitional: { ...axios.defaults.transitional, clarifyTimeoutError: true },
+})
 // Only for /auth/refresh, so a failing refresh never goes through the 401 interceptor again.
 export const authApi = axios.create({ baseURL: API_URL, withCredentials: true })
 

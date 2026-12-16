@@ -6,6 +6,10 @@ downloads the model once.
 """
 
 import json
+import logging
+import time
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 
 import pytest
 
@@ -156,3 +160,88 @@ def test_a_subcategory_label_alone_does_not_change_the_embedded_text():
     assert rag.document_text(row, {"nenkategoria": "Ndriçim publik"}) == f"{row['shkelja']} {row['pershkrimi']}"
     assert not rag.has_text({"nenkategoria": "Ndriçim publik"})
     assert rag.has_text({"fjale_kyce": ["llamba"]})
+
+
+# --- the model is loaded once, when the backend starts -----------------------------------------------
+
+@pytest.fixture
+def fake_loader(monkeypatch):
+    """SentenceTransformer replaced by a slow fake, with an empty model cache (the real cached
+    model comes back after the test). Returns the calls: [(name, kwargs)]."""
+    import sentence_transformers
+
+    calls = []
+
+    class Fake:
+        def __init__(self, name, **kwargs):
+            calls.append((name, kwargs))
+            time.sleep(0.05)
+
+    monkeypatch.setattr(sentence_transformers, "SentenceTransformer", Fake)
+    monkeypatch.setattr(rag, "_model", lru_cache(maxsize=2)(rag._model.__wrapped__))
+    return calls
+
+
+def test_simultaneous_requests_load_the_model_once_and_without_the_network(fake_loader):
+    with ThreadPoolExecutor(8) as pool:
+        models = list(pool.map(lambda _: rag.model(), range(8)))
+    assert len({id(m) for m in models}) == 1
+    assert [kwargs["local_files_only"] for _, kwargs in fake_loader] == [True]
+
+
+def test_a_model_not_downloaded_yet_is_downloaded(monkeypatch):
+    import sentence_transformers
+
+    def loader(name, device, local_files_only=False):
+        if local_files_only:
+            raise OSError("not in the cache")
+        return f"downloaded {name}"
+
+    monkeypatch.setattr(sentence_transformers, "SentenceTransformer", loader)
+    assert rag._model.__wrapped__("some/model") == "downloaded some/model"
+
+
+@pytest.fixture
+def rag_log(caplog, monkeypatch):
+    """caplog with the RAG logger on: the migrations of the integration tests, run earlier in the
+    same process, switch off every existing logger (Alembic's fileConfig)."""
+    monkeypatch.setattr(rag.log, "disabled", False)
+    return caplog
+
+
+def test_warm_up_does_one_real_search_and_logs_the_stages(rag_index, rag_log):
+    with rag_log.at_level(logging.INFO, logger="uvicorn.rag"):
+        rag.warm_up()
+    assert "gati për kërkim" in rag_log.text
+    assert all(stage in rag_log.text for stage in ("indeksi", "modeli", "embedding", "Chroma"))
+
+
+def test_warm_up_never_stops_the_backend(monkeypatch, rag_log):
+    def broken():
+        raise RuntimeError("no memory")
+
+    monkeypatch.setattr(rag, "model", broken)
+    rag.warm_up()  # does not raise
+    assert "dështoi" in rag_log.text
+
+
+def test_warm_up_without_an_index_says_so(fake_loader, monkeypatch, tmp_path, rag_log):
+    from app.core import config
+
+    monkeypatch.setattr(config, "CHROMA_DIR", tmp_path)
+    rag.warm_up()
+    assert "nuk është ndërtuar" in rag_log.text
+
+
+@pytest.mark.parametrize("enabled", [True, False])
+def test_the_backend_starts_the_warm_up(monkeypatch, enabled):
+    from fastapi.testclient import TestClient
+
+    from app.core import config
+    from app.main import app
+
+    started = []
+    monkeypatch.setattr(rag, "start_warm_up", lambda: started.append(True))
+    monkeypatch.setattr(config, "RAG_WARMUP", enabled)
+    with TestClient(app):  # runs the startup jobs
+        assert started == ([True] if enabled else [])

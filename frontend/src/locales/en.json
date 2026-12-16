@@ -423,6 +423,8 @@
     },
     "tooShort": "Type at least 3 letters.",
     "searching": "Searching the legal database…",
+    "timeout": "The search is taking longer than usual. If the server has just started, the search model is still loading: try again in a few seconds.",
+    "retry": "Try again",
     "intro": "Describe the violation in your own words and press “Search”, or open this page from a request.",
     "noResults": "No article found.",
     "bestMatch": "Best match",

@@ -1,7 +1,8 @@
 """FastAPI application entrypoint.
 
 Creates the app, allows the frontend to call it from the browser (CORS),
-registers the routers and starts the daily deadline alerts (STEP 22).
+registers the routers, loads the legal search's embedding model in the background
+and starts the daily deadline alerts (STEP 22).
 """
 
 import asyncio
@@ -11,6 +12,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.ai import rag
 from app.api.routes import (
     admin, admin_users, anulimi, attachments, auth, bazat, caktimi, evidenca, kategorizim, kerkesa, konfigurimi, ligji,
     lloji, llojet, procesverbal, pushimet, roles, tituj,
@@ -22,7 +24,10 @@ from app.services import afatet
 
 @asynccontextmanager
 async def lifespan(app):
-    """The daily deadline alerts run inside the backend (AFAT_NJOFTIME_AKTIVE=false turns them off)."""
+    """Startup jobs: the legal search's model is loaded before anyone searches (RAG_WARMUP=false
+    turns it off) and the daily deadline alerts run inside the backend (AFAT_NJOFTIME_AKTIVE=false)."""
+    if config.RAG_WARMUP:
+        rag.start_warm_up()
     task = asyncio.create_task(afatet.daily_alerts_loop()) if config.AFAT_NJOFTIME_AKTIVE else None
     yield
     if task:

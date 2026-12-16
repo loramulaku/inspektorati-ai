@@ -423,6 +423,8 @@
     },
     "tooShort": "Shkruani të paktën 3 shkronja.",
     "searching": "Duke kërkuar në bazën ligjore…",
+    "timeout": "Kërkimi po zgjat më shumë se zakonisht. Nëse serveri sapo është ndezur, modeli i kërkimit ende po ngarkohet: provoni përsëri pas pak sekondash.",
+    "retry": "Provo përsëri",
     "intro": "Përshkruani shkeljen me fjalët tuaja dhe shtypni “Kërko”, ose hapeni këtë faqe nga një kërkesë.",
     "noResults": "Nuk u gjet asnjë nen.",
     "bestMatch": "Rezultati më i përputhshëm",

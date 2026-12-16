@@ -6,7 +6,7 @@ import { Alert, Button, EmptyState, Pill } from '../../components/ui'
 import { dateTime } from '../../utils/date'
 import { subcategoryLabel } from '../../labels'
 import { toggleId } from '../procesverbal/helpers'
-import { formatMatch } from '../ligji/helpers'
+import { SEARCH_TIMEOUT_MS, formatMatch, searchError } from '../ligji/helpers'
 import { confirmedNumbers, panelArticles, selectionChanged } from './nenet'
 import { useToast } from '../../components/Toast'
 
@@ -28,13 +28,13 @@ export default function NenetPerkatese({ kerkesaId, onClose }) {
     // must not arrive after the inspector started ticking and reset the selection
     let current = true
     api
-      .get(`/kerkesa/${kerkesaId}/nenet`)
+      .get(`/kerkesa/${kerkesaId}/nenet`, { timeout: SEARCH_TIMEOUT_MS })
       .then((response) => {
         if (!current) return
         setData(response.data)
         setSelected(confirmedNumbers(response.data))
       })
-      .catch((err) => current && setError(errorMessage(err)))
+      .catch((err) => current && setError(searchError(err)))
     return () => {
       current = false
     }

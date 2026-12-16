@@ -16,8 +16,10 @@ when that subcategory has no rows in the index.
 """
 
 import json
+import logging
 import re
 import threading
+import time
 from functools import lru_cache
 
 from app.ai.catalog import load_catalog
@@ -32,6 +34,9 @@ SOURCE = "shp_catalog.json"
 UNCERTAIN_PENALTY = re.compile(r"verifik|nuk\s+përcakt|nuk\s+identifik|qartë|nuk\s+parashik", re.IGNORECASE)
 
 _lock = threading.Lock()
+_client_lock = threading.Lock()
+# under "uvicorn", so the timings show in the backend's window without any logging setup
+log = logging.getLogger("uvicorn.rag")
 
 
 class RagUnavailable(Exception):
@@ -69,13 +74,16 @@ def document_text(row, enrichment=None):
     return text
 
 
-# --- model & database (loaded once, on first use) -----------------------------------------
+# --- model & database (loaded once: by warm_up() at startup, else on first use) ----------------
 
 @lru_cache(maxsize=2)
 def _model(name):
     from sentence_transformers import SentenceTransformer
 
-    return SentenceTransformer(name, device="cpu")
+    try:  # the downloaded copy, without asking huggingface.co for updates (slow, fails offline)
+        return SentenceTransformer(name, device="cpu", local_files_only=True)
+    except OSError:  # not downloaded yet
+        return SentenceTransformer(name, device="cpu")
 
 
 def model():
@@ -100,7 +108,8 @@ def _client(path):
 
 
 def client(path=None):
-    return _client(str(path or config.CHROMA_DIR))
+    with _client_lock:  # the warm-up and a first request may open the same folder at once
+        return _client(str(path or config.CHROMA_DIR))
 
 
 def _collection(path=None):
@@ -111,6 +120,31 @@ def _collection(path=None):
     if found.count() == 0:
         raise RagUnavailable("Indeksi ligjor është bosh.")
     return found
+
+
+def warm_up():
+    """Load the model and open the index with one real search, so no user waits for it (about
+    10 s: importing torch, then reading the weights). Never raises: a search tries again."""
+    start = time.perf_counter()
+    try:
+        model()
+        loaded = time.perf_counter()
+        search("ngrohja", k=1)
+    except RagUnavailable as error:
+        log.warning("RAG: modeli u ngarkua, por %s", error)
+    except Exception:  # noqa: BLE001 — the rest of the backend works without the legal search
+        log.exception("RAG: ngarkimi i modelit dështoi")
+    else:
+        log.info("RAG: gati për kërkim pas %.1f s (modeli %s: %.1f s)", time.perf_counter() - start,
+                 config.EMBEDDING_MODEL, loaded - start)
+
+
+def start_warm_up():
+    """warm_up() in a daemon thread: the backend answers at once and can stop at any time.
+    A search that arrives meanwhile waits for the same load (_lock), never starts a second one."""
+    thread = threading.Thread(target=warm_up, name="rag-warm-up", daemon=True)
+    thread.start()
+    return thread
 
 
 # --- building the index ----------------------------------------------------------------------
@@ -176,13 +210,23 @@ def search(query, k=None, path=None, nenkategoria=None, with_scope=False):
     only that subcategory's rows are searched; if it has none, the whole catalog is.
     with_scope=True returns (results, scope) where scope is the subcategory searched
     or None for the whole catalog."""
+    start = time.perf_counter()
     collection = _collection(path)
     size = scope_size(nenkategoria, path)
     scope = nenkategoria if size else None
     k = max(1, min(k or config.RAG_TOP_K, size or collection.count()))
-    found = collection.query(query_embeddings=embed([query], query=True), n_results=k,
+    opened = time.perf_counter()
+    model()  # timed apart: instant, unless the warm-up is still loading it
+    ready = time.perf_counter()
+    vectors = embed([query], query=True)
+    embedded = time.perf_counter()
+    found = collection.query(query_embeddings=vectors, n_results=k,
                              include=["metadatas", "distances"],
                              **({"where": {"nenkategoria": scope}} if scope else {}))
+    done = time.perf_counter()
+    log.info("RAG: kërkimi %.0f ms (indeksi %.0f, modeli %.0f, embedding %.0f, Chroma %.0f)",
+             *(1000 * seconds for seconds in (done - start, opened - start, ready - opened,
+                                              embedded - ready, done - embedded)))
     catalog = load_catalog()
     results = []
     for meta, distance in zip(found["metadatas"][0], found["distances"][0]):

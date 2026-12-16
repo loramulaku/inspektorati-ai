@@ -424,6 +424,8 @@
     },
     "tooShort": "Unesite najmanje 3 slova.",
     "searching": "Pretraga pravne baze…",
+    "timeout": "Pretraga traje duže nego obično. Ako je server tek pokrenut, model za pretragu se još učitava: pokušajte ponovo za nekoliko sekundi.",
+    "retry": "Pokušaj ponovo",
     "intro": "Opišite prekršaj svojim rečima i pritisnite „Traži“, ili otvorite ovu stranicu iz zahteva.",
     "noResults": "Nije pronađen nijedan član.",
     "bestMatch": "Najbolje podudaranje",

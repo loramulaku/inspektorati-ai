@@ -1,0 +1,17 @@
+@echo off
+rem Starts the backend (port 8000) and the frontend (port 5173), each in its own window.
+rem   start.bat       normal use / demo: the legal search's model stays loaded
+rem   start.bat dev   while coding: the backend restarts on every saved file (--reload)
+
+set "RELOAD="
+if /i "%~1"=="dev" set "RELOAD= --reload"
+
+sc query MySQL80 | "%SystemRoot%\System32\find.exe" "RUNNING" >nul
+if errorlevel 1 (
+    echo MySQL80 nuk eshte aktiv. Hape PowerShell si administrator dhe shkruaj: Start-Service MySQL80
+    pause
+    exit /b 1
+)
+
+start "Backend - 8000" /D "%~dp0backend" cmd /k "venv\Scripts\python.exe -m uvicorn app.main:app --port 8000%RELOAD%"
+start "Frontend - 5173" /D "%~dp0frontend" cmd /k "npm run dev -- --open"

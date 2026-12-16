@@ -2,7 +2,7 @@ import { BookOpen, LoaderCircle, Search, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
-import { api, errorMessage } from '../../api/client'
+import { api } from '../../api/client'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
 import { caseCrumbs, panelPath } from '../../nav/back'
@@ -10,9 +10,11 @@ import { Alert, Button, Card, Input, Pill } from '../../components/ui'
 import { subcategoryLabel } from '../../labels'
 import {
   QUERY_SOURCE,
+  SEARCH_TIMEOUT_MS,
   complaintIdFromSearch,
   formatMatch,
   penaltyLines,
+  searchError,
   splitResults,
 } from './helpers'
 
@@ -130,7 +132,10 @@ export default function BazaLigjore() {
   const [selectedNr, setSelectedNr] = useState(null)
   const [loading, setLoading] = useState(Boolean(complaintId))
   const [error, setError] = useState('')
-  // Each complaint lookup is written to the audit log: ask once per complaint,
+  // the complaint's lookup got no answer (timeout, server off): "Provo përsëri" asks again
+  const [canRetry, setCanRetry] = useState(false)
+  const [attempt, setAttempt] = useState(1)
+  // Each complaint lookup is written to the audit log: ask once per complaint (and retry),
   // also when React StrictMode (development) runs the effect twice.
   const askedFor = useRef(null)
 
@@ -140,17 +145,28 @@ export default function BazaLigjore() {
   }
 
   useEffect(() => {
-    if (!complaintId || askedFor.current === complaintId) return
-    askedFor.current = complaintId
+    const asking = `${complaintId}:${attempt}`
+    if (!complaintId || askedFor.current === asking) return
+    askedFor.current = asking
     api
-      .get(`/kerkesa/${complaintId}/nenet`)
+      .get(`/kerkesa/${complaintId}/nenet`, { timeout: SEARCH_TIMEOUT_MS })
       .then(({ data }) => {
         setComplaint(data)
         show(data.rezultatet)
       })
-      .catch((err) => setError(errorMessage(err)))
+      .catch((err) => {
+        setError(searchError(err))
+        setCanRetry(!err.response)
+      })
       .finally(() => setLoading(false))
-  }, [complaintId])
+  }, [complaintId, attempt])
+
+  function retry() {
+    setError('')
+    setCanRetry(false)
+    setLoading(true)
+    setAttempt((n) => n + 1)
+  }
 
   async function search(event) {
     event.preventDefault()
@@ -159,13 +175,14 @@ export default function BazaLigjore() {
       setError(t('legal.tooShort'))
       return
     }
+    setCanRetry(false)
     setLoading(true)
     try {
-      const { data } = await api.post('/ligji/kerko', { query: query.trim() })
+      const { data } = await api.post('/ligji/kerko', { query: query.trim() }, { timeout: SEARCH_TIMEOUT_MS })
       setComplaint(null)
       show(data.rezultatet)
     } catch (err) {
-      setError(errorMessage(err))
+      setError(searchError(err))
     } finally {
       setLoading(false)
     }
@@ -210,6 +227,11 @@ export default function BazaLigjore() {
         </Alert>
       )}
       {error && <Alert>{error}</Alert>}
+      {canRetry && (
+        <Button variant="secondary" onClick={retry} className="self-start" data-testid="provo-perseri">
+          {t('legal.retry')}
+        </Button>
+      )}
 
       {loading && (
         <div className="flex items-center gap-2.5 rounded-btn-lg bg-primary-tint px-4 py-3.5 text-body font-medium text-primary" role="status">
