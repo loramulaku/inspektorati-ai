@@ -72,3 +72,21 @@ TOTALS (Gemini mocked)
   ngarkuar" instead of "Duke u ngarkuar"). Corrected, each passed 15 times out of 15.
 - An earlier full run was lost when the MySQL service stopped in the middle of it (431 errors).
 - Vitest: 161 passed; oxlint: clean; vite build: OK
+
+=========================================================================
+FOLLOW-UP (16 Dec 2026, each in its own commit)
+=========================================================================
+- Phone: the request page was 562 px wide on a 390 px screen and scrolled sideways; now it fits
+  (grid-cols-1 on its main grid, and on the one of the legal search).
+- "Rezultati më i përputhshëm" stays on the article with the highest score, in the list too; before,
+  it followed whichever article was open.
+- The Inter font comes from the app (@fontsource-variable/inter, font-display: swap), not from Google.
+  A page used to stay blank until Google answered: 30.6 s when the connection stalled. After a
+  git pull on another computer, run npm install in frontend/ once.
+- Selenium: the test browser reaches only this computer, so the whole suite runs offline; the waits
+  look again when React replaces an element. New: test_offline_ui.py and two tests in
+  test_nenet_ui.py; each fails on the old code.
+
+FINAL TOTALS (Gemini mocked; STEP 28 + the follow-up)
+- pytest full run (unit + integration + API + Selenium): 785 passed, 0 failed, 3 skipped
+- Vitest: 163 passed; oxlint: clean; vite build: OK
