@@ -55,8 +55,7 @@ def test_screenshots(app, api, seed_users):
     api.assign(main_id, seed_users, inspector_id=api._call("GET", "/auth/me", token=insp_token)[1]["id"])
     status, nenet = api._call("GET", f"/kerkesa/{main_id}/nenet", token=insp_token)
     if status == 200 and nenet["rezultatet"]:
-        api._call("PUT", f"/kerkesa/{main_id}/nenet/konfirmuara", {"nenet": [nenet["rezultatet"][0]["nr"]]},
-                  token=insp_token)
+        api._call("POST", f"/kerkesa/{main_id}/nenet/{nenet['rezultatet'][0]['nr']}", token=insp_token)
     status, pv = api._call("POST", f"/kerkesa/{main_id}/procesverbal", {}, token=insp_token)
     pv_id = pv["id"] if status in (200, 201) else pv.get("procesverbal_id")
     with __import__("app.db.session", fromlist=["SessionLocal"]).SessionLocal() as db:

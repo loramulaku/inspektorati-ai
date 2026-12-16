@@ -1,31 +1,128 @@
-import { BookOpen, LoaderCircle, Search, TriangleAlert } from 'lucide-react'
+import { ArrowLeft, BookOpen, CheckCircle2, LoaderCircle, Search, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation } from 'react-router-dom'
-import { api } from '../../api/client'
+import { api, errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
+import { useToast } from '../../components/Toast'
 import { caseCrumbs, panelPath } from '../../nav/back'
 import { Alert, Button, Card, Input, Pill } from '../../components/ui'
 import { subcategoryLabel } from '../../labels'
+import { ProcesverbalAction } from '../RastetEMia'
 import {
   QUERY_SOURCE,
   SEARCH_TIMEOUT_MS,
   complaintIdFromSearch,
+  confirmationOf,
+  confirmedBy,
   formatMatch,
   penaltyLines,
+  readOnlyReason,
   searchError,
   splitResults,
 } from './helpers'
 
 /* "Baza ligjore (RAG)" (Figma 28:222): the regulation articles closest to a complaint
-   or to a manual search. The AI only suggests; the inspector decides. */
+   or to a manual search. The AI only suggests; the inspector decides.
+   STEP 28: opened from a request (?kerkesa=ID) it is also where the case's articles are confirmed:
+   the suggestions come first, and the open article — suggested or searched — has "Konfirmo këtë
+   nen" beside it, then "✓ Konfirmuar" and "Hiq". Without ?kerkesa it only searches. */
 
-function MainResult({ result }) {
+function ConfirmedBadge({ confirmation }) {
+  const { t } = useTranslation()
+  return (
+    <span title={confirmedBy(t, confirmation)} data-testid="konfirmuar">
+      <Pill tone="green">{t('articles.confirmed')}</Pill>
+    </span>
+  )
+}
+
+function RemoveButton({ nr, neni, disabled, onRemove }) {
+  const { t } = useTranslation()
+  return (
+    <button
+      type="button"
+      onClick={() => onRemove(nr)}
+      disabled={disabled}
+      aria-label={t('articles.removeLabel', { neni })}
+      className="rounded-sm px-1.5 py-1 text-meta font-semibold text-danger hover:underline focus-visible:ring-[3px] focus-visible:ring-danger/30 focus-visible:outline-none disabled:opacity-50"
+      data-testid="hiq-nenin"
+    >
+      {t('articles.remove')}
+    </button>
+  )
+}
+
+/** Beside the open article: "Konfirmo këtë nen", or "✓ Konfirmuar" with "Hiq". */
+function ArticleDecision({ result, complaint, busy, onConfirm, onRemove }) {
+  const { t } = useTranslation()
+  const confirmation = confirmationOf(complaint, result.nr)
+  if (confirmation) {
+    return (
+      <span className="flex items-center gap-1.5">
+        <ConfirmedBadge confirmation={confirmation} />
+        {complaint.mund_te_konfirmoje && <RemoveButton nr={result.nr} neni={result.neni} disabled={busy} onRemove={onRemove} />}
+      </span>
+    )
+  }
+  if (!complaint.mund_te_konfirmoje) return null
+  return (
+    <Button size="sm" onClick={() => onConfirm(result.nr)} disabled={busy} data-testid="konfirmo-nenin">
+      <CheckCircle2 size={16} aria-hidden="true" />
+      {busy ? t('common.saving') : t('articles.confirm')}
+    </Button>
+  )
+}
+
+/** The case's confirmed articles (also the ones outside the current results, so each can be
+    undone) and where to go next: back to the case, or on to the procesverbal. */
+function CaseArticles({ complaint, role, busy, onRemove, onError }) {
+  const { t } = useTranslation()
+  const reason = readOnlyReason(complaint)
+  const rows = complaint.konfirmuara
+  // only an inspector creates the procesverbal; anyone here may open an existing one
+  const nextStep = rows.length > 0 && (complaint.procesverbal_id || (role === 'inspektor' && complaint.mund_te_konfirmoje))
+  return (
+    <Card data-testid="nenet-konfirmuara">
+      <h2 className="text-card-title font-bold text-ink">{t('articles.confirmedList')}</h2>
+      {rows.length === 0 && <p className="text-meta text-ink-2">{t('articles.noneConfirmed')}</p>}
+      {rows.length > 0 && (
+        <ul className="flex flex-col gap-2">
+          {rows.map((article) => (
+            <li key={article.nr_katalogut} className="flex items-start gap-2 rounded-item bg-success-bg/60 px-3 py-2" data-nr={article.nr_katalogut}>
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="text-body font-semibold text-ink">✓ {article.neni}</span>
+                <span className="text-caption text-ink-2">{confirmedBy(t, article)}</span>
+              </span>
+              {complaint.mund_te_konfirmoje && <RemoveButton nr={article.nr_katalogut} neni={article.neni} disabled={busy} onRemove={onRemove} />}
+            </li>
+          ))}
+        </ul>
+      )}
+      {reason && <Alert tone="teal">{t(reason)}</Alert>}
+      <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
+        <Button size="sm" variant="secondary" to={`/kerkesat/${complaint.kerkesa_id}/kategorizim`} data-testid="kthehu-te-rasti">
+          <ArrowLeft size={14} aria-hidden="true" />
+          {t('articles.backToCase', { numri: complaint.numri_gjurmimit })}
+        </Button>
+        {nextStep && (
+          <ProcesverbalAction
+            item={{ id: complaint.kerkesa_id, status: complaint.status, procesverbal_id: complaint.procesverbal_id }}
+            onError={onError}
+          />
+        )}
+      </div>
+    </Card>
+  )
+}
+
+/** `decision`: what stands beside the article's title (only for a case). */
+function MainResult({ result, decision }) {
   const { t } = useTranslation()
   const [fullText, setFullText] = useState(false)
   return (
-    <Card className="gap-4" data-testid="rezultati-kryesor">
+    <Card className="gap-4" data-testid="rezultati-kryesor" data-nr={result.nr}>
       <div className="flex items-center gap-2">
         <span className="rounded-tag bg-primary-tint px-[7px] py-[3px] text-eyebrow leading-none font-bold text-primary">RAG</span>
         <span className="text-eyebrow font-semibold text-ink-2 uppercase">{t('legal.bestMatch')}</span>
@@ -49,6 +146,7 @@ function MainResult({ result }) {
           {result.neni}
         </h2>
         <Pill tone="teal">{result.kategoria}</Pill>
+        {decision}
       </div>
 
       <blockquote className="rounded-btn-lg bg-quote px-4 py-3.5 text-body-lg text-ink">“{result.shkelja}”</blockquote>
@@ -87,7 +185,7 @@ function MainResult({ result }) {
   )
 }
 
-function OtherResults({ results, onSelect }) {
+function OtherResults({ results, complaint, onSelect }) {
   const { t } = useTranslation()
   return (
     <Card data-testid="nene-te-tjera">
@@ -100,6 +198,7 @@ function OtherResults({ results, onSelect }) {
             type="button"
             onClick={() => onSelect(r.nr)}
             className="flex w-full items-start gap-3 rounded-item border border-transparent bg-sunken px-3.5 py-2.5 text-left hover:border-line-strong"
+            data-nr={r.nr}
           >
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
               <span className="flex items-center gap-2 text-body font-semibold text-ink">
@@ -107,6 +206,7 @@ function OtherResults({ results, onSelect }) {
                 {r.denimi_i_pasigurt && (
                   <span className="h-[7px] w-[7px] rounded-full bg-warning" title={t('legal.uncertain')} aria-label={t('legal.uncertain')} />
                 )}
+                {confirmationOf(complaint, r.nr) && <ConfirmedBadge confirmation={confirmationOf(complaint, r.nr)} />}
               </span>
               <span className="line-clamp-2 text-caption text-ink-2">{r.shkelja}</span>
             </span>
@@ -127,8 +227,8 @@ export default function BazaLigjore() {
   const { user } = useAuth()
   const complaintId = complaintIdFromSearch(location.search)
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState(null)
-  const [complaint, setComplaint] = useState(null)
+  const [complaint, setComplaint] = useState(null) // the case, its suggested and its confirmed articles
+  const [found, setFound] = useState(null) // the last manual search: { query, rezultatet }
   const [selectedNr, setSelectedNr] = useState(null)
   const [loading, setLoading] = useState(Boolean(complaintId))
   const [error, setError] = useState('')
@@ -138,9 +238,11 @@ export default function BazaLigjore() {
   // Each complaint lookup is written to the audit log: ask once per complaint (and retry),
   // also when React StrictMode (development) runs the effect twice.
   const askedFor = useRef(null)
+  const [busy, setBusy] = useState(false) // a confirmation / removal is being saved
+  const toast = useToast()
 
-  function show(rezultatet) {
-    setResults(rezultatet)
+  function show(search) {
+    setFound(search)
     setSelectedNr(null)
   }
 
@@ -152,7 +254,7 @@ export default function BazaLigjore() {
       .get(`/kerkesa/${complaintId}/nenet`, { timeout: SEARCH_TIMEOUT_MS })
       .then(({ data }) => {
         setComplaint(data)
-        show(data.rezultatet)
+        show(null)
       })
       .catch((err) => {
         setError(searchError(err))
@@ -175,12 +277,10 @@ export default function BazaLigjore() {
       setError(t('legal.tooShort'))
       return
     }
-    setCanRetry(false)
     setLoading(true)
     try {
       const { data } = await api.post('/ligji/kerko', { query: query.trim() }, { timeout: SEARCH_TIMEOUT_MS })
-      setComplaint(null)
-      show(data.rezultatet)
+      show(data)
     } catch (err) {
       setError(searchError(err))
     } finally {
@@ -188,7 +288,34 @@ export default function BazaLigjore() {
     }
   }
 
+  /** Confirm ("post") or undo ("delete") one article; the answer is the case's new list. */
+  async function decide(method, nr) {
+    setError('')
+    setBusy(true)
+    try {
+      const { data } = await api[method](`/kerkesa/${complaintId}/nenet/${nr}`)
+      setComplaint((current) => ({ ...current, konfirmuara: data.konfirmuara }))
+      toast(t(method === 'post' ? 'articles.saved' : 'articles.removed'))
+    } catch (err) {
+      setError(errorMessage(err))
+      if ([404, 409].includes(err.response?.status)) {
+        // a colleague changed the articles meanwhile: show the case's current ones
+        api
+          .get(`/kerkesa/${complaintId}`)
+          .then(({ data }) => setComplaint((current) => ({ ...current, konfirmuara: data.nenet_konfirmuara })))
+          .catch(() => {})
+      }
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  // the search's results, else what is suggested for the case
+  const results = found?.rezultatet ?? complaint?.rezultatet ?? null
   const { main, others } = splitResults(results ?? [], selectedNr)
+  const caseArticles = complaint && (
+    <CaseArticles complaint={complaint} role={user.role} busy={busy} onRemove={(nr) => decide('delete', nr)} onError={setError} />
+  )
 
   return (
     <AppShell
@@ -227,7 +354,7 @@ export default function BazaLigjore() {
         </Alert>
       )}
       {error && <Alert>{error}</Alert>}
-      {canRetry && (
+      {canRetry && !loading && (
         <Button variant="secondary" onClick={retry} className="self-start" data-testid="provo-perseri">
           {t('legal.retry')}
         </Button>
@@ -243,14 +370,43 @@ export default function BazaLigjore() {
       {!loading && results === null && !error && (
         <p className="text-meta text-ink-2">{t('legal.intro')}</p>
       )}
+
+      {!loading && complaint && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h2 className="text-card-title font-bold text-ink" data-testid="titulli-rezultateve">
+            {found ? t('articles.searchResults', { query: found.query }) : t('articles.suggested')}
+          </h2>
+          {found && (
+            <button type="button" onClick={() => show(null)} className="text-meta font-semibold text-primary hover:underline" data-testid="shfaq-sugjerimet">
+              {t('articles.showSuggested')}
+            </button>
+          )}
+        </div>
+      )}
       {!loading && results?.length === 0 && <p className="text-meta text-ink-2">{t('legal.noResults')}</p>}
 
       {!loading && main && (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
-          <MainResult key={main.nr} result={main} />
-          <OtherResults results={others} onSelect={setSelectedNr} />
+          <MainResult
+            key={main.nr}
+            result={main}
+            decision={complaint && (
+              <ArticleDecision
+                result={main}
+                complaint={complaint}
+                busy={busy}
+                onConfirm={(nr) => decide('post', nr)}
+                onRemove={(nr) => decide('delete', nr)}
+              />
+            )}
+          />
+          <div className="flex flex-col gap-5">
+            {caseArticles}
+            <OtherResults results={others} complaint={complaint} onSelect={setSelectedNr} />
+          </div>
         </div>
       )}
+      {!loading && !main && caseArticles}
 
       {!loading && main && (
         <p className="text-caption text-ink-2">{t('legal.disclaimer')}</p>

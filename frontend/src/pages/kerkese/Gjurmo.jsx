@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
-import { BackButton, Breadcrumb } from '../../components/PageHeader'
+import { BackTrail } from '../../components/PageHeader'
 import PublicHeader from '../../components/PublicHeader'
 import { Alert, Pill } from '../../components/ui'
 import { dateTime } from '../../utils/date'
@@ -88,16 +88,14 @@ export default function Gjurmo() {
     <div className="flex min-h-screen flex-col bg-page">
       <PublicHeader />
       <main className="mx-auto flex w-full max-w-[640px] flex-1 flex-col justify-center gap-[18px] px-4 py-12">
-        <div className="flex flex-col gap-1.5">
-          <BackButton parent={fromUrl ? '/gjurmo' : '/'} />
-          <Breadcrumb
-            crumbs={[
-              { key: 'nav.home', to: '/' },
-              { key: 'nav.track', to: fromUrl ? '/gjurmo' : undefined },
-              ...(fromUrl ? [{ text: fromUrl }] : []),
-            ]}
-          />
-        </div>
+        <BackTrail
+          parent={fromUrl ? '/gjurmo' : '/'}
+          crumbs={[
+            { key: 'nav.home', to: '/' },
+            { key: 'nav.track', to: fromUrl ? '/gjurmo' : undefined },
+            ...(fromUrl ? [{ text: fromUrl }] : []),
+          ]}
+        />
         <h1 className="text-heading font-bold text-ink">{t('tracking.title')}</h1>
 
         <form onSubmit={handleSubmit} className="flex gap-2.5">

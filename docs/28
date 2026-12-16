@@ -1,0 +1,74 @@
+STEP 28 — The articles are confirmed on the legal-search page, next to each article
+
+The same local legal search was shown in two places: the "Nenet përkatëse" dialog on the request
+(tick boxes, one "Konfirmo nenet" at the bottom) and "Gjej nenin në bazën ligjore" (search only).
+An inspector had to find the article in one and confirm it in the other. Now there is one place: the
+legal-search page, with the confirm button beside the open article. The "← Kthehu" button is easier
+to see and to click.
+Decisions made with the author: the director may confirm and remove too (STEP 24 only let the
+director read); while a case is not assigned any inspector may still confirm, then only its team
+(and the director). No database change: kerkesa_nenet (migration 0012) already records who + when.
+
+=========================================================================
+BACKEND
+=========================================================================
+- POST /kerkesa/{id}/nenet/{nr} confirms ONE article (nr = its number in the catalog), DELETE undoes
+  it ("Hiq"); both answer with the case's confirmed list. They replace
+  PUT /kerkesa/{id}/nenet/konfirmuara, which saved the whole selection at once: two team members
+  working at the same time could erase each other's confirmation.
+- Rules (app/services/nenet.py): 403 nenet_not_in_team (an inspector outside the team), 401 without
+  a login (a citizen has no account), 403 for an admin, 409 nenet_case_closed (cancelled / closed),
+  409 nenet_locked (the procesverbal is confirmed), 422 nen_not_found, 409 nen_already_confirmed (also
+  when two people confirm at the same moment: the UNIQUE key decides), 404 nen_not_confirmed.
+- Audit: nenet_konfirmuar (as before) and nenet_hequr, each with the list before and after.
+- GET /kerkesa/{id}/nenet also returns the case's status and procesverbal_id (the next-step link).
+- GET /kerkesa/{id}: nenet_konfirmuara is now the list of confirmed articles (it was their count), so
+  the request page shows them without running a search, which is audited.
+- The procesverbal and its PDF read the same table as before: unchanged.
+
+=========================================================================
+FRONTEND
+=========================================================================
+- ← Kthehu (components/PageHeader.jsx): an outlined pill, at least 40 px tall, a 20 px arrow, hover
+  and focus states, an aria-label; BackTrail puts the breadcrumb under it with the same gap on the
+  staff pages, the citizen form and the tracking page. Where it leads did not change (STEP 27).
+- The request page: "Gjej nenin në bazën ligjore →" is a primary button with an icon in its own card
+  under the steps; next to it the confirmed articles (who / when on hover) or "Asnjë nen i
+  konfirmuar ende". Step 1 is "Gjej dhe konfirmo nenin" and opens the legal search.
+- The legal search opened from a request (/baza-ligjore?kerkesa=ID):
+  - the suggested articles come first (match %, weak match, penalty to verify: as before); a search
+    shows its results in the same place, "Shfaq nenet e sugjeruara" goes back (before, a search
+    forgot the case);
+  - the open article — suggested or searched — has "Konfirmo këtë nen" beside its title; then
+    "✓ Konfirmuar" (who / when on hover) and "Hiq". In the list a confirmed article has the badge;
+  - "Nenet e konfirmuara" lists them all, each with "Hiq" (also one outside the current results),
+    with "← Kthehu te rasti VU-…" and the next step, "Krijo procesverbal" / "Hap procesverbalin";
+  - locked, closed or not on the team: one sentence says why, and there are no buttons;
+  - if a colleague changed the same article meanwhile, the page says so and shows the current list.
+- Opened without ?kerkesa the page only searches: no confirm buttons, badges or case links.
+- Removed: the "Nenet përkatëse" button and dialog (NenetPerkatese.jsx, nenet.js and its test) and
+  its texts in sq / en / sr. It was a dialog, so there was no route to remove.
+
+=========================================================================
+TESTS
+=========================================================================
+- Selenium test/e2e/test_nenet_ui.py (rewritten): request → the prominent button → suggestions →
+  another article opened → the button beside it → "✓ Konfirmuar" → a second one → listed on the
+  request, step 1 done → both in the procesverbal; search → confirm → "Hiq" in the list and beside
+  the article, audited; a double click and a colleague's confirmation never confirm twice; the
+  director confirms; an inspector outside the team has no buttons and gets 403, a citizen 401;
+  without ?kerkesa no buttons; ← Kthehu: its size, with and without history.
+- The tests that used the dialog (QA of STEP 24 and 27, the full flow) use the page. The race test
+  "a late answer does not untick the articles" is gone with the tick boxes.
+- Integration test_kerkesa_nenet.py: who / when / audit of both actions, the duplicate and the
+  simultaneous duplicate, roles, locked and closed cases, the procesverbal follows; the role matrix.
+- Vitest: who / when text, why the articles cannot be changed, the steps, the audit labels, the same
+  keys in sq / en / sr, and "Nenet përkatëse" in no language file.
+
+TOTALS (Gemini mocked)
+- pytest full run (unit + integration + API + Selenium, 16 Dec 2026): 776 passed, 2 failed, 3 skipped.
+  Both failures were timing mistakes in older tests, not in the app: the crest image was checked
+  before it had loaded, and the token-renewal test waited for a text the app never shows ("Duke
+  ngarkuar" instead of "Duke u ngarkuar"). Corrected, each passed 15 times out of 15.
+- An earlier full run was lost when the MySQL service stopped in the middle of it (431 errors).
+- Vitest: 161 passed; oxlint: clean; vite build: OK

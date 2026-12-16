@@ -278,7 +278,9 @@
     "measure_no_date": "The chosen measure does not require a date.",
     "refusal_text_without_refusal": "The refusal can be described only when admission to the inspection was refused.",
     "nen_not_found": "The chosen article does not exist in the catalog.",
-    "nenet_not_in_team": "Only the request's team inspectors can confirm the articles.",
+    "nenet_not_in_team": "Only the request's team inspectors or the director can confirm the articles.",
+    "nen_already_confirmed": "This article is already confirmed for this case.",
+    "nen_not_confirmed": "This article is not confirmed for this case.",
     "nenet_locked": "The minutes are confirmed: the request's articles do not change (the director can reopen them).",
     "nenet_case_closed": "The request is closed or cancelled: the articles do not change.",
     "procesverbal_case_decided": "The request is decided or cancelled: the minutes cannot be reopened (first reopen the decision in the case register).",
@@ -685,6 +687,7 @@
     "lloji_korrigjuar": "Type and deadline corrected",
     "lloji_manual": "Type and deadline chosen",
     "nenet_konfirmuar": "Articles confirmed",
+    "nenet_hequr": "Confirmed article removed",
     "evidenca_ndryshuar": "Register changed"
   },
   "auditEntities": {
@@ -967,7 +970,7 @@
     "confirmedArticles": "Articles confirmed on the request",
     "articlesOnRequest": "Open the request",
     "noConfirmedArticles": "No article has been confirmed on the request yet.",
-    "articlesHint": "The articles are selected and confirmed on the request (“Relevant articles”); they are recorded here as confirmed."
+    "articlesHint": "The articles are selected and confirmed on the request's “Find the article in the legal database”; they are recorded here as confirmed."
   },
   "results": {
     "ne_proces": "In progress",
@@ -1185,21 +1188,21 @@
     "noDate": "No date"
   },
   "articles": {
-    "button": "Relevant articles",
-    "title": "Relevant articles",
-    "why": "Suggested by the legal search from {{source}}, in the field: {{scope}}.",
-    "select": "Select {{neni}}",
-    "confirmed": "Confirmed",
-    "notSuggestedNow": "No longer suggested",
+    "confirmed": "✓ Confirmed",
     "confirmedList": "Confirmed articles",
-    "noneConfirmed": "No article confirmed yet.",
+    "noneConfirmed": "No article confirmed yet",
     "confirmedBy": "confirmed by {{name}}, {{date}}",
-    "confirm": "Confirm the articles",
-    "saved": "The articles were confirmed.",
+    "confirm": "Confirm this article",
+    "saved": "The article was confirmed for this case.",
+    "remove": "Remove",
+    "removeLabel": "Remove {{neni}}",
+    "removed": "The article was removed from the case.",
+    "suggested": "Articles suggested for this case",
+    "searchResults": "Search results for “{{query}}”",
+    "showSuggested": "Show the suggested articles",
+    "backToCase": "Back to case {{numri}}",
     "locked": "The minutes are confirmed: the articles do not change (the director can reopen them).",
-    "readOnly": "Only the request's team inspectors confirm the articles.",
-    "backToCase": "Back to the request",
-    "emptyHint": "Search for the article in “Legal search” with words from the case description."
+    "readOnly": "Only the request's team inspectors or the director confirm the articles."
   },
   "submissionType": {
     "title": "Submission type and deadline",
@@ -1228,8 +1231,8 @@
     "title": "Inspection steps",
     "hint": "Follow the steps in order; the next step is highlighted.",
     "nenet": {
-      "title": "1. Relevant articles",
-      "action": "Open relevant articles"
+      "title": "1. Find and confirm the article",
+      "action": "Find the article"
     },
     "procesverbal": {
       "title": "2. Inspection report"

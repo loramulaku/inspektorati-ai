@@ -384,8 +384,7 @@ def test_the_pdf_matches_the_fields(client, db, team, pv):
     patch(client, team, pv["id"], bazat=[baza], numri_references="REF-12", objekti_inspektuar="Dy fotografi të shtyllave",
           verejtjet_subjektit="Nuk ka vërejtje", vendimi_detaje="Afati 15 ditë për riparim")
     # the legal article confirmed on the request is the procesverbal's article
-    assert client.put(f"/kerkesa/{team['kerkesa_id']}/nenet/konfirmuara", headers=team["headers"]["first"],
-                      json={"nenet": [120]}).status_code == 200
+    assert client.post(f"/kerkesa/{team['kerkesa_id']}/nenet/120", headers=team["headers"]["first"]).status_code == 201
     article = load_catalog()[120]
     complete(client, team, pv["id"])
     before = client.get(f"/procesverbal/{pv['id']}/pdf", headers=team["headers"]["first"])

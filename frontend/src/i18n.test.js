@@ -26,6 +26,10 @@ describe('locale files', () => {
     expect(baseKeys(sr)).toEqual(reference)
   })
 
+  it('no longer mention the removed "Nenet përkatëse" panel (STEP 28)', () => {
+    for (const file of [sq, en, sr]) expect(JSON.stringify(file)).not.toMatch(/Nenet përkatëse|Relevant articles|Relevantni članovi/i)
+  })
+
   it('have no empty translations', () => {
     for (const [language, file] of Object.entries(FILES)) {
       const t = i18n.getFixedT(language)

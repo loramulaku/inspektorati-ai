@@ -6,7 +6,7 @@ backend and the MySQL test database.
 1. "← Kthehu" with history goes to the previous page; opened by a direct link it goes to the
    page's logical parent (staff and public pages); dashboards have no back button.
 2. The breadcrumb: its crumbs, links and current page, and a click on a crumb.
-3. The inspector's step indicator: 1. Nenet përkatëse → 2. Procesverbal → 3. Konfirmo përfundimin.
+3. The inspector's step indicator: 1. Gjej dhe konfirmo nenin → 2. Procesverbal → 3. Konfirmo përfundimin.
 4. The confirm dialog: Cancel / Esc keep the item, confirm deletes it.
 5. No internal codes (per_caktim, e_larte, …) in the text of the main pages.
 """
@@ -177,18 +177,17 @@ def test_the_step_indicator_highlights_the_next_step(app, api, seed_users):
     current = app.find("[data-testid=hapat] li[aria-current=step]")
     assert current.get_attribute("data-step") == "nenet" and "Hapi i radhës" in current.text
 
-    # step 1's action opens the articles dialog; "← Kthehu te kërkesa" closes it
+    # step 1's action opens the legal search for this case; "Kthehu te rasti" leads back
     click(app, "[data-testid=hapi-veprimi]")
-    app.find("[data-testid=nenet-perkatese]")
-    click(app, "[data-testid=kthehu-te-kerkesa]")
-    app.wait(lambda d: not d.find_elements(By.CSS_SELECTOR, "[data-testid=nenet-perkatese]"), "the dialog stayed open")
+    app.wait_path("/baza-ligjore")
+    click(app, "[data-testid=kthehu-te-rasti]")
+    app.wait_path(f"/kerkesat/{kerkesa_id}/kategorizim")
 
     token = api.token(inspector)
     status, nenet = api._call("GET", f"/kerkesa/{kerkesa_id}/nenet", token=token)
     assert status == 200 and nenet["rezultatet"], nenet
-    status, body = api._call("PUT", f"/kerkesa/{kerkesa_id}/nenet/konfirmuara", {"nenet": [nenet["rezultatet"][0]["nr"]]},
-                             token=token)
-    assert status == 200, body
+    status, body = api._call("POST", f"/kerkesa/{kerkesa_id}/nenet/{nenet['rezultatet'][0]['nr']}", token=token)
+    assert status == 201, body
     app.driver.refresh()
     app.wait(lambda d: step_states(app)["procesverbal"] == "current", "step 2 never became current")
     assert step_states(app)["nenet"] == "done"
@@ -244,7 +243,7 @@ def test_the_confirm_dialog_keeps_the_item_on_cancel_and_deletes_on_confirm(app,
 # --- 5. no internal codes ------------------------------------------------------------------------
 
 CODE = re.compile(r"\b(?:e_re|per_caktim|ne_terren|ne_proces|vendim_propozuar|vendim_miratuar|mase_aktive|hedhur_poshte"
-                  r"|e_larte|e_ulet|kategorizuar|rag_nenet|nenet_konfirmuar|lloji_konfirmuar|evidenca_ndryshuar"
+                  r"|e_larte|e_ulet|kategorizuar|rag_nenet|nenet_konfirmuar|nenet_hequr|lloji_konfirmuar|evidenca_ndryshuar"
                   r"|ai_kategorizim\w*|caktim_\w+|procesverbal_\w+|permbledhja_ai|teksti_qytetarit|kategoria_ai"
                   r"|urgjenca_\w+|data_\w+)\b")
 

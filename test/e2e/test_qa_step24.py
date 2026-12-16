@@ -1,6 +1,6 @@
 """QA checklist of STEP 24, end to end (browser ↔ API ↔ database ↔ PDF):
 
-1. on the request, "Nenet përkatëse" → the inspector confirms an article (who + when stored);
+1. from the request to the legal search → the inspector confirms an article (who + when stored);
 2. the procesverbal records it (from the request, not AI-suggested); "Gjetjet" has no AI
    prefill; the penalty field is gone;
 3. confirmed: the PDF opens INSIDE the app, shows the article and no penalty, "Printo" prints,
@@ -16,7 +16,7 @@ from sqlalchemy import select
 from app.db.models import KerkeseNen
 from app.db.session import SessionLocal
 from pdf_view import open_viewer, pages_text, print_and_close
-from test_nenet_ui import open_panel
+from test_nenet_ui import confirm_open, none, open_articles
 from test_procesverbal_ui import set_value, wait_saved
 
 
@@ -28,12 +28,8 @@ def test_qa_step24_from_the_confirmed_article_to_the_printed_procesverbal(app, a
     app.login(inspector["email"], inspector["password"], expect_path="/inspektor")
 
     # --- 1. the inspector confirms one suggested article on the request -----------------------------
-    panel = open_panel(app, kerkesa_id)
-    article = panel.find_elements(By.CSS_SELECTOR, "[data-testid=nenet-sugjeruara] li[data-nr]")[0]
-    nr = int(article.get_attribute("data-nr"))
-    article.find_element(By.CSS_SELECTOR, "[data-testid=zgjidh-nenin]").click()
-    app.find("[data-testid=konfirmo-nenet]").click()
-    app.wait_text("Nenet u konfirmuan.")
+    open_articles(app, kerkesa_id)
+    nr = confirm_open(app)
     with SessionLocal() as db:
         row = db.scalar(select(KerkeseNen).where(KerkeseNen.kerkesa_id == kerkesa_id))
     assert (row.nr_katalogut, row.konfirmuar_nga) == (nr, inspector["id"]) and row.konfirmuar_at
@@ -72,6 +68,6 @@ def test_qa_step24_from_the_confirmed_article_to_the_printed_procesverbal(app, a
     print_and_close(app, downloads)
 
     # --- 4. the request's articles are locked now -------------------------------------------------------
-    panel = open_panel(app, kerkesa_id)
-    assert "Procesverbali është konfirmuar: nenet nuk ndryshohen" in panel.text
-    assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=konfirmo-nenet]") == []
+    open_articles(app, kerkesa_id)
+    assert "Procesverbali është konfirmuar: nenet nuk ndryshohen" in app.find("[data-testid=nenet-konfirmuara]").text
+    assert none(app, "[data-testid=konfirmo-nenin]") and none(app, "[data-testid=hiq-nenin]")

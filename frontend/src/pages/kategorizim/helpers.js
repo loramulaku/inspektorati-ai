@@ -67,13 +67,13 @@ export function stepState(nivel, chosen) {
   return 'upcoming'
 }
 
-/* STEP 27: the inspector's steps on an assigned case — 1. Nenet përkatëse, 2. Procesverbal,
+/* STEP 27: the inspector's steps on an assigned case — 1. Gjej dhe konfirmo nenin, 2. Procesverbal,
    3. Konfirmo përfundimin. Each is done / current (the first one not done) / upcoming. */
 export const INSPECTOR_STEPS = ['nenet', 'procesverbal', 'perfundimi']
 
 export function inspectorSteps(detail) {
   const done = {
-    nenet: (detail.nenet_konfirmuara ?? 0) > 0,
+    nenet: (detail.nenet_konfirmuara ?? []).length > 0,
     procesverbal: Boolean(detail.procesverbal_id),
     perfundimi: detail.procesverbal_status === 'perfunduar',
   }

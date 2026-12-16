@@ -88,16 +88,16 @@ describe('inspectorSteps (STEP 27)', () => {
   const states = (detail) => inspectorSteps(detail).map((s) => `${s.step}:${s.state}`)
 
   it('highlights the articles first, then the procesverbal, then its confirmation', () => {
-    expect(states({ nenet_konfirmuara: 0 })).toEqual(['nenet:current', 'procesverbal:upcoming', 'perfundimi:upcoming'])
-    expect(states({ nenet_konfirmuara: 2 })).toEqual(['nenet:done', 'procesverbal:current', 'perfundimi:upcoming'])
-    expect(states({ nenet_konfirmuara: 2, procesverbal_id: 5, procesverbal_status: 'draft' }))
+    expect(states({ nenet_konfirmuara: [] })).toEqual(['nenet:current', 'procesverbal:upcoming', 'perfundimi:upcoming'])
+    expect(states({ nenet_konfirmuara: [{ nr_katalogut: 120 }, { nr_katalogut: 7 }] })).toEqual(['nenet:done', 'procesverbal:current', 'perfundimi:upcoming'])
+    expect(states({ nenet_konfirmuara: [{ nr_katalogut: 120 }, { nr_katalogut: 7 }], procesverbal_id: 5, procesverbal_status: 'draft' }))
       .toEqual(['nenet:done', 'procesverbal:done', 'perfundimi:current'])
-    expect(states({ nenet_konfirmuara: 1, procesverbal_id: 5, procesverbal_status: 'perfunduar' }))
+    expect(states({ nenet_konfirmuara: [{ nr_katalogut: 120 }], procesverbal_id: 5, procesverbal_status: 'perfunduar' }))
       .toEqual(['nenet:done', 'procesverbal:done', 'perfundimi:done'])
   })
 
   it('keeps the first step not done as the current one, even if a later one is done', () => {
-    expect(states({ nenet_konfirmuara: 0, procesverbal_id: 5, procesverbal_status: 'draft' }))
+    expect(states({ nenet_konfirmuara: [], procesverbal_id: 5, procesverbal_status: 'draft' }))
       .toEqual(['nenet:current', 'procesverbal:done', 'perfundimi:upcoming'])
   })
 

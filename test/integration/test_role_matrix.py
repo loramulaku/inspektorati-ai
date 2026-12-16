@@ -86,7 +86,8 @@ EXPECTED = {
     'PATCH /kerkesa/{kerkesa_id}/kategorizim': '401 A A 403',
     'POST /kerkesa/{kerkesa_id}/kerko-anulim': '401 A 403 403',
     'GET /kerkesa/{kerkesa_id}/nenet': '401 A A 403',
-    'PUT /kerkesa/{kerkesa_id}/nenet/konfirmuara': '401 A A 403',
+    'POST /kerkesa/{kerkesa_id}/nenet/{nr}': '401 A A 403',
+    'DELETE /kerkesa/{kerkesa_id}/nenet/{nr}': '401 A A 403',
     'GET /kerkesa/{kerkesa_id}/lloji': '401 A A 403',
     'PUT /kerkesa/{kerkesa_id}/lloji': '401 A A 403',
     'POST /kerkesa/{kerkesa_id}/procesverbal': '401 A 403 403',
@@ -113,7 +114,7 @@ EXPECTED = {
 }
 
 IDS = ("kerkesa_id", "procesverbal_id", "user_id", "kategori_id", "title_id", "baza_id", "lloji_id", "entry_id",
-       "type_id", "masa_id", "inspektori_id", "pushim_id", "attachment_id", "case_id")
+       "type_id", "masa_id", "inspektori_id", "pushim_id", "attachment_id", "case_id", "nr")
 
 
 def concrete(path):

@@ -106,8 +106,7 @@ def test_a_decision_before_the_procesverbal_locks_the_draft_and_the_articles(cli
     assert decide_in_register(client, team, "hedhur_poshte").status_code == 200
     response = patch(client, team, pv["id"], gjetjet="x")
     assert response.status_code == 409 and response.json()["code"] == "case_not_active"
-    locked = client.put(f"/kerkesa/{team['kerkesa_id']}/nenet/konfirmuara", headers=team["headers"]["first"],
-                        json={"nenet": [120]})
+    locked = client.post(f"/kerkesa/{team['kerkesa_id']}/nenet/120", headers=team["headers"]["first"])
     assert locked.status_code == 409 and locked.json()["code"] == "nenet_case_closed"
     # a decided case cannot be cancelled or reassigned
     assert client.post(f"/kerkesa/{team['kerkesa_id']}/anulo", headers=team["headers"]["director"],

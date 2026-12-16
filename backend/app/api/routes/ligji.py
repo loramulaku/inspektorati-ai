@@ -5,6 +5,7 @@ Only inspektor and drejtor may use these routes.
 """
 
 from fastapi import APIRouter, Depends, Query, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.ai import rag
@@ -12,14 +13,13 @@ from app.ai.prompt import SUBCATEGORY_NAMES
 from app.api.deps import require_role
 from app.core import config
 from app.core.errors import ApiError
-from app.db.models import AuditLog, Kategori, Kerkese, Perdorues
+from app.db.models import AuditLog, Kategori, Kerkese, Perdorues, Procesverbal
 from app.db.session import get_db
 from app.schemas.kategorizim import PersonRef
 from app.schemas.ligji import (
     KerkesaNenetOut,
     LigjiKerkoIn,
     LigjiKerkoOut,
-    NenetKonfirmoIn,
     NenetKonfirmuaraOut,
     NenKonfirmuar,
     NenRezultat,
@@ -31,6 +31,13 @@ router = APIRouter(tags=["baza ligjore"])
 staff = require_role("inspektor", "drejtor")
 
 NO_INDEX = "Baza ligjore nuk është gati: indeksi nuk është ndërtuar (scripts/build_rag_index.py)."
+
+
+def _kerkese(db, kerkesa_id):
+    kerkese = db.get(Kerkese, kerkesa_id)
+    if kerkese is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "kerkesa_not_found", "Kërkesa nuk u gjet")
+    return kerkese
 
 
 def _search(query, k, nenkategoria=None):
@@ -61,9 +68,7 @@ def nenet(
     """The articles closest to this complaint. Uses the AI's formal summary when it
     exists (bridges citizen wording and regulation wording), otherwise the citizen's text,
     and searches the complaint's subcategory first (the whole catalog if it has no rows)."""
-    kerkese = db.get(Kerkese, kerkesa_id)
-    if kerkese is None:
-        raise ApiError(status.HTTP_404_NOT_FOUND, "kerkesa_not_found", "Kërkesa nuk u gjet")
+    kerkese = _kerkese(db, kerkesa_id)
     proposal = ai_row(db, kerkese)
     summary = proposal.permbledhja if proposal else None
     source, query = ("permbledhja_ai", summary) if summary else ("teksti_qytetarit", kerkese.teksti_origjinal)
@@ -89,6 +94,8 @@ def nenet(
     return KerkesaNenetOut(
         kerkesa_id=kerkese.id,
         numri_gjurmimit=kerkese.numri_gjurmimit,
+        status=kerkese.status,
+        procesverbal_id=db.scalar(select(Procesverbal.id).where(Procesverbal.kerkesa_id == kerkese.id)),
         burimi_i_pyetjes=source,
         pyetja=query,
         nenkategoria=nenkategoria,
@@ -101,7 +108,8 @@ def nenet(
 
 
 def confirmed_out(db, kerkesa_id):
-    """The request's confirmed articles with who confirmed them (also used by the procesverbal)."""
+    """The request's confirmed articles with who confirmed them (also used by the request detail
+    and the procesverbal)."""
     result = []
     for row in confirmed.confirmed_of(db, kerkesa_id):
         person = db.get(Perdorues, row.konfirmuar_nga) if row.konfirmuar_nga else None
@@ -112,12 +120,15 @@ def confirmed_out(db, kerkesa_id):
     return result
 
 
-@router.put("/kerkesa/{kerkesa_id}/nenet/konfirmuara", response_model=NenetKonfirmuaraOut)
-def confirm(kerkesa_id: int, data: NenetKonfirmoIn, db: Session = Depends(get_db),
-            user: Perdorues = Depends(staff)):
-    """The inspector selects and confirms the article(s) that fit (human-in-the-loop)."""
-    kerkese = db.get(Kerkese, kerkesa_id)
-    if kerkese is None:
-        raise ApiError(status.HTTP_404_NOT_FOUND, "kerkesa_not_found", "Kërkesa nuk u gjet")
-    confirmed.set_confirmed(db, kerkese, data.nenet, user)
-    return NenetKonfirmuaraOut(kerkesa_id=kerkese.id, konfirmuara=confirmed_out(db, kerkese.id))
+@router.post("/kerkesa/{kerkesa_id}/nenet/{nr}", response_model=NenetKonfirmuaraOut, status_code=status.HTTP_201_CREATED)
+def confirm(kerkesa_id: int, nr: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+    """Confirm one article (nr in the catalog) for the request (human-in-the-loop)."""
+    confirmed.confirm(db, _kerkese(db, kerkesa_id), nr, user)
+    return NenetKonfirmuaraOut(kerkesa_id=kerkesa_id, konfirmuara=confirmed_out(db, kerkesa_id))
+
+
+@router.delete("/kerkesa/{kerkesa_id}/nenet/{nr}", response_model=NenetKonfirmuaraOut)
+def remove(kerkesa_id: int, nr: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+    """Undo the confirmation of one article ("Hiq")."""
+    confirmed.remove(db, _kerkese(db, kerkesa_id), nr, user)
+    return NenetKonfirmuaraOut(kerkesa_id=kerkesa_id, konfirmuara=confirmed_out(db, kerkesa_id))

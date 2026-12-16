@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_role
+from app.api.routes.ligji import confirmed_out
 from app.core.errors import ApiError
 from app.db.models import Attachment, Kategori, Kerkese, Lokacion, Perdorues
 from app.db.session import get_db
@@ -22,7 +23,6 @@ from app.schemas.kategorizim import (
 )
 from app.services import kategorizim as service
 from app.services.anulimi import case_fields
-from app.services.nenet import confirmed_of
 
 router = APIRouter(tags=["kategorizimi"])
 staff = require_role("inspektor", "drejtor")
@@ -86,7 +86,7 @@ def _detail(db, kerkese):
         aplikuesi_email=kerkese.aplikuesi_email,
         bashkangjitjet=[Bashkangjitje(id=f.id, lloji=f.lloji) for f in files],
         ai=ai,
-        nenet_konfirmuara=len(confirmed_of(db, kerkese.id)),
+        nenet_konfirmuara=confirmed_out(db, kerkese.id),
     )
 
 

@@ -101,6 +101,16 @@ class RastItem(KerkesaListItem, CaseFields):
     permbledhja: str | None
 
 
+class NenKonfirmuar(BaseModel):
+    """A legal article confirmed for the request (who + when)."""
+
+    nr_katalogut: int
+    neni: str
+    shkelja: str | None
+    konfirmuar_nga: PersonRef | None
+    konfirmuar_at: datetime
+
+
 class KerkesaDetail(KerkesaListItem, CaseFields):
     teksti_origjinal: str
     kategori_id: int | None
@@ -110,8 +120,8 @@ class KerkesaDetail(KerkesaListItem, CaseFields):
     aplikuesi_email: str | None
     bashkangjitjet: list[Bashkangjitje]
     ai: AIRezultat | None
-    # STEP 27: how many articles the inspector confirmed (the request page's step indicator)
-    nenet_konfirmuara: int = 0
+    # the confirmed articles: the request page lists them and its step indicator counts them
+    nenet_konfirmuara: list[NenKonfirmuar] = []
 
 
 class KategorizimIn(BaseModel):

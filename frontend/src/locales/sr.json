@@ -278,7 +278,9 @@
     "measure_no_date": "Izabrana mera ne zahteva datum.",
     "refusal_text_without_refusal": "Odbijanje se opisuje samo kada je prijem inspekcije odbijen.",
     "nen_not_found": "Izabrani član ne postoji u katalogu.",
-    "nenet_not_in_team": "Samo inspektori tima zahteva mogu da potvrde članove.",
+    "nenet_not_in_team": "Samo inspektori tima zahteva ili direktor mogu da potvrde članove.",
+    "nen_already_confirmed": "Ovaj član je već potvrđen za ovaj predmet.",
+    "nen_not_confirmed": "Ovaj član nije potvrđen za ovaj predmet.",
     "nenet_locked": "Zapisnik je potvrđen: članovi zahteva se ne menjaju (direktor ga može ponovo otvoriti).",
     "nenet_case_closed": "Zahtev je zatvoren ili otkazan: članovi se ne menjaju.",
     "procesverbal_case_decided": "Zahtev je rešen ili otkazan: zapisnik se ne može ponovo otvoriti (najpre ponovo otvorite odluku u evidenciji predmeta).",
@@ -687,6 +689,7 @@
     "lloji_korrigjuar": "Vrsta i rok ispravljeni",
     "lloji_manual": "Vrsta i rok izabrani",
     "nenet_konfirmuar": "Članovi potvrđeni",
+    "nenet_hequr": "Uklanjanje potvrđenog člana",
     "evidenca_ndryshuar": "Evidencija izmenjena"
   },
   "auditEntities": {
@@ -971,7 +974,7 @@
     "confirmedArticles": "Članovi potvrđeni na zahtevu",
     "articlesOnRequest": "Otvori zahtev",
     "noConfirmedArticles": "Na zahtevu još nije potvrđen nijedan član.",
-    "articlesHint": "Članovi se biraju i potvrđuju na zahtevu („Relevantni članovi”); ovde se beleže kako su potvrđeni."
+    "articlesHint": "Članovi se biraju i potvrđuju na stranici „Pronađi član u pravnoj bazi” zahteva; ovde se beleže kako su potvrđeni."
   },
   "results": {
     "ne_proces": "U toku",
@@ -1192,21 +1195,21 @@
     "noDate": "Bez datuma"
   },
   "articles": {
-    "button": "Relevantni članovi",
-    "title": "Relevantni članovi",
-    "why": "Predloženo pravnom pretragom na osnovu {{source}}, u oblasti: {{scope}}.",
-    "select": "Izaberi {{neni}}",
-    "confirmed": "Potvrđen",
-    "notSuggestedNow": "Više se ne predlaže",
+    "confirmed": "✓ Potvrđen",
     "confirmedList": "Potvrđeni članovi",
-    "noneConfirmed": "Još nije potvrđen nijedan član.",
+    "noneConfirmed": "Još nije potvrđen nijedan član",
     "confirmedBy": "potvrdio/la {{name}}, {{date}}",
-    "confirm": "Potvrdi članove",
-    "saved": "Članovi su potvrđeni.",
+    "confirm": "Potvrdi ovaj član",
+    "saved": "Član je potvrđen za ovaj predmet.",
+    "remove": "Ukloni",
+    "removeLabel": "Ukloni {{neni}}",
+    "removed": "Član je uklonjen iz predmeta.",
+    "suggested": "Predloženi članovi za ovaj predmet",
+    "searchResults": "Rezultati pretrage za „{{query}}”",
+    "showSuggested": "Prikaži predložene članove",
+    "backToCase": "Nazad na predmet {{numri}}",
     "locked": "Zapisnik je potvrđen: članovi se ne menjaju (direktor ga može ponovo otvoriti).",
-    "readOnly": "Samo inspektori tima zahteva potvrđuju članove.",
-    "backToCase": "Nazad na zahtev",
-    "emptyHint": "Potražite član u „Pretraga pravne baze” rečima iz opisa predmeta."
+    "readOnly": "Samo inspektori tima zahteva ili direktor potvrđuju članove."
   },
   "submissionType": {
     "title": "Vrsta podneska i rok",
@@ -1235,8 +1238,8 @@
     "title": "Koraci inspekcije",
     "hint": "Pratite korake redom; sledeći korak je istaknut.",
     "nenet": {
-      "title": "1. Relevantni članovi",
-      "action": "Otvori relevantne članove"
+      "title": "1. Pronađi i potvrdi član",
+      "action": "Pronađi član"
     },
     "procesverbal": {
       "title": "2. Zapisnik"

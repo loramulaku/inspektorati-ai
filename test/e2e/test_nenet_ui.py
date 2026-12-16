@@ -1,85 +1,270 @@
-"""Selenium (STEP 24): "Nenet përkatëse" on the request — the button beside the request opens the
-articles the local legal search suggests (in detail); the inspector on the case team selects and
-confirms; the director only reads.
+"""Selenium (STEP 28): the articles of a request are confirmed on the legal-search page.
+
+The request page has one prominent button, "Gjej nenin në bazën ligjore →", with the confirmed
+articles next to it. Opened from a request, the search page shows the suggested articles first; the
+open article — suggested or searched — has "Konfirmo këtë nen" beside it, then "✓ Konfirmuar" and
+"Hiq". Opened without a request it only searches.
 """
 
 import uuid
 
+from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.common.by import By
 from sqlalchemy import select
 
-from app.db.models import KerkeseNen
+from app.ai.catalog import load_catalog
+from app.db.models import AuditLog, KerkeseNen, Perdorues
 from app.db.session import SessionLocal
+from helpers import RAG_TARGETS
 
-PANEL = "[data-testid=nenet-perkatese]"
+MAIN = "[data-testid=rezultati-kryesor]"
+CONFIRM = "[data-testid=konfirmo-nenin]"
+REMOVE = "[data-testid=hiq-nenin]"
+BADGE = "[data-testid=konfirmuar]"
+CASE = "[data-testid=nenet-konfirmuara]"
+DIGGING = "Gropimi i sipërfaqes publike pa lejen e organit kompetent"
 
+
+# --- helpers (also used by the other Selenium tests) ------------------------------------------------
 
 def login(app, user, path):
     app.login(user["email"], user["password"], expect_path=path)
 
 
-def open_panel(app, kerkesa_id):
+def none(app, css):
+    return app.driver.find_elements(By.CSS_SELECTOR, css) == []
+
+
+def open_articles(app, kerkesa_id):
+    """Request page → "Gjej nenin në bazën ligjore →" → the suggested articles."""
     app.open(f"/kerkesat/{kerkesa_id}/kategorizim")
-    actions = app.find("[data-testid=veprimet-kerkeses]")  # the request's action area, beside its text
-    assert app.find("[data-testid=teksti-origjinal]").find_elements(By.CSS_SELECTOR, "[data-testid=nenet-perkatese-btn]") == []
-    actions.find_element(By.CSS_SELECTOR, "[data-testid=nenet-perkatese-btn]").click()
-    app.wait(lambda d: d.find_elements(By.CSS_SELECTOR, f"{PANEL} [data-testid=nenet-sugjeruara] li[data-nr]"),
-             "the suggested articles")
-    return app.find(PANEL)
+    app.find("[data-testid=gjej-nenin]").click()
+    app.wait_path("/baza-ligjore")
+    app.find(MAIN)
 
 
-def close_panel(app):
-    app.find(f"{PANEL} button[aria-label='Mbyll']").click()
-    app.wait(lambda d: not d.find_elements(By.CSS_SELECTOR, PANEL), "the panel did not close")
+def open_nr(app):
+    """The catalog number of the open article."""
+    return int(app.find(MAIN).get_attribute("data-nr"))
 
 
-def test_the_inspector_selects_and_confirms_the_articles(app, api, seed_users):
+def confirm_open(app):
+    """Confirm the open article with the button beside it; returns its number."""
+    nr = open_nr(app)
+    app.find(f"{MAIN} {CONFIRM}").click()
+    app.find(f"{MAIN}[data-nr='{nr}'] {BADGE}")
+    return nr
+
+
+def select_other(app, position=0):
+    """Open another article of the list; returns its number."""
+    item = app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=nene-te-tjera] button")[position]
+    nr = int(item.get_attribute("data-nr"))
+    item.click()
+    app.find(f"{MAIN}[data-nr='{nr}']")
+    return nr
+
+
+def search(app, query):
+    app.find("input[aria-label='Kërko në bazën ligjore']").send_keys(query)
+    app.click_text("Kërko", "button")
+
+
+def confirmed_rows(kerkesa_id):
+    with SessionLocal() as db:
+        return db.scalars(select(KerkeseNen).where(KerkeseNen.kerkesa_id == kerkesa_id).order_by(KerkeseNen.id)).all()
+
+
+def assigned_case(api, seed_users, inspector, text="Ndriçimi publik në rrugë nuk punon, llambat janë djegur"):
+    kerkesa_id = api.create_kerkesa(f"{text} (rasti {uuid.uuid4().hex[:6]}).")
+    api.assign(kerkesa_id, seed_users, inspector_id=inspector["id"])
+    return kerkesa_id
+
+
+# --- the flow -----------------------------------------------------------------------------------------
+
+def test_from_the_request_to_the_confirmed_article_and_the_procesverbal(app, api, seed_users):
     inspector = api.create_user("inspektor", emri="Liridona")
-    kerkesa_id = api.create_kerkesa(f"Ndriçimi publik në rrugë nuk punon, llambat janë djegur (rasti {uuid.uuid4().hex[:6]}).")
-    api.assign(kerkesa_id, seed_users, inspector_id=inspector["id"])
+    kerkesa_id = assigned_case(api, seed_users, inspector)
     login(app, inspector, "/inspektor")
-    panel = open_panel(app, kerkesa_id)
 
-    assert panel.find_element(By.TAG_NAME, "h2").text == "Nenet përkatëse"
-    assert "teksti i qytetarit" in app.find("[data-testid=pse-sugjerohen]").text  # why suggested (no AI summary yet)
-    articles = panel.find_elements(By.CSS_SELECTOR, "[data-testid=nenet-sugjeruara] li[data-nr]")
-    assert len(articles) >= 2
-    first = articles[0].text
-    assert "Neni" in first and "përputhje" in first  # the article, its violation and the similarity
-    assert "Ende nuk është konfirmuar asnjë nen." in app.find("[data-testid=nenet-konfirmuara]").text
-    assert not app.find("[data-testid=konfirmo-nenet]").is_enabled()  # nothing changed yet
+    # the request page: one prominent button, nothing confirmed yet, no trace of the old panel
+    app.open(f"/kerkesat/{kerkesa_id}/kategorizim")
+    button = app.find("[data-testid=veprimet-kerkeses] [data-testid=gjej-nenin]")
+    assert button.text == "Gjej nenin në bazën ligjore →" and button.find_elements(By.TAG_NAME, "svg")
+    assert "bg-primary" in button.get_attribute("class").split()
+    assert app.find(CASE).text == "Asnjë nen i konfirmuar ende"
+    assert "1. Gjej dhe konfirmo nenin" in app.find("[data-testid=hapat] li[data-step=nenet]").text
+    assert "Nenet përkatëse" not in app.text()
+    button.click()
+    app.wait_path("/baza-ligjore")
+    assert app.driver.current_url.endswith(f"?kerkesa={kerkesa_id}")
 
-    chosen = [int(a.get_attribute("data-nr")) for a in articles[:2]]
-    for article in articles[:2]:
-        article.find_element(By.CSS_SELECTOR, "[data-testid=zgjidh-nenin]").click()
-    app.find("[data-testid=konfirmo-nenet]").click()
-    app.wait_text("Nenet u konfirmuan.")
-    confirmed = app.find("[data-testid=nenet-konfirmuara]").text
-    assert confirmed.count("konfirmuar nga Liridona Selenium") == 2
-    with SessionLocal() as db:
-        rows = db.scalars(select(KerkeseNen).where(KerkeseNen.kerkesa_id == kerkesa_id)).all()
-    assert sorted(r.nr_katalogut for r in rows) == sorted(chosen)
-    assert all(r.konfirmuar_nga == inspector["id"] and r.konfirmuar_at for r in rows)
+    # the suggestions first; another article is opened and the button stands beside its title
+    assert app.find("[data-testid=titulli-rezultateve]").text == "Nenet e sugjeruara për këtë rast"
+    assert app.find(f"{MAIN} [data-testid=perputhja]").text.endswith("%")
+    nr = select_other(app)
+    assert len(app.driver.find_elements(By.CSS_SELECTOR, CONFIRM)) == 1  # only beside the open article
+    confirm = app.find(f"{MAIN} {CONFIRM}")
+    assert confirm.text == "Konfirmo këtë nen"
+    assert confirm.find_element(By.XPATH, "..").find_elements(By.CSS_SELECTOR, "[data-testid=neni-kryesor]")
+    assert none(app, "[data-testid=krijo-procesverbal]")  # the next step comes after a confirmation
+    confirm.click()
 
-    # reopened later: the confirmed ones are ticked; un-ticking one and confirming removes it
+    app.wait_text("Neni u konfirmua për këtë rast.")
+    badge = app.find(f"{MAIN}[data-nr='{nr}'] {BADGE}")
+    assert badge.text == "✓ Konfirmuar" and badge.get_attribute("title").startswith("konfirmuar nga Liridona Selenium, ")
+    assert none(app, f"{MAIN} {CONFIRM}")  # the same article cannot be confirmed again
+    [row] = confirmed_rows(kerkesa_id)
+    assert (row.nr_katalogut, row.konfirmuar_nga) == (nr, inspector["id"]) and row.konfirmuar_at
+
+    # several articles may be confirmed; in the list a confirmed one keeps its badge
+    second = select_other(app)
+    assert app.find(f"[data-testid=nene-te-tjera] button[data-nr='{nr}'] {BADGE}")
+    confirm_open(app)
+    assert [r.nr_katalogut for r in confirmed_rows(kerkesa_id)] == [nr, second]
+
+    # back on the request: the confirmed articles are listed, step 1 is done
+    back = app.find("[data-testid=kthehu-te-rasti]")
+    assert back.text.startswith("Kthehu te rasti VU-")
+    back.click()
+    app.wait_path(f"/kerkesat/{kerkesa_id}/kategorizim")
+    app.wait(lambda d: len(d.find_elements(By.CSS_SELECTOR, f"{CASE} [data-nr]")) == 2, "the confirmed articles")
+    assert f"✓ {row.neni}" in app.find(CASE).text
+    assert app.find("[data-testid=hapat] li[data-step=nenet]").get_attribute("data-state") == "done"
+
+    # the next step from the search page: the procesverbal records both
+    app.find("[data-testid=gjej-nenin]").click()
+    app.find(f"{CASE} [data-testid=krijo-procesverbal]").click()
+    app.wait(lambda d: "/procesverbal/" in d.current_url, "the procesverbal never opened")
+    recorded = app.find("[data-testid=nenet-pv]")
+    assert {int(li.get_attribute("data-nr")) for li in recorded.find_elements(By.CSS_SELECTOR, "li[data-nr]")} == {nr, second}
+
+
+def test_a_searched_article_is_confirmed_and_hiq_removes_it(app, api, seed_users):
+    inspector = api.create_user("inspektor", emri="Besa")
+    kerkesa_id = assigned_case(api, seed_users, inspector)
+    login(app, inspector, "/inspektor")
+    open_articles(app, kerkesa_id)
+    digging = RAG_TARGETS["gropimi"]
+    search(app, DIGGING)
+    app.find(f"{MAIN}[data-nr='{digging}']")
+    assert app.find("[data-testid=titulli-rezultateve]").text == f"Rezultatet e kërkimit për “{DIGGING}”"
+    confirm_open(app)
+
+    # back to the suggestions, then a reload: it stays confirmed, listed with its own "Hiq"
+    app.find("[data-testid=shfaq-sugjerimet]").click()
+    app.wait(lambda d: d.find_element(By.CSS_SELECTOR, "[data-testid=titulli-rezultateve]").text
+             == "Nenet e sugjeruara për këtë rast", "the suggestions again")
     app.driver.refresh()
-    panel = open_panel(app, kerkesa_id)
-    boxes = {int(li.get_attribute("data-nr")): li.find_element(By.CSS_SELECTOR, "[data-testid=zgjidh-nenin]")
-             for li in panel.find_elements(By.CSS_SELECTOR, "[data-testid=nenet-sugjeruara] li[data-nr]")}
-    assert all(boxes[nr].is_selected() for nr in chosen)
-    boxes[chosen[1]].click()
-    app.find("[data-testid=konfirmo-nenet]").click()
-    app.wait(lambda d: d.find_element(By.CSS_SELECTOR, "[data-testid=nenet-konfirmuara]").text.count("konfirmuar nga") == 1)
+    listed = app.find(f"{CASE} li[data-nr='{digging}']")
+    assert load_catalog()[digging]["neni"] in listed.text and "konfirmuar nga Besa Selenium" in listed.text
+    listed.find_element(By.CSS_SELECTOR, REMOVE).click()
+    app.wait_text("Neni u hoq nga rasti.")
+    app.wait(lambda d: "Asnjë nen i konfirmuar ende" in d.find_element(By.CSS_SELECTOR, CASE).text)
+    assert confirmed_rows(kerkesa_id) == []
+
+    # "Hiq" beside the open article: the confirm button comes back
+    nr = confirm_open(app)
+    app.find(f"{MAIN} {REMOVE}").click()
+    app.find(f"{MAIN}[data-nr='{nr}'] {CONFIRM}")
+    assert confirmed_rows(kerkesa_id) == []
     with SessionLocal() as db:
-        assert db.scalars(select(KerkeseNen.nr_katalogut).where(KerkeseNen.kerkesa_id == kerkesa_id)).all() == [chosen[0]]
+        audit = db.scalars(select(AuditLog).where(
+            AuditLog.kerkesa_id == kerkesa_id, AuditLog.veprimi.in_(("nenet_konfirmuar", "nenet_hequr")),
+        ).order_by(AuditLog.id)).all()
+    assert [(a.veprimi, a.perdoruesi_id) for a in audit] == [
+        ("nenet_konfirmuar", inspector["id"]), ("nenet_hequr", inspector["id"])] * 2
 
 
-def test_the_director_reads_the_articles_without_confirming(app, api, seed_users):
+def test_no_article_is_confirmed_twice(app, api, seed_users):
+    inspector = api.create_user("inspektor", emri="Rina")
+    kerkesa_id = assigned_case(api, seed_users, inspector)
+    login(app, inspector, "/inspektor")
+    open_articles(app, kerkesa_id)
+    nr = open_nr(app)
+    ActionChains(app.driver).double_click(app.find(f"{MAIN} {CONFIRM}")).perform()  # an impatient double click
+    app.find(f"{MAIN} {BADGE}")
+    assert [r.nr_katalogut for r in confirmed_rows(kerkesa_id)] == [nr]
+
+    # a colleague (here: the director) confirms another one while this page is open
+    other = select_other(app)
+    status, body = api._call("POST", f"/kerkesa/{kerkesa_id}/nenet/{other}", token=api.token(seed_users["drejtor"]))
+    assert status == 201, body
+    app.find(f"{MAIN} {CONFIRM}").click()
+    app.wait_text("Ky nen është konfirmuar tashmë për këtë rast.")
+    app.find(f"{MAIN}[data-nr='{other}'] {BADGE}")  # the page shows the colleague's confirmation
+    assert sorted(r.nr_katalogut for r in confirmed_rows(kerkesa_id)) == sorted([nr, other])
+
+
+# --- who may confirm ------------------------------------------------------------------------------------
+
+def test_the_director_confirms_too(app, api, seed_users):
     inspector = api.create_user("inspektor", emri="Mentor")
-    kerkesa_id = api.create_kerkesa(f"Mbeturinat hidhen në lumë pranë urës (rasti {uuid.uuid4().hex[:6]}).")
-    api.assign(kerkesa_id, seed_users, inspector_id=inspector["id"])
+    kerkesa_id = assigned_case(api, seed_users, inspector, "Mbeturinat hidhen në lumë pranë urës")
     login(app, seed_users["drejtor"], "/drejtor")
-    panel = open_panel(app, kerkesa_id)
-    assert "Vetëm inspektorët e ekipit të kërkesës i konfirmojnë nenet." in panel.text
-    assert all(not box.is_enabled() for box in panel.find_elements(By.CSS_SELECTOR, "[data-testid=zgjidh-nenin]"))
-    assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=konfirmo-nenet]") == []
+    open_articles(app, kerkesa_id)
+    nr = confirm_open(app)
+    with SessionLocal() as db:
+        director = db.scalar(select(Perdorues.id).where(Perdorues.email == seed_users["drejtor"]["email"]))
+    assert [(r.nr_katalogut, r.konfirmuar_nga) for r in confirmed_rows(kerkesa_id)] == [(nr, director)]
+    assert none(app, "[data-testid=krijo-procesverbal]")  # only an inspector creates the procesverbal
+
+
+def test_outside_the_team_nobody_confirms(app, api, seed_users):
+    kerkesa_id = assigned_case(api, seed_users, api.create_user("inspektor", emri="Ekipi"))
+    outsider = api.create_user("inspektor", emri="Jashte")
+    login(app, outsider, "/inspektor")
+    open_articles(app, kerkesa_id)
+    assert "Vetëm inspektorët e ekipit të kërkesës ose drejtori i konfirmojnë nenet." in app.find(CASE).text
+    assert none(app, CONFIRM) and none(app, REMOVE)
+    nr = open_nr(app)
+    status, body = api._call("POST", f"/kerkesa/{kerkesa_id}/nenet/{nr}", token=api.token(outsider))
+    assert (status, body["code"]) == (403, "nenet_not_in_team")
+    # a citizen has no account: the same call without a login
+    assert api._call("POST", f"/kerkesa/{kerkesa_id}/nenet/{nr}")[0] == 401
+    assert confirmed_rows(kerkesa_id) == []
+
+
+def test_without_a_request_the_page_only_searches(app, seed_users):
+    login(app, seed_users["inspektor"], "/inspektor")
+    app.open("/baza-ligjore")
+    search(app, DIGGING)
+    app.find(MAIN)
+    select_other(app)
+    for css in (CONFIRM, REMOVE, BADGE, CASE, "[data-testid=kthehu-te-rasti]"):
+        assert none(app, css), css
+
+
+# --- the back button ------------------------------------------------------------------------------------
+
+def test_the_back_button_is_a_real_button_and_works_with_and_without_history(app, api, seed_users):
+    inspector = api.create_user("inspektor", emri="Kthimi")
+    kerkesa_id = assigned_case(api, seed_users, inspector)
+
+    def back_button():
+        button = app.find("[data-testid=kthehu]")
+        assert button.text == "Kthehu" and button.get_attribute("aria-label") == "Kthehu"
+        assert button.size["height"] >= 40
+        assert button.find_element(By.TAG_NAME, "svg").size["width"] >= 20
+        return button
+
+    for path in ("/kycu", "/kerkese", "/gjurmo"):
+        app.open(path)
+        back_button()
+    login(app, inspector, "/inspektor")
+    request = f"/kerkesat/{kerkesa_id}/kategorizim"
+
+    app.open(f"/baza-ligjore?kerkesa={kerkesa_id}")  # a direct link: to the page's parent, the request
+    back_button().click()
+    app.wait_path(request)
+
+    app.open("/inspektor/rastet")  # with history: to the page the user came from
+    app.find(f"[data-testid=aktive] li[data-id='{kerkesa_id}'] a").click()
+    app.wait_path(request)
+    app.find("[data-testid=gjej-nenin]").click()
+    app.wait_path("/baza-ligjore")
+    back_button().click()
+    app.wait_path(request)
+    back_button().click()
+    app.wait_path("/inspektor/rastet")

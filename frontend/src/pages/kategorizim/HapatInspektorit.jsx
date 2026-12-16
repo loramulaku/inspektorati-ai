@@ -4,9 +4,9 @@ import { Button, Card } from '../../components/ui'
 import { ProcesverbalAction } from '../RastetEMia'
 import { inspectorSteps } from './helpers'
 
-/* STEP 27: the inspector's guided flow on a request — 1. Nenet përkatëse → 2. Procesverbal →
+/* STEP 27: the inspector's guided flow on a request — 1. Gjej dhe konfirmo nenin → 2. Procesverbal →
    3. Konfirmo përfundimin, the next step highlighted with its action. Only navigation: each
-   step opens the existing screen (the articles dialog, "Krijo / Hap procesverbalin"). The
+   step opens the existing screen (the legal search, "Krijo / Hap procesverbalin"). The
    director sees the same steps without the actions. */
 
 const TONE = {
@@ -21,7 +21,7 @@ const DOT = {
   upcoming: 'bg-neutral-tint text-ink-2',
 }
 
-export default function HapatInspektorit({ detail, canAct, onOpenArticles, onError }) {
+export default function HapatInspektorit({ detail, canAct, onError }) {
   const { t } = useTranslation()
   const steps = inspectorSteps(detail)
 
@@ -29,7 +29,7 @@ export default function HapatInspektorit({ detail, canAct, onOpenArticles, onErr
     if (!canAct) return null
     if (step === 'nenet') {
       return (
-        <Button size="sm" variant="soft" onClick={onOpenArticles} data-testid="hapi-veprimi">
+        <Button size="sm" variant="soft" to={`/baza-ligjore?kerkesa=${detail.id}`} data-testid="hapi-veprimi">
           <Scale size={14} aria-hidden="true" />
           {t('steps.nenet.action')}
         </Button>

@@ -1,12 +1,11 @@
 """Schemas for the legal search (RAG) and the articles confirmed on a request (STEP 24)."""
 
-from datetime import datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.core import config
-from app.schemas.kategorizim import PersonRef
+from app.schemas.kategorizim import NenKonfirmuar
 
 
 class NenRezultat(BaseModel):
@@ -45,6 +44,9 @@ class LigjiKerkoOut(BaseModel):
 class KerkesaNenetOut(BaseModel):
     kerkesa_id: int
     numri_gjurmimit: str
+    # for the next step: the case's status and its procesverbal, if any
+    status: str
+    procesverbal_id: int | None = None
     # which text was searched: the AI's formal summary or the citizen's own text
     burimi_i_pyetjes: Literal["permbledhja_ai", "teksti_qytetarit"]
     pyetja: str
@@ -53,31 +55,13 @@ class KerkesaNenetOut(BaseModel):
     nenkategoria: str | None = None
     fusha: str | None = None
     rezultatet: list[NenRezultat]
-    # STEP 24: what the inspector confirmed (the AI only suggests), and whether this user may change it
-    konfirmuara: list["NenKonfirmuar"] = []
+    # STEP 24: what was confirmed (the AI only suggests), and whether this user may change it
+    konfirmuara: list[NenKonfirmuar] = []
     mund_te_konfirmoje: bool = False
     bllokuar: bool = False  # the procesverbal is confirmed: the articles are locked
-
-
-class NenKonfirmuar(BaseModel):
-    """An article an inspector confirmed for the request (who + when)."""
-
-    nr_katalogut: int
-    neni: str
-    shkelja: str | None
-    konfirmuar_nga: PersonRef | None
-    konfirmuar_at: datetime
-
-
-class NenetKonfirmoIn(BaseModel):
-    """The selection: the catalog numbers (nr) of the articles that fit (empty = none)."""
-
-    nenet: Annotated[list[int], Field(max_length=20)]
 
 
 class NenetKonfirmuaraOut(BaseModel):
     kerkesa_id: int
     konfirmuara: list[NenKonfirmuar]
 
-
-KerkesaNenetOut.model_rebuild()

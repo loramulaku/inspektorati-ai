@@ -6,19 +6,26 @@ import { useBack } from '../nav/back'
 /* STEP 27: the same header on every page — "← Kthehu" (top-left), the breadcrumb under it,
    the title and one sentence on what the page is for; an optional primary action on the right. */
 
-/** "← Kthehu": the previous page, or `parent` when the page was opened by a direct link. */
-export function BackButton({ parent, label, className = 'text-primary hover:text-primary-hover' }) {
+const BACK_TONES = {
+  light: 'border-line-strong bg-white text-primary hover:border-primary hover:bg-primary-tint focus-visible:ring-primary/30',
+  dark: 'border-white/20 bg-white/5 text-teal-300 hover:border-teal-300/60 hover:bg-white/10 focus-visible:ring-teal-300/40',
+}
+
+/** "← Kthehu" (an outlined pill, 40px tall): the previous page, or `parent` when the page was
+    opened by a direct link. tone="dark" for the login page. */
+export function BackButton({ parent, tone = 'light' }) {
   const { t } = useTranslation()
   const back = useBack(parent)
   return (
     <button
       type="button"
       onClick={back}
+      aria-label={t('nav.back')}
       data-testid="kthehu"
-      className={`-ml-1 inline-flex w-fit items-center gap-1.5 rounded-sm px-1 py-0.5 text-meta font-semibold hover:underline focus-visible:ring-[3px] focus-visible:ring-primary/30 focus-visible:outline-none ${className}`}
+      className={`inline-flex min-h-10 w-fit items-center gap-2 rounded-pill border py-2 pr-4 pl-3 text-body leading-none font-semibold transition-colors focus-visible:ring-[3px] focus-visible:outline-none ${BACK_TONES[tone]}`}
     >
-      <ArrowLeft size={15} aria-hidden="true" />
-      {label ?? t('nav.back')}
+      <ArrowLeft size={20} aria-hidden="true" />
+      {t('nav.back')}
     </button>
   )
 }
@@ -53,11 +60,20 @@ export function Breadcrumb({ crumbs }) {
   )
 }
 
+/** The back button with the breadcrumb under it: the same spacing on every page. */
+export function BackTrail({ parent, crumbs }) {
+  return (
+    <div className="flex flex-col gap-3">
+      {parent && <BackButton parent={parent} />}
+      <Breadcrumb crumbs={crumbs} />
+    </div>
+  )
+}
+
 export default function PageHeader({ title, subtitle, back, crumbs, actions }) {
   return (
     <div className="flex flex-col gap-1.5" data-testid="page-header">
-      {back && <BackButton parent={back} />}
-      <Breadcrumb crumbs={crumbs} />
+      <BackTrail parent={back} crumbs={crumbs} />
       <div className="flex flex-wrap items-end gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h1 className="text-page-title font-bold text-ink">{title}</h1>

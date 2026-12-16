@@ -2,8 +2,8 @@
 
  A. the admin: an inspection type with its source PDF; a measure that asks for a date
  1. a citizen submits a complaint on the public form
- 2. the AI analyses it; on the request, "Nenet përkatëse" lists the suggested articles and an
-    inspector selects + confirms two (before the assignment, as with the categorization)
+ 2. the AI analyses it; from the request, the legal search lists the suggested articles and an
+    inspector confirms up to two (before the assignment, as with the categorization)
  3. the director assigns it and adds a second inspector to the team (multi-inspector)
  4. the inspector creates the procesverbal: the confirmed articles are recorded, no penalty
     field, no AI text in "Gjetjet"; a voluntary member added / removed / added; the
@@ -35,7 +35,7 @@ from app.db.models import (
 from app.db.session import SessionLocal
 from app.services import afatet
 from pdf_view import open_viewer, pages_text, print_and_close
-from test_nenet_ui import close_panel, open_panel
+from test_nenet_ui import confirm_open, none, open_articles, select_other
 from test_procesverbal_ui import PDF, set_value, wait_saved
 from test_qa_step18 import citizen_submits
 
@@ -89,27 +89,24 @@ def test_the_whole_cycle_from_the_citizen_to_the_report(app, api, seed_users, tm
         assert case.lloji_parashtreses_id and case.afati_dite == 30 and case.data_fillimit == date.today()
         days = case.afati_dite
 
-        # --- 2. AI analysis; "Nenet përkatëse": the inspector confirms two suggested articles ------------
+        # --- 2. AI analysis; the legal search: the inspector confirms up to two suggested articles -------
         app.login(arta["email"], arta["password"], expect_path="/inspektor")
         app.open(f"/kerkesat/{kerkesa_id}/kategorizim")
         app.wait_text("Të dhëna të nxjerra")  # the AI card loaded
         if "nuk është analizuar ende" in app.text():
             app.click_text("Analizo me AI", "button")
         app.wait_text("Besueshmëria")
-        panel = open_panel(app, kerkesa_id)
-        assert "përmbledhja e AI-së" in app.find("[data-testid=pse-sugjerohen]").text  # suggested from the AI summary
-        suggested = panel.find_elements(By.CSS_SELECTOR, "[data-testid=nenet-sugjeruara] li[data-nr]")
-        chosen = [int(li.get_attribute("data-nr")) for li in suggested[:2]]
-        for li in suggested[:2]:
-            li.find_element(By.CSS_SELECTOR, "[data-testid=zgjidh-nenin]").click()
-        app.find("[data-testid=konfirmo-nenet]").click()
-        app.wait_text("Nenet u konfirmuan.")
+        open_articles(app, kerkesa_id)
+        app.wait_text("pyetja: përmbledhja e AI-së")  # suggested from the AI summary
+        chosen = [confirm_open(app)]
+        if not none(app, "[data-testid=nene-te-tjera] button"):
+            select_other(app)
+            chosen.append(confirm_open(app))
         with SessionLocal() as db:
             confirmed = db.scalars(select(KerkeseNen).where(KerkeseNen.kerkesa_id == kerkesa_id)).all()
         assert sorted(n.nr_katalogut for n in confirmed) == sorted(chosen)
         assert all(n.konfirmuar_nga == arta["id"] and n.konfirmuar_at for n in confirmed)
         articles = {n.nr_katalogut: n.neni for n in confirmed}
-        close_panel(app)
         app.logout()
 
         # --- 3. the director assigns it and adds a second inspector --------------------------------------
@@ -218,9 +215,9 @@ def test_the_whole_cycle_from_the_citizen_to_the_report(app, api, seed_users, tm
         assert "Gjoba" not in second and "duhet verifikuar" not in second
         print_and_close(app, downloads)
         # the request's articles are locked now
-        panel = open_panel(app, kerkesa_id)
-        assert "Procesverbali është konfirmuar" in panel.text
-        close_panel(app)
+        open_articles(app, kerkesa_id)
+        assert "Procesverbali është konfirmuar" in app.find("[data-testid=nenet-konfirmuara]").text
+        assert none(app, "[data-testid=konfirmo-nenin]")
         app.logout()
 
         # --- 6. the deadline, the decision in the register, the report -------------------------------------

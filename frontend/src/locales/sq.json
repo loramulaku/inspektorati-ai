@@ -278,7 +278,9 @@
     "measure_no_date": "Masa e zgjedhur nuk kërkon datë.",
     "refusal_text_without_refusal": "Përshkrimi i refuzimit plotësohet vetëm kur pranimi i inspektimit është refuzuar.",
     "nen_not_found": "Neni i zgjedhur nuk ekziston në katalog.",
-    "nenet_not_in_team": "Vetëm inspektorët e ekipit të kërkesës mund t’i konfirmojnë nenet.",
+    "nenet_not_in_team": "Vetëm inspektorët e ekipit të kërkesës ose drejtori mund t’i konfirmojnë nenet.",
+    "nen_already_confirmed": "Ky nen është konfirmuar tashmë për këtë rast.",
+    "nen_not_confirmed": "Ky nen nuk është i konfirmuar për këtë rast.",
     "nenet_locked": "Procesverbali është konfirmuar: nenet e kërkesës nuk ndryshohen (drejtori mund ta rihapë).",
     "nenet_case_closed": "Kërkesa është mbyllur ose anuluar: nenet nuk ndryshohen.",
     "procesverbal_case_decided": "Kërkesa është vendosur ose anuluar: procesverbali nuk rihapet (rihapni më parë vendimin në Evidencën e lëndëve).",
@@ -685,6 +687,7 @@
     "lloji_korrigjuar": "Lloji dhe afati i korrigjuar",
     "lloji_manual": "Lloji dhe afati i zgjedhur",
     "nenet_konfirmuar": "Nenet e konfirmuara",
+    "nenet_hequr": "Heqja e një neni të konfirmuar",
     "evidenca_ndryshuar": "Evidenca e ndryshuar"
   },
   "auditEntities": {
@@ -967,7 +970,7 @@
     "confirmedArticles": "Nenet e konfirmuara në kërkesë",
     "articlesOnRequest": "Hap kërkesën",
     "noConfirmedArticles": "Ende nuk është konfirmuar asnjë nen në kërkesë.",
-    "articlesHint": "Nenet zgjidhen dhe konfirmohen te kërkesa (“Nenet përkatëse”); këtu shënohen ashtu siç janë konfirmuar."
+    "articlesHint": "Nenet zgjidhen dhe konfirmohen te “Gjej nenin në bazën ligjore” e kërkesës; këtu shënohen ashtu siç janë konfirmuar."
   },
   "results": {
     "ne_proces": "Në proces",
@@ -1182,21 +1185,21 @@
     "noDate": "Pa datë"
   },
   "articles": {
-    "button": "Nenet përkatëse",
-    "title": "Nenet përkatëse",
-    "why": "Sugjeruar nga kërkimi ligjor sipas {{source}}, në fushën: {{scope}}.",
-    "select": "Zgjidh {{neni}}",
-    "confirmed": "I konfirmuar",
-    "notSuggestedNow": "Nuk sugjerohet më",
+    "confirmed": "✓ Konfirmuar",
     "confirmedList": "Nenet e konfirmuara",
-    "noneConfirmed": "Ende nuk është konfirmuar asnjë nen.",
+    "noneConfirmed": "Asnjë nen i konfirmuar ende",
     "confirmedBy": "konfirmuar nga {{name}}, {{date}}",
-    "confirm": "Konfirmo nenet",
-    "saved": "Nenet u konfirmuan.",
+    "confirm": "Konfirmo këtë nen",
+    "saved": "Neni u konfirmua për këtë rast.",
+    "remove": "Hiq",
+    "removeLabel": "Hiq {{neni}}",
+    "removed": "Neni u hoq nga rasti.",
+    "suggested": "Nenet e sugjeruara për këtë rast",
+    "searchResults": "Rezultatet e kërkimit për “{{query}}”",
+    "showSuggested": "Shfaq nenet e sugjeruara",
+    "backToCase": "Kthehu te rasti {{numri}}",
     "locked": "Procesverbali është konfirmuar: nenet nuk ndryshohen (drejtori mund ta rihapë).",
-    "readOnly": "Vetëm inspektorët e ekipit të kërkesës i konfirmojnë nenet.",
-    "backToCase": "Kthehu te kërkesa",
-    "emptyHint": "Kërkoni nenin në “Baza ligjore” me fjalë nga përshkrimi i rastit."
+    "readOnly": "Vetëm inspektorët e ekipit të kërkesës ose drejtori i konfirmojnë nenet."
   },
   "submissionType": {
     "title": "Lloji i parashtresës dhe afati",
@@ -1225,8 +1228,8 @@
     "title": "Hapat e inspektimit",
     "hint": "Ndiqni hapat me radhë; hapi i radhës është i theksuar.",
     "nenet": {
-      "title": "1. Nenet përkatëse",
-      "action": "Hap nenet përkatëse"
+      "title": "1. Gjej dhe konfirmo nenin",
+      "action": "Gjej nenin"
     },
     "procesverbal": {
       "title": "2. Procesverbal"

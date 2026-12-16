@@ -20,7 +20,7 @@ import {
 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
@@ -31,9 +31,9 @@ import { caseCrumbs, caseListPath } from '../../nav/back'
 import { dateTime } from '../../utils/date'
 import CaseActions from '../caktimi/CaseActions'
 import { fullName } from '../caktimi/helpers'
+import { confirmedBy } from '../ligji/helpers'
 import HapatInspektorit from './HapatInspektorit'
 import LlojiAfati from './LlojiAfati'
-import NenetPerkatese from './NenetPerkatese'
 import {
   OPEN_STATUSES,
   SHKALLEZIMI,
@@ -206,6 +206,34 @@ function SubcategoryRow({ sub, selected, proposed, disabled, onSelect }) {
   )
 }
 
+/** STEP 28: the way to the legal search (where the articles are confirmed) and, next to it, the
+    articles already confirmed for this case. */
+function ArticlesCard({ detail }) {
+  const { t } = useTranslation()
+  return (
+    <Card className="sm:flex-row sm:items-center" data-testid="veprimet-kerkeses">
+      <Button to={`/baza-ligjore?kerkesa=${detail.id}`} className="shrink-0" data-testid="gjej-nenin">
+        <Scale size={18} aria-hidden="true" />
+        {t('categorization.findArticle')}
+      </Button>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2" data-testid="nenet-konfirmuara">
+        {detail.nenet_konfirmuara.length === 0 ? (
+          <span className="text-meta text-ink-2">{t('articles.noneConfirmed')}</span>
+        ) : (
+          <>
+            <span className="text-meta font-semibold text-ink">{t('articles.confirmedList')}:</span>
+            {detail.nenet_konfirmuara.map((article) => (
+              <span key={article.nr_katalogut} title={confirmedBy(t, article)} data-nr={article.nr_katalogut}>
+                <Pill tone="green">✓ {article.neni}</Pill>
+              </span>
+            ))}
+          </>
+        )}
+      </div>
+    </Card>
+  )
+}
+
 /** Who has the case; the director's / inspector's actions; the cancellation, if any. */
 function CasePanel({ detail, available, onChanged }) {
   const { t } = useTranslation()
@@ -243,7 +271,6 @@ export default function Kategorizimi() {
   const [analyzing, setAnalyzing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [available, setAvailable] = useState([])
-  const [showArticles, setShowArticles] = useState(false) // the "Nenet përkatëse" panel
   const [analyses, setAnalyses] = useState(0) // a new analysis brings a new type suggestion
 
   const show = useCallback((data) => {
@@ -349,8 +376,9 @@ export default function Kategorizimi() {
     >
       {error && <Alert>{error}</Alert>}
       {showsInspectorSteps(detail) && (
-        <HapatInspektorit detail={detail} canAct={onTeam} onOpenArticles={() => setShowArticles(true)} onError={setError} />
+        <HapatInspektorit detail={detail} canAct={onTeam} onError={setError} />
       )}
+      <ArticlesCard detail={detail} />
 
       <div className="grid gap-5 lg:grid-cols-[430px_minmax(0,1fr)] lg:items-start">
         <div className="flex flex-col gap-5">
@@ -372,15 +400,6 @@ export default function Kategorizimi() {
               <Row label={t('categorization.attachments')}>
                 {detail.bashkangjitjet.length ? t('categorization.filesCount', { count: detail.bashkangjitjet.length }) : ''}
               </Row>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 border-t border-line pt-3" data-testid="veprimet-kerkeses">
-              <Button size="sm" variant="soft" onClick={() => setShowArticles(true)} data-testid="nenet-perkatese-btn">
-                <Scale size={15} aria-hidden="true" />
-                {t('articles.button')}
-              </Button>
-              <Link to={`/baza-ligjore?kerkesa=${detail.id}`} className="text-meta font-semibold text-primary hover:underline">
-                {t('categorization.findArticle')}
-              </Link>
             </div>
           </Card>
 
@@ -509,16 +528,6 @@ export default function Kategorizimi() {
           )}
         </div>
       </div>
-      {showArticles && (
-        <NenetPerkatese
-          kerkesaId={detail.id}
-          onClose={() => {
-            setShowArticles(false)
-            // the confirmed articles move the step indicator on
-            api.get(`/kerkesa/${id}`).then(({ data }) => setDetail(data)).catch(() => {})
-          }}
-        />
-      )}
     </AppShell>
   )
 }

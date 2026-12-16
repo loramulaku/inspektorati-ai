@@ -58,7 +58,9 @@ export default function Login() {
   return (
     <AuthLayout>
       <div className="w-full max-w-[440px] rounded-[22px] border border-white/10 bg-[#172036]/75 px-6 py-9 backdrop-blur sm:px-10 sm:py-10">
-        <BackButton parent="/" className="mb-5 text-teal-300 hover:text-teal-200" />
+        <div className="mb-5">
+          <BackButton parent="/" tone="dark" />
+        </div>
         <div className="flex items-center gap-3">
           <Stema className="h-9" />
           <BrandName className="text-[20px]" />
