@@ -196,9 +196,9 @@ def _new_driver():
         options.add_argument("--headless=new")
     options.add_argument("--window-size=1440,1024")
     options.add_argument("--disable-gpu")
-    # index.html loads its font from Google and shows nothing until that answers (up to 30 s when
-    # the connection stalls): the tests do without it, so they do not depend on the internet.
-    options.add_argument("--host-resolver-rules=MAP fonts.googleapis.com ~NOTFOUND, MAP fonts.gstatic.com ~NOTFOUND")
+    # The browser reaches nothing but this computer: the app must work offline, and a slow
+    # connection must not fail a test.
+    options.add_argument("--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1")
     return factory(options=options)
 
 

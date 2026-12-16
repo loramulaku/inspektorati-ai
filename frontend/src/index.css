@@ -4,7 +4,7 @@
    Tailwind v4 turns each --color-*, --radius-*, --shadow-* and --text-* variable
    into utility classes, e.g. bg-primary, rounded-card, shadow-card, text-body. */
 @theme {
-  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* brand */
   --color-primary: #0d9488;
