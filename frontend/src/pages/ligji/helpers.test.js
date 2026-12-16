@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import i18n from '../../i18n'
 import {
   QUERY_SOURCE,
+  bestMatchNr,
   complaintIdFromSearch,
   confirmationOf,
   confirmedBy,
@@ -70,6 +71,17 @@ describe('splitResults', () => {
 
   it('handles no results', () => {
     expect(splitResults([], null)).toEqual({ main: null, others: [] })
+  })
+})
+
+describe('bestMatchNr', () => {
+  it('is the article with the highest score, wherever it stands', () => {
+    expect(bestMatchNr([result(5, { ngjashmeria: 0.53 }), result(9, { ngjashmeria: 0.6 }), result(2, { ngjashmeria: 0.52 })])).toBe(9)
+  })
+
+  it('is the first one on a tie, and nothing without results', () => {
+    expect(bestMatchNr([result(5), result(9)])).toBe(5)
+    expect(bestMatchNr([])).toBeNull()
   })
 })
 

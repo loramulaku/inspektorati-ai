@@ -13,6 +13,7 @@ import { ProcesverbalAction } from '../RastetEMia'
 import {
   QUERY_SOURCE,
   SEARCH_TIMEOUT_MS,
+  bestMatchNr,
   complaintIdFromSearch,
   confirmationOf,
   confirmedBy,
@@ -28,6 +29,16 @@ import {
    STEP 28: opened from a request (?kerkesa=ID) it is also where the case's articles are confirmed:
    the suggestions come first, and the open article — suggested or searched — has "Konfirmo këtë
    nen" beside it, then "✓ Konfirmuar" and "Hiq". Without ?kerkesa it only searches. */
+
+/** "Rezultati më i përputhshëm": only on the article with the highest score, open or in the list. */
+function BestMatchLabel() {
+  const { t } = useTranslation()
+  return (
+    <span className="text-eyebrow font-semibold text-ink-2 uppercase" data-testid="me-i-perputhshmi">
+      {t('legal.bestMatch')}
+    </span>
+  )
+}
 
 function ConfirmedBadge({ confirmation }) {
   const { t } = useTranslation()
@@ -117,15 +128,15 @@ function CaseArticles({ complaint, role, busy, onRemove, onError }) {
   )
 }
 
-/** `decision`: what stands beside the article's title (only for a case). */
-function MainResult({ result, decision }) {
+/** `best`: it has the highest score; `decision`: what stands beside its title (only for a case). */
+function MainResult({ result, best, decision }) {
   const { t } = useTranslation()
   const [fullText, setFullText] = useState(false)
   return (
     <Card className="gap-4" data-testid="rezultati-kryesor" data-nr={result.nr}>
       <div className="flex items-center gap-2">
         <span className="rounded-tag bg-primary-tint px-[7px] py-[3px] text-eyebrow leading-none font-bold text-primary">RAG</span>
-        <span className="text-eyebrow font-semibold text-ink-2 uppercase">{t('legal.bestMatch')}</span>
+        {best && <BestMatchLabel />}
         <div className="flex-1" />
         <span className="text-card-title font-bold text-primary" data-testid="perputhja">
           {formatMatch(result.ngjashmeria)}
@@ -185,7 +196,7 @@ function MainResult({ result, decision }) {
   )
 }
 
-function OtherResults({ results, complaint, onSelect }) {
+function OtherResults({ results, bestNr, complaint, onSelect }) {
   const { t } = useTranslation()
   return (
     <Card data-testid="nene-te-tjera">
@@ -201,6 +212,7 @@ function OtherResults({ results, complaint, onSelect }) {
             data-nr={r.nr}
           >
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              {r.nr === bestNr && <BestMatchLabel />}
               <span className="flex items-center gap-2 text-body font-semibold text-ink">
                 {r.neni}
                 {r.denimi_i_pasigurt && (
@@ -313,6 +325,7 @@ export default function BazaLigjore() {
   // the search's results, else what is suggested for the case
   const results = found?.rezultatet ?? complaint?.rezultatet ?? null
   const { main, others } = splitResults(results ?? [], selectedNr)
+  const bestNr = bestMatchNr(results ?? [])
   const caseArticles = complaint && (
     <CaseArticles complaint={complaint} role={user.role} busy={busy} onRemove={(nr) => decide('delete', nr)} onError={setError} />
   )
@@ -390,6 +403,7 @@ export default function BazaLigjore() {
           <MainResult
             key={main.nr}
             result={main}
+            best={main.nr === bestNr}
             decision={complaint && (
               <ArticleDecision
                 result={main}
@@ -402,7 +416,7 @@ export default function BazaLigjore() {
           />
           <div className="flex flex-col gap-5">
             {caseArticles}
-            <OtherResults results={others} complaint={complaint} onSelect={setSelectedNr} />
+            <OtherResults results={others} bestNr={bestNr} complaint={complaint} onSelect={setSelectedNr} />
           </div>
         </div>
       )}

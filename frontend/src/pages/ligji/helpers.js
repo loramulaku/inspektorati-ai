@@ -62,6 +62,11 @@ export function readOnlyReason(complaint) {
   return ['anuluar', 'mbyllur'].includes(complaint.status) ? 'errors.nenet_case_closed' : 'articles.readOnly'
 }
 
+/** The article (nr) with the highest match score, or null without results. */
+export function bestMatchNr(results) {
+  return results.reduce((best, r) => (best === null || r.ngjashmeria > best.ngjashmeria ? r : best), null)?.nr ?? null
+}
+
 /** ?kerkesa=12 → 12; anything else → null. */
 export function complaintIdFromSearch(search) {
   const value = new URLSearchParams(search).get('kerkesa')

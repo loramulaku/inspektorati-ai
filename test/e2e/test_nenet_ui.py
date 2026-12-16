@@ -289,3 +289,26 @@ def test_on_a_phone_the_case_pages_do_not_scroll_sideways(app, api, seed_users):
         width, content = app.driver.execute_script(
             "return [document.documentElement.clientWidth, document.documentElement.scrollWidth]")
         assert width == 390 and content <= width, f"{path}: {content} px of content on a {width} px screen"
+
+
+# --- the best-match label ---------------------------------------------------------------------------
+
+def test_the_best_match_label_stays_on_the_highest_score(app, api, seed_users):
+    inspector = api.create_user("inspektor", emri="Perputhja")
+    kerkesa_id = assigned_case(api, seed_users, inspector)
+    login(app, inspector, "/inspektor")
+    open_articles(app, kerkesa_id)
+    label = "[data-testid=me-i-perputhshmi]"
+    others = "[data-testid=nene-te-tjera] button"
+
+    def labels():
+        return len(app.driver.find_elements(By.CSS_SELECTOR, label))
+
+    best = open_nr(app)  # the results come best first
+    assert app.find(f"{MAIN} {label}").text.lower() == "rezultati më i përputhshëm" and labels() == 1
+    select_other(app, 1)  # a lower score is opened: the label does not follow it
+    assert none(app, f"{MAIN} {label}") and labels() == 1
+    assert app.find(f"{others}[data-nr='{best}'] {label}")
+    app.find(f"{others}[data-nr='{best}']").click()
+    app.find(f"{MAIN}[data-nr='{best}'] {label}")
+    assert labels() == 1
