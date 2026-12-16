@@ -380,7 +380,7 @@ export default function Kategorizimi() {
       )}
       <ArticlesCard detail={detail} />
 
-      <div className="grid gap-5 lg:grid-cols-[430px_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[430px_minmax(0,1fr)] lg:items-start">
         <div className="flex flex-col gap-5">
           <Card>
             <div className="flex items-center gap-2">

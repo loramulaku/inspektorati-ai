@@ -268,3 +268,24 @@ def test_the_back_button_is_a_real_button_and_works_with_and_without_history(app
     app.wait_path(request)
     back_button().click()
     app.wait_path("/inspektor/rastet")
+
+
+# --- the pages on a phone ---------------------------------------------------------------------------
+
+def test_on_a_phone_the_case_pages_do_not_scroll_sideways(app, api, seed_users):
+    inspector = api.create_user("inspektor", emri="Telefoni")
+    kerkesa_id = api.create_kerkesa(f"Ndriçimi publik në rrugë nuk punon (rasti {uuid.uuid4().hex[:6]}).")
+    status, body = api._call("POST", f"/kerkesa/{kerkesa_id}/analyze", {}, token=api.token(inspector))  # the AI cards too
+    assert status == 200, body
+    api.assign(kerkesa_id, seed_users, inspector_id=inspector["id"])
+    login(app, inspector, "/inspektor")
+    # a real 390 px phone width (a headless window cannot be narrower than about 500 px)
+    app.driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride",
+                               {"width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": True})
+    for path, ready in ((f"/kerkesat/{kerkesa_id}/kategorizim", "[data-testid=info-mungon]"),
+                        (f"/baza-ligjore?kerkesa={kerkesa_id}", MAIN)):
+        app.open(path)
+        app.find(ready)
+        width, content = app.driver.execute_script(
+            "return [document.documentElement.clientWidth, document.documentElement.scrollWidth]")
+        assert width == 390 and content <= width, f"{path}: {content} px of content on a {width} px screen"

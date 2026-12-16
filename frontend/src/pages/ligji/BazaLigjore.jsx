@@ -386,7 +386,7 @@ export default function BazaLigjore() {
       {!loading && results?.length === 0 && <p className="text-meta text-ink-2">{t('legal.noResults')}</p>}
 
       {!loading && main && (
-        <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
           <MainResult
             key={main.nr}
             result={main}
