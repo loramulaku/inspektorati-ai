@@ -14,10 +14,10 @@ ROLE_TITLE = {"inspektor": "Inspektor komunal", "drejtor": "Drejtor", "admin": "
 ADMIN_NOTE = "Llogaritë krijohen nga administratori i inspektoratit."
 
 
-def stema_loaded(app):
-    return app.driver.execute_script(
+def wait_stema_loaded(app):
+    app.wait(lambda d: d.execute_script(
         "return [...document.images].some(i => i.src.endsWith('/stema.svg') && i.complete && i.naturalWidth > 0)"
-    )
+    ), "the crest image never loaded")
 
 
 def row_for(app, email):
@@ -36,7 +36,7 @@ def test_landing_page(app):
                      "Mbështetje nga AI për kategorizim dhe propozim vendimi", ADMIN_NOTE]:
         assert expected in text
     assert "krijo llogari" not in text.lower()
-    assert stema_loaded(app)
+    wait_stema_loaded(app)
 
 
 def test_citizen_button_opens_request_page_without_login(app):
@@ -64,7 +64,7 @@ def test_login_page_content(app):
                      "Kategorizim i asistuar nga AI", "Lidhje me bazën ligjore", ADMIN_NOTE]:
         assert expected in text
     assert "krijo llogari" not in text.lower()
-    assert stema_loaded(app)
+    wait_stema_loaded(app)
     app.click_text("← Kthehu te faqja kryesore", "a")
     app.wait_path("/")
 
@@ -141,7 +141,7 @@ def test_role_logs_in_to_own_dashboard_with_welcome(app, seed_users, role):
     text = app.text()
     assert f"{user['emri']} {user['mbiemri']}" in text
     assert ROLE_TITLE[role] in text
-    assert stema_loaded(app)
+    wait_stema_loaded(app)
 
 
 @pytest.mark.parametrize(

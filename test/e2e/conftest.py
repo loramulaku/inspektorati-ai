@@ -196,6 +196,9 @@ def _new_driver():
         options.add_argument("--headless=new")
     options.add_argument("--window-size=1440,1024")
     options.add_argument("--disable-gpu")
+    # index.html loads its font from Google and shows nothing until that answers (up to 30 s when
+    # the connection stalls): the tests do without it, so they do not depend on the internet.
+    options.add_argument("--host-resolver-rules=MAP fonts.googleapis.com ~NOTFOUND, MAP fonts.gstatic.com ~NOTFOUND")
     return factory(options=options)
 
 
@@ -222,7 +225,9 @@ class App:
         return urlparse(self.driver.current_url).path
 
     def wait(self, condition, message=""):
-        return WebDriverWait(self.driver, WAIT_SECONDS).until(condition, message)
+        # stale = React replaced the element between finding it and reading it: look again
+        return WebDriverWait(self.driver, WAIT_SECONDS, ignored_exceptions=[StaleElementReferenceException]).until(
+            condition, message)
 
     def wait_path(self, path):
         self.wait(lambda d: urlparse(d.current_url).path == path, f"URL path never became {path}")

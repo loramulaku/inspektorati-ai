@@ -70,7 +70,9 @@ def test_director_confirms_the_proposed_inspector(app, api, seed_users):
     assert "Kontejnerët nuk janë zbrazur" in box.text  # the complaint text (data) is shown as written
     box.find_element(By.XPATH, ".//button[normalize-space()='Konfirmo']").click()
     app.wait_text(f"Kërkesa {numri_of(kerkesa_id)} iu caktua {proposed['emri']} {proposed['mbiemri']}.")
-    assert not app.driver.find_elements(By.CSS_SELECTOR, f"[data-testid=kerkesa-caktim][data-id='{kerkesa_id}']")
+    # the toast comes first, the list reloads right after it
+    app.wait(lambda d: not d.find_elements(By.CSS_SELECTOR, f"[data-testid=kerkesa-caktim][data-id='{kerkesa_id}']"),
+             "the assigned case stayed in the list")
 
     with SessionLocal() as db:
         kerkese = db.get(Kerkese, kerkesa_id)

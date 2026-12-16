@@ -106,7 +106,7 @@ def test_parallel_expired_requests_cause_one_refresh(app, seed_users):
     app.find("[data-testid=sidebar] a[data-nav='/drejtor/caktimi']").click()  # in-app navigation, no reload
     wait_heading(app, "Caktimi i rasteve")
     app.wait(lambda d: d.find_elements(By.CSS_SELECTOR, "[role=tab][data-tab='waiting']"))
-    app.wait_text_gone("Duke ngarkuar")
+    app.wait_text_gone("Duke u ngarkuar")
     _, after = tokens_of(director["email"])
     assert len(after) - len(before) == 1  # one refresh for both requests
     assert "Seanca ka skaduar" not in app.text()
