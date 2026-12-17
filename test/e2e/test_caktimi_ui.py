@@ -13,6 +13,7 @@ from sqlalchemy import delete, select
 
 from app.db.models import AuditLog, Kerkese, Perdorues, Pushim
 from app.db.session import SessionLocal
+from leave_calendar import badge_text, field, month_of, open_calendar, open_leave, record_return
 
 TODAY = date.today()
 
@@ -137,7 +138,8 @@ def test_leave_removes_from_the_pick_list_and_a_late_return_warns(app, api, seed
     app.click_text("Ruaj pushimin", "button")
     app.wait_text(f"Pushimi për Pushuesi Selenium u ruajt.")
     row = app.find(f"[data-testid=inspektoret] li[data-id='{resting['id']}']")
-    app.wait(lambda d: "Në pushim deri" in row.text)
+    back = (TODAY + timedelta(days=3)).strftime("%d.%m.%Y")
+    app.wait(lambda d: f"Në pushim · kthim {back}" in row.text)
 
     # not pickable while on leave
     kerkesa_id = api.create_kerkesa(unique_text())
@@ -155,13 +157,13 @@ def test_leave_removes_from_the_pick_list_and_a_late_return_warns(app, api, seed
                       data_parashikuar_kthimit=TODAY - timedelta(days=2)))
         db.commit()
         leave_id = db.scalar(select(Pushim.id).where(Pushim.inspektori_id == late["id"]))
-    app.open("/drejtor/pushimet")
-    row = app.find(f"[data-testid=pushimet] tr[data-id='{leave_id}']")
-    row.find_element(By.XPATH, ".//button[normalize-space()='Regjistro kthimin']").click()
-    row.find_element(By.XPATH, ".//button[normalize-space()='Ruaj kthimin']").click()
+    # STEP 29: recorded from the leave calendar's details panel
+    open_calendar(app, month_of(TODAY - timedelta(days=3)), late["id"])
+    drawer = open_leave(app, leave_id)
+    record_return(app)
     app.wait_text("Kthimi u regjistrua.")
-    mark = app.find(f"[data-testid=pushimet] tr[data-id='{leave_id}'] [data-testid=kthimi-shenja]")
-    assert "⚠ Me vonesë" in mark.text and "Kthim me vonesë: 2 ditë" in mark.text
+    app.wait(lambda d: badge_text(app) == "U kthye me vonesë")
+    assert field(drawer, "verejtja").endswith("Kthim me vonesë: 2 ditë")
     with SessionLocal() as db:
         assert db.get(Pushim, leave_id).ne_kohe is False
 
@@ -170,7 +172,8 @@ def test_no_available_inspector_is_shown_clearly(app, api, seed_users):
     kerkesa_id = api.create_kerkesa(unique_text())
     with SessionLocal() as db:
         inspectors = db.scalars(select(Perdorues.id).where(Perdorues.role == "inspektor", Perdorues.aktiv.is_(True))).all()
-        busy = [Pushim(inspektori_id=i, lloji="tjeter", data_fillimit=TODAY, data_parashikuar_kthimit=TODAY,
+        # back tomorrow: the planned return day is the first day back (STEP 29), so today they are away
+        busy = [Pushim(inspektori_id=i, lloji="tjeter", data_fillimit=TODAY, data_parashikuar_kthimit=TODAY + timedelta(days=1),
                        verejtje="e2e") for i in inspectors]
         db.add_all(busy)
         db.commit()

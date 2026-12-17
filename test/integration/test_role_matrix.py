@@ -107,6 +107,7 @@ EXPECTED = {
     'GET /procesverbalet': '401 A A A',
     'PATCH /pushim/{pushim_id}/kthim': '401 403 A 403',
     'GET /pushimet': '401 403 A 403',
+    'GET /pushimet/te-mia': '401 A 403 403',
     'GET /raporti': '401 403 A A',
     'GET /raporti/eksport.pdf': '401 403 A A',
     'GET /raporti/eksport.xlsx': '401 403 A A',

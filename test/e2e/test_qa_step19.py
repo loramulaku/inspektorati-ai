@@ -29,7 +29,7 @@ EXPECTED_NAV = {
               "/admin/baza-ligjore", *PV_CONFIG, *REGISTER],
     "drejtor": ["/drejtor", "/drejtor/caktimi", "/procesverbalet", "/drejtor/baza-ligjore", *REGISTER,
                 "/drejtor/inspektore", "/drejtor/pushimet", "/drejtor/anuluara", "/njoftimet"],
-    "inspektor": ["/inspektor", "/inspektor/rastet", "/procesverbalet", "/njoftimet"],
+    "inspektor": ["/inspektor", "/inspektor/rastet", "/procesverbalet", "/inspektor/pushimet", "/njoftimet"],
 }
 HOME = {"admin": "/admin", "drejtor": "/drejtor", "inspektor": "/inspektor"}
 
@@ -77,7 +77,7 @@ def test_qa_c2_every_link_opens_its_page_and_becomes_active(app, seed_users):
         "/admin/perdoruesit": "Përdoruesit & rolet", "/admin/titujt": "Titujt e pozitës", "/admin/kategorite": "Kategoritë",
         "/admin/audit": "Auditimi", "/drejtor/caktimi": "Caktimi i rasteve", "/drejtor/inspektore": "Inspektorët",
         "/drejtor/pushimet": "Pushimet", "/drejtor/anuluara": "Rastet e anuluara", "/njoftimet": "Njoftimet",
-        "/inspektor/rastet": "Rastet e mia", "/procesverbalet": "Procesverbalet",
+        "/inspektor/rastet": "Rastet e mia", "/procesverbalet": "Procesverbalet", "/inspektor/pushimet": "Pushimet e mia",
         "/admin/baza-ligjore": "Baza ligjore e inspektimit", "/drejtor/baza-ligjore": "Baza ligjore e inspektimit",
         "/evidenca": "Evidenca e lëndëve", "/raporti": "Raporti statistikor", "/llojet-parashtreses": "Llojet e parashtresës",
         "/admin/llojet-inspektimit": "Llojet e inspektimit", "/admin/arsyet-devijimit": "Arsyet e devijimit",

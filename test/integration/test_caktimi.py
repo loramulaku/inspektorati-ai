@@ -338,6 +338,74 @@ def test_leave_rules(client, db, director, inspectors):
     assert listed[0]["inspektori"] == f"{inspectors[0].emri} {inspectors[0].mbiemri}"
 
 
+# --- STEP 29: the planned return day is the first day back; the inspector's own leaves ---------------------
+
+def test_on_the_planned_return_day_the_inspector_can_be_proposed_again(client, db, director, inspectors, new_kerkesa):
+    """Bug: the planned return day still counted as leave (not proposed, not pickable, "on leave")."""
+    headers, _ = director
+    leave(db, inspectors[0], start=TODAY - timedelta(days=4), end=TODAY)  # back today
+    leave(db, inspectors[1], start=TODAY - timedelta(days=4), end=TODAY + timedelta(days=1))  # back tomorrow
+    new_kerkesa()
+    body = client.get("/kerkesa/per-caktim", headers=headers).json()
+    te_lire = [i["id"] for i in body["te_lire"]]
+    assert inspectors[0].id in te_lire and inspectors[1].id not in te_lire
+    assert body["propozuar"]["id"] == inspectors[0].id
+    listed = {i["id"]: i for i in client.get("/inspektore", headers=headers).json()}
+    assert listed[inspectors[0].id]["pushimi"] is None and listed[inspectors[0].id]["i_lire"] is True
+    assert listed[inspectors[1].id]["pushimi"]["data_parashikuar_kthimit"] == (TODAY + timedelta(days=1)).isoformat()
+
+
+def test_a_new_leave_may_start_on_the_return_day_of_the_previous_one(client, director, inspectors):
+    """Bug: a leave starting on another one's planned return day was refused as an overlap."""
+    headers, _ = director
+    url = f"/inspektore/{inspectors[0].id}/pushim"
+    first = {"lloji": "vjetor", "data_fillimit": TODAY.isoformat(),
+             "data_parashikuar_kthimit": (TODAY + timedelta(days=5)).isoformat()}
+    assert client.post(url, headers=headers, json=first).status_code == 201
+    after = {"lloji": "mjekesor", "data_fillimit": (TODAY + timedelta(days=5)).isoformat(),
+             "data_parashikuar_kthimit": (TODAY + timedelta(days=8)).isoformat()}
+    assert client.post(url, headers=headers, json=after).status_code == 201
+    inside = {**after, "data_fillimit": (TODAY + timedelta(days=4)).isoformat(),
+              "data_parashikuar_kthimit": (TODAY + timedelta(days=5)).isoformat()}
+    response = client.post(url, headers=headers, json=inside)  # the last day of the first leave
+    assert response.status_code == 409 and response.json()["code"] == "leave_overlap"
+
+
+def test_a_return_in_the_future_is_refused(client, db, director, inspectors):
+    """Bug: a future return date closed the leave at once and made the inspector available today."""
+    headers, _ = director
+    row = leave(db, inspectors[0], start=TODAY - timedelta(days=2), end=TODAY + timedelta(days=3))
+    response = client.patch(f"/pushim/{row.id}/kthim", headers=headers,
+                            json={"data_reale_kthimit": (TODAY + timedelta(days=1)).isoformat()})
+    assert response.status_code == 422 and response.json()["code"] == "return_in_future"
+    db.expire_all()
+    assert db.get(Pushim, row.id).data_reale_kthimit is None
+    today = client.patch(f"/pushim/{row.id}/kthim", headers=headers, json={"data_reale_kthimit": TODAY.isoformat()})
+    assert today.status_code == 200 and today.json()["ne_kohe"] is True
+
+
+def test_an_inspector_sees_only_their_own_leaves(client, db, login, auth_header, director, inspectors):
+    headers, boss = director
+    response = client.post(f"/inspektore/{inspectors[0].id}/pushim", headers=headers, json={
+        "lloji": "vjetor", "data_fillimit": TODAY.isoformat(), "data_parashikuar_kthimit": (TODAY + timedelta(days=4)).isoformat()})
+    assert response.json()["regjistruar_nga"] == f"{boss.emri} {boss.mbiemri}"
+    leave(db, inspectors[0], start=TODAY - timedelta(days=30), end=TODAY - timedelta(days=20), returned=TODAY - timedelta(days=19))
+    leave(db, inspectors[1], start=TODAY - timedelta(days=3), end=TODAY + timedelta(days=3))
+
+    mine = auth_header(login(inspectors[0].email)["access_token"])
+    rows = client.get("/pushimet/te-mia", headers=mine).json()
+    assert len(rows) == 2 and {r["inspektori_id"] for r in rows} == {inspectors[0].id}
+    assert rows[0]["data_fillimit"] == TODAY.isoformat() and rows[0]["regjistruar_nga"] == f"{boss.emri} {boss.mbiemri}"
+    other = auth_header(login(inspectors[1].email)["access_token"])
+    assert {r["inspektori_id"] for r in client.get("/pushimet/te-mia", headers=other).json()} == {inspectors[1].id}
+    assert client.get("/pushimet/te-mia", headers=auth_header(login(inspectors[2].email)["access_token"])).json() == []
+    # an inspector never gets the director's list; the director sees everyone's
+    assert client.get("/pushimet", headers=mine).status_code == 403
+    assert {r["inspektori_id"] for r in client.get("/pushimet", headers=headers).json()} >= {inspectors[0].id, inspectors[1].id}
+    assert client.get("/pushimet/te-mia", headers=headers).status_code == 403
+    assert client.get("/pushimet/te-mia").status_code == 401
+
+
 # --- registering inspectors ------------------------------------------------------------------------------
 
 def test_director_registers_an_inspector_who_joins_the_rotation(client, db, login, director, new_kerkesa):

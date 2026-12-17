@@ -12,6 +12,7 @@ from sqlalchemy import select
 
 from app.db.models import AuditLog, Kerkese, Njoftim, Perdorues, Pushim
 from app.db.session import SessionLocal
+from leave_calendar import badge_text, field, month_of, open_calendar, open_leave, record_return
 from test_kerkesa_ui import accept_declaration, fill_valid, open_form, submit
 
 TODAY = date.today()
@@ -310,27 +311,25 @@ def test_qa_6_leave_rules_and_the_rotation(app, api, seed_users):
     available = [i["id"] for i in queue(api, seed_users)["te_lire"]]
     assert resting["id"] not in available
     row = app.find(f"[data-testid=inspektoret] li[data-id='{resting['id']}']")
-    app.wait(lambda d: "Në pushim deri" in row.text)
+    app.wait(lambda d: f"Në pushim · kthim {(TODAY + timedelta(days=3)).strftime('%d.%m.%Y')}" in row.text)
     with SessionLocal() as db:
         leave_id = db.scalar(select(Pushim.id).where(Pushim.inspektori_id == resting["id"]))
 
+    # STEP 29: the return is recorded from the leave calendar's details panel
     # rule: the return cannot be before the start
-    leave_row = app.find(f"[data-testid=pushimet] tr[data-id='{leave_id}']")
-    leave_row.find_element(By.XPATH, ".//button[normalize-space()='Regjistro kthimin']").click()
-    set_date(app, f"#kthimi-{leave_id}", (TODAY - timedelta(days=1)).isoformat())
-    leave_row.find_element(By.XPATH, ".//button[normalize-space()='Ruaj kthimin']").click()
+    open_calendar(app, month_of(TODAY), resting["id"])
+    drawer = open_leave(app, leave_id)
+    record_return(app, (TODAY - timedelta(days=1)).isoformat())
     app.wait_text("Data e kthimit nuk mund të jetë para fillimit të pushimit")
     # back today, before the expected day: on time ✓
-    set_date(app, f"#kthimi-{leave_id}", TODAY.isoformat())
-    leave_row.find_element(By.XPATH, ".//button[normalize-space()='Ruaj kthimin']").click()
+    record_return(app, TODAY.isoformat())
     app.wait_text("Kthimi u regjistrua.")
-    mark = app.find(f"[data-testid=pushimet] tr[data-id='{leave_id}'] [data-testid=kthimi-shenja]")
-    assert "✓ Në kohë" in mark.text
+    app.wait(lambda d: badge_text(app) == "U kthye në kohë")
     # rule: recorded once — no second "Regjistro kthimin" for this leave
-    assert not app.find(f"[data-testid=pushimet] tr[data-id='{leave_id}']").find_elements(
-        By.XPATH, ".//button[normalize-space()='Regjistro kthimin']")
+    assert not drawer.find_elements(By.CSS_SELECTOR, "[data-testid=kthimi]")
     # back in the rotation
     assert resting["id"] in [i["id"] for i in queue(api, seed_users)["te_lire"]]
+    app.open("/drejtor/pushimet")
     app.wait(lambda d: "Në punë" in d.find_element(
         By.CSS_SELECTOR, f"[data-testid=inspektoret] li[data-id='{resting['id']}']").text)
 
@@ -339,12 +338,11 @@ def test_qa_6_leave_rules_and_the_rotation(app, api, seed_users):
     app.wait_text("Pushimi për Pushuesi Selenium u ruajt.")
     with SessionLocal() as db:
         late_id = db.scalar(select(Pushim.id).where(Pushim.inspektori_id == resting["id"], Pushim.ne_kohe.is_(None)))
-    late_row = app.find(f"[data-testid=pushimet] tr[data-id='{late_id}']")
-    late_row.find_element(By.XPATH, ".//button[normalize-space()='Regjistro kthimin']").click()
-    app.type(f"#kthimi-shenim-{late_id}", "Pa njoftuar paraprakisht")
-    late_row.find_element(By.XPATH, ".//button[normalize-space()='Ruaj kthimin']").click()
+    open_calendar(app, month_of(TODAY - timedelta(days=4)), resting["id"])
+    drawer = open_leave(app, late_id)
+    record_return(app, note="Pa njoftuar paraprakisht")
     app.wait_text("Kthimi u regjistrua.")
-    mark = app.find(f"[data-testid=pushimet] tr[data-id='{late_id}'] [data-testid=kthimi-shenja]")
-    assert "⚠ Me vonesë" in mark.text and "Pa njoftuar paraprakisht" in mark.text
+    app.wait(lambda d: badge_text(app) == "U kthye me vonesë")
+    assert field(drawer, "verejtja").endswith("Pa njoftuar paraprakisht")
     with SessionLocal() as db:
         assert db.get(Pushim, late_id).ne_kohe is False

@@ -1,11 +1,12 @@
 import { CheckCircle2, X } from 'lucide-react'
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 
 /* STEP 27: success messages as toasts (bottom right). They hide after a few seconds and can be
    closed; they wait while the pointer is on their × or the keyboard focus is in them. A toast
    never blocks the page: clicks go through it to the button under it (only the × is clickable).
-   Errors stay inline, next to their form. */
+   Errors stay inline, next to their form. A toast may carry one link (STEP 29), which is clickable. */
 
 const DURATION = 5000
 const ToastContext = createContext(() => {})
@@ -35,7 +36,22 @@ function ToastItem({ toast, onClose }) {
       className="pointer-events-none flex w-full items-start gap-2.5 rounded-item border border-success/30 bg-white px-4 py-3 shadow-xl"
     >
       <CheckCircle2 size={18} className="mt-px shrink-0 text-success" aria-hidden="true" />
-      <span className="flex-1 text-meta leading-[18px] font-semibold text-ink">{toast.message}</span>
+      <span className="flex flex-1 flex-col items-start gap-1 text-meta leading-[18px] font-semibold text-ink">
+        {toast.message}
+        {toast.link && (
+          <Link
+            to={toast.link.to}
+            onClick={() => onClose(toast.id)}
+            onFocus={() => setPaused(true)}
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            data-testid="toast-link"
+            className="pointer-events-auto text-primary underline-offset-2 hover:underline"
+          >
+            {toast.link.label}
+          </Link>
+        )}
+      </span>
       <button
         type="button"
         onClick={() => onClose(toast.id)}
@@ -55,10 +71,10 @@ export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
   const next = useRef(1)
   const close = useCallback((id) => setToasts((list) => list.filter((item) => item.id !== id)), [])
-  const show = useCallback((message) => {
+  const show = useCallback((message, link = null) => {
     if (!message) return
     const id = next.current++
-    setToasts((list) => [...list.slice(-3), { id, message }])
+    setToasts((list) => [...list.slice(-3), { id, message, link }])
   }, [])
 
   return (
@@ -77,7 +93,7 @@ export function ToastProvider({ children }) {
   )
 }
 
-/** toast('…') shows a success message. */
+/** toast('…') shows a success message; toast('…', { to, label }) adds a link. */
 // eslint-disable-next-line react-refresh/only-export-components
 export function useToast() {
   return useContext(ToastContext)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fullName, inspectorState, pickList, returnMark, shortDate, todayIso } from './helpers'
+import { fullName, inspectorState, pickList, shortDate, todayIso } from './helpers'
 
 const person = (id, extra = {}) => ({ id, emri: `E${id}`, mbiemri: `M${id}`, aktiv: true, pushimi: null, ...extra })
 
@@ -26,17 +26,6 @@ describe('inspectorState', () => {
     expect(inspectorState(person(1))).toBe('working')
     expect(inspectorState(person(1, { pushimi: { id: 9 } }))).toBe('leave')
     expect(inspectorState(person(1, { aktiv: false, pushimi: { id: 9 } }))).toBe('inactive')
-  })
-})
-
-describe('returnMark', () => {
-  it('has no mark while the inspector is not back', () => {
-    expect(returnMark({ data_reale_kthimit: null, ne_kohe: null })).toBeNull()
-  })
-
-  it('ticks an on-time return and warns on a late one', () => {
-    expect(returnMark({ data_reale_kthimit: '2026-11-10', ne_kohe: true })).toEqual({ tone: 'green', key: 'leave.onTime', symbol: '✓' })
-    expect(returnMark({ data_reale_kthimit: '2026-11-12', ne_kohe: false })).toEqual({ tone: 'amber', key: 'leave.late', symbol: '⚠' })
   })
 })
 

@@ -1,6 +1,7 @@
-"""Leave management (director): set a leave, record the actual return.
+"""Leave management (director): set a leave, record the actual return. An inspector sees their own.
 
-While a leave covers today the inspector is not proposed and not pickable.
+data_parashikuar_kthimit is the planned RETURN day (the first day back): a leave covers its start
+.. the day before. While a leave covers today the inspector is not proposed and not pickable.
 Recording the return: on or before the expected date -> ne_kohe = true (tick);
 later -> ne_kohe = false (warning) with a note. Either way the inspector is
 available again at once.
@@ -21,12 +22,14 @@ from app.services import assignment
 
 router = APIRouter(tags=["pushimet"])
 director = require_role("drejtor")
+inspector_only = require_role("inspektor")
 
 INSPECTOR_NOT_FOUND = "Inspektori nuk u gjet"
 LEAVE_NOT_FOUND = "Pushimi nuk u gjet"
 LEAVE_OVERLAP = "Inspektori ka tashmë një pushim të hapur në këto data"
 ALREADY_RETURNED = "Kthimi nga ky pushim është regjistruar tashmë"
 RETURN_BEFORE_START = "Data e kthimit nuk mund të jetë para fillimit të pushimit"
+RETURN_IN_FUTURE = "Kthimi mund të regjistrohet vetëm pasi të ketë ndodhur (sot ose më herët)"
 LATE_NOTE = "Kthim me vonesë: {days} ditë"
 
 
@@ -37,11 +40,20 @@ def evaluate_return(expected: date, actual: date, note=None):
     return False, note or LATE_NOTE.format(days=(actual - expected).days)
 
 
+def _name(person):
+    return f"{person.emri} {person.mbiemri}" if person else None
+
+
 def _out(db, leave):
-    inspector = db.get(Perdorues, leave.inspektori_id)
     out = PushimOut.model_validate(leave)
-    out.inspektori = f"{inspector.emri} {inspector.mbiemri}" if inspector else None
+    out.inspektori = _name(db.get(Perdorues, leave.inspektori_id))
+    out.regjistruar_nga = _name(db.get(Perdorues, leave.krijuar_nga)) if leave.krijuar_nga else None
     return out
+
+
+def _listed(db, query):
+    rows = db.scalars(query.order_by(Pushim.data_fillimit.desc(), Pushim.id.desc())).all()
+    return [_out(db, row) for row in rows]
 
 
 def _audit(db, user, veprimi, leave, new):
@@ -51,8 +63,13 @@ def _audit(db, user, veprimi, leave, new):
 
 @router.get("/pushimet", response_model=list[PushimOut])
 def list_leaves(db: Session = Depends(get_db), user: Perdorues = Depends(director)):
-    rows = db.scalars(select(Pushim).order_by(Pushim.data_fillimit.desc(), Pushim.id.desc())).all()
-    return [_out(db, row) for row in rows]
+    return _listed(db, select(Pushim))
+
+
+@router.get("/pushimet/te-mia", response_model=list[PushimOut])
+def my_leaves(db: Session = Depends(get_db), user: Perdorues = Depends(inspector_only)):
+    """The logged-in inspector's own leaves (read-only), never anyone else's."""
+    return _listed(db, select(Pushim).where(Pushim.inspektori_id == user.id))
 
 
 @router.post("/inspektore/{inspektori_id}/pushim", response_model=PushimOut, status_code=status.HTTP_201_CREATED)
@@ -87,6 +104,8 @@ def record_return(pushim_id: int, data: KthimIn, db: Session = Depends(get_db), 
         raise ApiError(status.HTTP_409_CONFLICT, "leave_already_returned", ALREADY_RETURNED)
     if data.data_reale_kthimit < leave.data_fillimit:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "return_before_start", RETURN_BEFORE_START)
+    if data.data_reale_kthimit > date.today():
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "return_in_future", RETURN_IN_FUTURE)
     leave.data_reale_kthimit = data.data_reale_kthimit
     leave.ne_kohe, leave.verejtje = evaluate_return(
         leave.data_parashikuar_kthimit, data.data_reale_kthimit, data.verejtje or None

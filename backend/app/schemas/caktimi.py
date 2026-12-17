@@ -103,6 +103,7 @@ class PushimOut(BaseModel):
     data_reale_kthimit: date | None
     ne_kohe: bool | None
     verejtje: str | None
+    regjistruar_nga: str | None = None  # who registered the leave
     created_at: datetime | None
 
 

@@ -104,6 +104,7 @@ export const NAV = {
         { label: 'nav.panel', to: '/inspektor', icon: LayoutDashboard },
         { label: 'nav.myCases', to: '/inspektor/rastet', icon: Briefcase },
         { label: 'nav.procesverbals', to: '/procesverbalet', icon: FileText },
+        { label: 'nav.myLeave', to: '/inspektor/pushimet', icon: CalendarDays },
         { label: 'nav.notifications', to: '/njoftimet', icon: Bell },
       ],
     },

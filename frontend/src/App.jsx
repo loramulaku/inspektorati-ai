@@ -15,6 +15,7 @@ import Dashboard from './pages/Dashboard'
 import Anuluara from './pages/caktimi/Anuluara'
 import Caktimi from './pages/caktimi/Caktimi'
 import Pushimet from './pages/caktimi/Pushimet'
+import Kalendari from './pages/pushimet/Kalendari'
 import Inspektoret from './pages/caktimi/Inspektoret'
 import Evidenca from './pages/evidenca/Evidenca'
 import Kategorizimi from './pages/kategorizim/Kategorizimi'
@@ -48,12 +49,14 @@ function App() {
             <Route element={<ProtectedRoute roles={['inspektor']} />}>
               <Route path="/inspektor" element={<Dashboard role="inspektor" />} />
               <Route path="/inspektor/rastet" element={<RastetEMiaPage />} />
+              <Route path="/inspektor/pushimet" element={<Kalendari mine />} />
             </Route>
             <Route element={<ProtectedRoute roles={['drejtor']} />}>
               <Route path="/drejtor" element={<Dashboard role="drejtor" />} />
               <Route path="/drejtor/caktimi" element={<Caktimi />} />
               <Route path="/drejtor/anuluara" element={<Anuluara />} />
               <Route path="/drejtor/pushimet" element={<Pushimet />} />
+              <Route path="/drejtor/pushimet/kalendari" element={<Kalendari />} />
               <Route path="/drejtor/inspektore" element={<Inspektoret />} />
               <Route path="/drejtor/inspektore/regjistro" element={<Navigate to="/drejtor/inspektore" replace />} />
               <Route path="/drejtor/baza-ligjore" element={<BazatLigjore />} />

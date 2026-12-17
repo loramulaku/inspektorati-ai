@@ -50,12 +50,16 @@ def notify(db, user_id, kerkese, lloji, kodi, teksti, shenim=None):
 
 # --- who may get a case -------------------------------------------------------------------
 
+# Date rule (STEP 29): data_parashikuar_kthimit is the planned RETURN day, the first day back at
+# work. A leave covers data_fillimit .. the day before it. A leave whose planned return has passed
+# without a recorded return no longer excludes the inspector (the calendar flags it as overdue).
+
 def on_leave_today(today=None):
     """SQL condition: a leave that covers `today` (the inspector is not back yet)."""
     today = today or date.today()
     return select(Pushim.inspektori_id).where(
         Pushim.data_fillimit <= today,
-        Pushim.data_parashikuar_kthimit >= today,
+        Pushim.data_parashikuar_kthimit > today,
         Pushim.data_reale_kthimit.is_(None),
     )
 
@@ -209,15 +213,16 @@ def current_leave(db: Session, inspector_id, today=None):
     return db.scalar(select(Pushim).where(
         Pushim.inspektori_id == inspector_id,
         Pushim.data_fillimit <= today,
-        Pushim.data_parashikuar_kthimit >= today,
+        Pushim.data_parashikuar_kthimit > today,
         Pushim.data_reale_kthimit.is_(None),
     ))
 
 
 def overlapping_open_leave(db: Session, inspector_id, start, end):
-    """A leave of this inspector, not closed by a return, whose dates overlap [start, end]."""
+    """A leave of this inspector, not closed by a return, that overlaps a new leave from `start`
+    with its return on `end`: both cover their start .. the day before their return."""
     return db.scalar(select(Pushim).where(
         Pushim.inspektori_id == inspector_id,
         Pushim.data_reale_kthimit.is_(None),
-        and_(Pushim.data_fillimit <= end, Pushim.data_parashikuar_kthimit >= start),
+        and_(Pushim.data_fillimit < end, Pushim.data_parashikuar_kthimit > start),
     ))

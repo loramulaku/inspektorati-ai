@@ -1,0 +1,126 @@
+STEP 29 — The leave calendar for the director, "Pushimet e mia" for inspectors
+
+"Pushimet" showed the inspectors, the "Cakto pushim" form and the table "Pushimet e regjistruara"
+with "Regjistro kthimin". The table is gone: the leaves are shown on a month calendar, where the
+return is also recorded. Inspectors see their own leaves on the same calendar, read-only.
+Decisions made with the author: on the planned return day the inspector is available again; an
+inspector who is overdue and has no recorded return stays available (as before); a return date in
+the future is refused. No database change (Alembic head stays 0014), no new library, no request
+outside the app.
+
+THE DATE RULE: data_parashikuar_kthimit is the first day back at work, so a leave covers its start
+up to the day before it, and the late days run from the planned return to the day before the actual
+return (planned 30.11, back 02.12 → 2 days late: 30.11 and 01.12).
+
+=========================================================================
+BACKEND
+=========================================================================
+- app/services/assignment.py: on leave today means start <= today < planned return (it was
+  <= planned return); two leaves of one inspector overlap only if start < other's return and
+  return > other's start, so a new leave may start on the previous one's return day.
+- app/api/routes/pushimet.py:
+  - GET /pushimet/te-mia (inspector only): the logged-in inspector's own leaves, newest first.
+    The director and the admin get 403, no login 401. GET /pushimet stays director-only.
+  - PATCH /pushim/{id}/kthim: a date after today → 422 return_in_future ("Kthimi mund të
+    regjistrohet vetëm pasi të ketë ndodhur (sot ose më herët)"). The other rules are unchanged.
+  - Every leave carries regjistruar_nga (who registered it, from krijuar_nga).
+
+=========================================================================
+FRONTEND
+=========================================================================
+- Pushimet (/drejtor/pushimet): the inspectors list and "Cakto pushim" as before; the table and its
+  inline return form are removed; a primary button "Kalendari i pushimeve →" with a calendar icon.
+  "Pushimi u regjistrua" has a link to the calendar at the month of the new leave. ?fillimi=date
+  fills in the start date and puts the cursor on the inspector. The pill reads
+  "Në pushim · kthim 30.11.2026" (also on "Inspektorët").
+- Kalendari i pushimeve (/drejtor/pushimet/kalendari), pages/pushimet/:
+  - "← Kthehu" (to Pushimet) and Paneli › Pushimet › Kalendari i pushimeve;
+  - a month from Monday to Sunday with Albanian day and month names, ‹ Sot ›, today in teal,
+    weekends shaded, the days of the other months faded; the month and the filter are in the
+    address (?muaji=2026-12&inspektori=7), so a link or the back button keeps them;
+  - one bar per leave, from the start to the day before the return, across weeks and months, with
+    "Name · kthim 30.11"; the return day has ↩. Five statuses, each with a colour, an icon and text:
+      ● Në pushim — amber
+      ⚠ Pritet kthimi — N ditë vonesë — amber, then a striped amber part up to yesterday
+      ✓ U kthye në kohë — green (an early return ends the bar the day before it)
+      ⚠ U kthye me vonesë — red tint, then solid red for the late days
+      ◌ E planifikuar — white with a light navy dashed outline
+    and a legend for all of them;
+  - at most 3 bars a day; more show "+N të tjerë", which opens the list of that day;
+  - a click on a bar opens the details: inspektori, lloji, periudha (the days away), data e
+    planifikuar e kthimit, data reale e kthimit (or "Ende e paregjistruar"), the status, the
+    vërejtja and who registered it; while the leave is open, "Regjistro kthimin" (date, by default
+    today, and a note). After saving, the colours, the badge and the list change at once;
+  - a click on an empty day opens "Cakto pushim" with that date as the start;
+  - the filter "Inspektori" shows one inspector or all;
+  - on a phone the grid becomes an agenda: each day with someone away, the leaves under it.
+- Pushimet e mia (/inspektor/pushimet): a new sidebar item for inspectors; the same calendar with
+  only their own leaves (from /pushimet/te-mia), without the filter, the return form or the
+  empty-day click.
+- Everything that the table showed is in the details panel: inspector, type, period, planned and
+  actual return, on time / late with the days, the note, and "Regjistro kthimin". New: who
+  registered the leave.
+- The texts are in sq / en / sr (calendar.*, nav.myLeave, errors.return_in_future); the texts that
+  only the table used are removed.
+
+=========================================================================
+BUGS FOUND AND FIXED (each with a test that fails on the old code)
+=========================================================================
+1. On the planned return day the inspector still counted as on leave: not proposed and not
+   selectable for a case, and the pill said "Në pushim deri" that day.
+   test_caktimi.py::test_on_the_planned_return_day_the_inspector_can_be_proposed_again
+2. A new leave could not start on the return day of the previous one (409 overlap).
+   test_caktimi.py::test_a_new_leave_may_start_on_the_return_day_of_the_previous_one
+3. A return in the future was accepted, and the inspector became available while still away.
+   test_caktimi.py::test_a_return_in_the_future_is_refused
+4. In the return form the browser blocked a future date with its own message (in the browser's
+   language), so the app's Albanian message never showed. The form leaves the check to the app.
+   test_pushimet_kalendari_ui.py::test_recording_the_return_from_the_panel_updates_the_colour
+5. The automatic note "Kthim me vonesë: N ditë" stayed in Albanian in English and Serbian.
+   pages/pushimet/style.test.js "the automatic late note follows the chosen language"
+
+=========================================================================
+TESTS
+=========================================================================
+- Vitest pages/pushimet/calendar.test.js: the month grid (Monday first, 6 weeks), each status, the
+  late days counted as the backend does, the parts of a bar (late, overdue, early return, one day),
+  a leave cut per week row across two months, lanes and the "+N" count, the phone agenda, the
+  automatic note. style.test.js: the note in three languages. nav.test.js: the inspector's sidebar.
+- Integration test_caktimi.py: the three bugs above; /pushimet/te-mia gives only one's own leaves
+  with regjistruar_nga, 403 for the director, 401 without a login, 403 for an inspector on
+  /pushimet. test_role_matrix.py: the new endpoint for every role.
+- Selenium test/e2e/test_pushimet_kalendari_ui.py (helpers in leave_calendar.py): the table is gone
+  and the button opens the calendar; an empty day fills in the form and the message links back;
+  a bar across two months; every status with its colour, icon and text; the details panel has
+  everything the table had; "Regjistro kthimin" changes the colour at once (and refuses a date
+  before the start or in the future); "+N të tjerë"; an inspector sees only their own leaves (page
+  and API), the director all of them, through the filter and the day list; the phone agenda.
+- Updated, because they used the table: test_caktimi_ui.py (the return is recorded on the calendar;
+  the "kthim" pill; the "nobody available" case uses a leave that ends tomorrow, since a leave whose
+  return is today is no longer leave), test_qa_step18.py (the same steps on the calendar),
+  test_qa_step19.py (the inspector's sidebar and pages).
+
+TOTALS (only the tests named for this step, not the full suite; Gemini mocked; 17 Dec 2026)
+- Integration + unit (test_caktimi, test_ekipi, test_role_matrix, test_roles, test_auth,
+  test_caktimi_unit): 104 passed
+- Selenium (test_pushimet_kalendari_ui, test_caktimi_ui, test_qa_step18, test_qa_step19, test_ui,
+  test_auth_tokens_ui): 73 passed, 1 failed. The failure
+  (test_an_inspector_sees_only_their_own_leaves_the_director_sees_all) ran while two frontend files
+  were being changed and the test server reloaded them; it passed alone, and the calendar and
+  assignment files then passed together: 17 passed.
+- Vitest (all, with the sq / en / sr parity test): 177 passed; oxlint: clean; vite build: OK
+
+=========================================================================
+SCREENSHOTS — docs/29-screenshots
+=========================================================================
+Taken by test/e2e/screenshots_step29.py (opt-in: skipped unless SCREENSHOTS_DIR is set) from the
+test database, on 17 Dec 2026; desktop 1414 px wide, phone 390 px.
+| 01-pushimet-desktop          | Pushimet without the table, the button to the calendar          |
+| 02-kalendari-desktop         | December: every status, the late days in red, "+N të tjerë"      |
+| 03-dita-plot-desktop         | The list of a crowded day                                        |
+| 04-detajet-desktop           | The details of a late return                                     |
+| 05-regjistro-kthimin-desktop | An overdue leave with "Regjistro kthimin"                        |
+| 06-pushimet-e-mia-desktop    | An inspector's own calendar, read-only                           |
+| 07-pushimet-e-mia-telefon    | The same on a phone: the agenda                                  |
+| 08-kalendari-telefon         | The director's calendar on a phone                               |
+| 09-detajet-telefon           | The details as a full-screen sheet                               |

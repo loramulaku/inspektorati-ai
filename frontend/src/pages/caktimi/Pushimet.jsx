@@ -1,15 +1,21 @@
-import { useCallback, useEffect, useState } from 'react'
+import { CalendarDays } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import { Alert, Button, Card, Field, Input, Pill, Select, Textarea } from '../../components/ui'
-import { LEAVE_TYPES, fullName, inspectorState, returnMark, shortDate, todayIso } from './helpers'
+import { LEAVE_TYPES, fullName, inspectorState, shortDate } from './helpers'
 import { useToast } from '../../components/Toast'
+import { parseMonth } from '../pushimet/calendar'
 
-/* "Pushimet" (director): set an inspector's leave, record the actual return.
+/* "Pushimet" (director): set an inspector's leave. STEP 29: the leaves themselves, and recording a
+   return, are in "Kalendari i pushimeve"; a click on a day there opens this form with ?fillimi=.
    On leave = not proposed and not pickable; back = available again at once. */
 
+export const CALENDAR_PATH = '/drejtor/pushimet/kalendari'
 const EMPTY = { inspektori_id: '', lloji: 'vjetor', data_fillimit: '', data_parashikuar_kthimit: '', verejtje: '' }
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 
 export function StatePill({ inspector }) {
   const { t } = useTranslation()
@@ -21,62 +27,23 @@ export function StatePill({ inspector }) {
   return <Pill tone="green">{t('leave.working')}</Pill>
 }
 
-function ReturnForm({ leave, onSaved }) {
-  const { t } = useTranslation()
-  const [date, setDate] = useState(todayIso())
-  const [note, setNote] = useState('')
-  const [error, setError] = useState('')
-  const [saving, setSaving] = useState(false)
-
-  async function save(event) {
-    event.preventDefault()
-    setError('')
-    setSaving(true)
-    try {
-      await api.patch(`/pushim/${leave.id}/kthim`, { data_reale_kthimit: date, verejtje: note.trim() || null })
-      onSaved()
-    } catch (err) {
-      setError(errorMessage(err))
-      setSaving(false)
-    }
-  }
-
-  return (
-    <form onSubmit={save} className="flex flex-col gap-2" data-testid="kthimi">
-      {error && <Alert>{error}</Alert>}
-      <div className="flex flex-wrap items-end gap-2">
-        <Field label={t('leave.actualReturn')} htmlFor={`kthimi-${leave.id}`}>
-          <Input id={`kthimi-${leave.id}`} type="date" value={date} onChange={(e) => setDate(e.target.value)} className="w-[170px]" />
-        </Field>
-        <Field label={t('leave.note')} optional htmlFor={`kthimi-shenim-${leave.id}`}>
-          <Input id={`kthimi-shenim-${leave.id}`} value={note} onChange={(e) => setNote(e.target.value)} />
-        </Field>
-        <Button type="submit" size="sm" disabled={saving || !date}>
-          {saving ? t('common.saving') : t('leave.saveReturn')}
-        </Button>
-      </div>
-    </form>
-  )
-}
-
 export default function Pushimet() {
   const { t } = useTranslation()
+  const [params] = useSearchParams()
+  const presetStart = ISO_DAY.test(params.get('fillimi') ?? '') ? params.get('fillimi') : ''
   const [inspectors, setInspectors] = useState([])
-  const [leaves, setLeaves] = useState([])
-  const [form, setForm] = useState(EMPTY)
-  const [returning, setReturning] = useState(null)
+  const [form, setForm] = useState({ ...EMPTY, data_fillimit: presetStart })
   const [error, setError] = useState('')
   const toast = useToast()
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
+  const firstField = useRef(null)
 
   const load = useCallback(
     () =>
-      Promise.all([api.get('/inspektore'), api.get('/pushimet')])
-        .then(([i, p]) => {
-          setInspectors(i.data)
-          setLeaves(p.data)
-        })
+      api
+        .get('/inspektore')
+        .then((response) => setInspectors(response.data))
         .catch((err) => setError(errorMessage(err)))
         .finally(() => setLoading(false)),
     [],
@@ -85,6 +52,11 @@ export default function Pushimet() {
   useEffect(() => {
     load()
   }, [load])
+
+  // opened from an empty day of the calendar: the start date is filled in, the form has the focus
+  useEffect(() => {
+    if (presetStart) firstField.current?.focus()
+  }, [presetStart])
 
   const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }))
 
@@ -104,7 +76,9 @@ export default function Pushimet() {
         verejtje: form.verejtje.trim() || null,
       })
       const inspector = inspectors.find((i) => String(i.id) === String(form.inspektori_id))
-      toast(t('leave.saved', { name: fullName(inspector) }))
+      const month = parseMonth(form.data_fillimit)
+      const to = month ? `${CALENDAR_PATH}?muaji=${form.data_fillimit.slice(0, 7)}` : CALENDAR_PATH
+      toast(t('leave.saved', { name: fullName(inspector) }), { to, label: t('calendar.title') })
       setForm(EMPTY)
       await load()
     } catch (err) {
@@ -114,14 +88,18 @@ export default function Pushimet() {
     }
   }
 
-  async function returned() {
-    setReturning(null)
-    toast(t('leave.returnSaved'))
-    await load()
-  }
-
   return (
-    <AppShell section="nav.leave" title={t('leave.title')} subtitle={t('leave.subtitle')}>
+    <AppShell
+      section="nav.leave"
+      title={t('leave.title')}
+      subtitle={t('leave.subtitle')}
+      actions={
+        <Button to={CALENDAR_PATH} data-testid="kalendari-link">
+          <CalendarDays size={18} aria-hidden="true" />
+          {t('leave.openCalendar')}
+        </Button>
+      }
+    >
       {error && <Alert>{error}</Alert>}
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-start">
@@ -146,7 +124,7 @@ export default function Pushimet() {
           <h2 className="text-card-title font-bold text-ink">{t('leave.setLeave')}</h2>
           <form onSubmit={saveLeave} className="flex flex-col gap-3.5" noValidate>
             <Field label={t('leave.inspector')} htmlFor="p-inspektori">
-              <Select id="p-inspektori" value={form.inspektori_id} onChange={update('inspektori_id')}>
+              <Select id="p-inspektori" ref={firstField} value={form.inspektori_id} onChange={update('inspektori_id')}>
                 <option value="">{t('leave.chooseInspector')}</option>
                 {inspectors.filter((i) => i.aktiv).map((i) => (
                   <option key={i.id} value={i.id}>
@@ -181,61 +159,6 @@ export default function Pushimet() {
           </form>
         </Card>
       </div>
-
-      <Card data-testid="pushimet">
-        <h2 className="text-card-title font-bold text-ink">{t('leave.history')}</h2>
-        {!loading && leaves.length === 0 && <p className="text-body text-ink-2">{t('leave.none')}</p>}
-        {leaves.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-left">
-              <thead>
-                <tr className="text-eyebrow font-bold text-ink-2 uppercase">
-                  <th className="py-2 pr-3">{t('leave.inspector')}</th>
-                  <th className="py-2 pr-3">{t('leave.type')}</th>
-                  <th className="py-2 pr-3">{t('leave.period')}</th>
-                  <th className="py-2">{t('leave.return')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {leaves.map((leave) => {
-                  const mark = returnMark(leave)
-                  return (
-                    <tr key={leave.id} className="border-t border-line align-top" data-id={leave.id}>
-                      <td className="py-3 pr-3 text-body font-semibold text-ink">{leave.inspektori}</td>
-                      <td className="py-3 pr-3 text-meta text-ink-2">{t(`leaveTypes.${leave.lloji}`)}</td>
-                      <td className="py-3 pr-3 text-meta text-ink-2">
-                        {shortDate(leave.data_fillimit)} – {shortDate(leave.data_parashikuar_kthimit)}
-                      </td>
-                      <td className="py-3">
-                        {mark ? (
-                          <div className="flex flex-col gap-1" data-testid="kthimi-shenja">
-                            <span className="flex items-center gap-2 text-meta text-ink">
-                              {shortDate(leave.data_reale_kthimit)}
-                              <Pill tone={mark.tone}>
-                                {mark.symbol} {t(mark.key)}
-                              </Pill>
-                            </span>
-                            {leave.verejtje && <span className="text-caption text-ink-2">{leave.verejtje}</span>}
-                          </div>
-                        ) : returning === leave.id ? (
-                          <ReturnForm leave={leave} onSaved={returned} />
-                        ) : (
-                          <div className="flex items-center gap-2.5">
-                            <span className="text-meta text-ink-2">{t('leave.notBack')}</span>
-                            <Button size="sm" variant="soft" onClick={() => setReturning(leave.id)}>
-                              {t('leave.recordReturn')}
-                            </Button>
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
     </AppShell>
   )
 }

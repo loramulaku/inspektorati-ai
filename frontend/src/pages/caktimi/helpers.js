@@ -26,12 +26,6 @@ export function inspectorState(inspector) {
   return 'working'
 }
 
-/** The return mark of a leave: null while not back, else on time (tick) or late (warning). */
-export function returnMark(leave) {
-  if (!leave.data_reale_kthimit) return null
-  return leave.ne_kohe ? { tone: 'green', key: 'leave.onTime', symbol: '✓' } : { tone: 'amber', key: 'leave.late', symbol: '⚠' }
-}
-
 /** Who the director may pick with "Zgjidh tjetër": the available ones, the proposed one first. */
 export function pickList(available, proposed) {
   if (!proposed) return available

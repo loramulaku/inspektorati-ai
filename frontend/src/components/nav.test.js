@@ -31,8 +31,8 @@ describe('sidebar per role', () => {
     expect(assignment.children.map((c) => i18n.getFixedT('sq')(c.label))).toEqual(['Për caktim', 'Të caktuara', 'Kërkesa për anulim'])
   })
 
-  it('inspektor: Paneli · Rastet e mia · Procesverbalet · Njoftimet', () => {
-    expect(labels('inspektor')).toEqual(['Paneli', 'Rastet e mia', 'Procesverbalet', 'Njoftimet'])
+  it('inspektor: Paneli · Rastet e mia · Procesverbalet · Pushimet e mia · Njoftimet', () => {
+    expect(labels('inspektor')).toEqual(['Paneli', 'Rastet e mia', 'Procesverbalet', 'Pushimet e mia', 'Njoftimet'])
   })
 
   it('an unknown role gets nothing', () => {
