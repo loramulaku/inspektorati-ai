@@ -15,6 +15,7 @@ import {
   Hourglass,
   LayoutDashboard,
   ListChecks,
+  NotebookPen,
   Scale,
   ScrollText,
   Users,
@@ -33,6 +34,9 @@ const REGISTER_GROUP = {
     { label: 'nav.deadlineTypes', to: '/llojet-parashtreses', icon: Hourglass },
   ],
 }
+
+// "Raportet e punës": the inspectors' work reports (STEP 30) — not "Raporti statistikor" above
+const WORK_REPORTS = { label: 'nav.workReports', to: '/raportet', icon: NotebookPen }
 
 export const NAV = {
   admin: [
@@ -58,6 +62,7 @@ export const NAV = {
       ],
     },
     REGISTER_GROUP,
+    { heading: 'nav.groups.team', items: [WORK_REPORTS] },
   ],
   drejtor: [
     {
@@ -88,6 +93,7 @@ export const NAV = {
       items: [
         { label: 'nav.inspectors', to: '/drejtor/inspektore', icon: Users },
         { label: 'nav.leave', to: '/drejtor/pushimet', icon: CalendarDays },
+        WORK_REPORTS,
       ],
     },
     {
@@ -104,6 +110,7 @@ export const NAV = {
         { label: 'nav.panel', to: '/inspektor', icon: LayoutDashboard },
         { label: 'nav.myCases', to: '/inspektor/rastet', icon: Briefcase },
         { label: 'nav.procesverbals', to: '/procesverbalet', icon: FileText },
+        { label: 'nav.myReports', to: '/inspektor/raportet', icon: NotebookPen },
         { label: 'nav.myLeave', to: '/inspektor/pushimet', icon: CalendarDays },
         { label: 'nav.notifications', to: '/njoftimet', icon: Bell },
       ],

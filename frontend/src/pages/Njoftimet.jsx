@@ -19,7 +19,13 @@ export default function Njoftimet() {
   }, [])
 
   // a known code is translated; anything else is shown as the server wrote it
-  const text = (n) => (n.kodi ? t(`notifications.${n.kodi}`, { numri: n.numri_gjurmimit, ...(n.parametrat ?? {}) }) : n.teksti)
+  const text = (n) => {
+    if (!n.kodi) return n.teksti
+    const params = n.parametrat ?? {}
+    // a work report (STEP 30): its type in the chosen language
+    const kind = params.lloji ? { llojiEmri: t(`reports.kindShort.${params.lloji}`) } : {}
+    return t(`notifications.${n.kodi}`, { numri: n.numri_gjurmimit, ...params, ...kind })
+  }
 
   return (
     <Card data-testid="njoftimet">

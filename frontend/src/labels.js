@@ -59,6 +59,8 @@ export const STATUS_TONES = {
   procesverbal: { draft: 'amber', perfunduar: 'green' },
   // the result in the register (register.results.<code>)
   rezultati: { ne_proces: 'teal', miratuar: 'green', refuzuar: 'red', hedhur_poshte: 'neutral', pezulluar: 'amber' },
+  // a work report (reports.status.<code>, STEP 30)
+  raport: { draft: 'amber', derguar: 'teal', pranuar: 'green', kthyer: 'red', pa_dorezuar: 'neutral' },
 }
 
 /** The badge colour of a status of the given kind (neutral when unknown). */

@@ -15,11 +15,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.ai import rag
 from app.api.routes import (
     admin, admin_users, anulimi, attachments, auth, bazat, caktimi, evidenca, kategorizim, kerkesa, konfigurimi, ligji,
-    lloji, llojet, procesverbal, pushimet, roles, tituj,
+    lloji, llojet, procesverbal, pushimet, raportet, roles, tituj,
 )
 from app.core import config
 from app.core.errors import ApiError, api_error_handler
 from app.services import afatet
+from app.services import raportet as reports
 
 
 @asynccontextmanager
@@ -28,9 +29,13 @@ async def lifespan(app):
     turns it off) and the daily deadline alerts run inside the backend (AFAT_NJOFTIME_AKTIVE=false)."""
     if config.RAG_WARMUP:
         rag.start_warm_up()
-    task = asyncio.create_task(afatet.daily_alerts_loop()) if config.AFAT_NJOFTIME_AKTIVE else None
+    tasks = []
+    if config.AFAT_NJOFTIME_AKTIVE:
+        tasks.append(asyncio.create_task(afatet.daily_alerts_loop()))
+    if config.RAPORT_KUJTESE_AKTIVE:  # the work-report reminders (STEP 30)
+        tasks.append(asyncio.create_task(reports.reminders_loop()))
     yield
-    if task:
+    for task in tasks:
         task.cancel()
         with contextlib.suppress(asyncio.CancelledError):
             await task
@@ -66,3 +71,4 @@ app.include_router(procesverbal.router)  # inspection minutes: draft -> confirme
 app.include_router(konfigurimi.router)  # admin: the procesverbal lists (deviation reasons, samples, types, measures)
 app.include_router(llojet.router)  # submission types + legal deadline days (admin; the director reads them)
 app.include_router(evidenca.router)  # director / admin: case register, statistical report, deadline alerts
+app.include_router(raportet.router)  # the inspectors' work reports: weekly, six-month, annual (STEP 30)

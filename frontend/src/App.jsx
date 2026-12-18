@@ -30,6 +30,9 @@ import { NjoftimetPage, RastetEMiaPage } from './pages/MyPages'
 import Procesverbali from './pages/procesverbal/Procesverbali'
 import Procesverbalet from './pages/procesverbal/Procesverbalet'
 import Raporti from './pages/raporti/Raporti'
+import RaportiPunes from './pages/raportet/Raporti'
+import RaportetDrejtori from './pages/raportet/RaportetDrejtori'
+import RaportetEMia from './pages/raportet/RaportetEMia'
 
 function App() {
   return (
@@ -50,6 +53,7 @@ function App() {
               <Route path="/inspektor" element={<Dashboard role="inspektor" />} />
               <Route path="/inspektor/rastet" element={<RastetEMiaPage />} />
               <Route path="/inspektor/pushimet" element={<Kalendari mine />} />
+              <Route path="/inspektor/raportet" element={<RaportetEMia />} />
             </Route>
             <Route element={<ProtectedRoute roles={['drejtor']} />}>
               <Route path="/drejtor" element={<Dashboard role="drejtor" />} />
@@ -71,7 +75,11 @@ function App() {
             <Route element={<ProtectedRoute roles={['drejtor', 'admin']} />}>
               <Route path="/evidenca" element={<Evidenca />} />
               <Route path="/raporti" element={<Raporti />} />
+              <Route path="/raportet" element={<RaportetDrejtori />} />
               <Route path="/llojet-parashtreses" element={<LlojetParashtreses />} />
+            </Route>
+            <Route element={<ProtectedRoute roles={['inspektor', 'drejtor', 'admin']} />}>
+              <Route path="/raportet/:id" element={<RaportiPunes />} />
             </Route>
             <Route element={<ProtectedRoute roles={['admin']} />}>
               <Route path="/admin" element={<Overview />} />

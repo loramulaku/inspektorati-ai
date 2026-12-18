@@ -1,0 +1,213 @@
+STEP 30 — Inspector work reports: weekly, six-month and annual
+
+Inspectors wrote the weekly work report by hand in the official template, and the six-month and
+annual reports from those. All the facts were already in the system (procesverbals, their acting
+team, inspection type, findings, measure and its date; the case's subject, place, applicant and
+subcategory; Evidenca's decisions). Now one click fills the report from that data, the inspector
+edits it, sends it to the director, who accepts it or returns it with a comment. The reports are
+viewed and printed inside the app (A4 PDF + "Printo", no download), always in Albanian.
+
+Decisions made with the author: an order counts as complied when its case is decided or closed in
+Evidenca, otherwise it is "në përcjellje"; "Rifresko nga sistemi" makes one more Gemini call, only
+for the new rows; the complainant appears as initials for every named, non-anonymous case; the
+consolidated report has the monthly table and a table per inspector. Weekend work goes into that
+week's report and extends the period line to the last date with a row. The director's new sidebar
+item is "Raportet e punës"; the STEP 22 item already read "Raporti statistikor" (sq), "Statistical
+report" (en), "Statistički izveštaj" (sr), so it kept its name.
+
+Database: migration 0015 (Alembic head 0015). Backup of the real database before migrating:
+backend/backups/inspektorati_2026-12-18_0014.sql. No new library.
+
+=========================================================================
+DATABASE — migration 0015_raportet
+=========================================================================
+- raportet: lloji (javor / gjashtemujor / vjetor), inspektori_id (NULL = the directorate's
+  consolidated report), periudha_nga / periudha_deri, celesi UNIQUE ("javor:12:2026-11-23",
+  "vjetor:drejtoria:2026-01-01") = one report per inspector per period, status (draft / derguar /
+  pranuar / kthyer), permbledhja, aktivitetet (JSON [{grupi, teksti}]), sfidat, shenime, shifrat
+  (JSON: the figures from the system, frozen when sent), ndryshuar (JSON: the text parts the user
+  edited), derguar_at, pranuar_nga / _at, kthyer_nga / _at, koment_kthimi, krijuar_nga.
+- raport_rreshtat (the weekly rows): raport_id, procesverbal_id (NULL = a manual row), manual, data,
+  subjekti_vendi, aktiviteti, aktiviteti_lloji, nenkategoria, veprimi, hapi_pasues,
+  emri_inspektorit, sugjeruar (JSON: cells written by the system / AI), ndryshuar (JSON: cells the
+  inspector edited).
+- njoftimet.lloji gets 'raport'. Downgrade: both tables dropped, 'raport' notifications become
+  'mesazh'.
+
+=========================================================================
+THE RULES
+=========================================================================
+Periods (app/services/raportet_periudha.py)
+- Week = Monday–Friday; a Saturday or Sunday belongs to the week that started on the Monday before.
+  H1 = 01.01–30.06, H2 = 01.07–31.12, year = 01.01–31.12.
+- "Është koha": weekly from Friday (Thursday when Friday is a holiday, e.g. 25.12.2026);
+  six-month: the last 5 working days of June / December; annual: the last 5 working days of
+  December (holidays from app/core/festat.py). Each button opens the latest period whose window has
+  started and stays highlighted until that report is sent; then it opens the current period.
+- A period that has not ended can be generated, with "Periudha nuk ka përfunduar ende".
+
+The weekly report (template columns in order: Nr. rendor | Data | Subjekti / vendi | Aktiviteti /
+lloji i inspektimit | Veprimi i ndërmarrë | Hapi pasues / afati | Emri i inspektorit)
+- Rows: every procesverbal (draft or confirmed) dated Monday–Sunday of the week where the inspector
+  is on the acting team, volunteers included; sorted by date and numbered.
+- Data = the inspection date. Subjekti / vendi = subject + address (the case's subject / place as a
+  fallback) + " – pala E.M." for a named, non-anonymous case: initials only, never the name (Law
+  08/L-067); a name in the findings is replaced by the initials too.
+- Aktiviteti = "Inspektim në terren sipas ankesës / kërkesës së palës E.M.", or by type
+  ("Inspektim i planifikuar në terren për <subcategory in words>"); a re-inspection reads
+  "Përcjellje e zbatimit të urdhëresave.".
+- Veprimi = the findings (first two sentences) + the measure, in formal sentences.
+- Hapi pasues = for a measure with a date: "Urdhëresa mbetet në përcjellje; do të verifikohet në
+  terren zbatimi i saj (afati: DD.MM.YYYY)."; otherwise "Vazhdon monitorimi." marked as a suggestion.
+- Manual rows ("Shto aktivitet": Inspektim në terren / Monitorim / Përcjellje e zbatimit të
+  urdhëresave / Punë administrative / Tjetër + text), dated within the week; the quick "Punë
+  administrative" row: subjekti "—", "Punë administrative.", "Kam kryer punë administrative në zyrë.".
+  Only manual rows can be deleted; a system row's date cannot be changed.
+- "Rifresko nga sistemi" adds new procesverbals, updates the cells nobody edited, removes unedited
+  rows whose procesverbal left the week; an edited cell never changes.
+
+Six-month / annual (same header + the inspector's name; 1. Përmbledhje, 2. Pasqyra në shifra,
+3. Aktivitetet kryesore, 4. Sfida dhe rekomandime; footer with Shënime, Emri i drejtorit,
+Nënshkrimi, Data)
+- The figures per month + Gjithsej, from the system: inspections by type (të planifikuara / sipas
+  ankesës / riinspektime / të përbashkëta), confirmed procesverbals, requests and complaints by
+  subcategory, measures (Vërejtje / Afat / Riinspektim / Gjobë), orders complied vs in follow-up,
+  cases decided and decided within the legal deadline (as Evidenca), administrative-work days.
+- The activities are the period's weekly rows grouped by subcategory.
+- "Mungojnë raportet javore: …" lists the weeks with no weekly report or one not sent (weeks fully
+  on leave and weeks before the account existed are skipped).
+- Consolidated (the director, six-month / annual): the same for the whole directorate (a joint
+  inspection counted once), plus a table with a column per inspector; kept and printed by the
+  director, not sent.
+
+AI (app/ai/raporti.py): ONE Gemini call per report (weekly: Veprimi + Hapi pasues; period: the
+summary + the activity groups), one more on a refresh only for new rows. Input = the facts only; a
+text with a number or date not in the facts is dropped for the template text. Without AI, on a quota
+error or any failure: the template text. Gemini is faked in the tests.
+
+Workflow: every text is editable until sent. "Dërgo te drejtori" (confirmation) → Dërguar, locked,
+the active directors notified. The director: "Prano" (who + when recorded) or "Kthe për korrigjim"
+with a comment → the inspector is notified, edits and sends again. Every action is audited
+(raport_krijuar / _rifreskuar / _ruajtur / _derguar / _pranuar / _kthyer). Emri i drejtorit = the
+accepting director, else the active director; Nënshkrimi stays a blank line; nothing hard-coded.
+Inspectors see only their own reports; the director and the admin see all; the admin only reads.
+
+Reminders: on the period's last working day, after the time in .env (RAPORT_KUJTESE_JAVOR=12:00,
+RAPORT_KUJTESE_GJASHTEMUJOR=10:00, RAPORT_KUJTESE_VJETOR=10:00; RAPORT_KUJTESE_AKTIVE), every active
+inspector whose report is not sent is notified once; checked every 5 minutes by a loop started with
+the app (off in the tests, which call the function).
+
+=========================================================================
+BACKEND
+=========================================================================
+- app/services/raportet_periudha.py (dates), app/services/raportet.py (rows, figures, workflow,
+  reminders), app/services/raportet_pdf.py (reportlab; Calibri as the template, Arial fallback;
+  A4 portrait; the template's column widths and header shade), app/ai/raporti.py,
+  app/schemas/raportet.py, app/api/routes/raportet.py; main.py starts the reminder loop.
+- Endpoints:
+  - inspector: GET /raportet/statusi (the three buttons), GET /raportet/te-mia, POST /raportet
+    (201 new / 200 existing), POST /raportet/{id}/rreshtat, PATCH / DELETE
+    /raportet/{id}/rreshtat/{row}, POST /raportet/{id}/dergo
+  - director: GET /raportet?lloji=&data= (every inspector + status, Pa dorëzuar included),
+    POST /raportet/drejtoria (consolidated), POST /raportet/{id}/prano, POST /raportet/{id}/kthe
+  - inspector + director: PATCH /raportet/{id}, POST /raportet/{id}/rifresko
+  - all three roles: GET /raportet/{id}, GET /raportet/{id}/pdf (inline, viewed in the app)
+- New notification codes: raport_kujtese_javor / _gjashtemujor / _vjetor, raport_derguar,
+  raport_pranuar, raport_kthyer; new error codes errors.report_* (sq / en / sr).
+- .env.example and app/core/config.py: the four reminder settings.
+
+=========================================================================
+FRONTEND
+=========================================================================
+- Raportet e mia (/inspektor/raportet, sidebar after Procesverbalet): the three "Gjenero" buttons
+  with their period, "Është koha", "Periudha nuk ka përfunduar ende"; another period (a day of the
+  week, or year + half, or year); the list of one's reports with status.
+- The report (/raportet/:id): status, Shiko / Printo (the PDF in the in-app viewer), Rifresko nga
+  sistemi, Dërgo te drejtori (confirmation), for the director Prano / Kthe për korrigjim (comment);
+  the "not ended" warning, the return comment, the locked notice.
+  Weekly: the template table, each text cell saved when it is left, the cells the system wrote
+  tinted until edited, the boxes grow with their text; Shto aktivitet, Punë administrative, delete a
+  manual row, Shënime. Six-month / annual: the summary, the figures (and per inspector for the
+  consolidated one), the activity groups, challenges, Shënime, the missing-weekly warning.
+- Raportet e punës (/raportet, director and admin; sidebar under Ekipi / a new group for the admin):
+  type + period (kept in the address), each inspector with Draft / Dërguar / Pranuar / Kthyer për
+  korrigjim / Pa dorëzuar, open a report; the consolidated six-month / annual report.
+- Njoftimet: the report type in the chosen language inside the notification text.
+- labels.js: the report status colours; nav.js: the new items; App.jsx: the routes.
+- The UI goes through i18n (sq / en / sr); the printed report is always Albanian.
+
+=========================================================================
+BUGS FOUND AND FIXED
+=========================================================================
+No bug was found in the existing code this step touches (procesverbal, measures, Evidenca,
+notifications, sidebar). Two problems were found in the new code while checking the screenshots,
+fixed, each with a test:
+1. The automatic summary wrote "Inspektori" with a capital letter mid-sentence and used the plural
+   for one ("1 riinspektime"). It now agrees with each number (1 inspektim / 14 inspektime, 1 i
+   planifikuar / 5 të planifikuara, është / janë, mbetet / mbeten). Test:
+   test_raportet_unit.py::test_the_summary_agrees_with_its_numbers.
+2. A long weekly cell showed only its first lines behind a scrollbar. The text boxes now grow with
+   their text. Test: test_raportet_ui.py (every weekly cell is read whole).
+An existing Vitest check (nav/back.test.js: every status has a colour and a label in each language)
+caught the new report statuses and now looks for their labels under reports.status.
+
+=========================================================================
+TESTS
+=========================================================================
+- Unit test/unit/test_raportet_unit.py (27): period boundaries (week across the new year, Saturday /
+  Sunday, H1 / H2 / year, the period before), the highlight windows with the 25.12 holiday, "not
+  ended", initials only and names replaced in the findings, the activity / action / next-step
+  wording, the administrative row, the AI guard (an invented number dropped, one call for all rows,
+  unknown rows ignored, template on failure or without AI), the summary agreement, the PDF labels and
+  order (weekly, weekend period line, six-month sections).
+- Integration test/integration/test_raportet.py (26): the fill per column, generating again opens the
+  same report, never the full name, re-inspection wording, volunteers and one's own week only,
+  weekend rows + the extended period line in the PDF, manual and administrative rows, system rows
+  cannot be deleted, refresh keeps edits, edits marked + audited, AI one call per report / per
+  refresh with new rows / facts only / failure → template, send → locked → return → resend → accept
+  with the audit chain, the director's name in the PDF, the PDF label order, six-month figures per
+  month = system data, administrative days and activities, missing weeklies, edited parts survive a
+  refresh, the six-month PDF sections, the director overview, the consolidated report, access per
+  role, the buttons' timing, reminders (time, once, not when sent).
+- test/integration/test_migrations_step30.py: 0014 → head → 0014 → head on a scratch database (one
+  report per period enforced, 'raport' notifications become 'mesazh').
+- test/integration/test_role_matrix.py: the 15 new endpoints for every role.
+- Selenium test/e2e/test_raportet_ui.py (6): the three buttons, the highlight and the warning; the
+  weekly report from generate to accepted (auto-fill, initials, edit, manual + administrative rows,
+  refresh keeps the edit, delete a manual row, the print view's labels and column order, print with
+  no download, send, the director returns, the inspector resends, the director accepts); six-month
+  and annual (figures = system data, sections, missing weeklies, the edited summary kept, print
+  view); the director page with every status, the consolidated report, the admin read-only; the
+  printed labels stay Albanian with the UI in English and Serbian; an inspector cannot open another
+  inspector's report or the director's page.
+- Updated: frontend/src/components/nav.test.js (the new items; "Raportet e punës" and "Raporti
+  statistikor" differ in every language), nav/back.test.js (above), test/e2e/test_qa_step19.py (the
+  sidebar of each role and the new pages' titles).
+
+TOTALS (only the tests named for this step, not the full suite; Gemini mocked; 18 Dec 2026)
+- Integration + unit (test_raportet, test_migrations_step30, test_role_matrix, test_auth,
+  test_roles, test_evidenca, test_procesverbal, test_procesverbal_konfigurimi,
+  test_procesverbal_refuzimi, test_raportet_unit, test_procesverbal_unit, test_afatet_unit):
+  212 passed; after the two fixes test_raportet + test_raportet_unit + test_raportet_ui
+  together: 59 passed
+- Selenium (test_raportet_ui, test_qa_step19, test_qa_step27, test_auth_tokens_ui,
+  test_procesverbal_ui, test_procesverbal_config_ui, test_evidenca_ui, test_pushimet_kalendari_ui):
+  50 passed; test_raportet_ui with the whole-cell check added: 6 passed
+- Vitest (all, with the sq / en / sr parity test): 186 passed; oxlint: clean; vite build: OK
+
+=========================================================================
+SCREENSHOTS — docs/30-screenshots
+=========================================================================
+Taken by test/e2e/screenshots_step30.py (opt-in: skipped unless SCREENSHOTS_DIR is set) from the
+test database with fictional inspectors and cases, on 18 Dec 2026; desktop 1414 px wide.
+| 01-raportet-e-mia            | The three buttons with "Është koha", another period, the list    |
+| 02-javor-editori             | The weekly report: auto-filled rows, suggested cells tinted       |
+| 03-javor-printimi            | The weekly report in the in-app print view (the template)         |
+| 04-gjashtemujor-editori      | Six-month: warnings, the summary, the figures                     |
+| 05-gjashtemujor-pasqyra      | Six-month: "Pasqyra në shifra" per month + Gjithsej               |
+| 06-gjashtemujor-printimi     | Six-month in the print view                                       |
+| 07-vjetor-editori            | The annual report                                                 |
+| 08-vjetor-printimi           | The annual report in the print view                               |
+| 09-drejtori-raportet-e-punes | The director: every inspector with the report's status            |
+| 10-drejtori-raporti-javor    | The director opens a weekly report                                |
+| 11-drejtori-konsoliduar      | The consolidated report: a column per inspector + Gjithsej        |

@@ -6,11 +6,11 @@ import { isTabActive, navFor, navLinks } from './nav'
 const labels = (role) => navFor(role).flatMap((g) => g.items.map((item) => i18n.getFixedT('sq')(item.label)))
 
 describe('sidebar per role', () => {
-  it('admin: Përmbledhja · Përdoruesit · Titujt · Kategoritë · Auditimi · Baza ligjore · Procesverbali (4) · Evidenca (3)', () => {
+  it('admin: Përmbledhja · Përdoruesit · Titujt · Kategoritë · Auditimi · Baza ligjore · Procesverbali (4) · Evidenca (3) · Raportet e punës', () => {
     expect(labels('admin')).toEqual([
       'Përmbledhja', 'Përdoruesit', 'Titujt', 'Kategoritë', 'Auditimi', 'Baza ligjore',
       'Llojet e inspektimit', 'Arsyet e devijimit', 'Llojet e mostrave', 'Masat',
-      'Evidenca e lëndëve', 'Raporti statistikor', 'Llojet e parashtresës',
+      'Evidenca e lëndëve', 'Raporti statistikor', 'Llojet e parashtresës', 'Raportet e punës',
     ])
   })
 
@@ -22,17 +22,31 @@ describe('sidebar per role', () => {
     }
   })
 
-  it('drejtor: Paneli · Caktimi i rasteve (3 tabs) · Procesverbalet · Baza ligjore · Evidenca (3) · Inspektorët · Pushimet · Rastet e anuluara · Njoftimet', () => {
+  it('drejtor: Paneli · Caktimi i rasteve (3 tabs) · Procesverbalet · Baza ligjore · Evidenca (3) · Inspektorët · Pushimet · Raportet e punës · Rastet e anuluara · Njoftimet', () => {
     expect(labels('drejtor')).toEqual([
       'Paneli', 'Caktimi i rasteve', 'Procesverbalet', 'Baza ligjore', 'Evidenca e lëndëve', 'Raporti statistikor',
-      'Llojet e parashtresës', 'Inspektorët', 'Pushimet', 'Rastet e anuluara', 'Njoftimet',
+      'Llojet e parashtresës', 'Inspektorët', 'Pushimet', 'Raportet e punës', 'Rastet e anuluara', 'Njoftimet',
     ])
     const assignment = navFor('drejtor')[0].items[1]
     expect(assignment.children.map((c) => i18n.getFixedT('sq')(c.label))).toEqual(['Për caktim', 'Të caktuara', 'Kërkesa për anulim'])
   })
 
-  it('inspektor: Paneli · Rastet e mia · Procesverbalet · Pushimet e mia · Njoftimet', () => {
-    expect(labels('inspektor')).toEqual(['Paneli', 'Rastet e mia', 'Procesverbalet', 'Pushimet e mia', 'Njoftimet'])
+  it('inspektor: Paneli · Rastet e mia · Procesverbalet · Raportet e mia · Pushimet e mia · Njoftimet', () => {
+    expect(labels('inspektor')).toEqual(['Paneli', 'Rastet e mia', 'Procesverbalet', 'Raportet e mia', 'Pushimet e mia', 'Njoftimet'])
+  })
+
+  it('"Raportet e punës" (STEP 30) and "Raporti statistikor" (STEP 22) never share a name', () => {
+    for (const role of ['drejtor', 'admin']) {
+      const targets = navLinks(role).map((l) => l.to)
+      expect(targets, role).toEqual(expect.arrayContaining(['/raporti', '/raportet']))
+    }
+    for (const language of ['sq', 'en', 'sr']) {
+      const t = i18n.getFixedT(language)
+      expect(t('nav.workReports'), language).not.toBe(t('nav.report'))
+      expect(t('reports.title'), language).not.toBe(t('report.title'))
+    }
+    expect(i18n.getFixedT('sq')('nav.workReports')).toBe('Raportet e punës')
+    expect(i18n.getFixedT('sq')('nav.report')).toBe('Raporti statistikor')
   })
 
   it('an unknown role gets nothing', () => {

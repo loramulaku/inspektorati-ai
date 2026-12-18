@@ -17,7 +17,7 @@ from helpers import BACKEND_DIR, PASSWORD
 
 # kategorite is NOT emptied: it holds the seeded "Shërbime Publike" + 13 subcategories (migration 0003).
 TABLES_TO_EMPTY = [
-    "ankesat", "vendimet", "kerkesa_nenet", "procesverbal_mostrat", "procesverbal_bazat", "procesverbal_inspektoret", "procesverbalet",
+    "raport_rreshtat", "raportet", "ankesat", "vendimet", "kerkesa_nenet", "procesverbal_mostrat", "procesverbal_bazat", "procesverbal_inspektoret", "procesverbalet",
     "bazat_ligjore", "kerkesa_inspektoret", "audit_log", "njoftimet", "pushimet", "kerkesa_ai", "attachments",
     "kerkesat", "lokacionet", "refresh_tokens", "perdoruesit",
 ]

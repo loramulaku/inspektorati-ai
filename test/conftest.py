@@ -32,6 +32,8 @@ os.environ["AI_ENABLED"] = "false"
 os.environ["EMAIL_ENABLED"] = "false"
 # No daily deadline-alert job in the test servers; the tests call send_daily_alerts themselves.
 os.environ["AFAT_NJOFTIME_AKTIVE"] = "false"
+# Nor the work-report reminders (STEP 30); the tests call send_report_reminders themselves.
+os.environ["RAPORT_KUJTESE_AKTIVE"] = "false"
 # The test servers load the embedding model on the first search (test/e2e warms it up itself).
 os.environ["RAG_WARMUP"] = "false"
 # The RAG tests build their own small index here, never in backend/data/chroma.

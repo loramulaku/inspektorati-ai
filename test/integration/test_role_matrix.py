@@ -111,11 +111,27 @@ EXPECTED = {
     'GET /raporti': '401 403 A A',
     'GET /raporti/eksport.pdf': '401 403 A A',
     'GET /raporti/eksport.xlsx': '401 403 A A',
+    # the work reports (STEP 30): the inspector writes, the director decides, the admin reads
+    'GET /raportet': '401 403 A A',
+    'POST /raportet': '401 A 403 403',
+    'POST /raportet/drejtoria': '401 403 A 403',
+    'GET /raportet/statusi': '401 A 403 403',
+    'GET /raportet/te-mia': '401 A 403 403',
+    'GET /raportet/{raport_id}': '401 A A A',
+    'PATCH /raportet/{raport_id}': '401 A A 403',
+    'POST /raportet/{raport_id}/dergo': '401 A 403 403',
+    'POST /raportet/{raport_id}/kthe': '401 403 A 403',
+    'GET /raportet/{raport_id}/pdf': '401 A A A',
+    'POST /raportet/{raport_id}/prano': '401 403 A 403',
+    'POST /raportet/{raport_id}/rifresko': '401 A A 403',
+    'POST /raportet/{raport_id}/rreshtat': '401 A 403 403',
+    'DELETE /raportet/{raport_id}/rreshtat/{row_id}': '401 A 403 403',
+    'PATCH /raportet/{raport_id}/rreshtat/{row_id}': '401 A 403 403',
     'GET /tituj': '401 403 A A',
 }
 
 IDS = ("kerkesa_id", "procesverbal_id", "user_id", "kategori_id", "title_id", "baza_id", "lloji_id", "entry_id",
-       "type_id", "masa_id", "inspektori_id", "pushim_id", "attachment_id", "case_id", "nr")
+       "type_id", "masa_id", "inspektori_id", "pushim_id", "attachment_id", "case_id", "nr", "raport_id", "row_id")
 
 
 def concrete(path):

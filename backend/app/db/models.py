@@ -603,7 +603,7 @@ class Njoftim(Base):
     perdoruesi_id = fk_column("perdoruesit.id", "CASCADE")
     kerkesa_id = fk_column("kerkesat.id", "CASCADE")
     lloji = mapped_column(
-        Enum("caktim", "afat", "ndryshim_statusi", "aprovim", "ankese", "mesazh", "anulim"),
+        Enum("caktim", "afat", "ndryshim_statusi", "aprovim", "ankese", "mesazh", "anulim", "raport"),
         nullable=False,
     )
     teksti = mapped_column(String(255), nullable=False)
@@ -614,6 +614,64 @@ class Njoftim(Base):
     # values for the translated text of `kodi`, e.g. {"afer": 2, "kaluar": 1} (migration 0010)
     parametrat = mapped_column(JSON)
     lexuar = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    created_at = created_at_column()
+
+
+class Raport(Base):
+    """An inspector's work report for a period (STEP 30, migration 0015): weekly (Monday–Friday),
+    six-month or annual; inspektori_id NULL = the directorate's consolidated report. One per
+    inspector per period (celesi). draft → derguar (locked) → pranuar, or kthyer → derguar again."""
+
+    __tablename__ = "raportet"
+    __table_args__ = TABLE_OPTIONS
+
+    id = id_column()
+    lloji = mapped_column(Enum("javor", "gjashtemujor", "vjetor"), nullable=False)
+    inspektori_id = fk_column("perdoruesit.id", "CASCADE")
+    periudha_nga = mapped_column(Date, nullable=False)
+    periudha_deri = mapped_column(Date, nullable=False)
+    celesi = mapped_column(String(60), nullable=False, unique=True)
+    status = mapped_column(Enum("draft", "derguar", "pranuar", "kthyer"), nullable=False, server_default="draft",
+                           index=True)
+    # the six-month / annual text parts (sections 1, 3, 4 and the footer note)
+    permbledhja = mapped_column(Text)
+    aktivitetet = mapped_column(JSON)  # [{"grupi": ..., "teksti": ...}]
+    sfidat = mapped_column(Text)
+    shenime = mapped_column(Text)
+    # the numbers from the system (a snapshot; frozen when sent) and the text parts the user edited
+    shifrat = mapped_column(JSON)
+    ndryshuar = mapped_column(JSON)
+    derguar_at = mapped_column(DATETIME(fsp=6))
+    pranuar_nga = fk_column("perdoruesit.id", "SET NULL")
+    pranuar_at = mapped_column(DATETIME(fsp=6))
+    kthyer_nga = fk_column("perdoruesit.id", "SET NULL")
+    kthyer_at = mapped_column(DATETIME(fsp=6))
+    koment_kthimi = mapped_column(Text)
+    krijuar_nga = fk_column("perdoruesit.id", "SET NULL")
+    created_at = created_at_column()
+    updated_at = updated_at_column()
+
+
+class RaportRresht(Base):
+    """A row of a weekly report: one procesverbal, or an activity the inspector added (manual)."""
+
+    __tablename__ = "raport_rreshtat"
+    __table_args__ = TABLE_OPTIONS
+
+    id = id_column()
+    raport_id = fk_column("raportet.id", "CASCADE", nullable=False)
+    procesverbal_id = fk_column("procesverbalet.id", "SET NULL")
+    manual = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    data = mapped_column(Date, nullable=False)
+    subjekti_vendi = mapped_column(Text)
+    aktiviteti = mapped_column(Text)
+    aktiviteti_lloji = mapped_column(String(40))  # a manual row: the dropdown value
+    nenkategoria = mapped_column(String(100))  # the case's subcategory: groups the six-month activities
+    veprimi = mapped_column(Text)
+    hapi_pasues = mapped_column(Text)
+    emri_inspektorit = mapped_column(String(160))
+    sugjeruar = mapped_column(JSON)  # cells filled by the system / AI
+    ndryshuar = mapped_column(JSON)  # cells the inspector edited: a refresh never touches them
     created_at = created_at_column()
 
 

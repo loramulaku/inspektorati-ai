@@ -74,3 +74,10 @@ AFAT_PARALAJMERIM_DITE = int(os.getenv("AFAT_PARALAJMERIM_DITE", "2"))
 # The daily deadline alerts (in-app notifications) run at this hour; false = never (e.g. in tests).
 AFAT_NJOFTIM_ORA = int(os.getenv("AFAT_NJOFTIM_ORA", "8"))
 AFAT_NJOFTIME_AKTIVE = os.getenv("AFAT_NJOFTIME_AKTIVE", "true").strip().lower() in ("1", "true", "yes", "on")
+
+# Work reports (STEP 30): the in-app reminder on the period's last working day, at this time (HH:MM),
+# to each inspector whose report is not sent yet; false = never (e.g. in tests).
+RAPORT_KUJTESE_JAVOR = os.getenv("RAPORT_KUJTESE_JAVOR", "12:00")
+RAPORT_KUJTESE_GJASHTEMUJOR = os.getenv("RAPORT_KUJTESE_GJASHTEMUJOR", "10:00")
+RAPORT_KUJTESE_VJETOR = os.getenv("RAPORT_KUJTESE_VJETOR", "10:00")
+RAPORT_KUJTESE_AKTIVE = os.getenv("RAPORT_KUJTESE_AKTIVE", "true").strip().lower() in ("1", "true", "yes", "on")

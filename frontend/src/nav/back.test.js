@@ -51,7 +51,7 @@ describe('caseCrumbs', () => {
 
 describe('status badges', () => {
   it('give every status of every kind a colour and a label in each language', () => {
-    const labelKey = { kerkesa: 'status', procesverbal: 'procesverbal.status', rezultati: 'results' }
+    const labelKey = { kerkesa: 'status', procesverbal: 'procesverbal.status', rezultati: 'results', raport: 'reports.status' }
     for (const [kind, tones] of Object.entries(STATUS_TONES)) {
       for (const [code, tone] of Object.entries(tones)) {
         expect(['amber', 'teal', 'green', 'red', 'neutral']).toContain(tone)
