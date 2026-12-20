@@ -7,6 +7,7 @@ import { BackTrail } from '../../components/PageHeader'
 import PublicHeader from '../../components/PublicHeader'
 import { Alert, Field, Input, Textarea } from '../../components/ui'
 import { messageText } from '../../labels'
+import MapPickField from './MapPickField'
 import {
   EMPTY_FORM,
   FIELD_ORDER,
@@ -136,6 +137,8 @@ export default function KerkesaForm() {
   const navigate = useNavigate()
   const fileInput = useRef(null)
   const [values, setValues] = useState(EMPTY_FORM)
+  // the optional pin on the map (STEP 32): {lng, lat, fshati, rruga} or null
+  const [pin, setPin] = useState(null)
   const [files, setFiles] = useState([])
   const [errors, setErrors] = useState({})
   // [{ name?, message }]: messages are keys (or server text), translated when shown
@@ -201,6 +204,7 @@ export default function KerkesaForm() {
   function clearForm() {
     setValues(EMPTY_FORM)
     setFiles([])
+    setPin(null)
     setErrors({})
     setFileErrors([])
     setServerError('')
@@ -227,6 +231,10 @@ export default function KerkesaForm() {
     for (const [field, value] of Object.entries(values)) {
       body.append(field, typeof value === 'boolean' ? String(value) : value.trim())
     }
+    if (pin) {
+      body.append('latitude', String(pin.lat))
+      body.append('longitude', String(pin.lng))
+    }
     for (const file of files) body.append('files', file)
 
     setSubmitting(true)
@@ -242,6 +250,8 @@ export default function KerkesaForm() {
           const field = item.loc?.[1]
           const message = item.msg.replace(/^Value error, /, '')
           if (field === 'files') setFileErrors([{ message }])
+          // the pin (STEP 32): outside the municipality, or not a usable point
+          else if (field === 'latitude' || field === 'longitude') fromServer.vendi = message.includes('jashtë') ? 'errors.location_outside' : 'errors.location_invalid'
           else if (field) fromServer[field] = message
         }
         setErrors(fromServer)
@@ -333,6 +343,14 @@ export default function KerkesaForm() {
             <Field label={t('form.location')} required htmlFor="lokacioni" error={show(errors.lokacioni)} hint={t('form.locationHint')}>
               <Input {...bind('lokacioni')} placeholder={t('form.locationPlaceholder')} />
             </Field>
+            <MapPickField
+              value={pin}
+              onChange={(next) => {
+                setPin(next)
+                if (errors.vendi) setErrors((current) => ({ ...current, vendi: undefined }))
+              }}
+              error={show(errors.vendi)}
+            />
             <Field label={t('form.description')} required htmlFor="pershkrimi" error={show(errors.pershkrimi)} hint={t('form.descriptionHint')}>
               <Textarea {...bind('pershkrimi')} placeholder={t('form.descriptionPlaceholder')} />
             </Field>

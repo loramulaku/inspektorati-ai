@@ -66,6 +66,11 @@ EXPECTED = {
     'GET /evidenca/eksport.xlsx': '401 403 A A',
     'GET /evidenca/zyrtaret': '401 403 A A',
     'PATCH /evidenca/{burimi}/{case_id}': '401 403 A A',
+    # STEP 32: the map of complaints (the director and inspectors; never the admin); the places are public
+    'GET /harta/pa-vendndodhje': '401 403 A 403',
+    'GET /harta/rastet': '401 A A 403',
+    'PUT /harta/rastet/{kerkesa_id}/vendndodhja': '401 403 A 403',
+    'GET /harta/vendet': 'A A A A',
     'GET /inspektor/paneli': '401 A 403 403',
     'GET /inspektore': '401 403 A 403',
     'POST /inspektore/{inspektori_id}/pushim': '401 403 A 403',

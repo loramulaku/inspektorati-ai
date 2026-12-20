@@ -243,11 +243,15 @@ def test_the_back_button_is_a_real_button_and_works_with_and_without_history(app
     kerkesa_id = assigned_case(api, seed_users, inspector)
 
     def back_button():
-        button = app.find("[data-testid=kthehu]")
-        assert button.text == "Kthehu" and button.get_attribute("aria-label") == "Kthehu"
-        assert button.size["height"] >= 40
-        assert button.find_element(By.TAG_NAME, "svg").size["width"] >= 20
-        return button
+        # read on the page that is shown now: right after a navigation React may still replace the
+        # button (a stale element is looked up again by app.wait)
+        def checked(d):
+            button = d.find_element(By.CSS_SELECTOR, "[data-testid=kthehu]")
+            assert button.text == "Kthehu" and button.get_attribute("aria-label") == "Kthehu"
+            assert button.size["height"] >= 40
+            assert button.find_element(By.TAG_NAME, "svg").size["width"] >= 20
+            return button
+        return app.wait(checked, "the back button")
 
     for path in ("/kycu", "/kerkese", "/gjurmo"):
         app.open(path)

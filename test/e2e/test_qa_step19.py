@@ -27,9 +27,9 @@ PV_CONFIG = ["/admin/llojet-inspektimit", "/admin/arsyet-devijimit", "/admin/llo
 EXPECTED_NAV = {
     "admin": ["/admin", "/admin/perdoruesit", "/admin/titujt", "/admin/kategorite", "/admin/audit",
               "/admin/baza-ligjore", *PV_CONFIG, *REGISTER, "/raportet"],
-    "drejtor": ["/drejtor", "/drejtor/caktimi", "/procesverbalet", "/drejtor/baza-ligjore", *REGISTER,
+    "drejtor": ["/drejtor", "/drejtor/caktimi", "/harta", "/procesverbalet", "/drejtor/baza-ligjore", *REGISTER,
                 "/biseda", "/drejtor/inspektore", "/drejtor/pushimet", "/raportet", "/drejtor/anuluara", "/njoftimet"],
-    "inspektor": ["/inspektor", "/inspektor/rastet", "/procesverbalet", "/inspektor/raportet", "/inspektor/pushimet",
+    "inspektor": ["/inspektor", "/inspektor/rastet", "/harta", "/procesverbalet", "/inspektor/raportet", "/inspektor/pushimet",
                   "/biseda", "/njoftimet"],
 }
 HOME = {"admin": "/admin", "drejtor": "/drejtor", "inspektor": "/inspektor"}

@@ -40,6 +40,9 @@ def submit(
     lokacioni: FormText = "",
     pershkrimi: FormText = "",
     deklarata_pranuar: FormText = "",
+    # the optional pin on the map (STEP 32): both or neither
+    latitude: FormText = "",
+    longitude: FormText = "",
     files: Annotated[list[UploadFile], File()] = [],
     db: Session = Depends(get_db),
 ):
@@ -60,6 +63,8 @@ def submit(
             lokacioni=lokacioni,
             pershkrimi=pershkrimi,
             deklarata_pranuar=deklarata_pranuar or False,
+            latitude=latitude or None,
+            longitude=longitude or None,
         )
     except ValidationError as error:
         raise RequestValidationError(

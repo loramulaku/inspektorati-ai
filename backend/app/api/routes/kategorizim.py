@@ -21,6 +21,7 @@ from app.schemas.kategorizim import (
     KerkesaListItem,
     Nenkategori,
 )
+from app.services import harta
 from app.services import kategorizim as service
 from app.services.anulimi import case_fields
 
@@ -39,6 +40,15 @@ def _get(db, kerkesa_id):
     if kerkese is None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "kerkesa_not_found", NOT_FOUND)
     return kerkese
+
+
+def _location(db, kerkese):
+    """The mini-map's point; a location never tried is matched from its text first."""
+    lokacion = db.get(Lokacion, kerkese.lokacion_id) if kerkese.lokacion_id else None
+    if lokacion is not None and lokacion.saktesia is None:
+        harta.locate(lokacion)
+        db.commit()
+    return harta.case_location(lokacion)
 
 
 def _list_item(db, kerkese):
@@ -88,6 +98,7 @@ def _detail(db, kerkese):
         bashkangjitjet=[Bashkangjitje(id=f.id, lloji=f.lloji) for f in files],
         ai=ai,
         nenet_konfirmuara=confirmed_out(db, kerkese.id),
+        vendndodhja=_location(db, kerkese),
     )
 
 

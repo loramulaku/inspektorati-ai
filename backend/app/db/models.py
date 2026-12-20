@@ -187,6 +187,10 @@ class Lokacion(Base):
     lagjja = mapped_column(String(120))
     latitude = mapped_column(Numeric(9, 6))
     longitude = mapped_column(Numeric(9, 6))
+    # STEP 32 (migration 0017): how exact the point is (NULL = not located yet) and the town / village
+    # it lies in. e_sakte = a pin by the citizen or the director; e_perafert = found from the text.
+    saktesia = mapped_column(Enum("e_sakte", "e_perafert", "pa_vendndodhje"), index=True)
+    vendbanimi = mapped_column(String(120), index=True)
     created_at = created_at_column()
 
 

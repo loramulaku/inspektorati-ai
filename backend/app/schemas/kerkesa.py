@@ -11,7 +11,9 @@ from datetime import datetime
 from typing import Literal
 
 from email_validator import EmailNotValidError, validate_email
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, ValidationInfo, field_validator
+
+from app.services import harta
 
 REQUIRED = "Kjo fushë është e detyrueshme"
 NAME_INVALID = "Shkruani një emër të vlefshëm"
@@ -20,6 +22,9 @@ EMAIL_INVALID = "Email-i nuk është i vlefshëm"
 TELEFONI_INVALID = "Numri i telefonit nuk është i vlefshëm"
 LLOJI_INVALID = "Zgjidhni llojin e paraqitjes"
 DEKLARATA_REQUIRED = "Duhet të pajtoheni me deklaratën"
+# the optional pin on the map (STEP 32)
+LOCATION_INVALID = "Koordinatat e vendit nuk janë të vlefshme"
+LOCATION_OUTSIDE = "Vendi i zgjedhur është jashtë Komunës së Vushtrrisë"
 
 LLOJET = ("kerkese", "ankese")
 PHONE_CHARS = re.compile(r"^\+?[0-9 ()\-]+$")
@@ -85,6 +90,39 @@ class KerkesaForm(BaseModel):
     lokacioni: str = ""
     pershkrimi: str = ""
     deklarata_pranuar: bool = False
+    # the optional pin "Shëno vendin në hartë" (STEP 32): both or neither, inside the municipality
+    latitude: float | None = None
+    longitude: float | None = None
+
+    @field_validator("latitude", "longitude", mode="before")
+    @classmethod
+    def _coordinate(cls, value):
+        if value is None or str(value).strip() == "":
+            return None
+        try:
+            number = float(str(value).strip())
+        except ValueError:
+            raise ValueError(LOCATION_INVALID) from None
+        if number != number or number in (float("inf"), float("-inf")):
+            raise ValueError(LOCATION_INVALID)
+        return number
+
+    @field_validator("longitude")
+    @classmethod
+    def _point(cls, value, info: ValidationInfo):
+        # latitude is validated first (field order); a bad latitude is already reported there
+        if "latitude" not in info.data:
+            return value
+        latitude = info.data["latitude"]
+        if (latitude is None) != (value is None):
+            raise ValueError(LOCATION_INVALID)
+        if value is None:
+            return None
+        if not harta.valid_coordinates(latitude, value):
+            raise ValueError(LOCATION_INVALID)
+        if not harta.inside_municipality(latitude, value):
+            raise ValueError(LOCATION_OUTSIDE)
+        return value
 
     @field_validator("lloji")
     @classmethod

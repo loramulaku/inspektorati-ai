@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core import config
 from app.db.models import Attachment, Kerkese, LlojParashtrese, Lokacion
+from app.services import harta
 
 MAX_FILE_BYTES = 10 * 1024 * 1024
 MAX_FILES = 10
@@ -137,6 +138,8 @@ def create_kerkesa(db: Session, form, uploads, attempts=5):
     try:
         for attempt in range(attempts):
             location = Lokacion(pershkrimi=form.lokacioni)
+            # STEP 32: the citizen's pin (exact) or, without one, the offline match of the text
+            harta.locate(location, form.latitude, form.longitude)
             db.add(location)
             db.flush()
             kerkese = Kerkese(

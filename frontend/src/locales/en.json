@@ -64,7 +64,8 @@
     "breadcrumb": "You are here",
     "myReports": "My reports",
     "workReports": "Work reports",
-    "chat": "Team chat"
+    "chat": "Team chat",
+    "map": "Complaints map"
   },
   "roles": {
     "inspektor": "Inspector",
@@ -309,7 +310,9 @@
     "chat_message_not_found": "Message not found",
     "chat_not_author": "You can only edit or delete your own messages",
     "chat_message_deleted": "The message was deleted",
-    "chat_edit_window": "A message can only be edited or deleted within 5 minutes"
+    "chat_edit_window": "A message can only be edited or deleted within 5 minutes",
+    "location_outside": "The chosen place is outside the Municipality of Vushtrri",
+    "location_invalid": "The place's coordinates are not valid"
   },
   "landing": {
     "eyebrow": "Municipal inspectorate · Municipality of Vushtrri",
@@ -693,7 +696,12 @@
     "submitting": "Sending…",
     "clear": "Clear the form",
     "privacy": "Your data is used only to handle this submission. After sending you get a tracking number.",
-    "phoneHint": "We only contact you about this request, e.g. +383 44 123 456."
+    "phoneHint": "We only contact you about this request, e.g. +383 44 123 456.",
+    "mapPickLabel": "Place on the map",
+    "mapPick": "Mark the place on the map",
+    "mapPickHint": "Helps the inspector find the place faster.",
+    "mapPickChange": "Change",
+    "mapPickRemove": "Remove"
   },
   "validation": {
     "required": "This field is required",
@@ -771,7 +779,8 @@
     "biseda_ndryshuar": "Message edited (chat)",
     "biseda_fshire": "Message deleted (chat)",
     "biseda_ngulur": "Announcement pinned (chat)",
-    "biseda_ngulja_hequr": "Announcement unpinned (chat)"
+    "biseda_ngulja_hequr": "Announcement unpinned (chat)",
+    "vendndodhja_vendosur": "Location placed on the map"
   },
   "auditEntities": {
     "kerkesa": "Request",
@@ -1594,5 +1603,156 @@
     "fileType": "Only JPG, PNG or PDF files are allowed",
     "fileTooBig": "The file is larger than {{mb}} MB",
     "unread": "{{count}} unread messages"
+  },
+  "map": {
+    "title": "Complaints map",
+    "subtitle": "Cases in the Municipality of Vushtrri, by location",
+    "subtitleInspector": "Your cases on the map",
+    "region": "Map of complaints in the Municipality of Vushtrri",
+    "loadError": "The map did not load. Refresh the page.",
+    "groups": {
+      "pritje": "Waiting",
+      "proces": "In progress",
+      "mbyllur": "Closed",
+      "anuluar": "Cancelled"
+    },
+    "total": "In view",
+    "filters": {
+      "title": "Filters",
+      "subcategory": "Subcategory",
+      "status": "Status",
+      "period": "Period",
+      "inspector": "Inspector",
+      "village": "Village",
+      "allInspectors": "All inspectors",
+      "allVillages": "All settlements",
+      "clear": "Clear filters",
+      "from": "From",
+      "to": "To",
+      "collapse": "Close filters",
+      "expand": "Open filters",
+      "active": "{{count}} active"
+    },
+    "periods": {
+      "all": "All",
+      "7d": "7 days",
+      "30d": "30 days",
+      "6m": "6 months",
+      "custom": "Choose"
+    },
+    "layers": {
+      "title": "Map layers",
+      "pikat": "Points",
+      "grumbuj": "Clusters",
+      "nxehtesia": "Heatmap",
+      "fshatrat": "Villages by number of complaints"
+    },
+    "controls": {
+      "layers": "Map layers",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fullscreen": "Full screen",
+      "exitFullscreen": "Exit full screen",
+      "home": "Back to Vushtrri",
+      "dark": "Dark map",
+      "light": "Light map",
+      "print": "Print the map"
+    },
+    "legend": {
+      "title": "Legend",
+      "status": "Status",
+      "subcategories": "Subcategories",
+      "markers": "Markers",
+      "exact": "Exact location",
+      "approximate": "Approximate location",
+      "cluster": "Cluster of cases (ring = statuses)",
+      "few": "Few complaints",
+      "many": "Many complaints",
+      "villages": "Complaints per village",
+      "complaints": "complaints",
+      "range": "{{from}}–{{to}}",
+      "rangeOpen": "{{from}} or more",
+      "borderOsm": "Border from OpenStreetMap",
+      "borderComputed": "Approximate border (computed)"
+    },
+    "list": {
+      "title": "Cases in view",
+      "empty": "No cases in this view",
+      "emptyHint": "Move or zoom out the map, or change the filters."
+    },
+    "drawer": {
+      "case": "Case",
+      "back": "List",
+      "close": "Close the details",
+      "subcategory": "Subcategory",
+      "status": "Status",
+      "date": "Date",
+      "village": "Settlement",
+      "inspector": "Inspector",
+      "unassigned": "Not assigned",
+      "open": "Open the case",
+      "approximateHint": "Approximate location: the place was found from the location text and may not be exact."
+    },
+    "tooltip": {
+      "approximate": "Approximate location"
+    },
+    "village": {
+      "cases_one": "{{count}} complaint",
+      "cases_other": "{{count}} complaints",
+      "none": "No complaints",
+      "top": "Most common: {{name}}",
+      "computed": "Approximate border (computed)"
+    },
+    "cluster": "Cluster of {{count}} cases: click to zoom in",
+    "phone": {
+      "filters": "Filters",
+      "list": "List"
+    },
+    "pin": {
+      "label": "Chosen place (move it with the arrow keys)"
+    },
+    "picker": {
+      "title": "Mark the place on the map",
+      "search": "Search a village or street…",
+      "nearLabel": "Near:",
+      "near": "{{street}} · {{village}}",
+      "drag": "Drag the pin or click on the map.",
+      "outside": "The place is outside the Municipality of Vushtrri",
+      "gps": "Use my location",
+      "gpsBusy": "Finding your location…",
+      "gpsDenied": "Location permission was denied. Mark the place by hand.",
+      "gpsUnavailable": "Your location could not be found. Mark the place by hand.",
+      "gpsOutside": "Your location is outside the Municipality of Vushtrri.",
+      "confirm": "Confirm the place",
+      "chosen": "Chosen place"
+    },
+    "mini": {
+      "title": "Location on the map",
+      "none": "No location on the map.",
+      "approximate": "Approximate location, found from the location text.",
+      "open": "Open on the map",
+      "navigate": "Open directions"
+    },
+    "unlocated": {
+      "pill_one": "Without location ({{count}})",
+      "pill_other": "Without location ({{count}})",
+      "title": "Without location",
+      "hint": "The written location was not found on the map. Place these by hand.",
+      "empty": "Every case has a location.",
+      "place": "Place on the map",
+      "placing": "Place #{{numri}} on the map",
+      "clickMap": "Click on the map to drop the pin.",
+      "save": "Save the place",
+      "back": "Without location"
+    },
+    "print": {
+      "municipality": "Municipality of Vushtrri · Inspection Directorate",
+      "printed": "Printed on {{when}}",
+      "filters": "Filters",
+      "noFilters": "No filters",
+      "total_one": "{{count}} case",
+      "total_other": "{{count}} cases",
+      "image": "Map of complaints"
+    }
   }
 }

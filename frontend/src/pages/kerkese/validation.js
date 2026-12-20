@@ -38,7 +38,7 @@ export const EMPTY_FORM = {
 // The order the errors are shown / scrolled to: top of the form first.
 export const FIELD_ORDER = [
   'lloji', 'emri', 'mbiemri', 'numri_personal', 'email', 'telefoni', 'adresa',
-  'lokacioni', 'pershkrimi', 'files', 'deklarata_pranuar',
+  'lokacioni', 'vendi', 'pershkrimi', 'files', 'deklarata_pranuar',
 ]
 
 const trim = (value) => (value ?? '').replace(/\s+/g, ' ').trim()

@@ -64,7 +64,8 @@
     "breadcrumb": "Nalazite se ovde",
     "myReports": "Moji izveštaji",
     "workReports": "Izveštaji o radu",
-    "chat": "Timski čet"
+    "chat": "Timski čet",
+    "map": "Mapa pritužbi"
   },
   "roles": {
     "inspektor": "Inspektor",
@@ -309,7 +310,9 @@
     "chat_message_not_found": "Poruka nije pronađena",
     "chat_not_author": "Možete menjati ili brisati samo svoje poruke",
     "chat_message_deleted": "Poruka je obrisana",
-    "chat_edit_window": "Poruka se može izmeniti ili obrisati samo u roku od 5 minuta"
+    "chat_edit_window": "Poruka se može izmeniti ili obrisati samo u roku od 5 minuta",
+    "location_outside": "Izabrano mesto je van Opštine Vučitrn",
+    "location_invalid": "Koordinate mesta nisu ispravne"
   },
   "landing": {
     "eyebrow": "Opštinski inspektorat · Opština Vučitrn",
@@ -698,7 +701,12 @@
     "submitting": "Slanje…",
     "clear": "Obriši obrazac",
     "privacy": "Vaši podaci se koriste samo za obradu ovog podneska. Posle slanja dobijate broj za praćenje.",
-    "phoneHint": "Kontaktiramo vas samo u vezi sa ovim zahtevom, npr. +383 44 123 456."
+    "phoneHint": "Kontaktiramo vas samo u vezi sa ovim zahtevom, npr. +383 44 123 456.",
+    "mapPickLabel": "Mesto na mapi",
+    "mapPick": "Označi mesto na mapi",
+    "mapPickHint": "Pomaže inspektoru da brže pronađe mesto.",
+    "mapPickChange": "Promeni",
+    "mapPickRemove": "Ukloni"
   },
   "validation": {
     "required": "Ovo polje je obavezno",
@@ -776,7 +784,8 @@
     "biseda_ndryshuar": "Poruka izmenjena (čet)",
     "biseda_fshire": "Poruka obrisana (čet)",
     "biseda_ngulur": "Obaveštenje zakačeno (čet)",
-    "biseda_ngulja_hequr": "Obaveštenje otkačeno (čet)"
+    "biseda_ngulja_hequr": "Obaveštenje otkačeno (čet)",
+    "vendndodhja_vendosur": "Lokacija postavljena na mapu"
   },
   "auditEntities": {
     "kerkesa": "Zahtev",
@@ -1604,5 +1613,159 @@
     "fileType": "Dozvoljeni su samo JPG, PNG ili PDF fajlovi",
     "fileTooBig": "Fajl je veći od {{mb}} MB",
     "unread": "{{count}} nepročitanih poruka"
+  },
+  "map": {
+    "title": "Mapa pritužbi",
+    "subtitle": "Slučajevi u Opštini Vučitrn, prema lokaciji",
+    "subtitleInspector": "Vaši slučajevi na mapi",
+    "region": "Mapa pritužbi u Opštini Vučitrn",
+    "loadError": "Mapa se nije učitala. Osvežite stranicu.",
+    "groups": {
+      "pritje": "Na čekanju",
+      "proces": "U toku",
+      "mbyllur": "Zatvoreno",
+      "anuluar": "Poništeno"
+    },
+    "total": "U prikazu",
+    "filters": {
+      "title": "Filteri",
+      "subcategory": "Potkategorija",
+      "status": "Status",
+      "period": "Period",
+      "inspector": "Inspektor",
+      "village": "Selo",
+      "allInspectors": "Svi inspektori",
+      "allVillages": "Sva naselja",
+      "clear": "Obriši filtere",
+      "from": "Od",
+      "to": "Do",
+      "collapse": "Zatvori filtere",
+      "expand": "Otvori filtere",
+      "active": "{{count}} aktivno"
+    },
+    "periods": {
+      "all": "Sve",
+      "7d": "7 dana",
+      "30d": "30 dana",
+      "6m": "6 meseci",
+      "custom": "Izaberi"
+    },
+    "layers": {
+      "title": "Slojevi mape",
+      "pikat": "Tačke",
+      "grumbuj": "Grupe",
+      "nxehtesia": "Toplotna mapa",
+      "fshatrat": "Sela po broju pritužbi"
+    },
+    "controls": {
+      "layers": "Slojevi mape",
+      "zoomIn": "Uvećaj",
+      "zoomOut": "Umanji",
+      "fullscreen": "Ceo ekran",
+      "exitFullscreen": "Izađi iz celog ekrana",
+      "home": "Nazad na Vučitrn",
+      "dark": "Tamna mapa",
+      "light": "Svetla mapa",
+      "print": "Odštampaj mapu"
+    },
+    "legend": {
+      "title": "Legenda",
+      "status": "Status",
+      "subcategories": "Potkategorije",
+      "markers": "Oznake",
+      "exact": "Tačna lokacija",
+      "approximate": "Približna lokacija",
+      "cluster": "Grupa slučajeva (prsten = statusi)",
+      "few": "Malo pritužbi",
+      "many": "Mnogo pritužbi",
+      "villages": "Pritužbe po selu",
+      "complaints": "pritužbi",
+      "range": "{{from}}–{{to}}",
+      "rangeOpen": "{{from}} i više",
+      "borderOsm": "Granica iz OpenStreetMap-a",
+      "borderComputed": "Približna granica (izračunata)"
+    },
+    "list": {
+      "title": "Slučajevi u prikazu",
+      "empty": "Nema slučajeva u ovom prikazu",
+      "emptyHint": "Pomerite ili umanjite mapu, ili promenite filtere."
+    },
+    "drawer": {
+      "case": "Slučaj",
+      "back": "Lista",
+      "close": "Zatvori detalje",
+      "subcategory": "Potkategorija",
+      "status": "Status",
+      "date": "Datum",
+      "village": "Naselje",
+      "inspector": "Inspektor",
+      "unassigned": "Nije dodeljen",
+      "open": "Otvori slučaj",
+      "approximateHint": "Približna lokacija: mesto je pronađeno iz teksta lokacije i možda nije tačno."
+    },
+    "tooltip": {
+      "approximate": "Približna lokacija"
+    },
+    "village": {
+      "cases_one": "{{count}} pritužba",
+      "cases_few": "{{count}} pritužbe",
+      "cases_other": "{{count}} pritužbi",
+      "none": "Nema pritužbi",
+      "top": "Najčešće: {{name}}",
+      "computed": "Približna granica (izračunata)"
+    },
+    "cluster": "Grupa od {{count}} slučajeva: kliknite za uvećanje",
+    "phone": {
+      "filters": "Filteri",
+      "list": "Lista"
+    },
+    "pin": {
+      "label": "Izabrano mesto (pomerajte strelicama)"
+    },
+    "picker": {
+      "title": "Označi mesto na mapi",
+      "search": "Pretraži selo ili ulicu…",
+      "nearLabel": "Blizu:",
+      "near": "{{street}} · {{village}}",
+      "drag": "Prevucite oznaku ili kliknite na mapu.",
+      "outside": "Mesto je van Opštine Vučitrn",
+      "gps": "Koristi moju lokaciju",
+      "gpsBusy": "Traženje lokacije…",
+      "gpsDenied": "Dozvola za lokaciju je odbijena. Označite mesto ručno.",
+      "gpsUnavailable": "Vaša lokacija nije pronađena. Označite mesto ručno.",
+      "gpsOutside": "Vaša lokacija je van Opštine Vučitrn.",
+      "confirm": "Potvrdi mesto",
+      "chosen": "Izabrano mesto"
+    },
+    "mini": {
+      "title": "Lokacija na mapi",
+      "none": "Nema lokacije na mapi.",
+      "approximate": "Približna lokacija, pronađena iz teksta lokacije.",
+      "open": "Otvori na mapi",
+      "navigate": "Otvori navigaciju"
+    },
+    "unlocated": {
+      "pill_one": "Bez lokacije ({{count}})",
+      "pill_few": "Bez lokacije ({{count}})",
+      "pill_other": "Bez lokacije ({{count}})",
+      "title": "Bez lokacije",
+      "hint": "Napisana lokacija nije pronađena na mapi. Postavite ih ručno.",
+      "empty": "Svi slučajevi imaju lokaciju.",
+      "place": "Postavi na mapu",
+      "placing": "Postavite #{{numri}} na mapu",
+      "clickMap": "Kliknite na mapu da postavite oznaku.",
+      "save": "Sačuvaj mesto",
+      "back": "Bez lokacije"
+    },
+    "print": {
+      "municipality": "Opština Vučitrn · Direkcija za inspekciju",
+      "printed": "Odštampano {{when}}",
+      "filters": "Filteri",
+      "noFilters": "Bez filtera",
+      "total_one": "{{count}} slučaj",
+      "total_few": "{{count}} slučaja",
+      "total_other": "{{count}} slučajeva",
+      "image": "Mapa pritužbi"
+    }
   }
 }

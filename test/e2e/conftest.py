@@ -184,7 +184,7 @@ def degraded_api(seed_users, tmp_path_factory):
         _stop(process)
 
 
-def _new_driver():
+def _new_driver(network_log=False):
     headed = os.getenv("E2E_HEADED") == "1"
     if os.getenv("E2E_BROWSER", "edge").lower() == "chrome":
         options = webdriver.ChromeOptions()
@@ -196,9 +196,14 @@ def _new_driver():
         options.add_argument("--headless=new")
     options.add_argument("--window-size=1440,1024")
     options.add_argument("--disable-gpu")
+    # WebGL without a GPU (software rendering) for the map page (STEP 32)
+    options.add_argument("--enable-unsafe-swiftshader")
     # The browser reaches nothing but this computer: the app must work offline, and a slow
     # connection must not fail a test.
     options.add_argument("--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1")
+    if network_log:
+        # every request the browser makes, its workers too (the map's CDP network check, STEP 32)
+        options.set_capability("ms:loggingPrefs" if factory is webdriver.Edge else "goog:loggingPrefs", {"performance": "ALL"})
     return factory(options=options)
 
 

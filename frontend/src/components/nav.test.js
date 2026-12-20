@@ -22,9 +22,9 @@ describe('sidebar per role', () => {
     }
   })
 
-  it('drejtor: Paneli · Caktimi i rasteve (3 tabs) · Procesverbalet · Baza ligjore · Evidenca (3) · Biseda e ekipit · Inspektorët · Pushimet · Raportet e punës · Rastet e anuluara · Njoftimet', () => {
+  it('drejtor: Paneli · Caktimi i rasteve (3 tabs) · Harta e ankesave · Procesverbalet · Baza ligjore · Evidenca (3) · Biseda e ekipit · Inspektorët · Pushimet · Raportet e punës · Rastet e anuluara · Njoftimet', () => {
     expect(labels('drejtor')).toEqual([
-      'Paneli', 'Caktimi i rasteve', 'Procesverbalet', 'Baza ligjore', 'Evidenca e lëndëve', 'Raporti statistikor',
+      'Paneli', 'Caktimi i rasteve', 'Harta e ankesave', 'Procesverbalet', 'Baza ligjore', 'Evidenca e lëndëve', 'Raporti statistikor',
       'Llojet e parashtresës', 'Biseda e ekipit', 'Inspektorët', 'Pushimet', 'Raportet e punës', 'Rastet e anuluara',
       'Njoftimet',
     ])
@@ -32,9 +32,9 @@ describe('sidebar per role', () => {
     expect(assignment.children.map((c) => i18n.getFixedT('sq')(c.label))).toEqual(['Për caktim', 'Të caktuara', 'Kërkesa për anulim'])
   })
 
-  it('inspektor: Paneli · Rastet e mia · Procesverbalet · Raportet e mia · Pushimet e mia · Biseda e ekipit · Njoftimet', () => {
+  it('inspektor: Paneli · Rastet e mia · Harta e ankesave · Procesverbalet · Raportet e mia · Pushimet e mia · Biseda e ekipit · Njoftimet', () => {
     expect(labels('inspektor')).toEqual([
-      'Paneli', 'Rastet e mia', 'Procesverbalet', 'Raportet e mia', 'Pushimet e mia', 'Biseda e ekipit', 'Njoftimet',
+      'Paneli', 'Rastet e mia', 'Harta e ankesave', 'Procesverbalet', 'Raportet e mia', 'Pushimet e mia', 'Biseda e ekipit', 'Njoftimet',
     ])
   })
 
@@ -45,6 +45,13 @@ describe('sidebar per role', () => {
       expect(chat[0].badge).toBe('chat')
     }
     expect(navLinks('admin').some((l) => l.to === '/biseda')).toBe(false)
+  })
+
+  it('"Harta e ankesave" (STEP 32) is for the director and the inspectors only', () => {
+    for (const role of ['drejtor', 'inspektor']) {
+      expect(navLinks(role).filter((l) => l.to === '/harta'), role).toHaveLength(1)
+    }
+    expect(navLinks('admin').some((l) => l.to === '/harta')).toBe(false)
   })
 
   it('"Raportet e punës" (STEP 30) and "Raporti statistikor" (STEP 22) never share a name', () => {

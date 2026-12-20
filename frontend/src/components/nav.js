@@ -14,6 +14,7 @@ import {
   Gavel,
   Hourglass,
   LayoutDashboard,
+  Map as MapIcon,
   ListChecks,
   MessagesSquare,
   NotebookPen,
@@ -39,6 +40,9 @@ const REGISTER_GROUP = {
 
 // "Raportet e punës": the inspectors' work reports (STEP 30) — not "Raporti statistikor" above
 const WORK_REPORTS = { label: 'nav.workReports', to: '/raportet', icon: NotebookPen }
+
+// "Harta e ankesave": the offline map of the cases (STEP 32): the director sees all, an inspector their own
+const MAP = { label: 'nav.map', to: '/harta', icon: MapIcon }
 
 // "Biseda e ekipit": the group chat of the director and the inspectors (STEP 31)
 const TEAM_CHAT = { label: 'nav.chat', to: '/biseda', icon: MessagesSquare, badge: 'chat' }
@@ -88,6 +92,7 @@ export const NAV = {
     {
       heading: 'nav.groups.inspection',
       items: [
+        MAP,
         { label: 'nav.procesverbals', to: '/procesverbalet', icon: FileText },
         { label: 'nav.legalBases', to: '/drejtor/baza-ligjore', icon: Scale },
       ],
@@ -115,6 +120,7 @@ export const NAV = {
       items: [
         { label: 'nav.panel', to: '/inspektor', icon: LayoutDashboard },
         { label: 'nav.myCases', to: '/inspektor/rastet', icon: Briefcase },
+        MAP,
         { label: 'nav.procesverbals', to: '/procesverbalet', icon: FileText },
         { label: 'nav.myReports', to: '/inspektor/raportet', icon: NotebookPen },
         { label: 'nav.myLeave', to: '/inspektor/pushimet', icon: CalendarDays },

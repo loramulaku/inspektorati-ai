@@ -45,6 +45,15 @@ class Bashkangjitje(BaseModel):
     lloji: str
 
 
+class Vendndodhja(BaseModel):
+    """The case's point on the map (STEP 32); perafert = found from the location text."""
+
+    lat: float
+    lng: float
+    perafert: bool
+    vendbanimi: str | None
+
+
 class KerkesaListItem(BaseModel):
     id: int
     numri_gjurmimit: str
@@ -125,6 +134,8 @@ class KerkesaDetail(KerkesaListItem, CaseFields):
     ai: AIRezultat | None
     # the confirmed articles: the request page lists them and its step indicator counts them
     nenet_konfirmuara: list[NenKonfirmuar] = []
+    # the case page's mini-map (STEP 32); None = no point
+    vendndodhja: Vendndodhja | None = None
 
 
 class KategorizimIn(BaseModel):

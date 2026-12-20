@@ -1,0 +1,18 @@
+Harta e ankesave (STEP 32): the files in this folder, and where they come from
+
+vushtrri.pmtiles
+  Vector tiles of the Vushtrri area only (bbox 20.80,42.65,21.16,42.98, zoom 0-15), extracted
+  once on 20 Dec 2026 from the Protomaps daily planet build (build.protomaps.com/20261220.pmtiles,
+  basemap v4) with `pmtiles extract`.
+  Map data © OpenStreetMap contributors, available under the Open Database License (ODbL 1.0):
+  https://www.openstreetmap.org/copyright
+  Tile schema and build: Protomaps (https://protomaps.com), BSD-3-Clause.
+
+fonts/Noto Sans Regular, fonts/Noto Sans Medium, fonts/Noto Sans Italic
+  SDF glyph ranges for the map labels, from protomaps/basemaps-assets.
+  Noto Sans © Google LLC, SIL Open Font License 1.1 (see OFL.txt).
+
+The boundary, villages and streets of backend/data/harta are derived from the OpenStreetMap data
+of Geofabrik's Kosovo extract (kosovo-261219.osm.pbf), © OpenStreetMap contributors, ODbL 1.0.
+
+Nothing here is fetched from the internet while the app runs: every file is served by the app.

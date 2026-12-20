@@ -18,7 +18,7 @@ import {
   Trash2,
   Trees,
 } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
@@ -34,6 +34,9 @@ import { fullName } from '../caktimi/helpers'
 import { confirmedBy } from '../ligji/helpers'
 import HapatInspektorit from './HapatInspektorit'
 import LlojiAfati from './LlojiAfati'
+
+// the case's mini-map (STEP 32): MapLibre is loaded only with it
+const MiniMap = lazy(() => import('../harta/MiniMap'))
 import {
   OPEN_STATUSES,
   SHKALLEZIMI,
@@ -405,6 +408,9 @@ export default function Kategorizimi() {
             </div>
           </Card>
 
+          <Suspense fallback={<Card><Loading /></Card>}>
+            <MiniMap detail={detail} />
+          </Suspense>
           <AiCard detail={detail} analyzing={analyzing} onAnalyze={analyze} canAnalyze={open} />
           <LlojiAfati kerkesaId={detail.id} refresh={analyses} />
         </div>

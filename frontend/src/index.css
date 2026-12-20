@@ -93,3 +93,97 @@
     outline-offset: 2px;
   }
 }
+
+/* "Harta e ankesave" (STEP 32): the hover card and the cluster markers of the map */
+.harta-tooltip {
+  z-index: 30;
+}
+.harta-tooltip .maplibregl-popup-content {
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-line);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.14);
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  line-height: 17px;
+  color: var(--color-ink-2);
+}
+.harta-tooltip .maplibregl-popup-tip {
+  display: none;
+}
+.harta-tooltip-title {
+  font-weight: 700;
+  color: var(--color-ink);
+}
+.harta-tooltip-note {
+  font-style: italic;
+  color: var(--color-warning);
+}
+.harta-grumbull {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 9999px;
+  filter: drop-shadow(0 3px 6px rgba(15, 23, 42, 0.28));
+}
+.harta-grumbull svg {
+  position: absolute;
+  inset: 0;
+}
+.harta-grumbull span {
+  position: relative;
+  font-family: var(--font-sans);
+  font-size: var(--text-meta);
+  font-weight: 700;
+  color: #ffffff;
+}
+.harta-grumbull:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+.maplibregl-ctrl-attrib {
+  font-family: var(--font-sans);
+  font-size: 10px;
+}
+
+/* the pin of the picker / placement / mini-map (STEP 32) */
+.harta-pin {
+  cursor: grab;
+  filter: drop-shadow(0 3px 4px rgba(15, 23, 42, 0.3));
+}
+.harta-pin:active {
+  cursor: grabbing;
+}
+.harta-pin:focus-visible {
+  outline: 3px solid rgba(13, 148, 136, 0.45);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* "Printo hartën": A4 landscape, only the print sheet is shown */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 10mm;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .harta-print,
+  .harta-print * {
+    visibility: visible;
+  }
+  .harta-print {
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .harta-print-map {
+    max-height: 150mm;
+  }
+}
+

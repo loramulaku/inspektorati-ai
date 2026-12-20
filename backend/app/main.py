@@ -14,8 +14,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.ai import rag
 from app.api.routes import (
-    admin, admin_users, anulimi, attachments, auth, bazat, biseda, caktimi, evidenca, kategorizim, kerkesa, konfigurimi,
-    ligji, lloji, llojet, procesverbal, pushimet, raportet, roles, tituj,
+    admin, admin_users, anulimi, attachments, auth, bazat, biseda, caktimi, evidenca, harta, kategorizim, kerkesa,
+    konfigurimi, ligji, lloji, llojet, procesverbal, pushimet, raportet, roles, tituj,
 )
 from app.core import config
 from app.core.errors import ApiError, api_error_handler
@@ -76,3 +76,4 @@ app.include_router(llojet.router)  # submission types + legal deadline days (adm
 app.include_router(evidenca.router)  # director / admin: case register, statistical report, deadline alerts
 app.include_router(raportet.router)  # the inspectors' work reports: weekly, six-month, annual (STEP 30)
 app.include_router(biseda.router)  # the team chat of directors + inspectors, REST + WebSocket (STEP 31)
+app.include_router(harta.router)  # the offline map of complaints in Vushtrri (STEP 32)

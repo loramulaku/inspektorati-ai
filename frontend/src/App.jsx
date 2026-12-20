@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import ProtectedRoute from './auth/ProtectedRoute'
@@ -34,6 +35,10 @@ import Raporti from './pages/raporti/Raporti'
 import RaportiPunes from './pages/raportet/Raporti'
 import RaportetDrejtori from './pages/raportet/RaportetDrejtori'
 import RaportetEMia from './pages/raportet/RaportetEMia'
+import { Loading } from './components/ui'
+
+// the map page carries MapLibre: loaded only when opened (STEP 32)
+const HartaAnkesave = lazy(() => import('./pages/harta/HartaAnkesave'))
 
 function App() {
   return (
@@ -73,6 +78,7 @@ function App() {
               <Route path="/procesverbalet" element={<Procesverbalet />} />
               <Route path="/procesverbal/:id" element={<Procesverbali />} />
               <Route path="/biseda" element={<Biseda />} />
+              <Route path="/harta" element={<Suspense fallback={<Loading className="m-auto mt-24" />}><HartaAnkesave /></Suspense>} />
             </Route>
             <Route element={<ProtectedRoute roles={['drejtor', 'admin']} />}>
               <Route path="/evidenca" element={<Evidenca />} />

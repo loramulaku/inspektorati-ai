@@ -1,0 +1,264 @@
+STEP 32 — "Harta e ankesave": an offline map of the complaints in Vushtrri
+
+The complaints had only a free-text location ("Lokacioni"), so nobody could see where the
+problems are. Now:
+- the director (every case) and the inspectors (their own cases) have a map page, "Harta e
+  ankesave", with filters, counts, four layers, a list of the cases in view, a details drawer,
+  a legend, light / dark, fullscreen and print;
+- a citizen can mark the place on the map in the public form ("Shëno vendin në hartë", optional);
+- complaints without a pin are placed approximately by matching their location text offline; the
+  ones that match nothing are listed for the director to place by hand ("Pa vendndodhje");
+- the case page has a mini-map with "Hap në hartë" and "Hap navigimin".
+Everything the map shows is stored in the project. Nothing is fetched from the internet while
+the map is used, and no external geocoding service is called, ever.
+
+Decisions made with the author: the four status groups the app already uses (Në pritje / Në proces /
+Mbyllur / Anuluar); an inspector's cases = primary inspector OR active team member; the admin has
+no map; dark mode is a toggle inside the map only; the 33 villages OSM has no boundary for keep a
+computed area, drawn dashed, with "Kufi i përafërt (i llogaritur)" in the hover card and the legend
+(the 32 real OSM boundaries are solid). The look was approved at the design checkpoint
+(docs/32-screenshots/checkpoint) before the rest was built.
+
+Database: migration 0017 (Alembic head 0017). Backup of the real database before migrating:
+backend/backups/inspektorati_2026-12-20_0016.sql, verified by restoring it into a temporary schema
+(35 tables, 259 rows, the same counts), then that schema was dropped.
+
+=========================================================================
+DATA: WHERE IT COMES FROM (taken once, stored in the project)
+=========================================================================
+| File                                   | Size     | Source / license                                |
+| frontend/public/map/vushtrri.pmtiles   | 9.5 MB   | Protomaps daily planet build 20261220 (basemap  |
+|                                        |          | v4), only bbox 20.80,42.65,21.16,42.98, zoom    |
+|                                        |          | 0-15. © OpenStreetMap contributors (ODbL);       |
+|                                        |          | Protomaps (BSD-3-Clause)                        |
+| frontend/public/map/fonts/             | 2.1 MB   | Noto Sans Regular / Medium / Italic SDF glyphs  |
+|                                        |          | (Latin, Latin Extended for ë ç č ć š ž đ,       |
+|                                        |          | punctuation) from protomaps/basemaps-assets;    |
+|                                        |          | SIL OFL 1.1 (fonts/OFL.txt)                      |
+| backend/data/harta/kufiri.geojson      | 35 KB    | The municipality: OSM relation 1332164          |
+|                                        |          | (admin_level 6)                                 |
+| backend/data/harta/fshatrat.geojson    | 124 KB   | 65 settlements: 32 with their OSM boundary      |
+|                                        |          | (admin_level 8/9), 33 with a computed area      |
+| backend/data/harta/rruget.geojson      | 559 KB   | 1,507 named streets, merged per name + village  |
+The GeoJSON comes from Geofabrik's Kosovo extract (kosovo-261219.osm.pbf, 31 MB), © OpenStreetMap
+contributors, ODbL 1.0. frontend/public/map/ATTRIBUTION.txt lists all of it; the map shows
+"© OpenStreetMap contributors · Protomaps" in its corner and on the printed page.
+
+Findings reported at the checkpoint:
+- The tiles have no name:sq; `name` is mostly Albanian, but some villages are spelled in Serbian.
+  The map's village labels therefore come from our own data, and the tiles' place labels are not
+  drawn.
+- 33 of the 65 settlements have no boundary in OSM: each got the Voronoi cell around its centre,
+  clipped to the municipality and to the real boundaries ("burimi": "llogaritur").
+- Two village points lie inside another village's boundary (Sfaraçak i Epërm in Vushtrri, Mavriq
+  in Pestovë); they and the hamlets are "pikat" (named points) of the village that contains them.
+- Karače / Miroče (Serbian spelling only in OSM) are stored as Karaçë / Miraçë.
+
+How to generate it again (one time, with internet; the tools are NOT app dependencies):
+1) the tiles: go-pmtiles v1.31.2 (GitHub release), then
+     pmtiles extract https://build.protomaps.com/20261220.pmtiles vushtrri.pmtiles
+       --bbox=20.80,42.65,21.16,42.98 --maxzoom=15
+2) the boundary, villages and streets: download kosovo-latest.osm.pbf from download.geofabrik.de,
+   make a separate venv with `osmium` (pyosmium) and `shapely`, then
+     python -I backend/scripts/build_map_data.py kosovo-latest.osm.pbf backend/data/harta
+   (about 15 s; it prints the counts and the bounds)
+3) the glyphs: the Noto Sans ranges 0-255, 256-511, 512-767, 768-1023, 1024-1279, 7680-7935 and
+   8192-8447 from github.com/protomaps/basemaps-assets (fonts/), into frontend/public/map/fonts.
+
+=========================================================================
+OFFLINE: WHAT GUARANTEES IT
+=========================================================================
+- The style is built in the app (src/pages/harta/style.js, @protomaps/basemaps with our own
+  colours): the tiles are `pmtiles:///map/vushtrri.pmtiles` and the glyphs `/map/fonts/...` on the
+  app's own address. No sprite is used (the markers are drawn from the lucide icons the app
+  already has).
+- MapLibre's worker is bundled by Vite next to the app (no CDN).
+- The boundary, villages and streets come from the app's own backend: public GET /harta/vendet,
+  gzipped once (157 KB), ETag + Cache-Control (one day).
+- The search, the nearest village / street, the inside-the-municipality check and the text matching
+  run locally (the browser and app/services/harta.py, pure Python, no new dependency).
+- "Hap navigimin" is the only link that leaves the app, and only when it is clicked (Google Maps
+  directions; on Android the phone's own map app via geo:).
+- Tested: the Selenium browser can reach nothing but this computer (conftest.py), and a CDP network
+  log of a whole session (every layer, dark mode, the case mini-map, the citizen picker) shows
+  every request going to localhost.
+
+=========================================================================
+DATABASE — migration 0017_lokacionet_harta
+=========================================================================
+lokacionet already had latitude / longitude (never filled before). It gets:
+- saktesia ENUM('e_sakte', 'e_perafert', 'pa_vendndodhje') NULL, indexed: a pin by the citizen or
+  the director / found from the text / tried, nothing found. NULL = not tried yet.
+- vendbanimi VARCHAR(120) NULL, indexed: the town or village the point lies in (the village
+  filter and the village layer).
+Downgrade: both columns are dropped; latitude / longitude stay.
+
+=========================================================================
+BACKEND
+=========================================================================
+app/services/harta.py
+- The data is read once (lru_cache). inside_municipality (ray casting with holes), village_at,
+  nearest (the village, the nearest named street within 250 m).
+- The text matching: lower case, ë→e, ç→c, č / ć→c, š→s, ž→z, đ→dj; stop words (fshati, rruga,
+  rr., lagjja, te, afër, pranë …); the Albanian endings folded (Pantina / Pantinë, Vushtrria,
+  Stanoci); exact first, then difflib ≥ 0.85, measured on the stemmed AND the written words. The most
+  precise place wins: a street in a village also named, then a street (the town first), then a
+  named point, then a village.
+- locate(): a pin → e_sakte + its village; else the text → e_perafert, or pa_vendndodhje.
+  locate_missing(): the locations never tried (from before this step) are matched once, at the
+  start of the map endpoints and of the case page (idempotent).
+Routes (role drejtor or inspektor; no login 401, the admin 403):
+- GET /harta/rastet ?nenkategoria=…&statusi=…&periudha=7d|30d|6m|custom&nga=&deri=
+  &inspektori_id= (the director's only)&vendbanimi=. Returns ONLY id, numri, nenkategoria, status,
+  data, lat, lng, perafert, vendbanimi, inspektori_id, inspektori; never the complainant's name,
+  personal number, contacts, address, text or location text. The director also gets the
+  inspectors (for the filter) and the number without a location.
+- GET /harta/pa-vendndodhje (director): number, subcategory, date and the location text as written.
+- PUT /harta/rastet/{id}/vendndodhja {lat, lng} (director): inside the municipality or 422
+  location_outside / location_invalid; saved as e_sakte; audited "vendndodhja_vendosur" (old and
+  new point).
+- GET /harta/vendet (public): the boundary, villages, streets, the town centre, the bounds.
+The public form takes two optional fields, latitude and longitude: both or neither, numbers,
+inside the municipality, else 422 with "Vendi i zgjedhur është jashtë Komunës së Vushtrrisë"
+(nothing is saved). The case detail has vendndodhja {lat, lng, perafert, vendbanimi} or null.
+
+=========================================================================
+THE MAP PAGE (/harta) — what the user sees
+=========================================================================
+- Basemap: a calm light style (soft gray land, white roads in a clear hierarchy, muted labels) and
+  a navy dark variant. Everything outside the municipality is under a veil; the boundary is a navy
+  line with a soft halo. Panning stops a little past the municipality; it opens on Vushtrri town.
+- Top: the counts of the cases in view ("Në pamje", then each status group with its glyph); for the
+  director the amber pill "Pa vendndodhje (n)".
+- Left: the filter card (Nënkategoria, Statusi, Periudha 7 ditë / 30 ditë / 6 muaj / Zgjidh,
+  Inspektori — director only, Fshati), folded to a tab with the number of active filters. The
+  server filters (debounced 250 ms; an older answer never replaces a newer one).
+- Right top: layers (Pikat / Grumbuj / Harta e nxehtësisë / Fshatrat), +, −, fullscreen,
+  "Kthehu te Vushtrria", light / dark, "Printo hartën".
+- Right: "Rastet në pamje (n)", synced with the map; a row flies to its case. A marker opens the
+  details: number, subcategory, status, date, inspector, "Vendndodhje e përafërt" when it is, and
+  "Hap rastin". Never the complainant.
+- Markers: the colour is the status group, the icon the subcategory, and a corner glyph repeats the
+  status (clock, arrow, check, ×), so the status never depends on colour alone. Approximate =
+  hollow with a dashed ring. Hover = a small card; the selected one is larger with a teal ring.
+  Clusters: navy with the count and a ring split by status; a click zooms in. Heatmap teal → orange
+  → red. Villages: 5 teal steps with ranges from the data; hover shows the name, the count and the
+  most common subcategory; a click sets the village filter and zooms in; computed areas dashed.
+- Legend (bottom left, folds): status, exact / approximate, cluster, the active layer's scale, the
+  13 subcategory icons.
+- "Pa vendndodhje": the list with the text the citizen wrote; "Vendose në hartë" → a banner, a click
+  drops a draggable pin (also moved with the arrow keys), the place under it, "Ruaj vendin".
+- Print: an A4 landscape page with the title, the date and time, the filters in words, the map as
+  an image, the legend and the attribution.
+- Phone: the map fills the screen; "Filtrat" and "Lista" open bottom sheets (swipe down, ×, Esc);
+  a marker opens the details as a sheet; the legend is in the filters sheet.
+- /harta?rasti=<id> (from the case page) selects and shows that case.
+
+The citizen form: under "Lokacioni i rastit", "Vendi në hartë (opsionale)" → "Shëno vendin në
+hartë" opens a dialog (full screen on a phone): the search over the local villages and streets, the
+map with a teal draggable pin starting in the town, "Afër: <street> · <village>" updated while
+moving, "Përdor vendndodhjen time" (the browser's GPS, always a fresh position; a clear message
+when it is refused, unavailable or outside), outside the municipality → a red line and "Konfirmo
+vendin" disabled. After confirming: a small map with the pin, the place, "Ndrysho" and "Hiq". The
+text "Lokacioni" stays required as before. MapLibre is loaded only when the citizen opens the
+dialog (the map page, the picker and the mini-map are separate chunks; the main bundle does not
+grow).
+
+Every string is in sq / en / sr.
+
+=========================================================================
+VITE ADVISORY (decision 2 of the checkpoint)
+=========================================================================
+vite updated to 8.4.4 (the patched version of GHSA-p4f5-76q4-ffq7); vite.config.js has
+server.host and preview.host 'localhost' (the dev server answers this computer only). npm audit:
+0 vulnerabilities.
+
+=========================================================================
+BUGS FOUND WHILE TESTING (each fixed with its own test)
+=========================================================================
+- The text matching missed a typo in a village name ("Pantinnë"): the endings are folded twice
+  (pantinë → pantin → pant), so the typo looked far from the stem. The fuzzy comparison now also
+  compares the written words (test_a_small_typo_is_tolerated).
+- "Përdor vendndodhjen time" accepted a position up to 60 s old: pressing it again after moving gave
+  the old place. Now it always asks for a fresh one (test_citizen_picks_the_place_on_the_map moves
+  the GPS from outside to inside).
+
+=========================================================================
+TESTS
+=========================================================================
+New
+- test/unit/test_harta_unit.py (43): the data, the municipality (inside, outside, invalid
+  coordinates, every village centre inside and in its own village), nearest, normalize (ë / ç,
+  Serbian letters), matching (definite forms, ë / ç written without, variants, a hamlet, a street
+  with its village, "rr.", a typo, text with no place), the approximate flag, locate().
+- test/integration/test_harta.py (27): the pin on submit (exact; empty = no pin; one without the
+  other, not a number, NaN, out of range, outside → 422 and nothing saved), the text → approximate /
+  unlocated, ONLY the map fields and no identity value in any answer, every filter (subcategory,
+  status group, 7d / 30d / 6m / custom dates, village, inspector), the inspector's scope (own + active
+  team, the inspektori_id parameter ignored), the access guards, placing by the director (audit,
+  outside / invalid, 404), locate_missing once, the case detail, /harta/vendet (gzip, cache, 304).
+- test/integration/test_migrations_step32.py: 0016 → head → 0016 → head on a scratch database
+  (the columns, the indexes, the enum, latitude / longitude kept).
+- test/e2e/test_harta_ui.py (17, Selenium): markers + tooltip + drawer (no identity) + "Hap rastin";
+  the list follows the map and flies to a case; clusters (click zooms), heatmap, the layer
+  remembered; villages (hover card, computed border text, click filter); the filters and the counts;
+  an inspector sees only their case; no map for the admin; the citizen picker (search, drag, GPS
+  outside refused, GPS inside, preview, submitted → e_sakte in the database); cancel / remove;
+  "Pa vendndodhje" placement (audit); the case mini-map, "Hap në hartë", "Hap navigimin" (only on
+  click); print (the map image, the filters in words); phone bottom sheets; English and Serbian;
+  the CDP network check; 500 cases.
+- frontend/src/pages/harta/geo.test.js (17): the same geometry and search in the browser, the
+  hollow marker of an approximate case, the cases in view, the village classes, the API query, the
+  filters in words, the navigation link.
+Changed: the role matrix (4 routes), nav.test.js and test_qa_step19.py (the sidebar item),
+conftest.py (WebGL in the headless browser; an optional network log), test_nenet_ui.py (a stale
+read, see the totals).
+
+Performance: 500 cases → page load to all markers drawn: 1104 ms and 1101 ms (Vite dev server,
+headless Edge, software WebGL); the test requires under 2 s.
+
+TOTALS — the FULL suite, run once on 20 Dec 2026 (Gemini mocked)
+- Unit + integration (all of test/unit, test/integration, test/test_db.py): 819 passed, 1 skipped
+  (test_ai_live: the opt-in live Gemini test, RUN_LIVE_AI=1) — 16 min 55 s
+- Selenium (all of test/e2e): 183 passed, 2 skipped (test_live_journey: opt-in, real Gemini,
+  E2E_LIVE=1), 2 failed — 37 min 07 s. The two failures, both in older tests:
+  - test_qa_step19::test_qa_c1_each_role_sees_exactly_its_sidebar: its exact sidebar lists did not
+    have the new "Harta e ankesave" item yet. Updated (director: after "Caktimi i rasteve";
+    inspector: after "Rastet e mia").
+  - test_nenet_ui::test_the_back_button_is_a_real_button_and_works_with_and_without_history: a
+    stale element — the test read the back button's attributes right after a navigation while
+    React replaced it (it passed 3 times out of 3 when run alone). The check now looks the button
+    up again (as App.find does) instead of failing on the first stale read.
+  Both re-run after the fix: passed (the back-button test 5 times).
+- Vitest: 214 passed (20 files); oxlint: clean; vite build: OK (the map page, the picker and the
+  mini-map are separate chunks; MapLibre is not in the main bundle)
+- Every map test of this step on its own: test_harta_unit 43, test_harta 27,
+  test_migrations_step32 1, test_harta_ui 17, geo.test.js 17 — all passed.
+
+=========================================================================
+SCREENSHOTS — docs/32-screenshots
+=========================================================================
+Taken by test/e2e/screenshots_step32.py (opt-in: skipped unless SCREENSHOTS_DIR is set) from the
+test database with about 180 fictional cases (removed afterwards). The design checkpoint's
+screenshots are in docs/32-screenshots/checkpoint.
+| 01-harta-desktop          | The director's map: counts, "Pa vendndodhje", markers, legend, list   |
+| 02-filtrat                | The filter card open                                                  |
+| 03-grumbuj                | Clusters with the status ring                                         |
+| 04-nxehtesia              | The heatmap                                                           |
+| 05-fshatrat               | The village layer with a hover card                                   |
+| 06-detajet                | A selected case and its details                                       |
+| 07-e-erret                | The dark map                                                          |
+| 08-pa-vendndodhje         | The cases without a location                                          |
+| 09-vendosja               | Placing a case: the banner and the pin                                |
+| 10-printimi               | The printed page (print media)                                        |
+| 11-rasti-mini-harta       | The case page's mini-map                                              |
+| 12-telefoni               | The map on a phone (390 px)                                           |
+| 13-telefoni-filtrat       | The filters sheet with the legend                                     |
+| 14-telefoni-detajet       | The details sheet                                                     |
+| 15-zgjedhesi-telefoni     | The citizen's picker on a phone                                       |
+| 16-zgjedhesi-kerkimi      | The local search                                                      |
+| 17-zgjedhesi              | The picker with the place under the pin                               |
+| 18-formulari-pamja        | The chosen place on the form                                          |
+
+Note: the dev servers that were running (8000 / 5173) need a restart to pick up the new routes,
+the migration's model and the Vite config.
