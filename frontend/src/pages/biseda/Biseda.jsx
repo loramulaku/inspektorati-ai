@@ -1,0 +1,338 @@
+import { MessagesSquare, Search, Users } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { api, errorMessage } from '../../api/client'
+import { useAuth } from '../../auth/useAuth'
+import AppShell from '../../components/AppShell'
+import { Alert, EmptyState, IconButton, Loading, useConfirm } from '../../components/ui'
+import { dayLabel, fileProblem, mentionedIds, merge, rows } from './helpers'
+import { Composer, Members, Message, PinnedBar, SearchPanel } from './parts'
+import { setUnread } from './unread'
+import useChatSocket from './useChatSocket'
+
+/* "Biseda e ekipit" (/biseda, STEP 31): the group chat "Drejtoria e Inspekcionit" of the director
+   and the inspectors. Real time over the WebSocket; while it is down the page polls every 5 s.
+   History loads upwards as you scroll; a day separator and "Mesazhet e reja" mark the list. */
+
+const POLL_MS = 5000
+const MEMBERS_MS = 60000
+const NEAR_BOTTOM_PX = 120
+
+export default function Biseda() {
+  const { t } = useTranslation()
+  const { user } = useAuth()
+  const isDirector = user.role === 'drejtor'
+  const [group, setGroup] = useState(null)
+  const [messages, setMessages] = useState(null)
+  const [hasMore, setHasMore] = useState(false)
+  const [readUpTo, setReadUpTo] = useState(null)
+  const [pinned, setPinned] = useState([])
+  const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
+  const [showSearch, setShowSearch] = useState(false)
+  const [showMembers, setShowMembers] = useState(false)
+  const [highlight, setHighlight] = useState(null)
+  const [now, setNow] = useState(() => Date.now())
+  const [ask, confirmDialog] = useConfirm()
+  const list = useRef(null)
+  const since = useRef(null) // the server time of the last answer (polling)
+  const loadingOlder = useRef(false)
+  const keepScroll = useRef(null)
+  const stickToBottom = useRef(true)
+
+  const lastId = messages?.length ? messages[messages.length - 1].id : 0
+
+  const loadPinned = useCallback(() => api.get('/biseda/ngulura').then(({ data }) => setPinned(data)).catch(() => {}), [])
+  const loadMembers = useCallback(() => api.get('/biseda/anetaret').then(({ data }) => setGroup(data)).catch(() => {}), [])
+
+  // the first page, the members and the pinned announcements
+  useEffect(() => {
+    Promise.all([api.get('/biseda/mesazhet'), api.get('/biseda/anetaret'), api.get('/biseda/ngulura')])
+      .then(([page, members, pins]) => {
+        setMessages(page.data.mesazhet)
+        setHasMore(page.data.ka_me_shume)
+        setReadUpTo(page.data.lexuar_deri)
+        since.current = page.data.koha
+        setGroup(members.data)
+        setPinned(pins.data)
+      })
+      .catch((err) => setError(errorMessage(err)))
+  }, [])
+
+  // the 5-minute edit window and "online" are refreshed now and then
+  useEffect(() => {
+    const clockTimer = setInterval(() => setNow(Date.now()), 15000)
+    const membersTimer = setInterval(loadMembers, MEMBERS_MS)
+    return () => {
+      clearInterval(clockTimer)
+      clearInterval(membersTimer)
+    }
+  }, [loadMembers])
+
+  const receive = useCallback((incoming) => {
+    if (!incoming.length) return
+    setMessages((current) => (current ? merge(current, incoming) : current))
+    if (incoming.some((m) => m.ngulur || m.fshire) || pinned.some((p) => incoming.some((m) => m.id === p.id))) loadPinned()
+  }, [loadPinned, pinned])
+
+  const connected = useChatSocket((event) => {
+    if (event.lloji === 'prania') {
+      setGroup((g) => g && { ...g, anetaret: g.anetaret.map((m) => (m.id === event.perdoruesi_id ? { ...m, online: event.online } : m)) })
+      return
+    }
+    if (event.mesazhi) {
+      if (event.lloji === 'i_ri') stickToBottom.current = isNearBottom()
+      receive([event.mesazhi])
+    }
+  })
+
+  // polling while the socket is down
+  useEffect(() => {
+    if (connected || messages === null) return undefined
+    const timer = setInterval(() => {
+      api.get('/biseda/te-reja', { params: { pas: lastId, ndryshuar_pas: since.current ?? undefined } })
+        .then(({ data }) => {
+          since.current = data.koha
+          if (data.mesazhet.length) stickToBottom.current = isNearBottom()
+          receive([...data.mesazhet, ...data.ndryshuar])
+        })
+        .catch(() => {})
+    }, POLL_MS)
+    return () => clearInterval(timer)
+  }, [connected, lastId, messages, receive])
+
+  // back on the socket: what was missed meanwhile
+  const wasConnected = useRef(false)
+  useEffect(() => {
+    if (connected && !wasConnected.current && messages !== null && since.current) {
+      api.get('/biseda/te-reja', { params: { pas: lastId, ndryshuar_pas: since.current } })
+        .then(({ data }) => {
+          since.current = data.koha
+          receive([...data.mesazhet, ...data.ndryshuar])
+        })
+        .catch(() => {})
+    }
+    wasConnected.current = connected
+  }, [connected, lastId, messages, receive])
+
+  function isNearBottom() {
+    const el = list.current
+    return !el || el.scrollHeight - el.scrollTop - el.clientHeight < NEAR_BOTTOM_PX
+  }
+
+  // scrolling: keep the place after loading older messages; follow new ones when at the bottom
+  useLayoutEffect(() => {
+    const el = list.current
+    if (!el || !messages) return
+    if (keepScroll.current !== null) {
+      el.scrollTop = el.scrollHeight - keepScroll.current
+      keepScroll.current = null
+    } else if (stickToBottom.current) {
+      el.scrollTop = el.scrollHeight
+    }
+  }, [messages])
+
+  // what is seen is read: the sidebar badge follows
+  useEffect(() => {
+    if (!lastId || document.visibilityState === 'hidden' || !stickToBottom.current) return
+    api.post('/biseda/lexuar', { id: lastId }).then(({ data }) => setUnread(data.pa_lexuar)).catch(() => {})
+  }, [lastId])
+
+  function onScroll() {
+    const el = list.current
+    stickToBottom.current = isNearBottom()
+    if (stickToBottom.current && lastId) {
+      api.post('/biseda/lexuar', { id: lastId }).then(({ data }) => setUnread(data.pa_lexuar)).catch(() => {})
+    }
+    if (el.scrollTop < 80 && hasMore && !loadingOlder.current) loadOlder()
+  }
+
+  function loadOlder() {
+    if (!messages?.length) return Promise.resolve(false)
+    loadingOlder.current = true
+    return api.get('/biseda/mesazhet', { params: { para: messages[0].id } })
+      .then(({ data }) => {
+        keepScroll.current = list.current ? list.current.scrollHeight - list.current.scrollTop : null
+        stickToBottom.current = false
+        setMessages((current) => merge(current, data.mesazhet))
+        setHasMore(data.ka_me_shume)
+        return data.ka_me_shume
+      })
+      .catch((err) => {
+        setError(errorMessage(err))
+        return false
+      })
+      .finally(() => {
+        loadingOlder.current = false
+      })
+  }
+
+  // a search result or a pinned announcement: load older pages until it is there, then show it
+  async function jump(id) {
+    setShowSearch(false)
+    let more = hasMore
+    let oldest = messages?.[0]?.id ?? 0
+    let guard = 0
+    while (id < oldest && more && guard < 30) {
+      const { data } = await api.get('/biseda/mesazhet', { params: { para: oldest } })
+      setMessages((current) => merge(current, data.mesazhet))
+      more = data.ka_me_shume
+      setHasMore(more)
+      oldest = data.mesazhet[0]?.id ?? oldest
+      guard += 1
+    }
+    stickToBottom.current = false
+    setHighlight(id)
+    requestAnimationFrame(() => document.getElementById(`mesazh-${id}`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }))
+    setTimeout(() => setHighlight(null), 2500)
+  }
+
+  async function send(text, chosen, file) {
+    if (file) {
+      const problem = fileProblem(file, group?.max_mb ?? 10)
+      if (problem) {
+        setError(t(problem, { mb: group?.max_mb ?? 10 }))
+        return false
+      }
+    }
+    const form = new FormData()
+    form.append('teksti', text)
+    form.append('permendjet', JSON.stringify(mentionedIds(text, chosen)))
+    if (file) form.append('skedari', file)
+    setSending(true)
+    setError('')
+    try {
+      const { data } = await api.post('/biseda/mesazhet', form)
+      stickToBottom.current = true
+      receive([data])
+      return true
+    } catch (err) {
+      const code = err.response?.data?.code
+      setError(code === 'chat_file_too_big' ? t('chat.fileTooBig', { mb: group?.max_mb ?? 10 }) : errorMessage(err))
+      return false
+    } finally {
+      setSending(false)
+    }
+  }
+
+  async function edit(message, text) {
+    try {
+      const mentioned = (group?.anetaret ?? []).filter((m) => text.toLowerCase().includes(`@${m.emri} ${m.mbiemri}`.toLowerCase()))
+      const { data } = await api.patch(`/biseda/mesazhet/${message.id}`, { teksti: text, permendjet: mentionedIds(text, mentioned) })
+      receive([data])
+      return true
+    } catch (err) {
+      setError(errorMessage(err))
+      return false
+    }
+  }
+
+  async function remove(message) {
+    const ok = await ask({ title: t('chat.deleteTitle'), text: t('chat.deleteText'), confirmLabel: t('chat.delete') })
+    if (!ok) return
+    try {
+      const { data } = await api.delete(`/biseda/mesazhet/${message.id}`)
+      receive([data])
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+
+  async function pin(message, on) {
+    try {
+      const { data } = on ? await api.post(`/biseda/mesazhet/${message.id}/ngulur`) : await api.delete(`/biseda/mesazhet/${message.id}/ngulur`)
+      receive([data])
+      loadPinned()
+    } catch (err) {
+      setError(errorMessage(err))
+    }
+  }
+
+  const members = group?.anetaret ?? []
+  const me = { id: user.id }
+
+  return (
+    <AppShell title={t('chat.title')} subtitle={group ? t('chat.subtitle', { group: group.emri, count: members.length }) : undefined} section="nav.chat">
+      {confirmDialog}
+      {error && <Alert onClose={() => setError('')}>{error}</Alert>}
+      <div className="flex h-[calc(100dvh-210px)] min-h-[420px] overflow-hidden rounded-card border border-line bg-white shadow-card" data-testid="chat">
+        <section className="flex min-w-0 flex-1 flex-col">
+          <div className="flex items-center gap-2 border-b border-line px-3 py-2.5 sm:px-4">
+            <MessagesSquare size={18} className="text-primary" aria-hidden="true" />
+            <span className="truncate text-card-title font-bold text-ink">{group?.emri ?? t('chat.title')}</span>
+            <span
+              className={`ml-1 h-2 w-2 shrink-0 rounded-full ${connected ? 'bg-success' : 'bg-warning'}`}
+              title={connected ? t('chat.live') : t('chat.polling')}
+              data-testid="connection"
+              data-live={connected}
+            />
+            <span className="flex-1" />
+            <IconButton label={t('chat.search')} onClick={() => setShowSearch((v) => !v)} data-testid="open-search">
+              <Search size={17} />
+            </IconButton>
+            <IconButton label={t('chat.members', { count: members.length })} onClick={() => setShowMembers(true)} className="lg:hidden" data-testid="open-members">
+              <Users size={17} />
+            </IconButton>
+          </div>
+          {showSearch && <SearchPanel onJump={jump} onClose={() => setShowSearch(false)} />}
+          <PinnedBar pinned={pinned} isDirector={isDirector} onUnpin={(m) => pin(m, false)} onJump={jump} />
+          <div ref={list} onScroll={onScroll} className="flex flex-1 flex-col overflow-y-auto px-2 py-3 sm:px-3" data-testid="chat-list">
+            {messages === null && !error && <Loading className="px-2" />}
+            {hasMore && <div className="py-2 text-center text-caption text-ink-2">{t('chat.loadingOlder')}</div>}
+            {messages?.length === 0 && (
+              <div className="m-auto max-w-sm">
+                <EmptyState icon={MessagesSquare} title={t('chat.empty')} hint={t('chat.emptyHint')} testid="chat-empty" />
+              </div>
+            )}
+            {messages && rows(messages, readUpTo, user.id).map((row) => {
+              if (row.kind === 'day') {
+                return (
+                  <div key={row.key} className="my-2 flex items-center gap-3 px-2" data-testid="day-separator">
+                    <span className="h-px flex-1 bg-line" />
+                    <span className="text-caption font-semibold text-ink-2">{dayLabel(t, row.date)}</span>
+                    <span className="h-px flex-1 bg-line" />
+                  </div>
+                )
+              }
+              if (row.kind === 'new') {
+                return (
+                  <div key={row.key} className="my-1 flex items-center gap-3 px-2" data-testid="new-separator">
+                    <span className="h-px flex-1 bg-danger/40" />
+                    <span className="text-caption font-semibold text-danger">{t('chat.newMessages')}</span>
+                    <span className="h-px flex-1 bg-danger/40" />
+                  </div>
+                )
+              }
+              return (
+                <Message
+                  key={row.key}
+                  message={row.message}
+                  me={me}
+                  members={members}
+                  isDirector={isDirector}
+                  highlighted={highlight === row.message.id}
+                  onEdit={edit}
+                  onDelete={remove}
+                  onPin={pin}
+                  now={now}
+                />
+              )
+            })}
+          </div>
+          <Composer members={members} me={me} maxMb={group?.max_mb ?? 10} onSend={send} sending={sending} />
+        </section>
+        <aside className="hidden w-[260px] shrink-0 border-l border-line lg:block">
+          <Members members={members} />
+        </aside>
+      </div>
+      {showMembers && (
+        <div className="fixed inset-0 z-40 lg:hidden">
+          <div className="absolute inset-0 bg-ink/40" onClick={() => setShowMembers(false)} aria-hidden="true" />
+          <div className="absolute inset-y-0 right-0 w-[280px] max-w-[85vw] bg-white shadow-card">
+            <Members members={members} onClose={() => setShowMembers(false)} />
+          </div>
+        </div>
+      )}
+    </AppShell>
+  )
+}

@@ -38,15 +38,13 @@ import json
 import re
 import sys
 import time
-import warnings
 from datetime import datetime
-from functools import lru_cache
 from pathlib import Path
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_DIR))
 
-from app.ai import gemini, rag  # noqa: E402
+from app.ai import gateway, gemini, rag  # noqa: E402
 from app.core import config  # noqa: E402
 from scripts import gemini_cache  # noqa: E402
 
@@ -71,21 +69,6 @@ def article_number(neni):
     """'Neni 107.1' -> 107 (None when there is no number)."""
     match = re.search(r"\d+", neni or "")
     return int(match.group()) if match else None
-
-
-@lru_cache(maxsize=1)
-def _no_rag_model(name):
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", FutureWarning)
-        import google.generativeai as genai
-    genai.configure(api_key=config.GEMINI_API_KEY)
-    return genai.GenerativeModel(
-        name,
-        system_instruction=NO_RAG_INSTRUCTIONS,
-        generation_config=genai.GenerationConfig(
-            response_mime_type="application/json", response_schema=NO_RAG_SCHEMA, temperature=0
-        ),
-    )
 
 
 def rag_row(example, query, nenkategoria=None):
@@ -116,11 +99,9 @@ def evaluate_one(example, mode, gemini_model):
             row["nenkategoria_ai"] = predicted
             row["nenkategoria_sakte"] = predicted == example.get("kategoria_e_sakte")
         else:
-            def ask():
-                answer = _no_rag_model(gemini_model).generate_content(
-                    example["teksti"], request_options={"timeout": config.AI_TIMEOUT_SECONDS}
-                )
-                return json.loads(answer.text)["neni"]
+            def ask():  # through the app's gateway (STEP 31): a manual run, it may use the reserve
+                return gateway.call("tjeter", example["teksti"], instructions=NO_RAG_INSTRUCTIONS,
+                                    schema=NO_RAG_SCHEMA, manual=True, model=gemini_model)["neni"]
 
             neni, from_cache = gemini_cache.cached("no_rag", gemini_model, gemini_cache._sha(NO_RAG_INSTRUCTIONS),
                                                    example["teksti"], ask)

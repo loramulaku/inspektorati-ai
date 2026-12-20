@@ -33,6 +33,9 @@ class AIRezultat(BaseModel):
     model_perdorur: str | None
     # True = the AI could not answer; the inspector categorizes by hand
     deshtoi: bool
+    # True = the gateway sent nothing today (free budget / quota): "Në pritje të analizës AI",
+    # analyzed automatically after the reset (STEP 31); deshtoi is also True meanwhile
+    ne_pritje: bool = False
     # confidence below AI_MIN_CONFIDENCE: the screen asks to verify the subcategory
     besueshmeri_e_ulet: bool = False
 

@@ -72,6 +72,7 @@ def _detail(db, kerkese):
             permbledhja=row.permbledhja,
             model_perdorur=row.model_perdorur,
             deshtoi=row.kategoria_propozuar is None,
+            ne_pritje=row.ne_pritje,
             besueshmeri_e_ulet=service.low_confidence(row),
         )
     files = db.scalars(select(Attachment).where(Attachment.kerkesa_id == kerkese.id).order_by(Attachment.id)).all()
@@ -125,7 +126,7 @@ def detail(kerkesa_id: int, db: Session = Depends(get_db), user: Perdorues = Dep
 @router.post("/kerkesa/{kerkesa_id}/analyze", response_model=KerkesaDetail)
 def analyze(kerkesa_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
     """Run (or re-run) the AI. If the AI fails the answer is still 200, with ai.deshtoi = true."""
-    kerkese = service.analyze(db, _get(db, kerkesa_id), user)
+    kerkese = service.analyze(db, _get(db, kerkesa_id), user, manual=True)  # a person asked: may use the reserve
     return _detail(db, kerkese)
 
 

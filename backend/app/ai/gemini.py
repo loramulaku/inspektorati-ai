@@ -1,24 +1,14 @@
-"""The only place that talks to Gemini (google-generativeai).
+"""Complaint categorization by Gemini (+ the submission type, same call).
 
-classify() sends one complaint and returns the cleaned structured answer.
-It retries ONCE on temporary problems (timeout, rate limit, server error,
-broken JSON) and otherwise raises AIError — callers never see a crash.
-Tests replace this function with a fake, so the test suite never calls the API.
+classify() sends one complaint and returns the cleaned structured answer. The request goes through
+app/ai/gateway.py (STEP 31), the only door to Gemini: free-tier budget, priorities, cache,
+per-minute limit. It retries ONCE on temporary problems (timeout, server error, broken JSON) and
+otherwise raises AIError — or AIUnavailable (a kind of AIError) when no request may be sent today;
+callers never see a crash. Tests replace this function (or the gateway's model) with a fake.
 """
 
-import json
-import logging
-import re
-import time
-import warnings
-from functools import lru_cache
-
-with warnings.catch_warnings():
-    # The package prints an end-of-support notice on import (see docs/14).
-    warnings.simplefilter("ignore", FutureWarning)
-    import google.generativeai as genai
-from google.api_core import exceptions as google_errors
-
+from app.ai import gateway
+from app.ai.gateway import AIError, AIUnavailable  # noqa: F401 (the callers' names)
 from app.ai.prompt import (
     FALLBACK_SUBCATEGORY,
     RESPONSE_SCHEMA,
@@ -28,55 +18,6 @@ from app.ai.prompt import (
     build_request,
 )
 from app.core import config
-
-log = logging.getLogger(__name__)
-
-# Requests actually sent to Gemini by this process (retries included); the
-# evaluation scripts use it for their daily call budget (scripts/gemini_cache.py).
-ATTEMPTS = 0
-
-# Worth one more try: the next attempt may well succeed.
-TEMPORARY_ERRORS = (
-    google_errors.DeadlineExceeded,
-    google_errors.ResourceExhausted,  # 429 rate limit / quota
-    google_errors.ServiceUnavailable,
-    google_errors.InternalServerError,
-    google_errors.TooManyRequests,
-    TimeoutError,
-    ConnectionError,
-    json.JSONDecodeError,
-)
-RETRY_PAUSE_SECONDS = 2
-MAX_RETRY_PAUSE_SECONDS = 30  # a longer wait (e.g. the daily quota) is not worth it
-
-
-def retry_pause(error):
-    """Seconds to wait before the retry. On a rate limit Google says how long
-    ("Please retry in 10.8s"); waits longer than 30 s are not worth it."""
-    match = re.search(r"retry in ((?:[\d.]+[hms])+)", str(error))
-    if isinstance(error, google_errors.ResourceExhausted) and match:
-        units = {"h": 3600, "m": 60, "s": 1}
-        seconds = sum(float(n) * units[u] for n, u in re.findall(r"([\d.]+)([hms])", match.group(1)))
-        return seconds + 1 if seconds <= MAX_RETRY_PAUSE_SECONDS else None
-    return RETRY_PAUSE_SECONDS
-
-
-class AIError(Exception):
-    """The AI could not produce an answer; the complaint needs manual categorization."""
-
-
-@lru_cache(maxsize=4)
-def _model(model_name):
-    genai.configure(api_key=config.GEMINI_API_KEY)
-    return genai.GenerativeModel(
-        model_name,
-        system_instruction=build_instructions(),
-        generation_config=genai.GenerationConfig(
-            response_mime_type="application/json",
-            response_schema=RESPONSE_SCHEMA,
-            temperature=0,
-        ),
-    )
 
 
 def _text(value, limit):
@@ -112,31 +53,11 @@ def clean_result(raw):
     }
 
 
-def classify(text, lokacioni=None, model_name=None, types=None):
-    """Structured categorization of one complaint (dict), or AIError. `types`: the active
-    submission types to choose from (dicts: emri, pershkrimi, afati_dite, baza_ligjore)."""
-    if not config.GEMINI_API_KEY:
-        raise AIError("GEMINI_API_KEY mungon në backend/.env")
-    model_name = model_name or config.GEMINI_MODEL
-    request = build_request(text, lokacioni, types)
-    global ATTEMPTS
-    last_error = None
-    for attempt in (1, 2):
-        try:
-            ATTEMPTS += 1
-            response = _model(model_name).generate_content(
-                request, request_options={"timeout": config.AI_TIMEOUT_SECONDS}
-            )
-            return clean_result(json.loads(response.text))
-        except TEMPORARY_ERRORS as error:
-            last_error = error
-            log.warning("Gemini attempt %s failed: %s", attempt, str(error).splitlines()[0])
-            if attempt == 1:
-                pause = retry_pause(error)
-                if pause is None:  # e.g. the daily quota: retrying now cannot help
-                    break
-                time.sleep(pause)
-        except Exception as error:  # wrong key, blocked answer, bad request…: no retry
-            raise AIError(f"{type(error).__name__}: {error}") from error
-    first_line = str(last_error).splitlines()[0]
-    raise AIError(f"{type(last_error).__name__}: {first_line}") from last_error
+def classify(text, lokacioni=None, model_name=None, types=None, manual=False):
+    """Structured categorization of one complaint (dict), or AIError / AIUnavailable. `types`: the
+    active submission types to choose from (dicts: emri, pershkrimi, afati_dite, baza_ligjore).
+    manual=True: a person asked for it (the case screen's button, an evaluation run): it may use the
+    reserve of the daily budget."""
+    raw = gateway.call("kategorizim", build_request(text, lokacioni, types), instructions=build_instructions(),
+                       schema=RESPONSE_SCHEMA, manual=manual, model=model_name or config.GEMINI_MODEL, retries=1)
+    return clean_result(raw)

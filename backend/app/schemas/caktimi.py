@@ -32,6 +32,7 @@ class QueueItem(BaseModel):
     permbledhja: str | None  # the AI's formal summary, if any
     teksti: str  # the citizen's text (shortened)
     ai_deshtoi: bool
+    ai_ne_pritje: bool = False  # waits for the Gemini budget (STEP 31)
     besueshmeri_e_ulet: bool = False  # the AI is unsure of the subcategory: verify it
 
 

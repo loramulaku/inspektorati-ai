@@ -8,7 +8,7 @@ import pytest
 from google.api_core import exceptions as google_errors
 from sqlalchemy import select
 
-from app.ai import gemini
+from app.ai import gateway, gemini
 from app.ai.prompt import SUBCATEGORY_NAMES
 from app.core import config
 from app.db.models import AuditLog, Kategori, Kerkese, KerkeseAI
@@ -37,7 +37,7 @@ def fake_ai(monkeypatch):
     """Replace Gemini. Returns a dict to tweak: answer / error / calls."""
     state = {"answer": dict(AI_ANSWER), "error": None, "calls": []}
 
-    def classify(text, lokacioni=None, model_name=None, types=None):
+    def classify(text, lokacioni=None, model_name=None, types=None, manual=False):
         state["calls"].append((text, lokacioni))
         state["types"] = types
         if state["error"]:
@@ -160,8 +160,8 @@ def test_two_real_timeouts_go_through_retry_and_degrade(client, staff, kerkesa_i
             raise google_errors.DeadlineExceeded("deadline")
 
     monkeypatch.setattr(config, "GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(gemini, "RETRY_PAUSE_SECONDS", 0)
-    monkeypatch.setattr(gemini, "_model", lambda name: TimeoutModel())
+    monkeypatch.setattr(gateway, "RETRY_PAUSE_SECONDS", 0)
+    monkeypatch.setattr(gateway, "_model", lambda *args: TimeoutModel())
     headers, _ = staff
     body = client.post(f"/kerkesa/{kerkesa_id}/analyze", headers=headers).json()
     assert len(calls) == 2  # tried once more, then gave up

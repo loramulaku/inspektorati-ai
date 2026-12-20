@@ -19,10 +19,11 @@ def has_file(upload):
     return upload is not None and bool(upload.filename or upload.size)
 
 
-def save_file(db, upload, user, folder, missing_code, missing_message, pdf_only=False):
+def save_file(db, upload, user, folder, missing_code, missing_message, pdf_only=False,
+              max_bytes=uploads.MAX_FILE_BYTES):
     """Check the file, write it, return its (flushed) Attachment."""
     try:
-        [(checked, extension, kind)] = uploads.check_uploads([upload])
+        [(checked, extension, kind)] = uploads.check_uploads([upload], max_bytes)
     except HTTPException as error:
         message = error.detail[0]["msg"]
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, FILE_CODES.get(message, "file_invalid"), message) from None

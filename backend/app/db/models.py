@@ -323,6 +323,9 @@ class KerkeseAI(Base):
     lloji_propozuar_id = fk_column("llojet_parashtreses.id", "SET NULL")
     besueshmeria_llojit = mapped_column(Float)
     model_perdorur = mapped_column(String(40))
+    # the AI was skipped (daily budget / quota): "Në pritje të analizës AI", analyzed after the
+    # reset (STEP 31, migration 0016); False after an answer or a real failure
+    ne_pritje = mapped_column(Boolean, nullable=False, server_default=text("FALSE"), index=True)
     created_at = created_at_column()
 
 
@@ -603,7 +606,7 @@ class Njoftim(Base):
     perdoruesi_id = fk_column("perdoruesit.id", "CASCADE")
     kerkesa_id = fk_column("kerkesat.id", "CASCADE")
     lloji = mapped_column(
-        Enum("caktim", "afat", "ndryshim_statusi", "aprovim", "ankese", "mesazh", "anulim", "raport"),
+        Enum("caktim", "afat", "ndryshim_statusi", "aprovim", "ankese", "mesazh", "anulim", "raport", "biseda"),
         nullable=False,
     )
     teksti = mapped_column(String(255), nullable=False)
@@ -673,6 +676,68 @@ class RaportRresht(Base):
     sugjeruar = mapped_column(JSON)  # cells filled by the system / AI
     ndryshuar = mapped_column(JSON)  # cells the inspector edited: a refresh never touches them
     created_at = created_at_column()
+
+
+class AIKuotaDitore(Base):
+    """Gemini usage of one Google quota day (STEP 31, migration 0016): the day is the Pacific date,
+    because the free daily quota resets at midnight Pacific time. A new day = a new row."""
+
+    __tablename__ = "ai_kuota_ditore"
+    __table_args__ = TABLE_OPTIONS
+
+    dita = mapped_column(Date, primary_key=True)
+    thirrje = mapped_column(Integer, nullable=False, server_default=text("0"))  # requests sent
+    sipas_vecorise = mapped_column(JSON)  # {"kategorizim": n, "raport": n, "tjeter": n}
+    cache_goditje = mapped_column(Integer, nullable=False, server_default=text("0"))  # answers from the cache
+    shteruar_at = mapped_column(DATETIME(fsp=6))  # Google refused the daily quota: no call until the reset
+    arsyeja = mapped_column(String(255))
+    updated_at = updated_at_column()
+
+
+class AICache(Base):
+    """Gemini answers by the hash of their input (feature, model, instructions, schema, request):
+    the same input is never sent twice."""
+
+    __tablename__ = "ai_cache"
+    __table_args__ = TABLE_OPTIONS
+
+    celesi = mapped_column(String(64), primary_key=True)
+    vecoria = mapped_column(String(20), nullable=False)
+    pergjigja = mapped_column(JSON, nullable=False)
+    created_at = created_at_column()
+
+
+class BisedaMesazh(Base):
+    """A message of the team chat "Drejtoria e Inspekcionit" (STEP 31). The group is every active
+    inspector and director (not stored). A deleted message keeps its row (fshire_at)."""
+
+    __tablename__ = "biseda_mesazhet"
+    __table_args__ = TABLE_OPTIONS
+
+    id = id_column()
+    autori_id = fk_column("perdoruesit.id", "CASCADE", nullable=False)
+    teksti = mapped_column(Text)
+    attachment_id = fk_column("attachments.id", "SET NULL")
+    skedari_emri = mapped_column(String(255))  # the attachment's name as uploaded (shown in the chat)
+    permendjet = mapped_column(JSON)  # the ids of the people @mentioned
+    ndryshuar_at = mapped_column(DATETIME(fsp=6))
+    fshire_at = mapped_column(DATETIME(fsp=6))
+    ngulur_nga = fk_column("perdoruesit.id", "SET NULL")  # pinned by the director
+    ngulur_at = mapped_column(DATETIME(fsp=6), index=True)
+    # the last edit / delete / pin / unpin: what a polling client fetches again
+    perditesuar_at = mapped_column(DATETIME(fsp=6), index=True)
+    created_at = mapped_column(DATETIME(fsp=6), nullable=False, server_default=text("CURRENT_TIMESTAMP(6)"))
+
+
+class BisedaLexuar(Base):
+    """The last chat message a person has read: the unread count and "Mesazhet e reja"."""
+
+    __tablename__ = "biseda_lexuar"
+    __table_args__ = TABLE_OPTIONS
+
+    perdoruesi_id = mapped_column(Integer, ForeignKey("perdoruesit.id", ondelete="CASCADE"), primary_key=True)
+    mesazhi_fundit_id = mapped_column(Integer, nullable=False, server_default=text("0"))
+    updated_at = updated_at_column()
 
 
 class AuditLog(Base):

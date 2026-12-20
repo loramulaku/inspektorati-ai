@@ -8,6 +8,7 @@ import Overview from './pages/admin/Overview'
 import Perdoruesit from './pages/admin/Perdoruesit'
 import Titujt from './pages/admin/Titujt'
 import BazatLigjore from './pages/bazat/BazatLigjore'
+import Biseda from './pages/biseda/Biseda'
 import ListaEmrave from './pages/konfigurimi/ListaEmrave'
 import LlojetInspektimit from './pages/konfigurimi/LlojetInspektimit'
 import Masat from './pages/konfigurimi/Masat'
@@ -71,6 +72,7 @@ function App() {
               <Route path="/njoftimet" element={<NjoftimetPage />} />
               <Route path="/procesverbalet" element={<Procesverbalet />} />
               <Route path="/procesverbal/:id" element={<Procesverbali />} />
+              <Route path="/biseda" element={<Biseda />} />
             </Route>
             <Route element={<ProtectedRoute roles={['drejtor', 'admin']} />}>
               <Route path="/evidenca" element={<Evidenca />} />

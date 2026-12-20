@@ -96,8 +96,9 @@ def _file_error(index, message):
     )
 
 
-def check_uploads(uploads):
-    """Validate every file before anything is saved. Returns [(upload, ext, kind)]."""
+def check_uploads(uploads, max_bytes=MAX_FILE_BYTES):
+    """Validate every file before anything is saved. Returns [(upload, ext, kind)].
+    max_bytes: the size limit (the team chat has its own, BISEDA_MAX_MB)."""
     uploads = [u for u in uploads if u is not None and (u.filename or u.size)]
     if len(uploads) > MAX_FILES:
         raise _file_error(MAX_FILES, TOO_MANY_FILES)
@@ -109,7 +110,7 @@ def check_uploads(uploads):
         handle.seek(0)
         if size == 0:
             raise _file_error(index, FILE_EMPTY)
-        if size > MAX_FILE_BYTES:
+        if size > max_bytes:
             raise _file_error(index, FILE_TOO_BIG)
         detected = detect_file_type(handle.read(8))
         handle.seek(0)

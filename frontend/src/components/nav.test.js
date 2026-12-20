@@ -22,17 +22,29 @@ describe('sidebar per role', () => {
     }
   })
 
-  it('drejtor: Paneli · Caktimi i rasteve (3 tabs) · Procesverbalet · Baza ligjore · Evidenca (3) · Inspektorët · Pushimet · Raportet e punës · Rastet e anuluara · Njoftimet', () => {
+  it('drejtor: Paneli · Caktimi i rasteve (3 tabs) · Procesverbalet · Baza ligjore · Evidenca (3) · Biseda e ekipit · Inspektorët · Pushimet · Raportet e punës · Rastet e anuluara · Njoftimet', () => {
     expect(labels('drejtor')).toEqual([
       'Paneli', 'Caktimi i rasteve', 'Procesverbalet', 'Baza ligjore', 'Evidenca e lëndëve', 'Raporti statistikor',
-      'Llojet e parashtresës', 'Inspektorët', 'Pushimet', 'Raportet e punës', 'Rastet e anuluara', 'Njoftimet',
+      'Llojet e parashtresës', 'Biseda e ekipit', 'Inspektorët', 'Pushimet', 'Raportet e punës', 'Rastet e anuluara',
+      'Njoftimet',
     ])
     const assignment = navFor('drejtor')[0].items[1]
     expect(assignment.children.map((c) => i18n.getFixedT('sq')(c.label))).toEqual(['Për caktim', 'Të caktuara', 'Kërkesa për anulim'])
   })
 
-  it('inspektor: Paneli · Rastet e mia · Procesverbalet · Raportet e mia · Pushimet e mia · Njoftimet', () => {
-    expect(labels('inspektor')).toEqual(['Paneli', 'Rastet e mia', 'Procesverbalet', 'Raportet e mia', 'Pushimet e mia', 'Njoftimet'])
+  it('inspektor: Paneli · Rastet e mia · Procesverbalet · Raportet e mia · Pushimet e mia · Biseda e ekipit · Njoftimet', () => {
+    expect(labels('inspektor')).toEqual([
+      'Paneli', 'Rastet e mia', 'Procesverbalet', 'Raportet e mia', 'Pushimet e mia', 'Biseda e ekipit', 'Njoftimet',
+    ])
+  })
+
+  it('"Biseda e ekipit" (STEP 31) is for the director and the inspectors only, with the unread badge', () => {
+    for (const role of ['drejtor', 'inspektor']) {
+      const chat = navLinks(role).filter((l) => l.to === '/biseda')
+      expect(chat, role).toHaveLength(1)
+      expect(chat[0].badge).toBe('chat')
+    }
+    expect(navLinks('admin').some((l) => l.to === '/biseda')).toBe(false)
   })
 
   it('"Raportet e punës" (STEP 30) and "Raporti statistikor" (STEP 22) never share a name', () => {

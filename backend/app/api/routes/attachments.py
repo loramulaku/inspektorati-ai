@@ -31,6 +31,11 @@ def download(
         from app.services import procesverbal as minutes
 
         minutes.check_view(db, minutes.get(db, attachment.procesverbal_id), user)
+    from app.services import biseda as chat
+
+    if not chat.can_download(db, attachment, user):
+        # a team-chat file is for the chat's members only (STEP 31): not the admin
+        raise ApiError(status.HTTP_403_FORBIDDEN, "forbidden", "Nuk keni leje për këtë veprim")
 
     # Serve only files inside UPLOAD_DIR, even if a stored path were tampered with.
     path = (config.UPLOAD_DIR / attachment.path).resolve()

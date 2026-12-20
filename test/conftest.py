@@ -34,6 +34,11 @@ os.environ["EMAIL_ENABLED"] = "false"
 os.environ["AFAT_NJOFTIME_AKTIVE"] = "false"
 # Nor the work-report reminders (STEP 30); the tests call send_report_reminders themselves.
 os.environ["RAPORT_KUJTESE_AKTIVE"] = "false"
+# Nor the re-analysis of complaints that waited for the Gemini budget (STEP 31); tests call it.
+os.environ["AI_RIANALIZA_AKTIVE"] = "false"
+# The gateway's per-minute limit lives in the process: a test run makes many (fake) calls quickly.
+# The throttle and budget tests set their own limits.
+os.environ["GEMINI_LIMITI_MINUTE"] = "1000"
 # The test servers load the embedding model on the first search (test/e2e warms it up itself).
 os.environ["RAG_WARMUP"] = "false"
 # The RAG tests build their own small index here, never in backend/data/chroma.

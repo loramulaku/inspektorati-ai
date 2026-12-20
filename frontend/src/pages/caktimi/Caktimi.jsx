@@ -34,7 +34,9 @@ function CaseHeader({ item }) {
         {item.kategoria ? (
           <Pill tone="teal">{subcategoryLabel(t, item.kategoria)}</Pill>
         ) : (
-          <Pill tone="amber">{item.ai_deshtoi ? t('assignment.aiFailed') : t('assignment.noSubcategory')}</Pill>
+          <Pill tone="amber">
+            {item.ai_ne_pritje ? t('assignment.aiPending') : item.ai_deshtoi ? t('assignment.aiFailed') : t('assignment.noSubcategory')}
+          </Pill>
         )}
         {item.besueshmeri_e_ulet && <Pill tone="amber">{t('assignment.lowConfidence')}</Pill>}
         {item.urgjenca && <Pill tone={URGJENCA[item.urgjenca]?.tone ?? 'neutral'}>{t(`urgency.${item.urgjenca}`)}</Pill>}

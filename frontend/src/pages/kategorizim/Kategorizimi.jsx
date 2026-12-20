@@ -110,7 +110,9 @@ function AiCard({ detail, analyzing, onAnalyze, canAnalyze }) {
 
       {!analyzing && ai?.deshtoi && (
         <div className="flex flex-col items-start gap-3">
-          <Alert tone="amber">{t('categorization.aiFailed')}</Alert>
+          {ai.ne_pritje
+            ? <Alert tone="teal"><strong>{t('categorization.aiPending')}</strong> {t('categorization.aiPendingHint')}</Alert>
+            : <Alert tone="amber">{t('categorization.aiFailed')}</Alert>}
           {canAnalyze && (
             <Button size="sm" variant="soft" onClick={onAnalyze}>
               <Sparkles size={14} /> {t('categorization.analyzeAgain')}

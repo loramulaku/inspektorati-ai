@@ -15,6 +15,7 @@ import {
   Hourglass,
   LayoutDashboard,
   ListChecks,
+  MessagesSquare,
   NotebookPen,
   Scale,
   ScrollText,
@@ -23,7 +24,8 @@ import {
 
 /* The sidebar of each role: only what that role can use, in this order.
    Groups may have a heading (an i18n key). An item may have sub-items
-   (the tabs of "Caktimi i rasteve", opened with ?tab=). */
+   (the tabs of "Caktimi i rasteve", opened with ?tab=). `badge: 'chat'` shows the
+   team chat's unread count next to it. */
 
 // "Evidenca": the case register, the statistical report and the deadline types (director + admin)
 const REGISTER_GROUP = {
@@ -37,6 +39,9 @@ const REGISTER_GROUP = {
 
 // "Raportet e punës": the inspectors' work reports (STEP 30) — not "Raporti statistikor" above
 const WORK_REPORTS = { label: 'nav.workReports', to: '/raportet', icon: NotebookPen }
+
+// "Biseda e ekipit": the group chat of the director and the inspectors (STEP 31)
+const TEAM_CHAT = { label: 'nav.chat', to: '/biseda', icon: MessagesSquare, badge: 'chat' }
 
 export const NAV = {
   admin: [
@@ -91,6 +96,7 @@ export const NAV = {
     {
       heading: 'nav.groups.team',
       items: [
+        TEAM_CHAT,
         { label: 'nav.inspectors', to: '/drejtor/inspektore', icon: Users },
         { label: 'nav.leave', to: '/drejtor/pushimet', icon: CalendarDays },
         WORK_REPORTS,
@@ -112,6 +118,7 @@ export const NAV = {
         { label: 'nav.procesverbals', to: '/procesverbalet', icon: FileText },
         { label: 'nav.myReports', to: '/inspektor/raportet', icon: NotebookPen },
         { label: 'nav.myLeave', to: '/inspektor/pushimet', icon: CalendarDays },
+        TEAM_CHAT,
         { label: 'nav.notifications', to: '/njoftimet', icon: Bell },
       ],
     },

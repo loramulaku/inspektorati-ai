@@ -9,7 +9,9 @@ schema) automatically asks again.
 File: backend/data/eval_results/gemini_cache.json
 
 Daily budget (--max-calls in both scripts): the free quota (20 requests/day) is
-shared with manual testing of the app, so an evaluation run may be capped.
+shared with manual testing of the app, so an evaluation run may be capped. Every
+request also goes through the app's gateway (app/ai/gateway.py, STEP 31) as a
+manual run, so it is counted in the app's daily budget too.
 Every request really sent counts (retries included; cache hits are free), per
 Google quota day (it resets at midnight Pacific time), in
 backend/data/eval_results/gemini_usage.json, so both scripts share one budget.
@@ -27,7 +29,7 @@ from zoneinfo import ZoneInfo
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND_DIR))
 
-from app.ai import gemini  # noqa: E402
+from app.ai import gateway, gemini  # noqa: E402
 from app.ai.prompt import RESPONSE_SCHEMA, build_instructions  # noqa: E402
 
 CACHE_PATH = BACKEND_DIR / "data" / "eval_results" / "gemini_cache.json"
@@ -107,14 +109,20 @@ def cached(kind, model, fingerprint, text, call):
         day = today()
         reason = day["ndalur"] or f"limiti ditor {day['thirrje']}/{_max_calls}"
         raise BudgetReached(f"BudgetReached: {reason} — vazhdon nesër me --resume")
-    before = gemini.ATTEMPTS
+    before = gateway.ATTEMPTS
     try:
         answer = call()
+    except gateway.AIUnavailable as error:
+        # the app's gateway sent nothing (its daily budget) or Google refused the daily quota
+        sent = gateway.ATTEMPTS - before
+        if sent or error.reason == "exhausted":
+            _record(sent, "kuota (429)" if _max_calls is not None else None)
+        raise
     except Exception as error:
         quota = "ResourceExhausted" in str(error) or "429" in str(error)
-        _record(max(gemini.ATTEMPTS - before, 1), "kuota (429)" if quota and _max_calls is not None else None)
+        _record(max(gateway.ATTEMPTS - before, 1), "kuota (429)" if quota and _max_calls is not None else None)
         raise
-    _record(max(gemini.ATTEMPTS - before, 1))
+    _record(max(gateway.ATTEMPTS - before, 1))
     cache = _load()  # another script may have written meanwhile
     cache[key] = answer
     _save(cache)
@@ -123,4 +131,6 @@ def cached(kind, model, fingerprint, text, call):
 
 def classify(text, model):
     """The app's own categorization call (subcategory, urgency, summary, …), cached."""
-    return cached("classify", model, prompt_fingerprint(), text, lambda: gemini.classify(text, model_name=model))
+    # through the app's gateway as a manual run (it may use the reserve of the daily budget)
+    return cached("classify", model, prompt_fingerprint(), text,
+                  lambda: gemini.classify(text, model_name=model, manual=True))

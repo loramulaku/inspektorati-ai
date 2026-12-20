@@ -6,6 +6,7 @@ import { useAuth } from '../auth/useAuth'
 import LanguageSwitcher from './LanguageSwitcher'
 import PageHeader from './PageHeader'
 import { panelPath } from '../nav/back'
+import { useUnread } from '../pages/biseda/unread'
 import { isTabActive, navFor } from './nav'
 import { Stema } from './ui'
 
@@ -17,6 +18,19 @@ const ITEM = 'flex items-center gap-2.5 rounded-sm px-3 py-2.5 text-body leading
 const ACTIVE = 'bg-primary font-semibold text-white'
 const IDLE = 'font-medium text-on-dark-2 hover:bg-white/5 hover:text-on-dark'
 
+/** The team chat's unread count (STEP 31), kept fresh while the sidebar is shown. */
+function UnreadBadge() {
+  const { t } = useTranslation()
+  const count = useUnread(true)
+  if (!count) return null
+  return (
+    <span className="ml-auto min-w-[20px] rounded-pill bg-danger px-1.5 py-0.5 text-center text-micro font-bold text-white" data-testid="chat-unread"
+      aria-label={t('chat.unread', { count })}>
+      {count > 99 ? '99+' : count}
+    </span>
+  )
+}
+
 function NavItem({ item }) {
   const { t } = useTranslation()
   const { pathname, search } = useLocation()
@@ -26,6 +40,7 @@ function NavItem({ item }) {
       <NavLink to={item.to} end className={({ isActive }) => `${ITEM} ${isActive ? ACTIVE : IDLE}`} data-nav={item.to}>
         <Icon size={17} strokeWidth={1.9} aria-hidden="true" />
         {t(item.label)}
+        {item.badge === 'chat' && <UnreadBadge />}
       </NavLink>
       {item.children && pathname === item.to && (
         <ul className="mt-1 ml-[30px] flex flex-col gap-0.5 border-l border-white/10 pl-2.5">

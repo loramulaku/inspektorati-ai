@@ -81,3 +81,21 @@ RAPORT_KUJTESE_JAVOR = os.getenv("RAPORT_KUJTESE_JAVOR", "12:00")
 RAPORT_KUJTESE_GJASHTEMUJOR = os.getenv("RAPORT_KUJTESE_GJASHTEMUJOR", "10:00")
 RAPORT_KUJTESE_VJETOR = os.getenv("RAPORT_KUJTESE_VJETOR", "10:00")
 RAPORT_KUJTESE_AKTIVE = os.getenv("RAPORT_KUJTESE_AKTIVE", "true").strip().lower() in ("1", "true", "yes", "on")
+
+# Gemini only within the FREE tier (STEP 31): every call goes through app/ai/gateway.py.
+# The limits of the free tier for GEMINI_MODEL (Google's 429 reported 20 requests per day; the live
+# numbers are on the AI Studio rate-limit page, see docs/31). Never a paid key, never billing.
+GEMINI_LIMITI_DITOR = int(os.getenv("GEMINI_LIMITI_DITOR", "20"))
+GEMINI_LIMITI_MINUTE = int(os.getenv("GEMINI_LIMITI_MINUTE", "5"))
+# kept for manual runs (the case screen's "Analizo", the evaluation scripts): automatic work never uses it
+GEMINI_REZERVA = int(os.getenv("GEMINI_REZERVA", "3"))
+# report wording stops while fewer than this many automatic calls are left for categorization
+# ("everything else" at twice this number)
+GEMINI_RUAJ_KATEGORIZIMIN = int(os.getenv("GEMINI_RUAJ_KATEGORIZIMIN", "5"))
+# the longest a call waits for a free slot in the per-minute limit; then the template / later
+GEMINI_PRITJA_MAX_SEK = float(os.getenv("GEMINI_PRITJA_MAX_SEK", "20"))
+# complaints that waited for the budget are analyzed again after the reset; false = never (tests)
+AI_RIANALIZA_AKTIVE = os.getenv("AI_RIANALIZA_AKTIVE", "true").strip().lower() in ("1", "true", "yes", "on")
+
+# The team chat (STEP 31): the largest file (jpg / png / pdf) in MB
+BISEDA_MAX_MB = float(os.getenv("BISEDA_MAX_MB", "10"))

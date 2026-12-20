@@ -33,7 +33,7 @@ def fake_ai(monkeypatch):
     """Gemini replaced: answers the categorization + the type in state["type"] / state["confidence"]."""
     state = {"type": INFO, "confidence": 0.92, "types": None}
 
-    def classify(text, lokacioni=None, model_name=None, types=None):
+    def classify(text, lokacioni=None, model_name=None, types=None, manual=False):
         state["types"] = types
         return {**AI_ANSWER, "lloji_parashtreses_propozuar": state["type"], "besueshmeria_llojit": state["confidence"]}
 

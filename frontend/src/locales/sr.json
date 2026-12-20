@@ -63,7 +63,8 @@
     "back": "Nazad",
     "breadcrumb": "Nalazite se ovde",
     "myReports": "Moji izveštaji",
-    "workReports": "Izveštaji o radu"
+    "workReports": "Izveštaji o radu",
+    "chat": "Timski čet"
   },
   "roles": {
     "inspektor": "Inspektor",
@@ -301,7 +302,14 @@
     "report_row_not_found": "Red nije pronađen",
     "report_row_system": "Mogu se obrisati samo ručno dodate aktivnosti",
     "report_row_date": "Datum aktivnosti mora biti u nedelji izveštaja",
-    "report_activity_type": "Izaberite vrstu aktivnosti sa liste"
+    "report_activity_type": "Izaberite vrstu aktivnosti sa liste",
+    "chat_empty": "Napišite poruku ili priložite fajl",
+    "chat_too_long": "Poruka je predugačka",
+    "chat_file_too_big": "Fajl je prevelik",
+    "chat_message_not_found": "Poruka nije pronađena",
+    "chat_not_author": "Možete menjati ili brisati samo svoje poruke",
+    "chat_message_deleted": "Poruka je obrisana",
+    "chat_edit_window": "Poruka se može izmeniti ili obrisati samo u roku od 5 minuta"
   },
   "landing": {
     "eyebrow": "Opštinski inspektorat · Opština Vučitrn",
@@ -385,7 +393,8 @@
     "raport_kujtese_vjetor": "Danas je rok za godišnji izveštaj ({{nga}} – {{deri}}).",
     "raport_derguar": "{{emri}} je poslao/la {{llojiEmri}} izveštaj ({{nga}} – {{deri}}).",
     "raport_pranuar": "Prihvaćen je {{llojiEmri}} izveštaj ({{nga}} – {{deri}}).",
-    "raport_kthyer": "Vraćen je na ispravku {{llojiEmri}} izveštaj ({{nga}} – {{deri}})."
+    "raport_kthyer": "Vraćen je na ispravku {{llojiEmri}} izveštaj ({{nga}} – {{deri}}).",
+    "biseda_permendje": "{{emri}} vas je pomenuo/la u Timskom četu"
   },
   "pending": {
     "title": "Zahtevi za kategorizaciju",
@@ -432,7 +441,9 @@
     "chooseFirst": "Izaberite podkategoriju pre čuvanja.",
     "saved": "Kategorizacija je sačuvana. Zahtev čeka dodelu od direktora.",
     "closed": "Ovaj zahtev je dodeljen inspektoru i prešao je u sledeću fazu.",
-    "lowConfidence": "Niska pouzdanost — proverite podkategoriju pre čuvanja."
+    "lowConfidence": "Niska pouzdanost — proverite podkategoriju pre čuvanja.",
+    "aiPending": "Čeka AI analizu",
+    "aiPendingHint": "Današnji besplatni Gemini budžet je potrošen. Zahtev se analizira automatski nakon obnove kvote; možete ga i sami kategorizovati."
   },
   "legal": {
     "title": "Pretraga pravne baze",
@@ -540,7 +551,8 @@
     "noRequests": "Nema zahteva za otkazivanje.",
     "reassigned": "Zahtev {{numri}} je ponovo dodeljen inspektoru {{name}}.",
     "lowConfidence": "Niska pouzdanost",
-    "emptyHint": "Novi zahtevi se pojavljuju ovde čim ih AI analizira."
+    "emptyHint": "Novi zahtevi se pojavljuju ovde čim ih AI analizira.",
+    "aiPending": "Čeka AI analizu"
   },
   "registerInspector": {
     "title": "Registruj inspektora",
@@ -759,12 +771,18 @@
     "lloji_manual": "Vrsta i rok izabrani",
     "nenet_konfirmuar": "Članovi potvrđeni",
     "nenet_hequr": "Uklanjanje potvrđenog člana",
-    "evidenca_ndryshuar": "Evidencija izmenjena"
+    "evidenca_ndryshuar": "Evidencija izmenjena",
+    "ai_kategorizim_ne_pritje": "AI na čekanju (dnevni budžet)",
+    "biseda_ndryshuar": "Poruka izmenjena (čet)",
+    "biseda_fshire": "Poruka obrisana (čet)",
+    "biseda_ngulur": "Obaveštenje zakačeno (čet)",
+    "biseda_ngulja_hequr": "Obaveštenje otkačeno (čet)"
   },
   "auditEntities": {
     "kerkesa": "Zahtev",
     "pushim": "Odsustvo",
-    "procesverbal": "Zapisnik"
+    "procesverbal": "Zapisnik",
+    "biseda_mesazh": "Poruka četa"
   },
   "cancellation": {
     "case": "Predmet",
@@ -1372,7 +1390,9 @@
     "lloji_inspektimit": "Vrsta inspekcije",
     "me_miratim": "Uz odobrenje",
     "rezultati": "Rezultat",
-    "role": "Uloga"
+    "role": "Uloga",
+    "teksti": "Tekst",
+    "skedari": "Fajl"
   },
   "reports": {
     "myTitle": "Moji izveštaji",
@@ -1528,5 +1548,61 @@
     "openConsolidated": "Otvori objedinjeni izveštaj",
     "sentAt": "Poslat",
     "noInspectors": "Nema aktivnih inspektora."
+  },
+  "aiUsage": {
+    "title": "Korišćenje Gemini-ja danas",
+    "exhausted": "Današnja kvota je potrošena",
+    "off": "AI isključen",
+    "limits": "{{model}} · besplatni plan: {{day}} zahteva dnevno, {{minute}} u minuti",
+    "used": "{{used}} od {{limit}} zahteva",
+    "left": "Preostalo {{left}} (od toga {{reserve}} rezerva za ručne analize)",
+    "features": {
+      "kategorizim": "Kategorizacija",
+      "raport": "Izveštaji",
+      "tjeter": "Ostalo"
+    },
+    "cacheHits": "Iz keša",
+    "pending": "Čeka AI",
+    "resets": "Kvota se obnavlja u {{time}} (ponoć po pacifičkom vremenu)"
+  },
+  "chat": {
+    "title": "Timski čet",
+    "subtitle": "{{group}} · {{count}} članova",
+    "today": "Danas",
+    "yesterday": "Juče",
+    "you": "vi",
+    "onLeave": "na odmoru",
+    "edited": "izmenjeno",
+    "pinned": "Zakačeno obaveštenje",
+    "edit": "Izmeni",
+    "delete": "Obriši",
+    "pin": "Zakači na vrh",
+    "unpin": "Otkači",
+    "deleted": "Poruka je obrisana",
+    "save": "Sačuvaj",
+    "openFile": "Otvori fajl",
+    "removeFile": "Ukloni fajl",
+    "attach": "Priloži JPG, PNG ili PDF (do {{mb}} MB)",
+    "placeholder": "Napišite poruku… (@ za pominjanje, #VU-… za predmet)",
+    "send": "Pošalji",
+    "hint": "Enter šalje · Shift+Enter novi red · poruka se može izmeniti ili obrisati u roku od 5 minuta",
+    "members": "Članovi ({{count}})",
+    "announcements": "Obaveštenja",
+    "showLess": "Manje",
+    "showAll": "Sve ({{count}})",
+    "search": "Pretraži čet",
+    "searchPlaceholder": "Pretraži poruke…",
+    "noResults": "Nijedna poruka se ne poklapa.",
+    "live": "Povezano u realnom vremenu",
+    "polling": "Bez veze u realnom vremenu — osvežava se na 5 sekundi",
+    "loadingOlder": "Skrolujte gore za ranije poruke",
+    "empty": "Još nema poruka",
+    "emptyHint": "Napišite prvu poruku direkciji.",
+    "newMessages": "Nove poruke",
+    "deleteTitle": "Obrisati poruku?",
+    "deleteText": "Ostali će videti „Poruka je obrisana”.",
+    "fileType": "Dozvoljeni su samo JPG, PNG ili PDF fajlovi",
+    "fileTooBig": "Fajl je veći od {{mb}} MB",
+    "unread": "{{count}} nepročitanih poruka"
   }
 }

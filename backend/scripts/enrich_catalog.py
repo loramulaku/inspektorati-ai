@@ -13,7 +13,8 @@ subcategory, so a search can stay inside the complaint's subcategory
 Rows are sent in batches of 20 (≈18 calls for 343 rows). The file is saved
 after every batch and the script skips rows already done (rows enriched before
 the subcategory existed are done again), so if the free quota runs out it can
-simply be run again later.
+simply be run again later. Every request goes through the app's Gemini gateway (app/ai/gateway.py,
+STEP 31): it counts in the day's free quota as a manual run.
 
 Run from inside backend/:
     venv\\Scripts\\python.exe scripts\\enrich_catalog.py
@@ -24,16 +25,12 @@ import argparse
 import json
 import sys
 import time
-import warnings
 from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-with warnings.catch_warnings():
-    warnings.simplefilter("ignore", FutureWarning)
-    import google.generativeai as genai
-
+from app.ai import gateway  # noqa: E402
 from app.ai.catalog import load_catalog  # noqa: E402
 from app.ai.prompt import SUBCATEGORIES, SUBCATEGORY_NAMES  # noqa: E402
 from app.ai.rag import ENRICHED_PATH  # noqa: E402
@@ -85,14 +82,6 @@ def main():
 
     if not config.GEMINI_API_KEY:
         sys.exit("GEMINI_API_KEY mungon në backend/.env")
-    genai.configure(api_key=config.GEMINI_API_KEY)
-    model = genai.GenerativeModel(
-        args.model,
-        system_instruction=INSTRUCTIONS,
-        generation_config=genai.GenerationConfig(
-            response_mime_type="application/json", response_schema=SCHEMA, temperature=0.2
-        ),
-    )
 
     data = load_existing()
     data["modeli"], data["krijuar"] = args.model, data["krijuar"] or datetime.now().isoformat(timespec="seconds")
@@ -106,7 +95,9 @@ def main():
         request = json.dumps([{"nr": r["nr"], "shkelja": r["shkelja"], "pershkrimi": r["pershkrimi"][:300]}
                               for r in batch], ensure_ascii=False)
         try:
-            answer = json.loads(model.generate_content(request, request_options={"timeout": 120}).text)
+            # through the app's gateway (STEP 31): counted in the day's free quota; a manual run
+            answer = gateway.call("tjeter", request, instructions=INSTRUCTIONS, schema=SCHEMA, manual=True,
+                                  model=args.model, temperature=0.2)
         except Exception as error:
             save(data)
             first_line = str(error).splitlines()[0][:200]

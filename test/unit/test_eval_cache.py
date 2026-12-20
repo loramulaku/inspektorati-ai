@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.ai import gemini
+from app.ai import gateway, gemini
 from scripts import gemini_cache
 
 
@@ -18,8 +18,8 @@ def fake_gemini(monkeypatch, requests_per_call=1, error=None):
     """A fake classify that 'sends' N requests (like a retry) and answers or raises."""
     calls = []
 
-    def classify(text, model_name=None):
-        gemini.ATTEMPTS += requests_per_call
+    def classify(text, model_name=None, manual=False):
+        gateway.ATTEMPTS += requests_per_call
         calls.append(text)
         if error:
             raise gemini.AIError(error)
@@ -31,7 +31,7 @@ def fake_gemini(monkeypatch, requests_per_call=1, error=None):
 
 def test_a_complaint_is_sent_to_gemini_only_once(monkeypatch):
     calls = []
-    monkeypatch.setattr(gemini, "classify", lambda text, model_name=None: calls.append(text) or {"kategoria_propozuar": "Parkim"})
+    monkeypatch.setattr(gemini, "classify", lambda text, model_name=None, manual=False: calls.append(text) or {"kategoria_propozuar": "Parkim"})
     first, cached_first = gemini_cache.classify("Makina mbi trotuar", "gemini-x")
     second, cached_second = gemini_cache.classify("Makina mbi trotuar", "gemini-x")
     assert first == second == {"kategoria_propozuar": "Parkim"}
@@ -43,7 +43,7 @@ def test_a_complaint_is_sent_to_gemini_only_once(monkeypatch):
 
 def test_a_changed_prompt_asks_again(monkeypatch):
     calls = []
-    monkeypatch.setattr(gemini, "classify", lambda text, model_name=None: calls.append(text) or {"ok": True})
+    monkeypatch.setattr(gemini, "classify", lambda text, model_name=None, manual=False: calls.append(text) or {"ok": True})
     gemini_cache.classify("Tekst", "m")
     monkeypatch.setattr(gemini_cache, "prompt_fingerprint", lambda: "another-prompt")
     gemini_cache.classify("Tekst", "m")
@@ -51,13 +51,13 @@ def test_a_changed_prompt_asks_again(monkeypatch):
 
 
 def test_a_failed_call_is_not_cached(monkeypatch):
-    def refuse(text, model_name=None):
+    def refuse(text, model_name=None, manual=False):
         raise gemini.AIError("429 quota")
 
     monkeypatch.setattr(gemini, "classify", refuse)
     with pytest.raises(gemini.AIError):
         gemini_cache.classify("Tekst", "m")
-    monkeypatch.setattr(gemini, "classify", lambda text, model_name=None: {"ok": True})
+    monkeypatch.setattr(gemini, "classify", lambda text, model_name=None, manual=False: {"ok": True})
     assert gemini_cache.classify("Tekst", "m") == ({"ok": True}, False)
 
 

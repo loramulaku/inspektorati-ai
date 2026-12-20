@@ -58,7 +58,8 @@ def _queue_item(db, kerkese):
         lokacioni=lokacion.pershkrimi if lokacion else None,
         permbledhja=ai.permbledhja if ai else None,
         teksti=kerkese.teksti_origjinal[:280],
-        ai_deshtoi=bool(ai and ai.kategoria_propozuar is None),
+        ai_deshtoi=bool(ai and ai.kategoria_propozuar is None and not ai.ne_pritje),
+        ai_ne_pritje=bool(ai and ai.ne_pritje),
         besueshmeri_e_ulet=low_confidence(ai),
     )
 

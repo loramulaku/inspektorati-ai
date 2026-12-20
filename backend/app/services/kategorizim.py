@@ -6,8 +6,13 @@ the subcategory is kept for statistics and never blocks assignment. Staff may
 still correct subcategory / urgency until the complaint is assigned. Every
 step is written to audit_log: the AI step with eshte_ai=true, the human
 decision with eshte_ai=false.
+
+STEP 31: when the Gemini gateway sends no request (the day's free budget / quota),
+the complaint still joins the queue at once, marked "Në pritje të analizës AI"
+(kerkesa_ai.ne_pritje), and reanalyze_pending() analyzes it after the reset.
 """
 
+import asyncio
 import logging
 
 from fastapi import status
@@ -95,24 +100,42 @@ def active_types(db: Session):
                       .order_by(LlojParashtrese.afati_dite, LlojParashtrese.emri)).all()
 
 
-def analyze(db: Session, kerkese, user=None):
+def analyze(db: Session, kerkese, user=None, manual=False):
     """Run the AI on one complaint and store its proposal. Never raises for AI problems:
-    on failure the proposal is marked failed (categorize manually). Either way the
-    complaint goes to the assignment queue."""
+    on failure the proposal is marked failed (categorize manually); when the gateway sends
+    nothing today it is marked pending (analyzed after the reset). Either way the complaint
+    goes to the assignment queue. manual=True: a person pressed "Analizo" (may use the reserve)."""
     ensure_open(kerkese)
+    _analyze(db, kerkese, user, manual)
+    return kerkese
+
+
+def _analyze(db: Session, kerkese, user=None, manual=False, deferred=False):
+    """deferred=True: the re-analysis after the reset; a case assigned meanwhile keeps its status
+    and only an empty category / urgency is filled. Returns False when the AI was not reachable."""
     model_name = config.GEMINI_MODEL
     lokacion = db.get(Lokacion, kerkese.lokacion_id) if kerkese.lokacion_id else None
     types = active_types(db)
     choices = [dict(emri=t.emri, pershkrimi=t.pershkrimi, afati_dite=t.afati_dite, baza_ligjore=t.baza_ligjore)
                for t in types]
+    pending = False
     try:
-        result = gemini.classify(kerkese.teksti_origjinal, lokacion.pershkrimi if lokacion else None, types=choices)
+        result = gemini.classify(kerkese.teksti_origjinal, lokacion.pershkrimi if lokacion else None, types=choices,
+                                 manual=manual)
         error = None
+    except gemini.AIUnavailable as refusal:
+        result, error, pending = None, str(refusal), True
     except gemini.AIError as failure:
         result, error = None, str(failure)
 
     row = ai_row(db, kerkese) or KerkeseAI(kerkesa_id=kerkese.id)
     db.add(row)
+    if pending and (deferred or row.kategoria_propozuar is not None):
+        # an earlier answer stays (e.g. "Analizo përsëri" when the budget is used up), and a re-analysis
+        # that is still refused leaves the waiting complaint as it was: nothing changes, nothing audited
+        db.rollback()
+        db.refresh(kerkese)
+        return False
     fields = dict.fromkeys(
         ["kategoria_propozuar", "lokacioni_nxjerre", "subjekti_nxjerre", "kohezgjatja",
          "urgjenca_propozuar", "info_mungon", "besueshmeria", "permbledhja"]
@@ -127,11 +150,18 @@ def analyze(db: Session, kerkese, user=None):
     row.lloji_propozuar_id = by_name.get(suggested)
     row.besueshmeria_llojit = (result or {}).get("besueshmeria_llojit") if row.lloji_propozuar_id else None
     row.model_perdorur = model_name
+    row.ne_pritje = pending
 
     if result:
-        kerkese.kategori_id = subcategory_id(db, result["kategoria_propozuar"])
-        kerkese.urgjenca = result["urgjenca_propozuar"]
+        if not deferred or kerkese.kategori_id is None:
+            kerkese.kategori_id = subcategory_id(db, result["kategoria_propozuar"])
+        if not deferred or kerkese.urgjenca is None:
+            kerkese.urgjenca = result["urgjenca_propozuar"]
         _audit(db, kerkese, "ai_kategorizim", user, new={**result, "model": model_name}, ai=True)
+    elif pending:
+        log.info("AI categorization of kerkesa %s waits for the Gemini budget: %s", kerkese.id, error)
+        _audit(db, kerkese, "ai_kategorizim_ne_pritje", user, new={"arsyeja": error[:500], "model": model_name},
+               ai=True)
     else:
         log.warning("AI categorization failed for kerkesa %s: %s", kerkese.id, error)
         _audit(db, kerkese, "ai_kategorizim_deshtoi", user, new={"gabimi": error[:500], "model": model_name}, ai=True)
@@ -143,7 +173,52 @@ def analyze(db: Session, kerkese, user=None):
         # The background run and a manual run saved at the same moment: keep the other one.
         db.rollback()
     db.refresh(kerkese)
-    return kerkese
+    return not pending
+
+
+def reanalyze_pending(db: Session):
+    """After the reset: analyze the complaints that waited for the budget, oldest first, while the
+    gateway sends requests. A case staff categorized by hand, or a cancelled one, just stops waiting.
+    Returns how many were analyzed."""
+    done = 0
+    rows = db.scalars(select(KerkeseAI).where(KerkeseAI.ne_pritje.is_(True)).order_by(KerkeseAI.id)).all()
+    for row in rows:
+        kerkese = db.get(Kerkese, row.kerkesa_id)
+        if kerkese is not None:
+            db.refresh(kerkese)  # as it is now (sessions keep objects after commit): a person may have decided
+        if kerkese is None or kerkese.status == "anuluar" or kerkese.kategori_id is not None:
+            row.ne_pritje = False
+            db.commit()
+            continue
+        if not _analyze(db, kerkese, deferred=True):
+            break  # still no budget: the rest waits too
+        done += 1
+    return done
+
+
+def pending_count(db: Session):
+    from sqlalchemy import func
+
+    return db.scalar(select(func.count()).select_from(KerkeseAI).where(KerkeseAI.ne_pritje.is_(True))) or 0
+
+
+async def reanalysis_loop(every_seconds=600):
+    """Started with the app (AI_RIANALIZA_AKTIVE): every 10 minutes, the pending complaints."""
+    while True:
+        try:
+            with SessionLocal() as db:
+                if pending_count(db):
+                    await asyncio.to_thread(_reanalyze_in_thread)
+        except Exception:
+            log.exception("Re-analysis of pending complaints failed")
+        await asyncio.sleep(every_seconds)
+
+
+def _reanalyze_in_thread():
+    with SessionLocal() as db:
+        count = reanalyze_pending(db)
+        if count:
+            log.info("Re-analyzed %s complaint(s) after the Gemini budget reset", count)
 
 
 def run_in_background(kerkesa_id):

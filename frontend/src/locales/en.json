@@ -63,7 +63,8 @@
     "back": "Back",
     "breadcrumb": "You are here",
     "myReports": "My reports",
-    "workReports": "Work reports"
+    "workReports": "Work reports",
+    "chat": "Team chat"
   },
   "roles": {
     "inspektor": "Inspector",
@@ -301,7 +302,14 @@
     "report_row_not_found": "The row was not found",
     "report_row_system": "Only activities added by hand can be deleted",
     "report_row_date": "The activity's date must be within the report's week",
-    "report_activity_type": "Choose the activity type from the list"
+    "report_activity_type": "Choose the activity type from the list",
+    "chat_empty": "Write a message or attach a file",
+    "chat_too_long": "The message is too long",
+    "chat_file_too_big": "The file is too large",
+    "chat_message_not_found": "Message not found",
+    "chat_not_author": "You can only edit or delete your own messages",
+    "chat_message_deleted": "The message was deleted",
+    "chat_edit_window": "A message can only be edited or deleted within 5 minutes"
   },
   "landing": {
     "eyebrow": "Municipal inspectorate · Municipality of Vushtrri",
@@ -385,7 +393,8 @@
     "raport_kujtese_vjetor": "Today is the deadline for the annual report ({{nga}} – {{deri}}).",
     "raport_derguar": "{{emri}} sent the {{llojiEmri}} report ({{nga}} – {{deri}}).",
     "raport_pranuar": "The {{llojiEmri}} report ({{nga}} – {{deri}}) was accepted.",
-    "raport_kthyer": "The {{llojiEmri}} report ({{nga}} – {{deri}}) was returned for correction."
+    "raport_kthyer": "The {{llojiEmri}} report ({{nga}} – {{deri}}) was returned for correction.",
+    "biseda_permendje": "{{emri}} mentioned you in the Team chat"
   },
   "pending": {
     "title": "Requests to categorize",
@@ -431,7 +440,9 @@
     "chooseFirst": "Choose the subcategory before saving.",
     "saved": "Categorization saved. The request is waiting for the director's assignment.",
     "closed": "This request has been assigned to an inspector and has moved to the next stage.",
-    "lowConfidence": "Low confidence — check the subcategory before saving."
+    "lowConfidence": "Low confidence — check the subcategory before saving.",
+    "aiPending": "Awaiting AI analysis",
+    "aiPendingHint": "Today's free Gemini budget is used up. The request is analyzed automatically after the quota resets; you can also categorize it yourself."
   },
   "legal": {
     "title": "Legal search",
@@ -538,7 +549,8 @@
     "noRequests": "There are no cancellation requests.",
     "reassigned": "Request {{numri}} was reassigned to {{name}}.",
     "lowConfidence": "Low confidence",
-    "emptyHint": "New requests appear here as soon as the AI has analyzed them."
+    "emptyHint": "New requests appear here as soon as the AI has analyzed them.",
+    "aiPending": "Awaiting AI analysis"
   },
   "registerInspector": {
     "title": "Register inspector",
@@ -754,12 +766,18 @@
     "lloji_manual": "Type and deadline chosen",
     "nenet_konfirmuar": "Articles confirmed",
     "nenet_hequr": "Confirmed article removed",
-    "evidenca_ndryshuar": "Register changed"
+    "evidenca_ndryshuar": "Register changed",
+    "ai_kategorizim_ne_pritje": "AI pending (daily budget)",
+    "biseda_ndryshuar": "Message edited (chat)",
+    "biseda_fshire": "Message deleted (chat)",
+    "biseda_ngulur": "Announcement pinned (chat)",
+    "biseda_ngulja_hequr": "Announcement unpinned (chat)"
   },
   "auditEntities": {
     "kerkesa": "Request",
     "pushim": "Leave",
-    "procesverbal": "Minutes"
+    "procesverbal": "Minutes",
+    "biseda_mesazh": "Chat message"
   },
   "cancellation": {
     "case": "Case",
@@ -1362,7 +1380,9 @@
     "lloji_inspektimit": "Inspection type",
     "me_miratim": "With approval",
     "rezultati": "Result",
-    "role": "Role"
+    "role": "Role",
+    "teksti": "Text",
+    "skedari": "File"
   },
   "reports": {
     "myTitle": "My reports",
@@ -1518,5 +1538,61 @@
     "openConsolidated": "Open the consolidated report",
     "sentAt": "Sent",
     "noInspectors": "No active inspectors."
+  },
+  "aiUsage": {
+    "title": "Gemini usage today",
+    "exhausted": "Today's quota is used up",
+    "off": "AI off",
+    "limits": "{{model}} · free tier: {{day}} requests per day, {{minute}} per minute",
+    "used": "{{used}} of {{limit}} requests",
+    "left": "{{left}} left ({{reserve}} of them kept for manual analyses)",
+    "features": {
+      "kategorizim": "Categorization",
+      "raport": "Reports",
+      "tjeter": "Other"
+    },
+    "cacheHits": "From cache",
+    "pending": "Awaiting AI",
+    "resets": "The quota resets at {{time}} (midnight Pacific time)"
+  },
+  "chat": {
+    "title": "Team chat",
+    "subtitle": "{{group}} · {{count}} members",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "you": "you",
+    "onLeave": "on leave",
+    "edited": "edited",
+    "pinned": "Pinned announcement",
+    "edit": "Edit",
+    "delete": "Delete",
+    "pin": "Pin to top",
+    "unpin": "Unpin",
+    "deleted": "Message deleted",
+    "save": "Save",
+    "openFile": "Open file",
+    "removeFile": "Remove file",
+    "attach": "Attach a JPG, PNG or PDF (up to {{mb}} MB)",
+    "placeholder": "Write a message… (@ to mention, #VU-… for a case)",
+    "send": "Send",
+    "hint": "Enter sends · Shift+Enter new line · a message can be edited or deleted within 5 minutes",
+    "members": "Members ({{count}})",
+    "announcements": "Announcements",
+    "showLess": "Less",
+    "showAll": "All ({{count}})",
+    "search": "Search the chat",
+    "searchPlaceholder": "Search messages…",
+    "noResults": "No message matches.",
+    "live": "Connected in real time",
+    "polling": "No real-time connection — refreshing every 5 seconds",
+    "loadingOlder": "Scroll up for earlier messages",
+    "empty": "No messages yet",
+    "emptyHint": "Write the first message to the directorate.",
+    "newMessages": "New messages",
+    "deleteTitle": "Delete this message?",
+    "deleteText": "The others will see “Message deleted”.",
+    "fileType": "Only JPG, PNG or PDF files are allowed",
+    "fileTooBig": "The file is larger than {{mb}} MB",
+    "unread": "{{count}} unread messages"
   }
 }

@@ -28,9 +28,9 @@ EXPECTED_NAV = {
     "admin": ["/admin", "/admin/perdoruesit", "/admin/titujt", "/admin/kategorite", "/admin/audit",
               "/admin/baza-ligjore", *PV_CONFIG, *REGISTER, "/raportet"],
     "drejtor": ["/drejtor", "/drejtor/caktimi", "/procesverbalet", "/drejtor/baza-ligjore", *REGISTER,
-                "/drejtor/inspektore", "/drejtor/pushimet", "/raportet", "/drejtor/anuluara", "/njoftimet"],
+                "/biseda", "/drejtor/inspektore", "/drejtor/pushimet", "/raportet", "/drejtor/anuluara", "/njoftimet"],
     "inspektor": ["/inspektor", "/inspektor/rastet", "/procesverbalet", "/inspektor/raportet", "/inspektor/pushimet",
-                  "/njoftimet"],
+                  "/biseda", "/njoftimet"],
 }
 HOME = {"admin": "/admin", "drejtor": "/drejtor", "inspektor": "/inspektor"}
 
@@ -83,7 +83,7 @@ def test_qa_c2_every_link_opens_its_page_and_becomes_active(app, seed_users):
         "/evidenca": "Evidenca e lëndëve", "/raporti": "Raporti statistikor", "/llojet-parashtreses": "Llojet e parashtresës",
         "/admin/llojet-inspektimit": "Llojet e inspektimit", "/admin/arsyet-devijimit": "Arsyet e devijimit",
         "/admin/llojet-mostrave": "Llojet e mostrave", "/admin/masat": "Masat",
-        "/raportet": "Raportet e punës", "/inspektor/raportet": "Raportet e mia",
+        "/raportet": "Raportet e punës", "/inspektor/raportet": "Raportet e mia", "/biseda": "Biseda e ekipit",
     }
     for role in ("admin", "drejtor", "inspektor"):
         login(app, seed_users[role], HOME[role])

@@ -13,6 +13,7 @@ from app.core.errors import ApiError
 from app.db.models import Perdorues
 from app.db.session import get_db
 from app.schemas.users import UserCreate, UserOut, UserUpdate
+from app.services import biseda as chat
 from app.services.users import (
     commit_or_conflict,
     create_user,
@@ -81,6 +82,7 @@ def edit(
 
     commit_or_conflict(db)
     db.refresh(user)
+    chat.drop_if_not_member(user)  # deactivated or no longer inspector / director: out of the team chat
     return user
 
 
@@ -90,4 +92,5 @@ def deactivate(user_id: int, db: Session = Depends(get_db), admin: Perdorues = D
     _deactivate(db, user, admin)
     db.commit()
     db.refresh(user)
+    chat.drop_if_not_member(user)  # their team-chat sockets close at once
     return user

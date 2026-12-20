@@ -9,7 +9,7 @@ import inspect
 import pytest
 from sqlalchemy import select
 
-from app.ai import gemini
+from app.ai import gateway, gemini
 from app.core import config
 from app.db.models import AuditLog, Kerkese
 from helpers import RAG_TARGETS
@@ -48,7 +48,7 @@ def with_summary(client, staff, kerkesa_id, monkeypatch, summary):
         "kohezgjatja": None, "urgjenca_propozuar": "mesme", "info_mungon": [], "besueshmeria": 0.9,
         "permbledhja": summary,
     }
-    monkeypatch.setattr(gemini, "classify", lambda text, lokacioni=None, model_name=None, types=None: dict(answer))
+    monkeypatch.setattr(gemini, "classify", lambda text, lokacioni=None, model_name=None, types=None, manual=False: dict(answer))
     assert client.post(f"/kerkesa/{kerkesa_id}/analyze", headers=staff).status_code == 200
 
 
@@ -107,7 +107,7 @@ def test_complaint_with_ai_summary_searches_the_summary(client, staff, kerkesa_i
 
 
 def test_failed_ai_falls_back_to_the_citizen_text(client, staff, kerkesa_id, monkeypatch):
-    def broken(text, lokacioni=None, model_name=None, types=None):
+    def broken(text, lokacioni=None, model_name=None, types=None, manual=False):
         raise gemini.AIError("no answer")
 
     monkeypatch.setattr(gemini, "classify", broken)
@@ -231,16 +231,16 @@ def test_the_legal_search_never_calls_gemini(client, db, staff, kerkesa_id, monk
     monkeypatch.setattr(config, "AI_ENABLED", True)
     monkeypatch.setattr(config, "GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(gemini, "classify", forbidden)
-    monkeypatch.setattr(gemini, "_model", forbidden)
-    monkeypatch.setattr(gemini.genai.GenerativeModel, "generate_content", forbidden)
-    attempts = gemini.ATTEMPTS
+    monkeypatch.setattr(gateway, "_model", forbidden)
+    monkeypatch.setattr(gateway.genai.GenerativeModel, "generate_content", forbidden)
+    attempts = gateway.ATTEMPTS
 
     response = client.get(f"/kerkesa/{kerkesa_id}/nenet", headers=staff)
     assert response.status_code == 200
     assert response.json()["pyetja"] == (summary or LIGHTING)  # no summary: the citizen's text, at once
     assert response.json()["rezultatet"]
     assert client.post("/ligji/kerko", json={"query": LIGHTING}, headers=staff).status_code == 200
-    assert calls == [] and gemini.ATTEMPTS == attempts
+    assert calls == [] and gateway.ATTEMPTS == attempts
 
 
 def test_the_search_runs_in_the_thread_pool():

@@ -14,12 +14,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.ai import rag
 from app.api.routes import (
-    admin, admin_users, anulimi, attachments, auth, bazat, caktimi, evidenca, kategorizim, kerkesa, konfigurimi, ligji,
-    lloji, llojet, procesverbal, pushimet, raportet, roles, tituj,
+    admin, admin_users, anulimi, attachments, auth, bazat, biseda, caktimi, evidenca, kategorizim, kerkesa, konfigurimi,
+    ligji, lloji, llojet, procesverbal, pushimet, raportet, roles, tituj,
 )
 from app.core import config
 from app.core.errors import ApiError, api_error_handler
 from app.services import afatet
+from app.services import kategorizim as categorization
 from app.services import raportet as reports
 
 
@@ -34,6 +35,8 @@ async def lifespan(app):
         tasks.append(asyncio.create_task(afatet.daily_alerts_loop()))
     if config.RAPORT_KUJTESE_AKTIVE:  # the work-report reminders (STEP 30)
         tasks.append(asyncio.create_task(reports.reminders_loop()))
+    if config.AI_ENABLED and config.AI_RIANALIZA_AKTIVE:  # complaints that waited for the Gemini budget (STEP 31)
+        tasks.append(asyncio.create_task(categorization.reanalysis_loop()))
     yield
     for task in tasks:
         task.cancel()
@@ -72,3 +75,4 @@ app.include_router(konfigurimi.router)  # admin: the procesverbal lists (deviati
 app.include_router(llojet.router)  # submission types + legal deadline days (admin; the director reads them)
 app.include_router(evidenca.router)  # director / admin: case register, statistical report, deadline alerts
 app.include_router(raportet.router)  # the inspectors' work reports: weekly, six-month, annual (STEP 30)
+app.include_router(biseda.router)  # the team chat of directors + inspectors, REST + WebSocket (STEP 31)

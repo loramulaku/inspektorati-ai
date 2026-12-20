@@ -1,0 +1,229 @@
+STEP 31 — (A) Gemini only within the free tier; (B) the team group chat "Biseda e ekipit"
+
+(A) Gemini was called from five places, each with its own client and no shared budget: the
+categorization of a complaint (with its submission type, one request), the report wording of
+STEP 30, and three scripts (the categorization / RAG evaluations, the catalog enrichment). On a
+quota error a complaint was marked "AI dështoi" and had to be categorized by hand. Now every
+request goes through one gateway that counts the day's requests in the database, follows
+priorities, keeps a reserve for manual runs, never asks twice for the same input, stops at once on
+a daily-quota 429 and lets a complaint wait ("Në pritje të analizës AI") until the quota resets.
+(B) The director and the inspectors have an internal group chat, in real time, with no AI.
+
+Decisions made with the author: 20 requests per day and 5 per minute (in .env); a daily-quota 429
+marks the day exhausted, a per-minute 429 waits the seconds Google advises (at most 30) and tries
+once more; "#VU-2026-0007" (also "#2026-0007") links a case; the reserve is only for manual runs
+(the case screen's "Analizo me AI" button and the evaluation scripts), GEMINI_REZERVA=3.
+
+Database: migration 0016 (Alembic head 0016). Backup of the real database before migrating:
+backend/backups/inspektorati_2026-12-20_0015.sql. No new library (the WebSocket uses the
+"websockets" package uvicorn already installed).
+
+=========================================================================
+THE FREE-TIER LIMITS (Google's official page, read on 20 Dec 2026)
+=========================================================================
+https://ai.google.dev/gemini-api/docs/rate-limits now redirects (301) to
+https://aistudio.google.com/docs/rate-limits. The page shows no "last updated" date. It does NOT
+list per-model numbers any more (no row for gemini-3.6-flash, the model in backend/.env); it says
+where the live numbers are and how the limits work. Quoted:
+- "Rate limits depend on a variety of factors (such as your usage tier) and can be viewed in Google
+  AI Studio" — the live limits of a project: https://aistudio.google.com/rate-limit (needs the
+  project owner's login; not readable from here).
+- "Rate limits are applied per project, not per API key."
+- "Requests per day (RPD) quotas reset at midnight Pacific time."
+- "Specified rate limits are not guaranteed and actual capacity may vary."
+- "Rates are more restricted for experimental and preview models."
+The numbers used: Google's own 429 answers for this project and model said
+"limit: 20 requests per day" (docs/16, docs/19), and 5 requests per minute is the free-tier
+per-minute limit the evaluation scripts were already paced for. Both are settings
+(GEMINI_LIMITI_DITOR, GEMINI_LIMITI_MINUTE): if the AI Studio page shows other numbers, change
+backend/.env. No billing was enabled and no paid key is used; the gateway cannot spend more than
+the daily limit even if the key were moved to a paid project.
+
+=========================================================================
+DATABASE — migration 0016_ai_kuota_biseda
+=========================================================================
+- ai_kuota_ditore: dita (the Pacific date = Google's quota day, PK), thirrje, sipas_vecorise
+  (JSON {kategorizim, raport, tjeter}), cache_goditje, shteruar_at + arsyeja (a daily-quota 429).
+  A new quota day is a new row: that is the "reset".
+- ai_cache: celesi (sha256 of feature + model + instructions + schema + request + temperature, PK),
+  vecoria, pergjigja (JSON), created_at. Only successful answers are stored.
+- kerkesa_ai.ne_pritje (bool, indexed): the complaint waits for the Gemini budget.
+- biseda_mesazhet: autori_id, teksti, attachment_id (SET NULL) + skedari_emri (the name as
+  uploaded), permendjet (JSON ids), ndryshuar_at, fshire_at, ngulur_nga / ngulur_at (pinned
+  announcement), perditesuar_at (the last edit / delete / pin: what a polling client fetches
+  again), created_at DATETIME(6).
+- biseda_lexuar: perdoruesi_id (PK) → mesazhi_fundit_id, the last message the person read.
+- njoftimet.lloji gets 'biseda' (an @mention). Downgrade: the tables and the column are dropped,
+  'biseda' notifications become 'mesazh'.
+Membership of the chat is not stored: the group is every active inspector and director.
+
+=========================================================================
+PART A — THE GEMINI GATEWAY (backend/app/ai/gateway.py)
+=========================================================================
+The ONLY module that imports google.generativeai. gateway.call(feature, request, instructions,
+schema, manual=False) returns the parsed JSON, or raises AIUnavailable (no request was sent:
+disabled / budget / exhausted / throttled) or AIError (Gemini failed: wrong key, broken answer,
+timeouts). In order:
+1. Cache: the same input was answered before → that answer, no request (counted as a cache hit).
+2. AI_ENABLED (manual runs go on even when it is off) and a key.
+3. The day is exhausted (a daily-quota 429 earlier) → AIUnavailable at once, until the reset.
+4. The budget by priority (20 / day, reserve 3, GEMINI_RUAJ_KATEGORIZIMIN=5):
+   automatic requests may use 20 − 3 = 17;
+   priority 1 "kategorizim" (new complaints, with type / deadline in the same request): all 17;
+   priority 2 "raport" (the STEP 30 wording): only while at least 6 automatic requests are left, so
+   5 stay for categorization;
+   priority 3 "tjeter" (everything else: the catalog enrichment, the no-RAG evaluation): only while
+   at least 11 are left;
+   manual (a person pressed "Analizo me AI", the evaluation scripts) may also use the reserve.
+   A refused request costs nothing: the caller falls back at once (the template text; the
+   complaint waits).
+5. The per-minute limit (5): at most 5 requests in any 60 s in this process; a request waits for a
+   free slot up to GEMINI_PRITJA_MAX_SEK=20, else AIUnavailable("throttled").
+6. The request is counted (in its own short transaction, SELECT … FOR UPDATE, so two processes
+   cannot both take the last one) and sent. A 429 for the DAILY quota (Google names a per-day
+   quota, or asks to wait longer than 30 s) marks the day exhausted, AIUnavailable at once; a 429
+   for the PER-MINUTE limit waits the seconds Google advises and tries once more, then falls back.
+7. The answer is stored in the cache.
+Batching is kept: one request per weekly / period report, one per complaint (category + urgency +
+submission type together).
+
+Callers
+- gemini.classify() and raporti.generate() build their request as before and call the gateway.
+- Categorization (services/kategorizim.py): AIUnavailable → the complaint goes to the director's
+  queue as before, with kerkesa_ai.ne_pritje = true, audited "ai_kategorizim_ne_pritje"; a real AI
+  failure stays "AI dështoi" (manual categorization) as before.
+- Re-analysis: a loop started with the app (AI_RIANALIZA_AKTIVE, off in tests) runs every 10
+  minutes: the waiting complaints, oldest first, while the gateway sends requests; it stops at the
+  first refusal. A case staff categorized by hand meanwhile, or a cancelled one, just stops
+  waiting (no request); a case assigned meanwhile keeps its status and only an empty category /
+  urgency is filled. A re-analysis that is still refused changes nothing and adds no audit row.
+- The scripts (scripts/gemini_cache.py, eval_rag.py, enrich_catalog.py) go through the gateway as
+  manual runs; their own JSON cache and --max-calls stay.
+- GET /admin/ai-perdorimi (admin): the widget's data.
+
+Frontend
+- Admin "Përmbledhja": the card "Përdorimi i Gemini sot": used of the limit (bar), what is left and
+  how much of it is the reserve, per feature (Kategorizimi / Raportet / Të tjera), from cache, the
+  complaints waiting, "Kuota rifillon më …" (Pacific midnight, shown in local time), "Kuota e ditës
+  u shterua" when exhausted.
+- The director's queue: the pill "Në pritje të analizës AI" instead of "AI dështoi"; the case
+  screen: the same, with "the request is analyzed automatically after the quota resets; you can
+  also categorize it yourself" and the "Analizo me AI" button (a manual run: may use the reserve).
+
+=========================================================================
+PART B — "BISEDA E EKIPIT" (no AI)
+=========================================================================
+Access: active inspectors and directors only. Admin → 403, no login (a citizen) → 401, a
+deactivated user → 401 everywhere, and their open sockets are closed at once (also when the admin
+changes their role away from inspector / director). A newly registered inspector is in at once.
+Backend: app/services/biseda.py, app/api/routes/biseda.py
+- GET /biseda/mesazhet?para=<id>&limit=30 (history, newest page first; with lexuar_deri for the
+  "Mesazhet e reja" separator), POST /biseda/mesazhet (text and / or one file; mentions),
+  PATCH / DELETE /biseda/mesazhet/{id} (own message, within 5 minutes; a deleted one keeps its row,
+  shows "Mesazhi u fshi", its file is removed from disk), POST / DELETE /biseda/mesazhet/{id}/ngulur
+  (director only), GET /biseda/ngulura, GET /biseda/kerko?q= (case and accents ignored, deleted
+  messages never found), POST /biseda/lexuar, GET /biseda/statusi (unread), GET /biseda/anetaret
+  (online, "në pushim" from the leave register), GET /biseda/te-reja (the polling fallback: new
+  messages and the ones changed since the last answer).
+- WebSocket /biseda/ws?token=<access token>: events "i_ri" / "ndryshuar" / "fshire" / "ngulur" /
+  "prania" (online). One queue per socket, drained in order, so a request handled in any thread can
+  publish. Close 4401 = invalid or expired token (the client refreshes it and reconnects), 4403 =
+  not in the group (it stops). Online = an open socket, or a poll in the last 60 s.
+- Mentions: the client sends the ids chosen in the autocomplete; one is kept only if
+  "@Emri Mbiemri" is in the text and the person is in the group (not the author); each gets a
+  notification (kodi biseda_permendje, translated). Editing in a new mention notifies only the new
+  person.
+- "#VU-2026-0007" / "#2026-0007": the server looks the numbers up when it sends a message; a known
+  case becomes a chip to /kerkesat/{id}/kategorizim (the case page keeps its own permission); an
+  unknown number stays text.
+- Files: JPG / PNG / PDF checked by their content (the shared check, with a size parameter), at
+  most BISEDA_MAX_MB (10); the download is for the group only (the admin gets 403).
+- Edit / delete / pin / unpin are audited (entiteti "biseda_mesazh"; the audit keeps the old text).
+- Unread = the others' messages after the last one read (deleted ones do not count); one's own
+  message marks everything before it as read.
+Frontend: frontend/src/pages/biseda/
+- Sidebar "Biseda e ekipit" (director: in "Ekipi"; inspector: above "Njoftimet") with the unread
+  badge (checked every 30 s, cleared when the chat is read).
+- The header "Drejtoria e Inspekcionit", the live dot (green = WebSocket, amber = polling every 5 s
+  while it reconnects), search, the members (online dot, "në pushim", in a drawer on a phone);
+  pinned announcements on top; day separators (Sot / Dje / date) and "Mesazhet e reja"; older
+  messages load as you scroll up; Enter sends, Shift+Enter new line; @ opens the autocomplete
+  (arrows, Enter / Tab); the paperclip attaches a JPG / PNG / PDF (photos are shown inline, a PDF
+  as a chip); edit / delete for 5 minutes ("ndryshuar", "Mesazhi u fshi"); the director pins.
+- All strings in sq / en / sr; the design system's tokens (navy sidebar, teal, Inter).
+
+=========================================================================
+BUGS FOUND AND FIXED (each with its test)
+=========================================================================
+- Two evaluation scripts still called Gemini directly: scripts/enrich_catalog.py and the no-RAG
+  baseline of scripts/eval_rag.py. Found by the new source scan
+  (test_ai_gateway.py::test_no_code_outside_the_gateway_talks_to_gemini); both now go through the
+  gateway.
+- A refused re-analysis rewrote the waiting complaint and added another "ai_kategorizim_ne_pritje"
+  audit row every 10 minutes; it now changes nothing
+  (test_pending_complaints_are_analyzed_after_the_reset).
+- The re-analysis read a complaint from its session's identity map (expire_on_commit=False), so
+  a case categorized by hand meanwhile could be re-analyzed; it now re-reads each case
+  (test_a_case_categorized_by_hand_meanwhile_just_stops_waiting).
+
+=========================================================================
+TESTS
+=========================================================================
+New
+- test/unit/test_gateway_unit.py: the quota day and its reset (Pacific midnight, both DST
+  changes), the budget per priority, the reserve only for manual runs, the counter refuses without
+  calling Gemini, a new quota day starts from zero, disabled AI, the cache (same input = no request,
+  the key covers the whole input, failures not cached), the two kinds of 429 (daily → exhausted, no
+  more requests and no waiting; per-minute → the advised pause, one retry), the throttle (fake
+  clock), report wording as priority 2, the status for the admin.
+- test/integration/test_ai_gateway.py (MySQL): the counter per day and feature, a cached input
+  costs no request, report wording falls back while categorization still gets requests, the
+  reserve for "Analizo me AI", a daily 429 → every complaint waits in the queue
+  ("ai_ne_pritje"), re-analysis after the reset, a case decided by hand meanwhile, the admin
+  endpoint (and 401 / 403), the source scan (no file in app/ or scripts/ but gateway.py imports
+  google.generativeai or calls generate_content / GenerativeModel) and a run-time guard (the Google
+  client refuses; every caller still works through the gateway).
+- test/integration/test_biseda.py: access by role (admin / no login / deactivated), the group and
+  a new member, the socket refuses non-members and closes on deactivation and on a role change,
+  real-time delivery to two sockets, polling, unread counts, history pages, mentions notify,
+  #VU links (and the case's own permission), pin by the director only, attachment rules (type by
+  content, size, the group-only download), the 5-minute window + audit, the leave badge, search.
+- test/integration/test_migrations_step31.py: 0015 → head → 0015 → head on a scratch database.
+- test/e2e/test_biseda_ui.py (Selenium, two browsers): a message with an @mention and a #VU chip
+  reaches the director at once, the chip opens the case; the unread badge and "Mesazhet e reja";
+  edit / delete, a photo, search, the director pins; the phone layout, online and "në pushim"; the
+  admin's card and no chat for the admin; "Në pritje të analizës AI" on the case and in the queue.
+- frontend/src/pages/biseda/helpers.test.js: text pieces (case chips, mentions), merging, day and
+  "new" separators, day labels, the 5-minute window, the @ autocomplete, file checks, the socket
+  URL.
+Changed: the role matrix (the new routes), nav.test.js and test_qa_step19.py (the sidebar),
+admin/helpers.test.js (the new audit actions), test_ai_unit / test_eval_cache / test_kategorizim /
+test_ligji / test_lloji_parashtreses (the fakes take the new `manual` argument and patch the
+gateway), test/conftest.py (re-analysis off, the per-minute limit out of the way for the
+in-process tests), fake_ai_app.py ("PRET-AI" = budget used up; any other request meets a model that
+refuses: the browser tests never reach Google).
+
+TOTALS (only the tests named for this step, not the full suite; Gemini mocked; 20 Dec 2026)
+- Unit + integration (test_ai_unit, test_gateway_unit, test_eval_cache, test_eval_daily,
+  test_raportet_unit, test_kerkesa_unit, test_ai_gateway, test_biseda, test_migrations_step31,
+  test_role_matrix, test_kategorizim, test_kerkesa, test_kerkesa_nenet, test_lloji_parashtreses,
+  test_ligji, test_raportet, test_caktimi, test_admin_users, test_bazat, test_procesverbal,
+  test_auth): 473 passed (11 min 29 s)
+- Selenium (test_biseda_ui, test_qa_step19, test_kategorizim_ui, test_caktimi_ui, test_admin_ui,
+  test_auth_tokens_ui, test_offline_ui): 48 passed, 1 failed in test_biseda_ui (the test read the
+  "(ndryshuar)" mark once instead of waiting for it); fixed in the test, then that test passed 3
+  times in a row and test_biseda_ui as a whole: 6 passed
+- Vitest (all, with the sq / en / sr parity test): 196 passed; oxlint: clean; vite build: OK
+
+=========================================================================
+SCREENSHOTS — docs/31-screenshots
+=========================================================================
+Taken by test/e2e/screenshots_step31.py (opt-in: skipped unless SCREENSHOTS_DIR is set) from the
+test database with fictional people, on 20 Dec 2026; the usage on the card was written by the
+script (no request reached Google).
+| 01-biseda-desktop            | The inspector's chat: pinned announcement, days, "Mesazhet e reja", |
+|                              | a mention, a #VU chip, a photo, a PDF, edited / deleted, members    |
+| 02-biseda-permendja          | The @ autocomplete while writing                                    |
+| 03-biseda-telefoni           | The chat on a phone (390 px)                                        |
+| 04-biseda-telefoni-anetaret  | The members drawer: online dot, "në pushim"                         |
+| 05-ai-perdorimi              | The admin's "Përdorimi i Gemini sot"                                |

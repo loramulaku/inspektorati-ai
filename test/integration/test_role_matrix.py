@@ -10,6 +10,7 @@ from app.core.security import create_access_token
 from app.main import app
 
 EXPECTED = {
+    'GET /admin/ai-perdorimi': '401 403 403 A',
     'GET /admin/arsyet-devijimit': '401 403 403 A',
     'POST /admin/arsyet-devijimit': '401 403 403 A',
     'DELETE /admin/arsyet-devijimit/{entry_id}': '401 403 403 A',
@@ -128,10 +129,24 @@ EXPECTED = {
     'DELETE /raportet/{raport_id}/rreshtat/{row_id}': '401 A 403 403',
     'PATCH /raportet/{raport_id}/rreshtat/{row_id}': '401 A 403 403',
     'GET /tituj': '401 403 A A',
+    # the team chat (STEP 31): inspectors + directors; pinning is the director's
+    'GET /biseda/anetaret': '401 A A 403',
+    'GET /biseda/kerko': '401 A A 403',
+    'POST /biseda/lexuar': '401 A A 403',
+    'GET /biseda/mesazhet': '401 A A 403',
+    'POST /biseda/mesazhet': '401 A A 403',
+    'DELETE /biseda/mesazhet/{mesazh_id}': '401 A A 403',
+    'PATCH /biseda/mesazhet/{mesazh_id}': '401 A A 403',
+    'DELETE /biseda/mesazhet/{mesazh_id}/ngulur': '401 403 A 403',
+    'POST /biseda/mesazhet/{mesazh_id}/ngulur': '401 403 A 403',
+    'GET /biseda/ngulura': '401 A A 403',
+    'GET /biseda/statusi': '401 A A 403',
+    'GET /biseda/te-reja': '401 A A 403',
 }
 
 IDS = ("kerkesa_id", "procesverbal_id", "user_id", "kategori_id", "title_id", "baza_id", "lloji_id", "entry_id",
-       "type_id", "masa_id", "inspektori_id", "pushim_id", "attachment_id", "case_id", "nr", "raport_id", "row_id")
+       "type_id", "masa_id", "inspektori_id", "pushim_id", "attachment_id", "case_id", "nr", "raport_id", "row_id",
+       "mesazh_id")
 
 
 def concrete(path):

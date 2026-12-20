@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from google.api_core import exceptions as google_errors
 
-from app.ai import gemini
+from app.ai import gateway, gemini
 from app.ai.catalog import load_catalog
 from app.ai.prompt import (
     FALLBACK_SUBCATEGORY,
@@ -155,14 +155,22 @@ class FakeModel:
         return SimpleNamespace(text=outcome)
 
 
+@pytest.fixture(autouse=True)
+def gateway_in_memory(monkeypatch):
+    """classify() goes through the gateway (STEP 31): its counter and cache in memory, AI on."""
+    monkeypatch.setattr(gateway, "store", gateway.MemoryStore())
+    monkeypatch.setattr(gateway, "throttle", gateway.Throttle(limit=1000))
+    monkeypatch.setattr(config, "AI_ENABLED", True)
+
+
 @pytest.fixture
 def fake_model(monkeypatch):
     monkeypatch.setattr(config, "GEMINI_API_KEY", "test-key")
-    monkeypatch.setattr(gemini, "RETRY_PAUSE_SECONDS", 0)
+    monkeypatch.setattr(gateway, "RETRY_PAUSE_SECONDS", 0)
 
     def install(*outcomes):
         model = FakeModel(outcomes)
-        monkeypatch.setattr(gemini, "_model", lambda name: model)
+        monkeypatch.setattr(gateway, "_model", lambda *args: model)
         return model
 
     return install
@@ -208,9 +216,9 @@ def test_classify_does_not_retry_permanent_errors(fake_model):
 def test_retry_pause_follows_google_rate_limit_hint():
     per_minute = google_errors.ResourceExhausted("Quota exceeded … Please retry in 10.885s. [links …]")
     per_day = google_errors.ResourceExhausted("Quota exceeded … Please retry in 10h57m36.8s.")
-    assert gemini.retry_pause(per_minute) == pytest.approx(11.885)
-    assert gemini.retry_pause(per_day) is None  # waiting hours is pointless
-    assert gemini.retry_pause(google_errors.DeadlineExceeded("x")) == gemini.RETRY_PAUSE_SECONDS
+    assert gateway.retry_pause(per_minute) == pytest.approx(11.885)
+    assert gateway.retry_pause(per_day) is None  # waiting hours is pointless
+    assert gateway.retry_pause(google_errors.DeadlineExceeded("x")) == gateway.RETRY_PAUSE_SECONDS
 
 
 def test_classify_does_not_retry_when_the_daily_quota_is_used_up(fake_model):

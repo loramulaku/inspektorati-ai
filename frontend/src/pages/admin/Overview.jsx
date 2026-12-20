@@ -9,8 +9,10 @@ import { longDate } from '../../utils/date'
 import { CancelledTable } from '../caktimi/CaseActions'
 import { fullName } from '../caktimi/helpers'
 import AfatetCard from '../evidenca/AfatetCard'
+import AiUsageCard from './AiUsageCard'
 
-/* Admin overview (/admin): the key numbers (GET /admin/statistika), the legal deadlines and the cancelled cases. */
+/* Admin overview (/admin): the key numbers (GET /admin/statistika), today's Gemini usage (STEP 31), the legal
+   deadlines and the cancelled cases. */
 
 function Tile({ label, value, testid }) {
   return (
@@ -78,6 +80,7 @@ export default function Overview() {
             <Tile label={t('adminOverview.activeInspectors')} value={stats.inspektore_aktive} testid="stat-inspektore" />
             <Tile label={t('adminOverview.cancelled')} value={stats.te_anuluara} testid="stat-anuluara" />
           </div>
+          <AiUsageCard />
           <div className="grid gap-5 lg:grid-cols-2">
             <Card>
               <h2 className="text-card-title font-bold text-ink">{t('adminOverview.byStatus')}</h2>

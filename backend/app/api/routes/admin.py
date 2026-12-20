@@ -69,6 +69,16 @@ def _user_out(db, user):
     return AdminUserOut.model_validate(user).model_copy(update={"titulli": title.emri if title else None})
 
 
+@router.get("/ai-perdorimi")
+def ai_usage(db: Session = Depends(get_db), user: Perdorues = Depends(admin)):
+    """Gemini today (STEP 31): calls used / remaining / reserve / per feature, cache hits, whether the
+    day's quota is exhausted, when it resets, and how many complaints wait for the AI."""
+    from app.ai import gateway
+    from app.services.kategorizim import pending_count
+
+    return {**gateway.status(), "ne_pritje": pending_count(db)}
+
+
 @router.get("/perdorues", response_model=list[AdminUserOut])
 def list_users(db: Session = Depends(get_db), user: Perdorues = Depends(admin)):
     return [_user_out(db, u) for u in db.scalars(select(Perdorues).order_by(Perdorues.id))]

@@ -63,7 +63,8 @@
     "back": "Kthehu",
     "breadcrumb": "Ku ndodheni",
     "myReports": "Raportet e mia",
-    "workReports": "Raportet e punës"
+    "workReports": "Raportet e punës",
+    "chat": "Biseda e ekipit"
   },
   "roles": {
     "inspektor": "Inspektor",
@@ -301,7 +302,14 @@
     "report_row_not_found": "Rreshti nuk u gjet",
     "report_row_system": "Vetëm aktivitetet e shtuara me dorë mund të fshihen",
     "report_row_date": "Data e aktivitetit duhet të jetë brenda javës së raportit",
-    "report_activity_type": "Zgjidhni llojin e aktivitetit nga lista"
+    "report_activity_type": "Zgjidhni llojin e aktivitetit nga lista",
+    "chat_empty": "Shkruani një mesazh ose bashkëngjitni një skedar",
+    "chat_too_long": "Mesazhi është shumë i gjatë",
+    "chat_file_too_big": "Skedari është shumë i madh",
+    "chat_message_not_found": "Mesazhi nuk u gjet",
+    "chat_not_author": "Mund të ndryshoni ose fshini vetëm mesazhet tuaja",
+    "chat_message_deleted": "Mesazhi është fshirë",
+    "chat_edit_window": "Mesazhi mund të ndryshohet ose fshihet vetëm brenda 5 minutave"
   },
   "landing": {
     "eyebrow": "Inspektorati komunal · Komuna e Vushtrrisë",
@@ -385,7 +393,8 @@
     "raport_kujtese_vjetor": "Sot është afati për raportin vjetor ({{nga}} – {{deri}}).",
     "raport_derguar": "{{emri}} dërgoi raportin {{llojiEmri}} ({{nga}} – {{deri}}).",
     "raport_pranuar": "Raporti {{llojiEmri}} ({{nga}} – {{deri}}) u pranua.",
-    "raport_kthyer": "Raporti {{llojiEmri}} ({{nga}} – {{deri}}) u kthye për korrigjim."
+    "raport_kthyer": "Raporti {{llojiEmri}} ({{nga}} – {{deri}}) u kthye për korrigjim.",
+    "biseda_permendje": "{{emri}} ju përmendi në Bisedën e ekipit"
   },
   "pending": {
     "title": "Kërkesa për kategorizim",
@@ -431,7 +440,9 @@
     "chooseFirst": "Zgjidhni nënkategorinë para se të ruani.",
     "saved": "Kategorizimi u ruajt. Kërkesa pret caktimin nga drejtori.",
     "closed": "Kjo kërkesë i është caktuar një inspektori dhe ka kaluar në fazën tjetër.",
-    "lowConfidence": "Besueshmëri e ulët — verifikoni nënkategorinë para se ta ruani."
+    "lowConfidence": "Besueshmëri e ulët — verifikoni nënkategorinë para se ta ruani.",
+    "aiPending": "Në pritje të analizës AI",
+    "aiPendingHint": "Buxheti ditor falas i Gemini u përdor sot. Kërkesa analizohet automatikisht pas rifillimit të kuotës; mund ta kategorizoni edhe vetë."
   },
   "legal": {
     "title": "Kërkim në bazën ligjore",
@@ -538,7 +549,8 @@
     "noRequests": "Nuk ka kërkesa për anulim.",
     "reassigned": "Kërkesa {{numri}} u ricaktua te {{name}}.",
     "lowConfidence": "Besueshmëri e ulët",
-    "emptyHint": "Kërkesat e reja shfaqen këtu sapo AI-ja t’i analizojë."
+    "emptyHint": "Kërkesat e reja shfaqen këtu sapo AI-ja t’i analizojë.",
+    "aiPending": "Në pritje të analizës AI"
   },
   "registerInspector": {
     "title": "Regjistro inspektor",
@@ -754,12 +766,18 @@
     "lloji_manual": "Lloji dhe afati i zgjedhur",
     "nenet_konfirmuar": "Nenet e konfirmuara",
     "nenet_hequr": "Heqja e një neni të konfirmuar",
-    "evidenca_ndryshuar": "Evidenca e ndryshuar"
+    "evidenca_ndryshuar": "Evidenca e ndryshuar",
+    "ai_kategorizim_ne_pritje": "AI në pritje (buxheti ditor)",
+    "biseda_ndryshuar": "Mesazh i ndryshuar (biseda)",
+    "biseda_fshire": "Mesazh i fshirë (biseda)",
+    "biseda_ngulur": "Njoftim i ngulur (biseda)",
+    "biseda_ngulja_hequr": "Njoftim i hequr nga lart (biseda)"
   },
   "auditEntities": {
     "kerkesa": "Kërkesë",
     "pushim": "Pushim",
-    "procesverbal": "Procesverbal"
+    "procesverbal": "Procesverbal",
+    "biseda_mesazh": "Mesazh i bisedës"
   },
   "cancellation": {
     "case": "Rasti",
@@ -1359,7 +1377,9 @@
     "lloji_inspektimit": "Lloji i inspektimit",
     "me_miratim": "Me miratim",
     "rezultati": "Rezultati",
-    "role": "Roli"
+    "role": "Roli",
+    "teksti": "Teksti",
+    "skedari": "Skedari"
   },
   "reports": {
     "myTitle": "Raportet e mia",
@@ -1515,5 +1535,61 @@
     "openConsolidated": "Hap raportin e konsoliduar",
     "sentAt": "Dërguar",
     "noInspectors": "Asnjë inspektor aktiv."
+  },
+  "aiUsage": {
+    "title": "Përdorimi i Gemini sot",
+    "exhausted": "Kuota e ditës u shterua",
+    "off": "AI joaktive",
+    "limits": "{{model}} · plani falas: {{day}} kërkesa në ditë, {{minute}} në minutë",
+    "used": "{{used}} nga {{limit}} kërkesa",
+    "left": "Mbeten {{left}} (nga to {{reserve}} rezervë për analizat manuale)",
+    "features": {
+      "kategorizim": "Kategorizimi",
+      "raport": "Raportet",
+      "tjeter": "Të tjera"
+    },
+    "cacheHits": "Nga cache",
+    "pending": "Në pritje të AI",
+    "resets": "Kuota rifillon më {{time}} (mesnata sipas kohës së Paqësorit)"
+  },
+  "chat": {
+    "title": "Biseda e ekipit",
+    "subtitle": "{{group}} · {{count}} anëtarë",
+    "today": "Sot",
+    "yesterday": "Dje",
+    "you": "ju",
+    "onLeave": "në pushim",
+    "edited": "ndryshuar",
+    "pinned": "Njoftim i ngulur",
+    "edit": "Ndrysho",
+    "delete": "Fshi",
+    "pin": "Ngul lart",
+    "unpin": "Hiq nga lart",
+    "deleted": "Mesazhi u fshi",
+    "save": "Ruaj",
+    "openFile": "Hap skedarin",
+    "removeFile": "Hiq skedarin",
+    "attach": "Bashkëngjit JPG, PNG ose PDF (deri në {{mb}} MB)",
+    "placeholder": "Shkruani një mesazh… (@ për të përmendur, #VU-… për një rast)",
+    "send": "Dërgo",
+    "hint": "Enter dërgon · Shift+Enter rresht i ri · mesazhi mund të ndryshohet ose fshihet brenda 5 minutave",
+    "members": "Anëtarët ({{count}})",
+    "announcements": "Njoftime",
+    "showLess": "Më pak",
+    "showAll": "Të gjitha ({{count}})",
+    "search": "Kërko në bisedë",
+    "searchPlaceholder": "Kërko mesazhe…",
+    "noResults": "Asnjë mesazh nuk përputhet.",
+    "live": "Lidhur në kohë reale",
+    "polling": "Pa lidhje në kohë reale — rifreskohet çdo 5 sekonda",
+    "loadingOlder": "Lëvizni lart për mesazhet e mëparshme",
+    "empty": "Ende asnjë mesazh",
+    "emptyHint": "Shkruani mesazhin e parë për drejtorinë.",
+    "newMessages": "Mesazhet e reja",
+    "deleteTitle": "Ta fshini mesazhin?",
+    "deleteText": "Të tjerët do të shohin “Mesazhi u fshi”.",
+    "fileType": "Lejohen vetëm skedarë JPG, PNG ose PDF",
+    "fileTooBig": "Skedari është më i madh se {{mb}} MB",
+    "unread": "{{count}} mesazhe të palexuara"
   }
 }

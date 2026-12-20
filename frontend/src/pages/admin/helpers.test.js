@@ -76,7 +76,9 @@ describe('auditDetails (STEP 27)', () => {
       'kategorizim_manual', 'rag_nenet', 'caktim_propozuar', 'caktim_ndryshuar', 'rikaktim', 'pushim_caktuar',
       'pushim_kthim', 'anulim', 'anulim_kerkese', 'anulim_refuzuar', 'inspektor_shtuar', 'inspektor_hequr',
       'procesverbal_krijuar', 'procesverbal_ruajtur', 'procesverbal_perfunduar', 'procesverbal_rihapur',
-      'lloji_konfirmuar', 'lloji_korrigjuar', 'lloji_manual', 'nenet_konfirmuar', 'nenet_hequr', 'evidenca_ndryshuar']
+      'lloji_konfirmuar', 'lloji_korrigjuar', 'lloji_manual', 'nenet_konfirmuar', 'nenet_hequr', 'evidenca_ndryshuar',
+      // STEP 31: a complaint waiting for the Gemini budget; the team chat
+      'ai_kategorizim_ne_pritje', 'biseda_ndryshuar', 'biseda_fshire', 'biseda_ngulur', 'biseda_ngulja_hequr']
     for (const language of ['sq', 'en', 'sr']) {
       for (const action of actions) {
         expect(i18n.exists(`auditActions.${action}`, { lng: language }), `${language}: ${action}`).toBe(true)

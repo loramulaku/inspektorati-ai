@@ -4,21 +4,16 @@
 The model gets ONLY the facts of the report (the rows / the period's numbers and activities) and
 writes formal Albanian sentences from them. It may not add facts: a sentence that contains a
 number or a date that is not in the facts is dropped and the template text is used instead.
-Without AI (AI_ENABLED=false, no key), on an error or when the quota is used up, every text is
-the template text built from the data (app/services/raportet.py) — the report never waits for AI.
-Tests replace generate() with a fake.
+Without AI (AI_ENABLED=false, no key), on an error, or when the gateway (app/ai/gateway.py, STEP 31)
+keeps the day's budget for complaints or the quota is used up, every text is the template text built
+from the data (app/services/raportet.py) — the report never waits for AI. Tests replace generate().
 """
 
 import json
 import logging
 import re
-import warnings
-from functools import lru_cache
 
-with warnings.catch_warnings():
-    warnings.simplefilter("ignore", FutureWarning)
-    import google.generativeai as genai
-
+from app.ai import gateway
 from app.core import config
 
 log = logging.getLogger(__name__)
@@ -71,22 +66,14 @@ def enabled():
     return config.AI_ENABLED and bool(config.GEMINI_API_KEY)
 
 
-@lru_cache(maxsize=4)
-def _model(model_name, schema_name):
-    genai.configure(api_key=config.GEMINI_API_KEY)
-    schema = WEEKLY_SCHEMA if schema_name == "javor" else PERIOD_SCHEMA
-    return genai.GenerativeModel(model_name, system_instruction=INSTRUCTIONS, generation_config=genai.GenerationConfig(
-        response_mime_type="application/json", response_schema=schema, temperature=0))
-
-
 def generate(kind, task, facts):
-    """ONE request to Gemini (no retry: a second request would be a second call); the parsed JSON."""
+    """ONE request through the gateway (priority 2; no retry: a second request would be a second
+    call); the parsed JSON. AIUnavailable / AIError → the caller keeps the template text."""
     global CALLS
     CALLS += 1
     request = f"{task}\n\nFaktet (JSON):\n{json.dumps(facts, ensure_ascii=False, default=str)}"
-    response = _model(config.GEMINI_MODEL, kind).generate_content(
-        request, request_options={"timeout": config.AI_TIMEOUT_SECONDS})
-    return json.loads(response.text)
+    schema = WEEKLY_SCHEMA if kind == "javor" else PERIOD_SCHEMA
+    return gateway.call("raport", request, instructions=INSTRUCTIONS, schema=schema)
 
 
 def only_known_numbers(text, facts):
