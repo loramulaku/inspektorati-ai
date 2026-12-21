@@ -312,7 +312,10 @@
     "chat_message_deleted": "The message was deleted",
     "chat_edit_window": "A message can only be edited or deleted within 5 minutes",
     "location_outside": "The chosen place is outside the Municipality of Vushtrri",
-    "location_invalid": "The place's coordinates are not valid"
+    "location_invalid": "The place's coordinates are not valid",
+    "alias_exists": "This phrase is already learned for another place",
+    "phrase_invalid": "The phrase must contain at least one word",
+    "alias_not_found": "The learned place was not found"
   },
   "landing": {
     "eyebrow": "Municipal inspectorate · Municipality of Vushtrri",
@@ -780,7 +783,10 @@
     "biseda_fshire": "Message deleted (chat)",
     "biseda_ngulur": "Announcement pinned (chat)",
     "biseda_ngulja_hequr": "Announcement unpinned (chat)",
-    "vendndodhja_vendosur": "Location placed on the map"
+    "vendndodhja_vendosur": "Location placed on the map",
+    "vendndodhja_mesuar": "Place learned from a correction",
+    "vendndodhja_mesuar_ndryshuar": "Learned place changed",
+    "vendndodhja_mesuar_fshire": "Learned place deleted"
   },
   "auditEntities": {
     "kerkesa": "Request",
@@ -1691,7 +1697,7 @@
       "inspector": "Inspector",
       "unassigned": "Not assigned",
       "open": "Open the case",
-      "approximateHint": "Approximate location: the place was found from the location text and may not be exact."
+      "approximateHint": "Approximate location: only the village or neighbourhood is known, not the exact place."
     },
     "tooltip": {
       "approximate": "Approximate location"
@@ -1729,7 +1735,7 @@
     "mini": {
       "title": "Location on the map",
       "none": "No location on the map.",
-      "approximate": "Approximate location, found from the location text.",
+      "approximate": "Approximate location: only the village or neighbourhood is known.",
       "open": "Open on the map",
       "navigate": "Open directions"
     },
@@ -1753,6 +1759,52 @@
       "total_one": "{{count}} case",
       "total_other": "{{count}} cases",
       "image": "Map of complaints"
+    },
+    "source": {
+      "label": "Source",
+      "qytetari": "from the citizen",
+      "ai": "found by AI",
+      "mesuar": "learned from corrections",
+      "drejtori": "placed by the director",
+      "inspektori": "placed by the inspector",
+      "tekst": "found from the text",
+      "unknown": "unknown source",
+      "exact": "Exact",
+      "approximate": "Approximate location"
+    },
+    "correct": {
+      "button": "Correct the location",
+      "place": "Place on the map",
+      "title": "Correct the location of #{{numri}}",
+      "hint": "Drag the marker or click on the map.",
+      "save": "Save location",
+      "saved": "Location saved"
+    },
+    "learned": {
+      "open": "Learned places",
+      "title": "Learned places",
+      "subtitle": "Complaint phrases the system learned from staff corrections",
+      "intro": "When the director or the primary inspector corrects a case's location, its location phrase is learned. New complaints with the same or a very similar phrase are placed there automatically.",
+      "phrase": "Phrase",
+      "place": "Place",
+      "who": "Learned by",
+      "when": "When",
+      "case": "Case",
+      "actions": "Actions",
+      "changedBy": "changed by {{name}}",
+      "edit": "Edit",
+      "delete": "Delete",
+      "changePlace": "Change the place",
+      "placeChosen": "New place: {{place}}",
+      "save": "Save",
+      "editTitle": "Edit the learned place",
+      "empty": "No learned places yet.",
+      "emptyHint": "Correct a case's location on the map or on the case page.",
+      "confirmTitle": "Delete the learned place?",
+      "confirmText": "New complaints with the phrase “{{fraza}}” will no longer be placed there. Existing cases do not change.",
+      "deleted": "Learned place deleted",
+      "saved": "Changes saved",
+      "loadError": "The learned places could not be loaded."
     }
   }
 }

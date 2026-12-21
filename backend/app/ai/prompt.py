@@ -41,6 +41,8 @@ SUBCATEGORIES = [
 SUBCATEGORY_NAMES = [name for name, _ in SUBCATEGORIES]
 FALLBACK_SUBCATEGORY = "Të tjera"
 URGENCIES = ["e_ulet", "mesme", "e_larte"]
+# STEP 33: the parts of the place the complaint names (rule 11); the keys of the answer's "vendi"
+PLACE_FIELDS = ("fshati", "rruga", "numri", "pika_referimit")
 
 # Catalog numbers per subcategory. None of them may be a correct answer of the
 # evaluation sets (eval_categorization.json, eval_rag.json): a unit test checks it.
@@ -82,6 +84,12 @@ Rregullat:
 8. permbledhja: NJË fjali që e përshkruan shkeljen me gjuhë formale, si në rregullore (p.sh. "Zënia e trotuarit me materiale ndërtimore pa lejen e organit kompetent."). Pa emra personash, pa adresa dhe pa data.
 9. lloji_parashtreses_propozuar: kur mesazhi jep "Llojet e parashtresës", zgjidh SAKTËSISHT emrin e njërit prej tyre, sipas përshkrimit dhe bazës ligjore të secilit. Një lloj me afat nga ligj i veçantë zgjidhe vetëm kur teksti e bën të qartë atë rast. Nëse mesazhi nuk jep lista, kthe "".
 10. besueshmeria_llojit: numër nga 0 deri në 1, sa i sigurt je për llojin e parashtresës (0 kur nuk ka lista).
+11. vendi: vendi i përmendur në tekst ose në lokacionin e formularit, i ndarë në pjesë, me fjalët e tekstit:
+   - fshati: fshati, lagjja ose qyteti (p.sh. "Pantinë", "Vushtrri");
+   - rruga: emri i rrugës pa fjalën "rruga" (p.sh. "Adem Jashari");
+   - numri: numri i shtëpisë ose i objektit, vetëm nëse shkruhet (p.sh. "34");
+   - pika_referimit: një objekt i njohur pranë vendit, me emrin e tij nëse jepet (p.sh. "shkolla Mustaf Shyti", "ura e gurit", "xhamia", "tregu").
+   Kthe "" për çdo pjesë që NUK shkruhet në tekst. Mos e hamendëso fshatin nga rruga ose nga objekti, mos shto emra që nuk janë në tekst.
 Mos shpik të dhëna që nuk janë në tekst. Shkruaj vlerat në shqip."""
 
 
@@ -159,6 +167,12 @@ RESPONSE_SCHEMA = {
         "permbledhja": _string(),
         "lloji_parashtreses_propozuar": _string(),
         "besueshmeria_llojit": {"type": "number"},
+        # STEP 33: the place the text names (extraction only), resolved offline by app/services/harta.py
+        "vendi": {
+            "type": "object",
+            "properties": {key: _string() for key in PLACE_FIELDS},
+            "required": list(PLACE_FIELDS),
+        },
     },
     "required": [
         "kategoria_propozuar",
@@ -171,5 +185,6 @@ RESPONSE_SCHEMA = {
         "permbledhja",
         "lloji_parashtreses_propozuar",
         "besueshmeria_llojit",
+        "vendi",
     ],
 }

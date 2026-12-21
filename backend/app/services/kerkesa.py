@@ -138,8 +138,13 @@ def create_kerkesa(db: Session, form, uploads, attempts=5):
     try:
         for attempt in range(attempts):
             location = Lokacion(pershkrimi=form.lokacioni)
-            # STEP 32: the citizen's pin (exact) or, without one, the offline match of the text
-            harta.locate(location, form.latitude, form.longitude)
+            # STEP 32: the citizen's pin (exact) or, without one, the offline match of the text;
+            # STEP 33: a learned alias of the text comes first (harta.locate_case). The AI's place
+            # follows when the categorization answers (services/kategorizim._analyze)
+            if form.latitude is not None and form.longitude is not None:
+                harta.locate(location, form.latitude, form.longitude)
+            else:
+                harta.locate_case(db, location)
             db.add(location)
             db.flush()
             kerkese = Kerkese(

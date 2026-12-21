@@ -1,13 +1,13 @@
 import {
   ArrowLeft, ChevronDown, ChevronLeft, ChevronUp, Flame, Home, Layers, Map as MapIcon, Maximize, Minimize, Minus, Moon,
-  MapPinOff, Plus, Printer, SlidersHorizontal, Sun, X, CircleDot, Boxes,
+  MapPinOff, Move, Plus, Printer, SlidersHorizontal, Sun, X, CircleDot, Boxes,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { statusLabel } from '../../labels'
 import { Alert, Button, Pill } from '../../components/ui'
 import { GROUPS, GROUP_TONE, HEAT_COLORS, LAYERS, PERIODS, SUBCATEGORIES, VILLAGE_SCALE, statusGroup } from './constants'
-import { activeFilterCount, day, subcategoryText } from './format'
+import { activeFilterCount, day, locationSource, subcategoryText } from './format'
 import { clusterSvg, glyphUrl, markerUrl, subcategoryIconUrl, svgUrl } from './markers'
 
 /* The panels around the map of "Harta e ankesave" (STEP 32). */
@@ -430,7 +430,7 @@ export function CaseList({ cases, selectedId, onPick }) {
 }
 
 /** The details of one case. Never the complainant's identity. */
-export function CaseDetails({ item, showInspector, onBack, onClose, backLabel, header = true }) {
+export function CaseDetails({ item, showInspector, onBack, onClose, backLabel, header = true, onCorrect }) {
   const { t } = useTranslation()
   const group = statusGroup(item.status)
   const row = 'flex items-center justify-between gap-3 py-2.5 text-meta'
@@ -477,6 +477,10 @@ export function CaseDetails({ item, showInspector, onBack, onClose, backLabel, h
             <span className="text-ink-2">{t('map.drawer.village')}</span>
             <span className="font-semibold text-ink">{item.vendbanimi ?? '—'}</span>
           </div>
+          <div className={row}>
+            <span className="text-ink-2">{t('map.source.label')}</span>
+            <span className="text-right font-semibold text-ink" data-testid="drawer-source">{locationSource(t, item)}</span>
+          </div>
           {showInspector && (
             <div className={row}>
               <span className="text-ink-2">{t('map.drawer.inspector')}</span>
@@ -485,6 +489,11 @@ export function CaseDetails({ item, showInspector, onBack, onClose, backLabel, h
           )}
         </div>
         <Button to={`/kerkesat/${item.id}/kategorizim`} data-testid="drawer-open">{t('map.drawer.open')}</Button>
+        {onCorrect && (
+          <Button variant="secondary" onClick={() => onCorrect(item)} data-testid="drawer-correct">
+            <Move size={15} aria-hidden="true" /> {t('map.correct.button')}
+          </Button>
+        )}
       </div>
     </div>
   )

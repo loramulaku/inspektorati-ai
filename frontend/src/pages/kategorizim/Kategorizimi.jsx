@@ -409,7 +409,7 @@ export default function Kategorizimi() {
           </Card>
 
           <Suspense fallback={<Card><Loading /></Card>}>
-            <MiniMap detail={detail} />
+            <MiniMap detail={detail} onLocated={(vendndodhja) => setDetail((current) => ({ ...current, vendndodhja }))} />
           </Suspense>
           <AiCard detail={detail} analyzing={analyzing} onAnalyze={analyze} canAnalyze={open} />
           <LlojiAfati kerkesaId={detail.id} refresh={analyses} />

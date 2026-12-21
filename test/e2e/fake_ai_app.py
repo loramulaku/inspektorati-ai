@@ -10,6 +10,8 @@ ever sends a request to Google, even with AI_ENABLED=true (the screenshot script
 The submission type (STEP 26) is chosen by keyword among the types offered: "kundërshtoj" /
 "vendim" → the appeal type, "kopje" / "informat" → the information type, else the general
 45-day type; "LLOJ-PASIGURT" makes the type suggestion unsure (0.40).
+The place (STEP 33): a text that names "xhamia e Pantinës" gets that village and landmark (the
+real guard, gemini.clean_place, still checks it against the text); any other text names no place.
 """
 
 import time
@@ -51,6 +53,11 @@ def fake_classify(text, lokacioni=None, model_name=None, types=None, manual=Fals
     answer = {**FAKE_ANSWER, **fake_type(text, types)}
     if "PASIGURT" in text and "LLOJ-PASIGURT" not in text:
         answer["besueshmeria"] = 0.45
+    place = {}
+    if "xhamia e Pantinës" in text:
+        answer["lokacioni_nxjerre"] = "te xhamia e Pantinës"
+        place = {"fshati": "Pantinë", "pika_referimit": "xhamia"}
+    answer["vendi"] = gemini.clean_place(place, "\n".join(part for part in (text, lokacioni) if part))
     return answer
 
 

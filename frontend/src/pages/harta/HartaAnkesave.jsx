@@ -1,14 +1,14 @@
-import { List, SlidersHorizontal } from 'lucide-react'
+import { BookMarked, List, SlidersHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Loading } from '../../components/ui'
+import { Alert, Button, Loading } from '../../components/ui'
 import { useAuth } from '../../auth/useAuth'
 import { inBounds, insideMunicipality, nearest, villageBreaks, villageClass, villageCounts } from './geo'
 import MapView from './MapView'
-import { activeFilterCount, subcategoryText } from './format'
+import { activeFilterCount, canCorrect, subcategoryText } from './format'
 import { BottomSheet, CaseDetails, CaseList, Controls, FilterCard, Filters, KpiChips, Legend, LegendContent } from './parts'
 import PrintSheet from './PrintSheet'
 import { PlacementBar, UnlocatedList, UnlocatedPill } from './Unlocated'
@@ -19,7 +19,10 @@ import { usePlaces } from './usePlaces'
    citizens never. A full-height map with the filters on the left, the counts on top, the
    controls top-right, the legend bottom-left and the cases in view on the right. On a phone the
    map fills the screen and the filters, the list and the details open as bottom sheets.
-   The cases come from GET /harta/rastet, filtered by the server. */
+   The cases come from GET /harta/rastet, filtered by the server.
+   STEP 33: the details show where the point came from; the director and the case's primary
+   inspector correct it by dragging the pin ("Korrigjo vendin"), and the director opens the
+   learned places ("Vendet e mësuara"). */
 
 const NO_FILTERS = { nenkategorite: [], statuset: [], periudha: '', nga: '', deri: '', inspektori: '', fshati: '' }
 // the camera keeps the town clear of the panels that float over the map
@@ -186,6 +189,16 @@ export default function HartaAnkesave() {
     if (phone) setSheet(null)
   }
 
+  function startCorrecting(item) {
+    setPlacing({ ...item, correcting: true })
+    setPlacePoint({ lng: item.lng, lat: item.lat }) // the pin starts at the case's point
+    setPlaceState({ saving: false, error: '' })
+    setSelectedId(null)
+    if (phone) setSheet(null)
+  }
+
+  const correct = (item) => (canCorrect(user, item) ? startCorrecting : undefined)
+
   function stopPlacing() {
     setPlacing(null)
     setPlacePoint(null)
@@ -199,7 +212,7 @@ export default function HartaAnkesave() {
       stopPlacing()
       setPlaceState({ saving: false, error: '' })
       reload()
-      loadUnlocated()
+      if (director) loadUnlocated()
       setSelectedId(placedId)
     } catch (err) {
       const code = err.response?.data?.code
@@ -255,6 +268,11 @@ export default function HartaAnkesave() {
         <div className="flex shrink-0 items-center gap-3 border-b border-line bg-white px-3 py-2 max-md:px-2">
           <KpiChips cases={inView} />
           {director && <UnlocatedPill count={unlocatedCount} onOpen={openUnlocated} />}
+          {director && (
+            <Button variant="secondary" size="sm" to="/harta/vendet-e-mesuara" className="ml-auto shrink-0" data-testid="open-learned">
+              <BookMarked size={15} aria-hidden="true" /> <span className="max-md:sr-only">{t('map.learned.open')}</span>
+            </Button>
+          )}
         </div>
         <div className="flex min-h-0 flex-1">
         <div className="relative min-w-0 flex-1">
@@ -287,6 +305,8 @@ export default function HartaAnkesave() {
             <div className={`absolute z-10 ${phone ? 'inset-x-2 top-2 mr-12' : `top-3 right-16 ${filtersOpen ? 'left-[324px]' : 'left-[72px]'}`}`}>
               <PlacementBar
                 item={placing}
+                title={placing.correcting ? t('map.correct.title', { numri: placing.numri }) : undefined}
+                hint={placing.correcting ? t('map.correct.hint') : undefined}
                 point={placePoint}
                 inside={placeInside}
                 near={placeNear}
@@ -337,7 +357,7 @@ export default function HartaAnkesave() {
               )}
               {sheet === 'details' && selected && (
                 <BottomSheet title={`#${selected.numri}`} onClose={() => select(null)} testid="sheet-details" peek>
-                  <CaseDetails item={selected} showInspector onClose={() => select(null)} header={false} />
+                  <CaseDetails item={selected} showInspector onClose={() => select(null)} header={false} onCorrect={correct(selected)} />
                 </BottomSheet>
               )}
               {sheet === 'unlocated' && (
@@ -354,7 +374,7 @@ export default function HartaAnkesave() {
         {!phone && (
           <aside className="flex w-[340px] shrink-0 flex-col border-l border-line bg-white" aria-label={t(panel === 'unlocated' && !selected ? 'map.unlocated.title' : 'map.list.title')}>
             {selected ? (
-              <CaseDetails item={selected} showInspector onBack={() => setSelectedId(null)} onClose={() => setSelectedId(null)} backLabel={t(panel === 'unlocated' ? 'map.unlocated.back' : 'map.drawer.back')} />
+              <CaseDetails item={selected} showInspector onBack={() => setSelectedId(null)} onClose={() => setSelectedId(null)} backLabel={t(panel === 'unlocated' ? 'map.unlocated.back' : 'map.drawer.back')} onCorrect={correct(selected)} />
             ) : panel === 'unlocated' ? (
               unlocatedList(true)
             ) : (

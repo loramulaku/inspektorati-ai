@@ -39,6 +39,8 @@ import { Loading } from './components/ui'
 
 // the map page carries MapLibre: loaded only when opened (STEP 32)
 const HartaAnkesave = lazy(() => import('./pages/harta/HartaAnkesave'))
+// the director's learned places (STEP 33): its place picker carries MapLibre too
+const VendetEMesuara = lazy(() => import('./pages/harta/VendetEMesuara'))
 
 function App() {
   return (
@@ -70,6 +72,7 @@ function App() {
               <Route path="/drejtor/inspektore" element={<Inspektoret />} />
               <Route path="/drejtor/inspektore/regjistro" element={<Navigate to="/drejtor/inspektore" replace />} />
               <Route path="/drejtor/baza-ligjore" element={<BazatLigjore />} />
+              <Route path="/harta/vendet-e-mesuara" element={<Suspense fallback={<Loading className="m-auto mt-24" />}><VendetEMesuara /></Suspense>} />
             </Route>
             <Route element={<ProtectedRoute roles={['inspektor', 'drejtor']} />}>
               <Route path="/kerkesat/:id/kategorizim" element={<Kategorizimi />} />

@@ -52,6 +52,8 @@ class Vendndodhja(BaseModel):
     lng: float
     perafert: bool
     vendbanimi: str | None
+    # STEP 33: where the point came from: qytetari, ai, mesuar, drejtori, inspektori, tekst
+    burimi: str | None = None
 
 
 class KerkesaListItem(BaseModel):
@@ -136,6 +138,8 @@ class KerkesaDetail(KerkesaListItem, CaseFields):
     nenet_konfirmuara: list[NenKonfirmuar] = []
     # the case page's mini-map (STEP 32); None = no point
     vendndodhja: Vendndodhja | None = None
+    # STEP 33: may this user place / correct the point (the director, the case's primary inspector)
+    mund_korrigjoj_vendin: bool = False
 
 
 class KategorizimIn(BaseModel):

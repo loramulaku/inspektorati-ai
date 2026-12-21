@@ -106,6 +106,8 @@ def test_clean_result_keeps_a_valid_answer():
         "kohezgjatja": "~2 javë", "urgjenca_propozuar": "mesme", "info_mungon": ["Targa e makinës"],
         "besueshmeria": 0.94, "permbledhja": "Parkimi i automjeteve në trotuar.",
         "lloji_parashtreses_propozuar": None, "besueshmeria_llojit": None,  # no type list was given
+        # STEP 33: no place in the answer → every part of it empty
+        "vendi": {"fshati": None, "rruga": None, "numri": None, "pika_referimit": None},
     }
 
 

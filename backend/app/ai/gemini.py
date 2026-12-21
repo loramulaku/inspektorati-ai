@@ -11,6 +11,7 @@ from app.ai import gateway
 from app.ai.gateway import AIError, AIUnavailable  # noqa: F401 (the callers' names)
 from app.ai.prompt import (
     FALLBACK_SUBCATEGORY,
+    PLACE_FIELDS,
     RESPONSE_SCHEMA,
     SUBCATEGORY_NAMES,
     URGENCIES,
@@ -32,8 +33,27 @@ def _unit(value):
         return None
 
 
-def clean_result(raw):
-    """Make the model's JSON safe to store: valid names, lengths, ranges."""
+PLACE_LIMITS = {"fshati": 120, "rruga": 160, "numri": 20, "pika_referimit": 160}
+
+
+def clean_place(raw, source=None):
+    """The place the complaint names (STEP 33): trimmed, and — with the complaint's own text as
+    `source` — only the parts that text really mentions (app/services/harta.mentioned): the model may
+    extract a place, never invent one."""
+    raw = raw if isinstance(raw, dict) else {}
+    place = {key: _text(raw.get(key), PLACE_LIMITS[key]) for key in PLACE_FIELDS}
+    if source is not None:
+        from app.services import harta  # the map module (it imports the services that import this one)
+
+        for key, value in place.items():
+            if value and not harta.mentioned(value, source, number=key == "numri"):
+                place[key] = None
+    return place
+
+
+def clean_result(raw, source=None):
+    """Make the model's JSON safe to store: valid names, lengths, ranges. `source`: the complaint's
+    text and location field, which the extracted place is checked against."""
     category = raw.get("kategoria_propozuar")
     urgency = raw.get("urgjenca_propozuar")
     missing = raw.get("info_mungon") or []
@@ -50,6 +70,7 @@ def clean_result(raw):
         # only a suggestion: the caller maps the name to an active type (STEP 26)
         "lloji_parashtreses_propozuar": _text(raw.get("lloji_parashtreses_propozuar"), 120),
         "besueshmeria_llojit": _unit(raw.get("besueshmeria_llojit")),
+        "vendi": clean_place(raw.get("vendi"), source),
     }
 
 
@@ -60,4 +81,4 @@ def classify(text, lokacioni=None, model_name=None, types=None, manual=False):
     reserve of the daily budget."""
     raw = gateway.call("kategorizim", build_request(text, lokacioni, types), instructions=build_instructions(),
                        schema=RESPONSE_SCHEMA, manual=manual, model=model_name or config.GEMINI_MODEL, retries=1)
-    return clean_result(raw)
+    return clean_result(raw, source="\n".join(part for part in (text, lokacioni) if part))

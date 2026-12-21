@@ -1,26 +1,35 @@
-import { MapPinned, Navigation } from 'lucide-react'
-import { useCallback, useMemo } from 'react'
+import { MapPinned, Move, Navigation } from 'lucide-react'
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { api } from '../../api/client'
 import { Alert, Button, Card, Loading } from '../../components/ui'
+import { useToast } from '../../components/Toast'
 import { subcategoryKey } from './constants'
-import { navigationUrl, subcategoryText } from './format'
+import { insideMunicipality, nearest } from './geo'
+import { locationSource, navigationUrl, subcategoryText } from './format'
 import MapView from './MapView'
 import { usePlaces } from './usePlaces'
 
-/* The case page's mini-map (STEP 32): the case's marker (dashed when the point was found from the
-   location text), "Hap në hartë" (the staff map with this case selected) and "Hap navigimin".
-   Navigation is the only link that leaves the app, and only when it is clicked. */
+/* The case page's mini-map (STEP 32): the case's marker (dashed when the point is approximate),
+   "Hap në hartë" (the staff map with this case selected) and "Hap navigimin".
+   Navigation is the only link that leaves the app, and only when it is clicked.
+   STEP 33: where the point came from and how exact it is; the director and the case's primary
+   inspector (detail.mund_korrigjoj_vendin) correct it by dragging the pin, or place a case that
+   has none. onLocated(vendndodhja) gets the saved point. */
 
 const NO_VILLAGES = { counts: {}, ranges: [], classOf: () => 0 }
 
-export default function MiniMap({ detail }) {
+export default function MiniMap({ detail, onLocated }) {
   const { t } = useTranslation()
+  const toast = useToast()
   const { places, error } = usePlaces()
   const point = detail.vendndodhja
+  const [editing, setEditing] = useState(null) // the pin {lng, lat} while correcting
+  const [state, setState] = useState({ saving: false, error: '' })
   const label = useCallback((key, params) => t(`map.${key}`, params), [t])
   const cases = useMemo(
-    () => (point ? [{ id: detail.id, numri: detail.numri_gjurmimit, status: detail.status, nenkategoria: subcategoryKey(detail.kategoria), ...point }] : []),
-    [detail.id, detail.numri_gjurmimit, detail.status, detail.kategoria, point],
+    () => (point && !editing ? [{ id: detail.id, numri: detail.numri_gjurmimit, status: detail.status, nenkategoria: subcategoryKey(detail.kategoria), ...point }] : []),
+    [detail.id, detail.numri_gjurmimit, detail.status, detail.kategoria, point, editing],
   )
   const describe = useCallback(
     (c) => [[`#${c.numri}`, 'harta-tooltip-title'], [subcategoryText(t, c.nenkategoria)]],
@@ -31,43 +40,103 @@ export default function MiniMap({ detail }) {
     window.open(navigationUrl(point), '_blank', 'noopener,noreferrer')
   }
 
+  function startEditing() {
+    const [lng, lat] = point ? [point.lng, point.lat] : places.qendra
+    setEditing({ lng, lat })
+    setState({ saving: false, error: '' })
+  }
+
+  async function save() {
+    setState({ saving: true, error: '' })
+    try {
+      const { data } = await api.put(`/harta/rastet/${detail.id}/vendndodhja`, { lat: editing.lat, lng: editing.lng })
+      setEditing(null)
+      setState({ saving: false, error: '' })
+      onLocated?.(data)
+      toast(t('map.correct.saved'))
+    } catch (err) {
+      const code = err.response?.data?.code
+      setState({ saving: false, error: t(code ? `errors.${code}` : 'errors.generic') })
+    }
+  }
+
+  const inside = editing && places ? insideMunicipality(places, editing.lng, editing.lat) : true
+  const near = editing && places && inside ? nearest(places, editing.lng, editing.lat) : null
+  const move = (at) => setEditing({ lng: at.lng, lat: at.lat })
+  const showMap = point || editing
+
   return (
     <Card data-testid="mini-map">
       <div className="flex items-center justify-between gap-2">
         <span className="text-eyebrow font-semibold text-ink-2 uppercase">{t('map.mini.title')}</span>
-        {point?.vendbanimi && <span className="text-meta font-semibold text-ink" data-testid="mini-map-place">{point.vendbanimi}</span>}
+        {point?.vendbanimi && !editing && <span className="text-meta font-semibold text-ink" data-testid="mini-map-place">{point.vendbanimi}</span>}
       </div>
-      {!point ? (
+      {!showMap ? (
         <p className="text-meta text-ink-2" data-testid="mini-map-none">{t('map.mini.none')}</p>
       ) : (
-        <>
-          <div className="h-[200px] overflow-hidden rounded-sm border border-line">
-            {error && <Alert>{t('map.loadError')}</Alert>}
-            {!places && !error && <Loading className="h-full" />}
-            {places && (
-              <MapView
-                places={places}
-                cases={cases}
-                mode="pikat"
-                theme="light"
-                villages={NO_VILLAGES}
-                describe={describe}
-                label={label}
-                interactive={false}
-                start={{ center: [point.lng, point.lat], zoom: point.perafert ? 14.5 : 15.5 }}
-              />
-            )}
-          </div>
-          {point.perafert && <p className="text-caption text-ink-2" data-testid="mini-map-approximate">{t('map.mini.approximate')}</p>}
+        <div className="h-[200px] overflow-hidden rounded-sm border border-line">
+          {error && <Alert>{t('map.loadError')}</Alert>}
+          {!places && !error && <Loading className="h-full" />}
+          {places && (
+            <MapView
+              key={editing ? 'edit' : `view-${point.lat},${point.lng}`} // a new point (an analysis, a correction): a new view
+              places={places}
+              cases={cases}
+              mode="pikat"
+              theme="light"
+              villages={NO_VILLAGES}
+              describe={describe}
+              label={label}
+              interactive={Boolean(editing)}
+              placing={Boolean(editing)}
+              onPlace={move}
+              pin={editing}
+              pinDraggable
+              onPin={move}
+              start={editing
+                ? { center: [editing.lng, editing.lat], zoom: 15.5 }
+                : { center: [point.lng, point.lat], zoom: point.perafert ? 14.5 : 15.5 }}
+            />
+          )}
+        </div>
+      )}
+      {point && !editing && (
+        <p className="text-caption text-ink-2" data-testid="mini-map-source">
+          <span className="font-semibold text-ink">{t('map.source.label')}:</span> {locationSource(t, point)}
+        </p>
+      )}
+      {point?.perafert && !editing && <p className="text-caption text-ink-2" data-testid="mini-map-approximate">{t('map.mini.approximate')}</p>}
+      {editing ? (
+        <div className="flex flex-col gap-2" role="status" data-testid="mini-map-editing">
+          <span className={`text-caption ${inside ? 'text-ink-2' : 'font-semibold text-danger'}`} data-testid="mini-map-near">
+            {!inside ? t('map.picker.outside') : near?.rruga ? t('map.picker.near', { street: near.rruga, village: near.fshati }) : (near?.fshati ?? t('map.correct.hint'))}
+          </span>
+          {state.error && <span className="text-caption font-semibold text-danger">{state.error}</span>}
           <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" size="sm" to={`/harta?rasti=${detail.id}`} data-testid="mini-map-open">
-              <MapPinned size={15} aria-hidden="true" /> {t('map.mini.open')}
-            </Button>
-            <Button variant="secondary" size="sm" onClick={navigate} data-testid="mini-map-navigate">
-              <Navigation size={15} aria-hidden="true" /> {t('map.mini.navigate')}
+            <Button variant="secondary" size="sm" onClick={() => setEditing(null)} data-testid="mini-map-cancel">{t('common.cancel')}</Button>
+            <Button size="sm" onClick={save} disabled={!inside || state.saving} data-testid="mini-map-save">
+              {state.saving ? t('common.saving') : t('map.correct.save')}
             </Button>
           </div>
-        </>
+        </div>
+      ) : (
+        <div className="flex flex-wrap gap-2">
+          {point && (
+            <>
+              <Button variant="secondary" size="sm" to={`/harta?rasti=${detail.id}`} data-testid="mini-map-open">
+                <MapPinned size={15} aria-hidden="true" /> {t('map.mini.open')}
+              </Button>
+              <Button variant="secondary" size="sm" onClick={navigate} data-testid="mini-map-navigate">
+                <Navigation size={15} aria-hidden="true" /> {t('map.mini.navigate')}
+              </Button>
+            </>
+          )}
+          {detail.mund_korrigjoj_vendin && places && (
+            <Button variant="secondary" size="sm" onClick={startEditing} data-testid="mini-map-correct">
+              <Move size={15} aria-hidden="true" /> {t(point ? 'map.correct.button' : 'map.correct.place')}
+            </Button>
+          )}
+        </div>
       )}
     </Card>
   )

@@ -312,7 +312,10 @@
     "chat_message_deleted": "Mesazhi është fshirë",
     "chat_edit_window": "Mesazhi mund të ndryshohet ose fshihet vetëm brenda 5 minutave",
     "location_outside": "Vendi i zgjedhur është jashtë Komunës së Vushtrrisë",
-    "location_invalid": "Koordinatat e vendit nuk janë të vlefshme"
+    "location_invalid": "Koordinatat e vendit nuk janë të vlefshme",
+    "alias_exists": "Kjo frazë është mësuar tashmë për një vend tjetër",
+    "phrase_invalid": "Fraza duhet të përmbajë të paktën një fjalë",
+    "alias_not_found": "Vendi i mësuar nuk u gjet"
   },
   "landing": {
     "eyebrow": "Inspektorati komunal · Komuna e Vushtrrisë",
@@ -780,7 +783,10 @@
     "biseda_fshire": "Mesazh i fshirë (biseda)",
     "biseda_ngulur": "Njoftim i ngulur (biseda)",
     "biseda_ngulja_hequr": "Njoftim i hequr nga lart (biseda)",
-    "vendndodhja_vendosur": "Vendndodhja u vendos në hartë"
+    "vendndodhja_vendosur": "Vendndodhja u vendos në hartë",
+    "vendndodhja_mesuar": "Vend i mësuar nga korrigjimi",
+    "vendndodhja_mesuar_ndryshuar": "Vend i mësuar u ndryshua",
+    "vendndodhja_mesuar_fshire": "Vend i mësuar u fshi"
   },
   "auditEntities": {
     "kerkesa": "Kërkesë",
@@ -1688,7 +1694,7 @@
       "inspector": "Inspektori",
       "unassigned": "Pa caktuar",
       "open": "Hap rastin",
-      "approximateHint": "Vendndodhje e përafërt: vendi u gjet nga teksti i lokacionit dhe mund të mos jetë i saktë."
+      "approximateHint": "Vendndodhje e përafërt: dihet vetëm fshati ose lagjja, jo vendi i saktë."
     },
     "tooltip": {
       "approximate": "Vendndodhje e përafërt"
@@ -1726,7 +1732,7 @@
     "mini": {
       "title": "Vendndodhja në hartë",
       "none": "Pa vendndodhje në hartë.",
-      "approximate": "Vendndodhje e përafërt, e gjetur nga teksti i lokacionit.",
+      "approximate": "Vendndodhje e përafërt: dihet vetëm fshati ose lagjja.",
       "open": "Hap në hartë",
       "navigate": "Hap navigimin"
     },
@@ -1750,6 +1756,52 @@
       "total_one": "{{count}} rast",
       "total_other": "{{count}} raste",
       "image": "Harta e ankesave"
+    },
+    "source": {
+      "label": "Burimi",
+      "qytetari": "nga qytetari",
+      "ai": "gjetur nga AI",
+      "mesuar": "mësuar nga korrigjimet",
+      "drejtori": "e vendosur nga drejtori",
+      "inspektori": "e vendosur nga inspektori",
+      "tekst": "gjetur nga teksti",
+      "unknown": "burim i panjohur",
+      "exact": "E saktë",
+      "approximate": "Vendndodhje e përafërt"
+    },
+    "correct": {
+      "button": "Korrigjo vendin",
+      "place": "Vendose në hartë",
+      "title": "Korrigjo vendin e #{{numri}}",
+      "hint": "Tërhiqeni shenjën ose klikoni në hartë.",
+      "save": "Ruaj vendin",
+      "saved": "Vendi u ruajt"
+    },
+    "learned": {
+      "open": "Vendet e mësuara",
+      "title": "Vendet e mësuara",
+      "subtitle": "Frazat e ankesave që sistemi i ka mësuar nga korrigjimet e stafit",
+      "intro": "Kur drejtori ose inspektori kryesor e korrigjon vendin e një rasti, fraza e vendit mësohet. Ankesat e reja me të njëjtën frazë ose shumë të ngjashme vendosen aty automatikisht.",
+      "phrase": "Fraza",
+      "place": "Vendi",
+      "who": "Mësuar nga",
+      "when": "Kur",
+      "case": "Rasti",
+      "actions": "Veprime",
+      "changedBy": "ndryshuar nga {{name}}",
+      "edit": "Ndrysho",
+      "delete": "Fshi",
+      "changePlace": "Ndrysho vendin",
+      "placeChosen": "Vendi i ri: {{place}}",
+      "save": "Ruaj",
+      "editTitle": "Ndrysho vendin e mësuar",
+      "empty": "Ende nuk ka vende të mësuara.",
+      "emptyHint": "Korrigjoni vendin e një rasti në hartë ose në faqen e rastit.",
+      "confirmTitle": "Të fshihet vendi i mësuar?",
+      "confirmText": "Ankesat e reja me frazën “{{fraza}}” nuk do të vendosen më aty. Rastet e vjetra nuk ndryshojnë.",
+      "deleted": "Vendi i mësuar u fshi",
+      "saved": "Ndryshimet u ruajtën",
+      "loadError": "Vendet e mësuara nuk u ngarkuan."
     }
   }
 }

@@ -1,0 +1,224 @@
+STEP 33 — the system finds the complaint's location by itself
+
+In STEP 32 a complaint got onto the map in two ways: the citizen's pin (exact), or an offline match
+of the typed "Lokacioni" text (approximate); the rest waited in the director's "Pa vendndodhje". Most
+complaints have no pin, and their text often names a precise place ("afër shkollës Mustaf Shyti",
+"te ura e gurit", "rruga Adem Jashari 34") that ended up at a village centre or nowhere. Now:
+- the EXISTING categorization call to Gemini also extracts the place the complaint names: village,
+  street, house number, landmark (the same single call, through the gateway, structured output);
+- what it extracted is resolved against LOCAL data only: the villages and streets of STEP 32, a new
+  list of named landmarks and the OSM house numbers, all stored in the project;
+- the director and the case's primary inspector correct a point by dragging the pin, and each
+  correction is learned: the next complaint with the same or a very similar phrase is placed there;
+- the case page and the map drawer say where the point came from and how exact it is.
+There are no new Gemini calls, and no geocoding service is called, ever.
+
+Decisions made with the author: two more source labels beside the four of the spec ("e vendosur nga
+inspektori" for an inspector's correction, "gjetur nga teksti" for the STEP 32 text match); "markets"
+are marketplaces, supermarkets and malls; who may correct = the director (any case) and the case's
+PRIMARY inspector (not team members).
+
+Database: migration 0018 (Alembic head 0018). Backup of the real database before migrating:
+backend/backups/inspektorati_2026-12-21_0017.sql, verified by restoring it into a temporary schema
+(35 tables, 259 rows, alembic 0017, the same counts), then that schema was dropped.
+
+=========================================================================
+DATA: TAKEN ONCE FROM OPENSTREETMAP, STORED IN THE PROJECT
+=========================================================================
+| File                                        | Size   | What                                       |
+| backend/data/harta/pikat_referimit.geojson  | 52 KB  | 258 named landmarks inside the municipality |
+| backend/data/harta/adresat.json             | 535 KB | 19,742 house numbers on 1,355 streets       |
+Landmarks by kind (lloji): ure (bridges) 99, treg (markets, supermarkets, malls) 66, shkolle 33,
+shendetesi (clinics, hospitals, doctors) 24, xhami 20, ndertese_publike (town hall, police, post,
+court, community centre, theatre, museum, public buildings) 12, kishe 4. Each has its name, its
+other names (alt / old / Serbian), its kind, the village it lies in and a point. One place mapped
+twice (a node and an area, two carriageways of a bridge: same kind and name within ~100 m) is one
+landmark. The house numbers are grouped by street (as tagged on the house) and village.
+
+Source: the same Geofabrik Kosovo extract as STEP 32 (© OpenStreetMap contributors, ODbL 1.0); the
+attribution is in frontend/public/map/ATTRIBUTION.txt. The frontend bundle does not carry these
+files: only the backend reads them.
+
+How to generate it again: backend/scripts/build_map_data.py now writes these two files too (same
+command as in docs/32, in the separate venv with pyosmium + shapely). Re-run on the same extract, its
+three STEP 32 files came out byte-identical.
+
+=========================================================================
+1) THE EXTRACTION — in the same call
+=========================================================================
+app/ai/prompt.py: RESPONSE_SCHEMA gets a required object "vendi" {fshati, rruga, numri,
+pika_referimit} (strings, "" when not mentioned), and the instructions a rule 11: copy only what the
+text or the form's location field names, with the text's words; never guess the village from a
+street or a landmark; never add a name.
+app/ai/gemini.py: clean_result() → "vendi", trimmed, then the NO-INVENTED-PLACES GUARD
+(harta.mentioned): a part is kept only if every word of it is in the complaint's text + location
+field (the Albanian endings folded, small typos allowed, only the links "e", "i", "fillore"… may be
+added); a house number must be written as such. Anything else becomes empty. Example: the model
+answers "ura e vjetër" for a text that says only "poshtë urës": dropped, "vjetër" is nobody's word.
+The call stays ONE gateway.call("kategorizim", …): same budget, cache, priority. (The cache key
+includes the schema, so old cached answers are not reused for the new shape.)
+kerkesa_ai stores the four parts (vendi_fshati, vendi_rruga, vendi_numri, vendi_pika).
+
+=========================================================================
+2) RESOLVED OFFLINE — app/services/harta.py (pure Python)
+=========================================================================
+resolve_ai(vendi) → {lat, lng, fshati, saktesia, niveli} or None:
+- village: matched with the STEP 32 names (endings, typos); it narrows the street and landmark search;
+- landmark: the distinctive words of its name (without the kind words shkolla / xhamia / ura / tregu /
+  ambulanta / komuna …) against the 258 names, the same kind when the phrase says one, those in the
+  village first → the landmark's point, EXACT. Only the kind ("te ura", "pranë xhamisë") is enough
+  when the named village has exactly ONE landmark of that kind;
+- street: only in the named village (a street named in a village that has none is not taken from the
+  town), else the town's first; with a house number found in the house numbers → that house, else
+  the street's midpoint; both EXACT (as the spec says);
+- a village (or neighbourhood) only → its centre, APPROXIMATE ("Vendndodhje e përafërt");
+- nothing usable → None (the location keeps what it had; "Pa vendndodhje" as before).
+A warm call takes about 13 ms.
+
+=========================================================================
+3) WHICH POINT WINS — harta.locate_case()
+=========================================================================
+1. the citizen's pin (burimi qytetari): never replaced by the AI or an alias;
+2. a staff placement (drejtori / inspektori): never replaced automatically;
+3. a learned alias of the location text or of the AI's extracted location: exact, "mesuar";
+4. the AI's place resolved offline ("ai") and 5. the STEP 32 text match ("tekst"): the more specific
+   wins (house 4, landmark / street 3, neighbourhood 2, village 1), the AI on a tie;
+6. otherwise pa_vendndodhje.
+When: at creation (a pin, else an alias of the text, else the text match), and after every AI
+answer (the background analysis, "Analizo me AI", the re-analysis after the quota reset).
+lokacionet.burimi records the source: qytetari, ai, mesuar, drejtori, inspektori, tekst.
+
+=========================================================================
+4) LEARNING FROM CORRECTIONS
+=========================================================================
+PUT /harta/rastet/{id}/vendndodhja is now open to the director (any case) and the case's primary
+inspector; a team member or another inspector gets 403, the admin 403, no login 401. It saves the
+point (source drejtori / inspektori; audited "vendndodhja_vendosur" as before) and LEARNS:
+- the phrase: the AI's extracted location (lokacioni_nxjerre) if it says enough, else the citizen's
+  location text;
+- not learned when it names only a village / the town ("Pantinë", "Vushtrri, Kosovë"), has no word of
+  its own ("Lagjja e re") or is a bare kind ("te ura"): learned, it would move every such complaint
+  to one spot. "xhamia e Pantinës" (a kind in a named village) is learned;
+- the same phrase learned again moves the alias; who and when are kept (krijuar_nga / created_at,
+  ndryshuar_nga / updated_at); audited "vendndodhja_mesuar" (old / new);
+- only staff corrections are learned: a citizen's pin goes through the form, never this route.
+Matching a new complaint: the same normalised phrase, or a very similar WHOLE phrase (difflib ≥
+0.88); the closest wins, the newest on a tie. "Tek ura e vjeter ne Pantine" matches the learned
+"te ura e vjetër në Pantinë"; "Pantinë" alone does not.
+Table vendet_e_mesuara: fraza, fraza_norm (unique), latitude, longitude, vendbanimi, kerkesa_id,
+krijuar_nga_id, ndryshuar_nga_id, created_at, updated_at.
+
+The director's list (all three director only; others 403, no login 401):
+- GET /harta/vendet-e-mesuara: phrase, place, who learned / changed it, when, the source case;
+- PATCH /harta/vendet-e-mesuara/{id} {fraza?, lat?, lng?}: an empty phrase 422 phrase_invalid, one
+  coordinate 422 location_invalid, outside 422 location_outside, a phrase another alias has 409
+  alias_exists; audited "vendndodhja_mesuar_ndryshuar";
+- DELETE /harta/vendet-e-mesuara/{id} → 204; audited "vendndodhja_mesuar_fshire".
+Page /harta/vendet-e-mesuara ("Vendet e mësuara"), from a button on the map page (director only):
+a table (phrase, place, learned by / changed by, when, case), "Ndrysho" (the phrase, and "Ndrysho
+vendin" with the STEP 32 local picker), "Fshi" with a confirmation. Only new complaints are
+affected; existing cases do not move.
+
+=========================================================================
+5) HUMAN IN THE LOOP — what the user sees
+=========================================================================
+- Case page mini-map: "Burimi: gjetur nga AI · E saktë" (or nga qytetari / mësuar nga korrigjimet /
+  e vendosur nga drejtori / e vendosur nga inspektori / gjetur nga teksti, and "E saktë" /
+  "Vendndodhje e përafërt"). For the director and the case's primary inspector
+  (detail.mund_korrigjoj_vendin, computed by the server): "Korrigjo vendin" → the pin can be dragged
+  (or the map clicked; the arrow keys move it 10 m, Shift 50 m), the place under it is shown, outside
+  the municipality "Ruaj vendin" is disabled; "Anulo" / "Ruaj vendin". A case without a point gets
+  "Vendose në hartë" for the same people (the pin starts in the town). The view follows a new point.
+- Map drawer: a "Burimi" row with the same words, and "Korrigjo vendin" for the director and the case's
+  primary inspector, reusing the STEP 32 placement bar ("Korrigjo vendin e #…"), the pin starting
+  at the case's point.
+- The map cases (GET /harta/rastet) and the case detail carry "burimi".
+All strings in sq / en / sr (map.source.*, map.correct.*, map.learned.*, errors.alias_exists /
+phrase_invalid / alias_not_found, auditActions.vendndodhja_mesuar*). The two STEP 32 texts that said
+an approximate point always comes "from the location text" now say only the village or
+neighbourhood is known (it may come from the AI too).
+
+=========================================================================
+6) AI OFF, OR THE QUOTA USED UP
+=========================================================================
+- The complaint is placed at creation, without the AI: an alias, else the STEP 32 text match
+  ("gjetur nga teksti").
+- The daily quota used up: the complaint waits "Në pritje të analizës AI" (STEP 31) and the
+  re-analysis after the reset runs the same answer through locate_case, so the location improves
+  then, under the same rules.
+- AI switched off (AI_ENABLED=false): as for the categorization, nothing is sent; a person's
+  "Analizo me AI" brings the AI's place.
+
+=========================================================================
+FINDINGS ALONG THE WAY
+=========================================================================
+- A phrase with no word of its own was learnable: the e2e fake AI extracts "Lagjja e re" for every
+  complaint, so one correction would have pulled every later complaint with that phrase to one spot.
+  The rule now needs a word of its own (≥ 3 letters) or a kind of landmark in a named village; unit
+  cases cover "Lagjja e re" and "te ura".
+- The integration tests did not empty the new table between tests (an alias learned in one test
+  placed the next test's complaint): vendet_e_mesuara added to the tables emptied before each test.
+- The mini-map kept its old camera when an analysis moved the point: it now opens on the new point.
+- Not changed (reported only): the STEP 32 text match takes about 0.6 s on a longer location text
+  (difflib over every village / street name); it runs once at creation and once per AI answer, in the
+  background.
+
+=========================================================================
+TESTS (NOT the full suite, as asked)
+=========================================================================
+New tests of this step:
+- test/unit/test_vendndodhja_ai_unit.py (36): the four parts parsed and trimmed; no invented places
+  (a village, street, landmark or house number not in the text → empty; endings and small typos
+  kept); the prompt and schema carry "vendi"; landmark by name → exact, a kind alone with one such
+  landmark in the village → exact, with several or none → not; street + house number → the house;
+  street → exact; a street named in a village is not taken from the town; village → approximate;
+  nothing → None; the precedence (the pin wins over the AI and an alias, staff over the AI, an alias
+  over the AI, the more specific of AI / text); learnable phrases ("xhamia e Pantinës" yes;
+  "Pantinë", "Vushtrri, Kosovë", "Lagjja e re", "te ura" no).
+- test/integration/test_vendndodhja_ai.py (11), with a fake model behind the real gateway:
+  analysis → "ai" with its precision; the citizen's pin survives the AI; the director's and the
+  primary inspector's correction is saved and learned (who, when, audit); a team member, another
+  inspector and the admin get 403; a later complaint with a similar phrase is placed "mesuar"; the
+  admin list GET / PATCH / DELETE (director only, 422 / 409, the audits); AI off → the text match,
+  then "Analizo me AI"; the quota used up → the text match, then re-analysed after the reset; still
+  exactly ONE Gemini request per complaint (create + analysis + locating).
+- test/integration/test_migrations_step33.py (1): 0018 up / down / up, the backfill of burimi.
+- frontend/src/pages/harta/source.test.js (5): the source + precision label, who may correct.
+- test/e2e/test_vendndodhja_ui.py (4): "gjetur nga teksti", then "gjetur nga AI · E saktë" on the
+  case page and in the drawer; the director drags the pin on the case page → "e vendosur nga
+  drejtori", the alias on "Vendet e mësuara", edited (phrase + place) and deleted; the correction
+  from the map drawer; the primary inspector corrects, another inspector sees no button.
+Existing tests updated: test_ai_unit (the result has "vendi"), test_harta (the "burimi" field),
+test_role_matrix (the placement route and the three alias routes), the integration conftest (the new
+table is emptied before each test), the e2e fake AI (it extracts a place when the text names one).
+
+TOTALS
+| Set                                                                         | Result     | Time    |
+| Backend: the 4 unit files above + test_ai_unit, test_gateway_unit,          | 241 passed | 3 m 46 s |
+|   test_harta_unit; integration test_vendndodhja_ai, test_migrations_step33, |            |         |
+|   test_ai_gateway, test_kategorizim, test_lloji_parashtreses, test_harta,   |            |         |
+|   test_migrations_step32, test_role_matrix                                  |            |         |
+| E2E (Selenium): test_kategorizim_ui 8, test_harta_ui 17,                    | 29 passed  | 5 m 53 s |
+|   test_vendndodhja_ui 4                                                     |            |         |
+| Vitest (all)                                                                | 219 passed (21 files) | 7 s |
+| oxlint                                                                      | clean      | 2 s     |
+| vite build                                                                  | OK         | 3 s     |
+In the first backend run one STEP 32 expectation still lacked the new "burimi" field
+(test_harta::test_the_map_returns_only_the_map_fields_never_the_identity): updated, test_harta re-run
+alone, 27 passed. The new chunk VendetEMesuara is 5.7 KB; the main bundle did not change size.
+
+=========================================================================
+SCREENSHOTS — docs/33-screenshots
+=========================================================================
+Taken by test/e2e/screenshots_step33.py (opt-in: skipped unless SCREENSHOTS_DIR is set) on the e2e
+stack (test database, fake Gemini, fictional cases; its aliases are removed afterwards).
+| 01-gjetur-nga-teksti          | The case page: a village from the location text, approximate     |
+| 02-gjetur-nga-ai              | After "Analizo me AI": the mosque of Pantinë, "gjetur nga AI"     |
+| 03-korrigjo-vendin            | "Korrigjo vendin": the draggable pin and the place under it       |
+| 04-e-vendosur-nga-drejtori    | After saving: "e vendosur nga drejtori"                           |
+| 05-harta-burimi               | The map drawer: "Burimi" and "Korrigjo vendin"                    |
+| 06-vendet-e-mesuara           | The director's list of learned places                             |
+| 07-ndrysho-vendin-e-mesuar    | Editing a learned place                                           |
+
+Note: the dev servers that were running (8000 / 5173) need a restart to pick up the new code; the
+real database is already at 0018.

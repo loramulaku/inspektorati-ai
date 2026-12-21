@@ -191,7 +191,31 @@ class Lokacion(Base):
     # it lies in. e_sakte = a pin by the citizen or the director; e_perafert = found from the text.
     saktesia = mapped_column(Enum("e_sakte", "e_perafert", "pa_vendndodhje"), index=True)
     vendbanimi = mapped_column(String(120), index=True)
+    # STEP 33 (migration 0018): where the point came from: the citizen's pin, the AI's extraction
+    # resolved offline, a learned alias, staff (director / inspector), or the STEP 32 text match
+    burimi = mapped_column(Enum("qytetari", "ai", "mesuar", "drejtori", "inspektori", "tekst"), index=True)
     created_at = created_at_column()
+
+
+class VendMesuar(Base):
+    """A learned alias (STEP 33, migration 0018): a location phrase from a complaint → the place a
+    director or the case's primary inspector chose for it. A later complaint with the same or a very
+    similar phrase is placed there. Only staff corrections create one."""
+
+    __tablename__ = "vendet_e_mesuara"
+    __table_args__ = TABLE_OPTIONS
+
+    id = id_column()
+    fraza = mapped_column(String(300), nullable=False)
+    fraza_norm = mapped_column(String(300), nullable=False, unique=True)
+    latitude = mapped_column(Numeric(9, 6), nullable=False)
+    longitude = mapped_column(Numeric(9, 6), nullable=False)
+    vendbanimi = mapped_column(String(120))
+    kerkesa_id = fk_column("kerkesat.id", "SET NULL")
+    krijuar_nga_id = fk_column("perdoruesit.id", "SET NULL")
+    ndryshuar_nga_id = fk_column("perdoruesit.id", "SET NULL")
+    created_at = created_at_column()
+    updated_at = updated_at_column()
 
 
 class LlojParashtrese(Base):
@@ -326,6 +350,11 @@ class KerkeseAI(Base):
     # the submission type the AI suggests and how sure it is (only a suggestion: migration 0014)
     lloji_propozuar_id = fk_column("llojet_parashtreses.id", "SET NULL")
     besueshmeria_llojit = mapped_column(Float)
+    # the place the complaint names, as the AI extracted it (only what the text says; migration 0018)
+    vendi_fshati = mapped_column(String(120))
+    vendi_rruga = mapped_column(String(160))
+    vendi_numri = mapped_column(String(20))
+    vendi_pika = mapped_column(String(160))
     model_perdorur = mapped_column(String(40))
     # the AI was skipped (daily budget / quota): "Në pritje të analizës AI", analyzed after the
     # reset (STEP 31, migration 0016); False after an answer or a real failure

@@ -42,11 +42,11 @@ def _get(db, kerkesa_id):
     return kerkese
 
 
-def _location(db, kerkese):
-    """The mini-map's point; a location never tried is matched from its text first."""
+def _location(db, kerkese, row=None):
+    """The mini-map's point; a location never tried is located first (harta.locate_case)."""
     lokacion = db.get(Lokacion, kerkese.lokacion_id) if kerkese.lokacion_id else None
     if lokacion is not None and lokacion.saktesia is None:
-        harta.locate(lokacion)
+        harta.locate_case(db, lokacion, row)
         db.commit()
     return harta.case_location(lokacion)
 
@@ -66,7 +66,7 @@ def _list_item(db, kerkese):
     )
 
 
-def _detail(db, kerkese):
+def _detail(db, kerkese, user):
     row = service.ai_row(db, kerkese)
     ai = None
     if row is not None:
@@ -98,7 +98,9 @@ def _detail(db, kerkese):
         bashkangjitjet=[Bashkangjitje(id=f.id, lloji=f.lloji) for f in files],
         ai=ai,
         nenet_konfirmuara=confirmed_out(db, kerkese.id),
-        vendndodhja=_location(db, kerkese),
+        vendndodhja=_location(db, kerkese, row),
+        # STEP 33: the director and the case's primary inspector may correct the point
+        mund_korrigjoj_vendin=harta.can_place(user, kerkese),
     )
 
 
@@ -131,14 +133,14 @@ def list_kerkesat(
 @router.get("/kerkesa/{kerkesa_id}", response_model=KerkesaDetail)
 def detail(kerkesa_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
     """The complaint (incl. the applicant's contact data) and the AI's proposal."""
-    return _detail(db, _get(db, kerkesa_id))
+    return _detail(db, _get(db, kerkesa_id), user)
 
 
 @router.post("/kerkesa/{kerkesa_id}/analyze", response_model=KerkesaDetail)
 def analyze(kerkesa_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
     """Run (or re-run) the AI. If the AI fails the answer is still 200, with ai.deshtoi = true."""
     kerkese = service.analyze(db, _get(db, kerkesa_id), user, manual=True)  # a person asked: may use the reserve
-    return _detail(db, kerkese)
+    return _detail(db, kerkese, user)
 
 
 @router.patch("/kerkesa/{kerkesa_id}/kategorizim", response_model=KerkesaDetail)
@@ -150,4 +152,4 @@ def confirm(
 ):
     """Staff confirm or correct the AI: final values; the complaint stays in the assignment queue."""
     kerkese = service.confirm(db, _get(db, kerkesa_id), user, data)
-    return _detail(db, kerkese)
+    return _detail(db, kerkese, user)

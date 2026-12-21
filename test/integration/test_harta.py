@@ -28,7 +28,7 @@ FORM = {
 IDENTITY = ["Arben", "Krasniqi", "1234567890", "arben@example.com", "+383 44 123 456", "Rruga e Ibrit",
             "Uji rrjedh", "fshati Pantina"]
 MAP_FIELDS = {"id", "numri", "nenkategoria", "status", "data", "lat", "lng", "perafert", "vendbanimi",
-              "inspektori_id", "inspektori"}
+              "inspektori_id", "inspektori", "burimi"}  # burimi: where the point came from (STEP 33)
 
 
 def submit(client, **changes):
@@ -159,7 +159,7 @@ def test_the_map_returns_only_the_map_fields_never_the_identity(client, db, peop
         assert set(item) == MAP_FIELDS
     assert by_id[exact.id] | {"data": None} == {
         "id": exact.id, "numri": exact.numri_gjurmimit, "nenkategoria": "uje", "status": "ne_terren", "data": None,
-        "lat": TOWN[0], "lng": TOWN[1], "perafert": False, "vendbanimi": "Vushtrri",
+        "lat": TOWN[0], "lng": TOWN[1], "perafert": False, "vendbanimi": "Vushtrri", "burimi": "qytetari",
         "inspektori_id": people["first"].id, "inspektori": f"{people['first'].emri} {people['first'].mbiemri}"}
     assert by_id[approximate.id]["perafert"] is True
     assert by_id[approximate.id]["nenkategoria"] == "tjera"  # not categorized yet
@@ -268,14 +268,16 @@ def test_the_director_places_an_unlocated_case(client, db, people, headers):
     response = client.put(f"/harta/rastet/{kerkese.id}/vendndodhja", json={"lat": TOWN[0], "lng": TOWN[1]},
                           headers=headers("director"))
     assert response.status_code == 200, response.text
-    assert response.json() == {"lat": TOWN[0], "lng": TOWN[1], "perafert": False, "vendbanimi": "Vushtrri"}
+    assert response.json() == {"lat": TOWN[0], "lng": TOWN[1], "perafert": False, "vendbanimi": "Vushtrri",
+                               "burimi": "drejtori"}
     lokacion = location_of(db, kerkese)
     assert (lokacion.saktesia, lokacion.vendbanimi) == ("e_sakte", "Vushtrri")
     assert lokacion.pershkrimi == "afër shkollës së mesme"
     audit = db.scalar(select(AuditLog).where(AuditLog.veprimi == "vendndodhja_vendosur"))
     assert (audit.perdoruesi_id, audit.kerkesa_id) == (people["director"].id, kerkese.id)
-    assert audit.vlera_vjeter == {"lat": None, "lng": None, "saktesia": "pa_vendndodhje"}
-    assert audit.vlera_re == {"lat": TOWN[0], "lng": TOWN[1], "saktesia": "e_sakte", "vendbanimi": "Vushtrri"}
+    assert audit.vlera_vjeter == {"lat": None, "lng": None, "saktesia": "pa_vendndodhje", "burimi": None}
+    assert audit.vlera_re == {"lat": TOWN[0], "lng": TOWN[1], "saktesia": "e_sakte", "vendbanimi": "Vushtrri",
+                              "burimi": "drejtori"}
     assert client.get("/harta/pa-vendndodhje", headers=headers("director")).json() == []
     assert kerkese.id in map_ids(client, headers)
 
@@ -329,7 +331,8 @@ def test_the_case_page_has_the_point(client, db, people, headers):
     exact = case(client, db, lat=TOWN[0], lng=TOWN[1], inspector=people["first"])
     unlocated = case(client, db, text="afër shkollës së mesme", inspector=people["first"])
     detail = client.get(f"/kerkesa/{exact.id}", headers=headers("first")).json()
-    assert detail["vendndodhja"] == {"lat": TOWN[0], "lng": TOWN[1], "perafert": False, "vendbanimi": "Vushtrri"}
+    assert detail["vendndodhja"] == {"lat": TOWN[0], "lng": TOWN[1], "perafert": False, "vendbanimi": "Vushtrri",
+                                     "burimi": "qytetari"}
     assert client.get(f"/kerkesa/{unlocated.id}", headers=headers("first")).json()["vendndodhja"] is None
 
 

@@ -18,6 +18,21 @@ export function navigationUrl({ lat, lng }, userAgent = navigator.userAgent) {
   return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
 }
 
+/* STEP 33: where a case's point came from (lokacionet.burimi) and how exact it is. */
+export const LOCATION_SOURCES = ['qytetari', 'ai', 'mesuar', 'drejtori', 'inspektori', 'tekst']
+
+/** "gjetur nga AI · E saktë": the source of the point and its precision, in words. */
+export function locationSource(t, { burimi, perafert }) {
+  const source = LOCATION_SOURCES.includes(burimi) ? t(`map.source.${burimi}`) : t('map.source.unknown')
+  return `${source} · ${t(perafert ? 'map.source.approximate' : 'map.source.exact')}`
+}
+
+/** May this user correct the point of a map case: the director, or the case's primary inspector
+    (the server checks it again). */
+export function canCorrect(user, item) {
+  return user?.role === 'drejtor' || (user?.role === 'inspektor' && item?.inspektori_id === user.id)
+}
+
 export function activeFilterCount(filters) {
   return filters.nenkategorite.length + filters.statuset.length + (filters.periudha ? 1 : 0) + (filters.inspektori ? 1 : 0) + (filters.fshati ? 1 : 0)
 }

@@ -312,7 +312,10 @@
     "chat_message_deleted": "Poruka je obrisana",
     "chat_edit_window": "Poruka se može izmeniti ili obrisati samo u roku od 5 minuta",
     "location_outside": "Izabrano mesto je van Opštine Vučitrn",
-    "location_invalid": "Koordinate mesta nisu ispravne"
+    "location_invalid": "Koordinate mesta nisu ispravne",
+    "alias_exists": "Ova fraza je već naučena za drugo mesto",
+    "phrase_invalid": "Fraza mora sadržati bar jednu reč",
+    "alias_not_found": "Naučeno mesto nije pronađeno"
   },
   "landing": {
     "eyebrow": "Opštinski inspektorat · Opština Vučitrn",
@@ -785,7 +788,10 @@
     "biseda_fshire": "Poruka obrisana (čet)",
     "biseda_ngulur": "Obaveštenje zakačeno (čet)",
     "biseda_ngulja_hequr": "Obaveštenje otkačeno (čet)",
-    "vendndodhja_vendosur": "Lokacija postavljena na mapu"
+    "vendndodhja_vendosur": "Lokacija postavljena na mapu",
+    "vendndodhja_mesuar": "Mesto naučeno iz ispravke",
+    "vendndodhja_mesuar_ndryshuar": "Naučeno mesto izmenjeno",
+    "vendndodhja_mesuar_fshire": "Naučeno mesto obrisano"
   },
   "auditEntities": {
     "kerkesa": "Zahtev",
@@ -1701,7 +1707,7 @@
       "inspector": "Inspektor",
       "unassigned": "Nije dodeljen",
       "open": "Otvori slučaj",
-      "approximateHint": "Približna lokacija: mesto je pronađeno iz teksta lokacije i možda nije tačno."
+      "approximateHint": "Približna lokacija: poznato je samo selo ili naselje, ne tačno mesto."
     },
     "tooltip": {
       "approximate": "Približna lokacija"
@@ -1740,7 +1746,7 @@
     "mini": {
       "title": "Lokacija na mapi",
       "none": "Nema lokacije na mapi.",
-      "approximate": "Približna lokacija, pronađena iz teksta lokacije.",
+      "approximate": "Približna lokacija: poznato je samo selo ili naselje.",
       "open": "Otvori na mapi",
       "navigate": "Otvori navigaciju"
     },
@@ -1766,6 +1772,52 @@
       "total_few": "{{count}} slučaja",
       "total_other": "{{count}} slučajeva",
       "image": "Mapa pritužbi"
+    },
+    "source": {
+      "label": "Izvor",
+      "qytetari": "od građanina",
+      "ai": "pronašla AI",
+      "mesuar": "naučeno iz ispravki",
+      "drejtori": "postavio direktor",
+      "inspektori": "postavio inspektor",
+      "tekst": "pronađeno iz teksta",
+      "unknown": "nepoznat izvor",
+      "exact": "Tačno",
+      "approximate": "Približna lokacija"
+    },
+    "correct": {
+      "button": "Ispravi lokaciju",
+      "place": "Postavi na mapu",
+      "title": "Ispravi lokaciju #{{numri}}",
+      "hint": "Prevucite oznaku ili kliknite na mapu.",
+      "save": "Sačuvaj lokaciju",
+      "saved": "Lokacija je sačuvana"
+    },
+    "learned": {
+      "open": "Naučena mesta",
+      "title": "Naučena mesta",
+      "subtitle": "Fraze iz žalbi koje je sistem naučio iz ispravki osoblja",
+      "intro": "Kada direktor ili glavni inspektor ispravi lokaciju predmeta, fraza lokacije se nauči. Nove žalbe sa istom ili vrlo sličnom frazom automatski se postavljaju tamo.",
+      "phrase": "Fraza",
+      "place": "Mesto",
+      "who": "Naučio",
+      "when": "Kada",
+      "case": "Predmet",
+      "actions": "Radnje",
+      "changedBy": "izmenio {{name}}",
+      "edit": "Izmeni",
+      "delete": "Obriši",
+      "changePlace": "Promeni mesto",
+      "placeChosen": "Novo mesto: {{place}}",
+      "save": "Sačuvaj",
+      "editTitle": "Izmeni naučeno mesto",
+      "empty": "Još nema naučenih mesta.",
+      "emptyHint": "Ispravite lokaciju predmeta na mapi ili na stranici predmeta.",
+      "confirmTitle": "Obrisati naučeno mesto?",
+      "confirmText": "Nove žalbe sa frazom „{{fraza}}” više se neće postavljati tamo. Postojeći predmeti se ne menjaju.",
+      "deleted": "Naučeno mesto je obrisano",
+      "saved": "Izmene su sačuvane",
+      "loadError": "Naučena mesta nisu učitana."
     }
   }
 }

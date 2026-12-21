@@ -26,6 +26,7 @@ from app.core import config
 from app.core.errors import ApiError
 from app.db.models import AuditLog, Kategori, Kerkese, KerkeseAI, LlojParashtrese, Lokacion
 from app.db.session import SessionLocal
+from app.services import harta
 
 log = logging.getLogger(__name__)
 
@@ -151,6 +152,13 @@ def _analyze(db: Session, kerkese, user=None, manual=False, deferred=False):
     row.besueshmeria_llojit = (result or {}).get("besueshmeria_llojit") if row.lloji_propozuar_id else None
     row.model_perdorur = model_name
     row.ne_pritje = pending
+    # STEP 33: the place the same answer extracted, then the complaint's point from it (offline; a
+    # citizen's pin or a staff placement is never replaced: harta.locate_case)
+    place = (result or {}).get("vendi") or {}
+    row.vendi_fshati, row.vendi_rruga = place.get("fshati"), place.get("rruga")
+    row.vendi_numri, row.vendi_pika = place.get("numri"), place.get("pika_referimit")
+    if result and lokacion is not None:
+        harta.locate_case(db, lokacion, row)
 
     if result:
         if not deferred or kerkese.kategori_id is None:

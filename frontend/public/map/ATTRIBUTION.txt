@@ -14,5 +14,8 @@ fonts/Noto Sans Regular, fonts/Noto Sans Medium, fonts/Noto Sans Italic
 
 The boundary, villages and streets of backend/data/harta are derived from the OpenStreetMap data
 of Geofabrik's Kosovo extract (kosovo-261219.osm.pbf), © OpenStreetMap contributors, ODbL 1.0.
+So are, since STEP 33, the named landmarks (pikat_referimit.geojson: schools, mosques, churches,
+bridges, markets, health centres, public buildings) and the house numbers (adresat.json), taken
+once from the same extract.
 
 Nothing here is fetched from the internet while the app runs: every file is served by the app.

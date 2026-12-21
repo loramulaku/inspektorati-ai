@@ -14,6 +14,11 @@ Output (GeoJSON, © OpenStreetMap contributors, ODbL):
                    is shared among their centres (Voronoi cells, burimi "llogaritur").
   rruget.geojson   named streets inside the municipality: one feature per name and village,
                    with a midpoint.
+  pikat_referimit.geojson (STEP 33) the named landmarks inside the municipality: schools,
+                   mosques, churches, bridges, markets, health centres, public buildings;
+                   name, other names, kind (lloji) and village.
+  adresat.json     (STEP 33) the house numbers: {street as tagged: {village: [[number, lng, lat]]}},
+                   read only by the backend (street + house number → the house).
 """
 import json
 import sys
@@ -21,6 +26,7 @@ from pathlib import Path
 
 import osmium
 import shapely
+import shapely.prepared
 import shapely.wkb
 from shapely.geometry import MultiPoint, Point, mapping
 from shapely.ops import linemerge, unary_union, voronoi_diagram
@@ -33,6 +39,52 @@ SERBIAN_ONLY = "čćšžđČĆŠŽĐ"
 SIMPLIFY = 0.00004  # degrees, about 3–4 m
 DIGITS = 5          # about 1 m
 BBOX = (20.84, 42.68, 21.12, 42.95)  # around the municipality: streets outside it are skipped early
+SAME_PLACE = 0.001  # degrees, about 100 m: one landmark mapped twice (node + area, two carriageways)
+
+# STEP 33: the landmark kinds (lloji) by OSM tag
+SCHOOLS = ("school", "kindergarten", "college", "university")
+HEALTH = ("clinic", "hospital", "doctors")
+PUBLIC = ("townhall", "police", "fire_station", "post_office", "courthouse", "community_centre", "theatre")
+MARKETS = ("supermarket", "mall")
+
+
+def landmark_kind(tags):
+    """The kind of a named landmark, or None for anything else."""
+    amenity, building, name = tags.get("amenity"), tags.get("building"), first_name(tags).lower()
+    if amenity in SCHOOLS or building == "school":
+        return "shkolle"
+    if amenity == "place_of_worship" or building in ("mosque", "church"):
+        religion = tags.get("religion")
+        if religion == "muslim" or building == "mosque" or name.startswith("xham"):
+            return "xhami"
+        if religion == "christian" or building == "church" or name.startswith("kish"):
+            return "kishe"
+        return None
+    if tags.get("man_made") == "bridge" or (tags.get("historic") and name.startswith("ura")):
+        return "ure"
+    if amenity == "marketplace" or tags.get("shop") in MARKETS:
+        return "treg"
+    if amenity in HEALTH or building == "hospital" or tags.get("healthcare") in ("centre", "clinic", "hospital"):
+        return "shendetesi"
+    if amenity in PUBLIC or tags.get("tourism") == "museum" or building in ("public", "civic", "government"):
+        return "ndertese_publike"
+    return None
+
+
+def is_bridge(tags):
+    """A road or railway on a bridge (its name: bridge:name, else the street's own name)."""
+    return (tags.get("bridge") not in (None, "no") and ("highway" in tags or "railway" in tags)
+            and bool(tags.get("bridge:name") or tags.get("name")))
+
+
+def house_number(tags):
+    """The house number as written on the house: "Nr.36" → "36"."""
+    number = (tags.get("addr:housenumber") or "").strip()
+    for prefix in ("nr.", "nr", "no.", "no"):
+        if number.lower().startswith(prefix):
+            number = number[len(prefix):].strip()
+            break
+    return number
 
 
 def first_name(tags):
@@ -60,10 +112,33 @@ class Reader(osmium.SimpleHandler):
         self.settlements = []   # (tags, polygon)
         self.places = []        # (tags, lng, lat)
         self.streets = []       # (tags, line)
+        self.landmarks = []     # (tags, kind, point) STEP 33
+        self.addresses = []     # (street, number, point) STEP 33
+
+    def _inside_bbox(self, lng, lat):
+        return BBOX[0] <= lng <= BBOX[2] and BBOX[1] <= lat <= BBOX[3]
+
+    def _point_of(self, tags, lng, lat):
+        """A landmark or a house number at this point (STEP 33)."""
+        if not self._inside_bbox(lng, lat):
+            return
+        kind = landmark_kind(tags) if first_name(tags) else None
+        if kind:
+            self.landmarks.append((tags, kind, Point(lng, lat)))
+        number = house_number(tags)
+        if number and tags.get("addr:street"):
+            self.addresses.append((tags["addr:street"].strip(), number, Point(lng, lat)))
 
     def area(self, area):
         tags = dict(area.tags)
         if tags.get("boundary") != "administrative":
+            if (first_name(tags) and landmark_kind(tags)) or tags.get("addr:housenumber"):
+                try:
+                    geometry = shapely.wkb.loads(self.factory.create_multipolygon(area), hex=True)
+                except Exception:
+                    return
+                point = geometry.representative_point()
+                self._point_of(tags, point.x, point.y)
             return
         try:
             geometry = shapely.wkb.loads(self.factory.create_multipolygon(area), hex=True)
@@ -78,6 +153,8 @@ class Reader(osmium.SimpleHandler):
         place = node.tags.get("place")
         if place in VILLAGE_PLACES + HAMLET_PLACES:
             self.places.append((dict(node.tags), node.location.lon, node.location.lat))
+        elif node.tags.get("name") or node.tags.get("addr:housenumber"):
+            self._point_of(dict(node.tags), node.location.lon, node.location.lat)
 
     def way(self, way):
         if "highway" in way.tags and "name" in way.tags:
@@ -88,6 +165,16 @@ class Reader(osmium.SimpleHandler):
             minx, miny, maxx, maxy = line.bounds
             if maxx >= BBOX[0] and minx <= BBOX[2] and maxy >= BBOX[1] and miny <= BBOX[3]:
                 self.streets.append((dict(way.tags), line))
+        tags = dict(way.tags)
+        if is_bridge(tags):
+            try:
+                line = shapely.wkb.loads(self.factory.create_linestring(way), hex=True)
+            except Exception:
+                return
+            middle = line.interpolate(0.5, normalized=True)
+            if self._inside_bbox(middle.x, middle.y):
+                name = tags.get("bridge:name") or first_name(tags)
+                self.landmarks.append(({**tags, "name": name, "name:sq": name}, "ure", middle))
 
 
 def merge_lines(lines):
@@ -220,6 +307,44 @@ def build(pbf, out):
                                 "properties": {"emri": name, "emrat": sorted(group["emrat"]), "fshati": village,
                                                "mesi": point_list(longest.interpolate(0.5, normalized=True))}})
 
+    # STEP 33: the named landmarks inside the municipality, one per name, kind and place
+    prepared = [(f["emri"], shapely.prepared.prep(f["poligoni"])) for f in features.values()]
+
+    def village_fast(point):
+        for name, polygon in prepared:
+            if polygon.contains(point):
+                return name
+        return village_of(point)
+
+    landmark_features = []
+    for tags, kind, point in sorted(reader.landmarks, key=lambda item: (item[1], first_name(item[0]),
+                                                                       item[2].x, item[2].y)):
+        if not municipality.contains(point):
+            continue
+        name = first_name(tags)
+        twin = next((f for f in landmark_features if f["lloji"] == kind and f["emri"] == name
+                     and abs(f["_p"].x - point.x) < SAME_PLACE and abs(f["_p"].y - point.y) < SAME_PLACE), None)
+        if twin is not None:
+            twin["emrat"] |= other_names(tags)
+            continue
+        landmark_features.append({"emri": name, "emrat": other_names(tags), "lloji": kind,
+                                  "fshati": village_fast(point), "_p": point})
+    landmark_features = [{"type": "Feature", "geometry": mapping(Point(point_list(f["_p"]))), "properties": {
+        "emri": f["emri"], "emrat": sorted(f["emrat"] - {f["emri"]}), "lloji": f["lloji"], "fshati": f["fshati"],
+        "qendra": point_list(f["_p"])}} for f in landmark_features]
+
+    # STEP 33: the house numbers by street (as tagged) and village
+    addresses = {}
+    for street, number, point in reader.addresses:
+        if municipality.contains(point):
+            houses = addresses.setdefault(street, {}).setdefault(village_fast(point), [])
+            entry = [number, *point_list(point)]
+            if entry not in houses:
+                houses.append(entry)
+    for villages_ in addresses.values():
+        for houses in villages_.values():
+            houses.sort()
+
     out.mkdir(parents=True, exist_ok=True)
     note = "© OpenStreetMap contributors, ODbL 1.0 — https://www.openstreetmap.org/copyright"
 
@@ -231,9 +356,17 @@ def build(pbf, out):
                               "properties": {"emri": "Komuna e Vushtrrisë", "osm_id": MUNICIPALITY}}])
     write("fshatrat.geojson", village_features)
     write("rruget.geojson", street_features)
+    write("pikat_referimit.geojson", landmark_features)
+    (out / "adresat.json").write_text(json.dumps({"attribution": note, "adresat": dict(sorted(addresses.items()))},
+                                                 ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     osm = sum(1 for f in village_features if f["properties"]["burimi"] == "osm")
     print(f"villages {len(village_features)} (osm polygons {osm}), streets {len(street_features)}, "
           f"bounds {[round(v, 4) for v in municipality.bounds]}")
+    kinds = {}
+    for f in landmark_features:
+        kinds[f["properties"]["lloji"]] = kinds.get(f["properties"]["lloji"], 0) + 1
+    print(f"landmarks {len(landmark_features)} {kinds}, house numbers "
+          f"{sum(len(h) for v in addresses.values() for h in v.values())} on {len(addresses)} streets")
 
 
 if __name__ == "__main__":
