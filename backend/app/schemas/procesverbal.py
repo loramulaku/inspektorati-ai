@@ -220,6 +220,8 @@ class ProcesverbalOut(BaseModel):
     updated_at: datetime | None
     mund_ta_ndryshoje: bool  # the current user may edit it now (a team inspector, draft)
     mund_ta_rihape: bool  # the current user may reopen it (director, finalized)
+    # the fine decision (STEP 35): {vendim_id, statusi, numri, mungon: procesverbali | masa | neni}
+    vendim_gjobe: dict | None = None
 
 
 class ProcesverbalListItem(BaseModel):

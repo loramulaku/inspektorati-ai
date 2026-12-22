@@ -13,7 +13,8 @@
     "no": "Jo",
     "noMatches": "Asgjë nuk përputhet me kërkimin.",
     "noMatchesHint": "Provoni një fjalë tjetër ose fshini kërkimin.",
-    "emptyAddHint": "Shtoni të parin me formularin në këtë faqe."
+    "emptyAddHint": "Shtoni të parin me formularin në këtë faqe.",
+    "save": "Ruaj"
   },
   "language": {
     "choose": "Zgjidh gjuhën"
@@ -65,7 +66,9 @@
     "myReports": "Raportet e mia",
     "workReports": "Raportet e punës",
     "chat": "Biseda e ekipit",
-    "map": "Harta e ankesave"
+    "map": "Harta e ankesave",
+    "fineDecisions": "Vendimet për gjobë",
+    "fineTemplate": "Shablloni i vendimit për gjobë"
   },
   "roles": {
     "inspektor": "Inspektor",
@@ -315,7 +318,31 @@
     "location_invalid": "Koordinatat e vendit nuk janë të vlefshme",
     "alias_exists": "Kjo frazë është mësuar tashmë për një vend tjetër",
     "phrase_invalid": "Fraza duhet të përmbajë të paktën një fjalë",
-    "alias_not_found": "Vendi i mësuar nuk u gjet"
+    "alias_not_found": "Vendi i mësuar nuk u gjet",
+    "vendim_not_found": "Vendimi për gjobë nuk u gjet",
+    "vendim_not_in_team": "Vetëm inspektorët e ekipit të kërkesës mund ta përgatisin dhe ta lëshojnë vendimin",
+    "vendim_not_draft": "Vendimi është lëshuar dhe nuk mund të ndryshohet",
+    "vendim_not_issued": "Vendimi nuk është lëshuar",
+    "vendim_cannot_generate": "Vendimi për gjobë nuk mund të gjenerohet ende",
+    "article_invalid": "Neni i zgjedhur nuk është i konfirmuar për këtë rast",
+    "penal_invalid": "Zgjidhni nenin ndëshkues nga rreshti i katalogut",
+    "amount_invalid": "Shuma duhet të jetë një numër i plotë më i madh se zero",
+    "amount_out_of_range": "Shuma është jashtë intervalit të gjobës",
+    "date_future": "Data e vendimit nuk mund të jetë në të ardhmen",
+    "vendim_incomplete": "Plotësoni fushat e detyrueshme para lëshimit",
+    "personal_invalid": "Numri personal ka 10 shifra",
+    "annul_director_only": "Vetëm drejtori mund ta anulojë vendimin",
+    "delivery_invalid": "Data e dorëzimit duhet të jetë ndërmjet datës së vendimit dhe sot",
+    "payment_date_invalid": "Data e pagesës duhet të jetë ndërmjet datës së vendimit dhe sot",
+    "payment_too_low": "Shuma e paguar është më e vogël se shuma e detyruar",
+    "payment_too_high": "Shuma e paguar nuk mund të jetë më e madhe se gjoba",
+    "number_not_manual": "Numri i këtij vendimi është dhënë nga sistemi",
+    "number_taken": "Ky numër i është dhënë një vendimi tjetër të këtij viti",
+    "procesverbal_has_fine": "Procesverbali ka një vendim të lëshuar për gjobë: drejtori duhet ta anulojë më parë vendimin",
+    "template_empty": "Plotësoni të gjitha fushat e shabllonit",
+    "template_placeholder": "Teksti ka fusha të panjohura (lejohen {dite_pagese} dhe {dite_ankese})",
+    "template_conflict": "Shablloni u ndryshua ndërkohë: rifreskoni",
+    "scenario_invalid": "Zgjidhni skenarin"
   },
   "landing": {
     "eyebrow": "Inspektorati komunal · Komuna e Vushtrrisë",
@@ -400,7 +427,8 @@
     "raport_derguar": "{{emri}} dërgoi raportin {{llojiEmri}} ({{nga}} – {{deri}}).",
     "raport_pranuar": "Raporti {{llojiEmri}} ({{nga}} – {{deri}}) u pranua.",
     "raport_kthyer": "Raporti {{llojiEmri}} ({{nga}} – {{deri}}) u kthye për korrigjim.",
-    "biseda_permendje": "{{emri}} ju përmendi në Bisedën e ekipit"
+    "biseda_permendje": "{{emri}} ju përmendi në Bisedën e ekipit",
+    "vendim_gjobe_leshuar": "{{emri}} lëshoi vendimin për gjobë {{vendimi}} ({{shuma}} €) për lëndën {{numri}}."
   },
   "pending": {
     "title": "Kërkesa për kategorizim",
@@ -786,13 +814,24 @@
     "vendndodhja_vendosur": "Vendndodhja u vendos në hartë",
     "vendndodhja_mesuar": "Vend i mësuar nga korrigjimi",
     "vendndodhja_mesuar_ndryshuar": "Vend i mësuar u ndryshua",
-    "vendndodhja_mesuar_fshire": "Vend i mësuar u fshi"
+    "vendndodhja_mesuar_fshire": "Vend i mësuar u fshi",
+    "vendim_gjobe_krijuar": "Vendimi për gjobë u gjenerua",
+    "vendim_gjobe_ruajtur": "Vendimi për gjobë u ruajt",
+    "vendim_gjobe_arsyetimi": "Arsyetimi i vendimit u rishkrua",
+    "vendim_gjobe_leshuar": "Vendimi për gjobë u lëshua",
+    "vendim_gjobe_numri": "Numri i vendimit u shënua",
+    "vendim_gjobe_dorezuar": "Vendimi iu dorëzua palës",
+    "vendim_gjobe_paguar": "Gjoba u pagua",
+    "vendim_gjobe_anuluar": "Vendimi për gjobë u anulua",
+    "shablloni_vendimit_ndryshuar": "Shablloni i vendimit u ndryshua"
   },
   "auditEntities": {
     "kerkesa": "Kërkesë",
     "pushim": "Pushim",
     "procesverbal": "Procesverbal",
-    "biseda_mesazh": "Mesazh i bisedës"
+    "biseda_mesazh": "Mesazh i bisedës",
+    "vendim_gjobe": "Vendim për gjobë",
+    "shablloni_vendimit": "Shablloni i vendimit"
   },
   "cancellation": {
     "case": "Rasti",
@@ -1228,7 +1267,10 @@
     "threshold": "Afër afatit = {{count}} ditë ose më pak",
     "openRegister": "Hap evidencën",
     "inspector": "Inspektori: {{name}}",
-    "noInspector": "Pa inspektor"
+    "noInspector": "Pa inspektor",
+    "unpaid": "Gjoba të papaguara pas afatit",
+    "unpaidLate_one": "{{count}} ditë vonesë",
+    "unpaidLate_other": "{{count}} ditë vonesë"
   },
   "pvConfig": {
     "list": "Lista",
@@ -1802,6 +1844,182 @@
       "deleted": "Vendi i mësuar u fshi",
       "saved": "Ndryshimet u ruajtën",
       "loadError": "Vendet e mësuara nuk u ngarkuan."
+    }
+  },
+  "fineDecision": {
+    "title": "Vendim për ndëshkim me gjobë",
+    "titleWithNumber": "Vendimi {{numri}}",
+    "subtitle": "Nga procesverbali {{serial}} · lënda {{numri}}",
+    "aiSuggested": "Sugjeruar nga AI — kontrolloni",
+    "systemSuggested": "Plotësuar nga sistemi — kontrolloni",
+    "saved": "U ruajt",
+    "missing_one": "{{count}} fushë mungon",
+    "missing_other": "{{count}} fusha mungojnë",
+    "complete": "Të gjitha fushat janë plotësuar",
+    "issuedBy": "Lëshuar nga {{name}} · {{date}}",
+    "issue": "Lësho vendimin",
+    "annul": "Anulo vendimin",
+    "annulled": "Vendimi u anulua nga {{name}} · {{date}}:",
+    "readOnlyDraft": "Draft: e plotësojnë dhe e lëshojnë inspektorët e ekipit të lëndës.",
+    "required": "E detyrueshme",
+    "partyHint": "Pala e ndëshkuar plotësohet nga procesverbali (subjekti, udhëheqësi, adresa) — kurrë nga parashtruesi i ankesës.",
+    "verifyAmount": "Verifiko shumën në rregullore",
+    "noAmount": "pa shumë në katalog",
+    "amountRange": "Shuma duhet të jetë brenda intervalit: {{ranges}}",
+    "amountHint": "Intervali sipas katalogut: {{ranges}}",
+    "manualNumber": "Plotëso me dorë pas protokollit (13 Nr. ___)",
+    "reasoningHint": "Çdo paragraf mund të ndryshohet. Teksti i sugjeruar shënohet derisa ta ndryshoni.",
+    "rewrite": "Rishkruaj arsyetimin",
+    "rewritten": "Arsyetimi u rishkrua nga fushat e tanishme.",
+    "paragraph": "Paragrafi {{n}}",
+    "photos_one": "Bashkëngjit foto-dëshmitë ({{count}} foto në lëndë)",
+    "photos_other": "Bashkëngjit foto-dëshmitë ({{count}} foto në lëndë)",
+    "pvLine": "Procesverbali {{serial}} i dt. {{date}}",
+    "issueTitle": "Të lëshohet vendimi?",
+    "issueText": "Vendimi merr numrin {{number}}, mbyllet për ndryshime dhe drejtori njoftohet. Gjoba: {{amount}} €.",
+    "nextNumber": "e radhës së vitit",
+    "issued": "Vendimi {{numri}} u lëshua.",
+    "annulTitle": "Anulo vendimin",
+    "annulReason": "Arsyeja e anulimit",
+    "annulledToast": "Vendimi u anulua.",
+    "status": {
+      "draft": "Draft",
+      "leshuar": "Lëshuar",
+      "anuluar": "Anuluar"
+    },
+    "scenarios": {
+      "A": "A — Person fizik, konstatim në terren",
+      "B": "B — Person juridik (biznes), pronar automjeti",
+      "C": "C — Person fizik, pronar automjeti (verifikim në MPB)",
+      "D": "D — Subjekt afarist, mosrespektim i urdhëresës"
+    },
+    "scenarioShort": {
+      "A": "Person fizik",
+      "B": "Biznes, automjet",
+      "C": "Person fizik, automjet",
+      "D": "Mosrespektim i urdhëresës"
+    },
+    "start": {
+      "detyre_zyrtare": "Inspektim në terren sipas detyrës zyrtare",
+      "informacion_foto": "Informacion me dëshmi fotografike",
+      "urdhrese": "Mosrespektim i një urdhërese të mëparshme"
+    },
+    "compliance": {
+      "nuk_ka_vepruar": "Nuk ka vepruar",
+      "pjeserisht": "Ka vepruar vetëm pjesërisht"
+    },
+    "sections": {
+      "scenario": "Skenari",
+      "party": "Pala",
+      "vehicle": "Automjeti",
+      "order": "Urdhëresa e mëparshme",
+      "fine": "Gjoba",
+      "basis": "Baza ligjore",
+      "reasoning": "Arsyetimi",
+      "attachments": "Bashkëngjitjet"
+    },
+    "fields": {
+      "skenari": "Skenari",
+      "fillimi": "Si filloi rasti",
+      "nr_katalogut": "Neni i shkelur (baza e vendimit)",
+      "neni_ndeshkues": "Neni ndëshkues",
+      "shuma": "Shuma (€)",
+      "nr_fatures": "Nr. i faturës",
+      "data_vendimit": "Data e vendimit",
+      "mpb_data": "Verifikuar në MPB më",
+      "d_veprimi": "Zbatimi i urdhëresës",
+      "d_pershkrimi": "Përshkrimi i mosrespektimit",
+      "pv_meparshem_nr": "Procesverbali i mëparshëm (nr.)",
+      "pv_meparshem_data": "Procesverbali i mëparshëm (data)",
+      "pala": {
+        "emri": "Emri",
+        "mbiemri": "Mbiemri",
+        "nr_personal": "Nr. personal",
+        "vendbanimi": "Vendbanimi",
+        "rruga": "Rruga",
+        "biznesi": "Emri i biznesit",
+        "forma": "Forma (SHPK, DPT, …)",
+        "nrb": "NRB / Nr. fiskal",
+        "adresa_selise": "Adresa e selisë",
+        "seli": "Selia (vendi)",
+        "pergjegjesi": "Pronari / përgjegjësi",
+        "urdhresa": "Urdhëresa e dhënë (për …)"
+      },
+      "automjeti": {
+        "lloji": "Lloji i automjetit",
+        "marka": "Marka",
+        "ngjyra": "Ngjyra",
+        "targat": "Targat",
+        "vin": "VIN (NIA)",
+        "regjistrim_deri": "Regjistruar deri më"
+      }
+    },
+    "followUp": {
+      "title": "Pas lëshimit",
+      "number": "Numri pas protokollit",
+      "numberHint": "Vendimi u lëshua si 13 Nr. ___",
+      "numberSaved": "Numri u ruajt.",
+      "delivered": "Dorëzuar palës më",
+      "deliveredSaved": "Data e dorëzimit u ruajt.",
+      "deliveredHint": "Pas dorëzimit shfaqen afati i ankesës dhe afati i pagesës.",
+      "appealUntil": "Afati i ankesës (+{{count}} ditë)",
+      "payUntil": "Afati i pagesës (+{{count}} ditë)",
+      "paidOn": "Paguar më",
+      "paidAmount": "Shuma e paguar (€)",
+      "markPaid": "Shëno si të paguar",
+      "paidSaved": "Pagesa u ruajt.",
+      "paid": "Paguar {{amount}} € më {{date}}.",
+      "half": "Rregulli 50%",
+      "appeals": "Ankesat",
+      "noAppeals": "Asnjë ankesë ndaj këtij vendimi.",
+      "openRegister": "Hap evidencën e lëndëve"
+    },
+    "appealStatus": {
+      "e_re": "E re",
+      "ne_shqyrtim": "Në shqyrtim",
+      "pranuar": "Pranuar",
+      "refuzuar": "Refuzuar"
+    },
+    "button": {
+      "generate": "Gjenero vendim për gjobë",
+      "generating": "Duke gjeneruar…",
+      "openDraft": "Hap draftin e vendimit",
+      "open": "Vendimi {{numri}}",
+      "dialogTitle": "Gjenero vendim për gjobë",
+      "dialogText": "Sistemi e plotëson nga procesverbali, katalogu dhe shablloni; ju i kontrolloni dhe i plotësoni të dhënat e palës.",
+      "missing": {
+        "procesverbali": "Konfirmo procesverbalin",
+        "masa": "Zgjidh masën Gjobë",
+        "neni": "Konfirmo nenin"
+      }
+    },
+    "list": {
+      "subtitle": "Vendimet e gjeneruara nga procesverbalet. Numrat personalë dhe VIN janë të fshehur.",
+      "search": "Kërko sipas numrit, palës ose procesverbalit",
+      "empty": "Asnjë vendim për gjobë",
+      "emptyHint": "Vendimi gjenerohet nga një procesverbal i konfirmuar me masën Gjobë.",
+      "paid": "Paguar"
+    }
+  },
+  "fineTemplate": {
+    "subtitle": "Tekstet dhe numrat e vendimit për gjobë. Çdo ruajtje krijon një version të ri.",
+    "saved": "U ruajt versioni {{version}}.",
+    "version": "Versioni {{version}}",
+    "defaults": "Vlerat zyrtare",
+    "layoutNote": "Faqosja e dokumentit nuk ndryshohet. Tekstet e dokumentit janë gjithmonë në shqip.",
+    "placeholders": "{dite_pagese} dhe {dite_ankese} plotësohen me ditët më sipër.",
+    "distributionHint": "Një rresht për çdo kopje (p.sh. 1x1 Palës).",
+    "versions": "Versionet",
+    "system": "Sistemi",
+    "fields": {
+      "prefiksi": "Prefiksi i arkivës",
+      "llogaria": "Llogaria rrjedhëse e komunës",
+      "dite_pagese": "Ditët e pagesës",
+      "dite_ankese": "Ditët e ankesës",
+      "baza_ligjore": "Baza ligjore",
+      "keshilla_juridike": "Këshilla juridike",
+      "verejtja": "Vërejtja",
+      "shperndarja": "Shpërndarja"
     }
   }
 }

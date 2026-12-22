@@ -103,6 +103,8 @@ class CaseFields(BaseModel):
     ekipi: list[AnetarEkipi] = []  # the primary first
     procesverbal_id: int | None = None
     procesverbal_status: str | None = None
+    # the fine decision of the procesverbal (STEP 35): {vendim_id, statusi, numri, mungon}
+    vendim_gjobe: dict | None = None
     caktuar_at: datetime | None = None
     anulim_kerkuar: AnulimKerkuar | None = None
     anulimi: Anulimi | None = None

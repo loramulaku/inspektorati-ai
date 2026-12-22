@@ -3,6 +3,7 @@ MySQL test database. The tables the tests write to are emptied before each test.
 """
 
 import importlib.util
+import json
 
 import pytest
 from fastapi.testclient import TestClient
@@ -17,7 +18,7 @@ from helpers import BACKEND_DIR, PASSWORD
 
 # kategorite is NOT emptied: it holds the seeded "Shërbime Publike" + 13 subcategories (migration 0003).
 TABLES_TO_EMPTY = [
-    "vendet_e_mesuara", "biseda_lexuar", "biseda_mesazhet", "ai_cache", "ai_kuota_ditore",
+    "vendimet_gjobe", "shabllonet_vendimit", "vendet_e_mesuara", "biseda_lexuar", "biseda_mesazhet", "ai_cache", "ai_kuota_ditore",
     "raport_rreshtat", "raportet", "ankesat", "vendimet", "kerkesa_nenet", "procesverbal_mostrat", "procesverbal_bazat", "procesverbal_inspektoret", "procesverbalet",
     "bazat_ligjore", "kerkesa_inspektoret", "audit_log", "njoftimet", "pushimet", "kerkesa_ai", "attachments",
     "kerkesat", "lokacionet", "refresh_tokens", "perdoruesit",
@@ -41,6 +42,7 @@ SEED_DEVIATIONS = [(name,) for _, name in _m0011.DEVIATIONS]
 SEED_SAMPLES = [(name,) for name in _m0011.SAMPLES]
 SEED_INSPECTION_TYPES = [(title, text) for _, title, text in _m0011.INSPECTION_TYPES]
 SEED_MEASURES = [(name, text, rendi) for rendi, name, text in _migration("0008_procesverbal").MEASURES]
+_m0019 = _migration("0019_vendim_gjobe")
 # titujt_pozites keeps only the title seeded by migration 0005.
 SEEDED_TITLE = "Inspektor i Shërbimeve Publike"
 
@@ -72,6 +74,9 @@ def empty_tables(test_database):
                              SEED_INSPECTION_TYPES)
         conn.exec_driver_sql("UPDATE masat_shkallezimi SET emri = %s, pershkrimi = %s, kerkon_date = FALSE, "
                              "emri_dates = NULL WHERE rendi = %s", SEED_MEASURES)
+        # the fine decision's template: back to version 1 of migration 0019 (STEP 35)
+        conn.exec_driver_sql("INSERT INTO shabllonet_vendimit (versioni, vlerat) VALUES (1, %s)",
+                             (json.dumps(_m0019.DEFAULTS, ensure_ascii=False),))
         conn.exec_driver_sql("SET FOREIGN_KEY_CHECKS = 1")
 
 

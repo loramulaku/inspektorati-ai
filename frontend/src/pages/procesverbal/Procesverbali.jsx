@@ -24,6 +24,7 @@ import {
   toggleId,
 } from './helpers'
 import PdfShikuesi from './PdfShikuesi'
+import GjeneroVendim from '../vendim/GjeneroVendim'
 import { useToast } from '../../components/Toast'
 import { statusTone } from '../../labels'
 import { useAuth } from '../../auth/useAuth'
@@ -306,6 +307,13 @@ export default function Procesverbali() {
             {t('procesverbal.viewPdf')}
           </Button>
         )}
+        {/* STEP 35: "Gjenero vendim për gjobë" — for the case team; the others see an existing decision */}
+        <GjeneroVendim
+          procesverbalId={pv.id}
+          state={pv.vendim_gjobe}
+          canCreate={user.role === 'inspektor' && (options?.ekipi_ids ?? []).includes(user.id)}
+          articles={pv.nenet}
+        />
         {pv.mund_ta_rihape && (
           <Button size="sm" variant="secondary" onClick={reopen} disabled={busy} data-testid="rihap">
             <RotateCcw size={15} aria-hidden="true" />

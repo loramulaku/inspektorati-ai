@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import { Alert, Button, Card, Pill } from '../../components/ui'
 import { shortDate } from './helpers'
@@ -29,6 +30,27 @@ function CaseList({ items, tone, testId }) {
   )
 }
 
+/** STEP 35: issued fines not paid by their payment deadline. */
+function UnpaidList({ items }) {
+  const { t } = useTranslation()
+  return (
+    <ul className="flex flex-col" data-testid="gjoba-pa-paguar">
+      {items.map((item) => (
+        <li key={item.id} className="flex flex-wrap items-center gap-2 border-b border-line py-2 last:border-b-0" data-id={item.id}>
+          <Link to={`/vendim-gjobe/${item.id}`} className="text-meta font-semibold text-primary hover:underline">
+            {item.numri}
+          </Link>
+          <span className="text-meta text-ink-2">{item.pala}</span>
+          <span className="text-meta text-ink">{item.shuma} €</span>
+          <div className="flex-1" />
+          <span className="text-caption text-ink-2">{shortDate(item.afati_pageses)}</span>
+          <Pill tone="red">{t('deadlines.unpaidLate', { count: item.dite_vonese })}</Pill>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export default function AfatetCard() {
   const { t } = useTranslation()
   const [data, setData] = useState(null)
@@ -41,7 +63,8 @@ export default function AfatetCard() {
       .catch((err) => setError(errorMessage(err)))
   }, [])
 
-  const empty = data && data.afer.length === 0 && data.kaluar.length === 0
+  const unpaid = data?.gjoba_pa_paguar ?? []
+  const empty = data && data.afer.length === 0 && data.kaluar.length === 0 && unpaid.length === 0
   return (
     <Card data-testid="afatet">
       <div className="flex flex-wrap items-center gap-2">
@@ -61,6 +84,14 @@ export default function AfatetCard() {
             {t('deadlines.overdue')} ({data.kaluar.length})
           </h3>
           <CaseList items={data.kaluar} tone="red" testId="afatet-kaluar" />
+        </div>
+      )}
+      {unpaid.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <h3 className="text-meta font-bold text-danger">
+            {t('deadlines.unpaid')} ({unpaid.length})
+          </h3>
+          <UnpaidList items={unpaid} />
         </div>
       )}
       {data?.afer.length > 0 && (

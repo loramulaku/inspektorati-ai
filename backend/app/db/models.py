@@ -631,6 +631,81 @@ class Ankese(AfatFields, Base):
     updated_at = updated_at_column()
 
 
+class ShablloniVendimit(Base):
+    """A version of the fine decision's template "Shablloni i vendimit për gjobë" (STEP 35, migration
+    0019): the account, the archive prefix, the payment / appeal days and the fixed texts. Every save is a
+    new version (the highest is in effect); an issued decision keeps a copy of the one it was issued with."""
+
+    __tablename__ = "shabllonet_vendimit"
+    __table_args__ = TABLE_OPTIONS
+
+    id = id_column()
+    versioni = mapped_column(Integer, nullable=False, unique=True)
+    vlerat = mapped_column(JSON, nullable=False)
+    krijuar_nga = fk_column("perdoruesit.id", "SET NULL")
+    created_at = created_at_column()
+
+
+class VendimGjobe(Base):
+    """A fine decision "Vendim për ndëshkim me gjobë" generated from a confirmed procesverbal (STEP 35,
+    migration 0019). draft (autosaved) → leshuar (numbered, locked) → anuluar by the director (with a
+    reason). One decision per procesverbal: procesverbal_aktiv = the procesverbal while the decision is
+    not annulled (UNIQUE; NULL once annulled, so a new one may be generated)."""
+
+    __tablename__ = "vendimet_gjobe"
+    __table_args__ = (UniqueConstraint("numri_viti", "numri_rendor"), TABLE_OPTIONS)
+
+    id = id_column()
+    procesverbal_id = fk_column("procesverbalet.id", "CASCADE", nullable=False)
+    procesverbal_aktiv = mapped_column(Integer, unique=True)
+    kerkesa_id = fk_column("kerkesat.id", "CASCADE", nullable=False)
+    # the row in `vendimet` made when it is issued: the existing appeals (ankesat.vendim_id) point to it
+    vendim_id = fk_column("vendimet.id", "SET NULL")
+    statusi = mapped_column(Enum("draft", "leshuar", "anuluar"), nullable=False, server_default="draft", index=True)
+    skenari = mapped_column(Enum("A", "B", "C", "D"), nullable=False)
+    # how the case started: field inspection ex officio / information with photo evidence / an earlier order
+    fillimi = mapped_column(Enum("detyre_zyrtare", "informacion_foto", "urdhrese"), nullable=False)
+    # the confirmed catalog article the decision rests on, and the penal article chosen from it
+    nr_katalogut = mapped_column(Integer, nullable=False)
+    neni_shkelur = mapped_column(String(255), nullable=False)
+    neni_ndeshkues = mapped_column(String(40))
+    shuma = mapped_column(Integer)
+    pala = mapped_column(JSON)  # the fined party: never prefilled from the complainant
+    automjeti = mapped_column(JSON)  # scenarios B and C
+    mpb_data = mapped_column(Date)  # the owner verified in MPB (Policia e Kosovës – njësia Vushtrri)
+    d_veprimi = mapped_column(Enum("nuk_ka_vepruar", "pjeserisht"))  # scenario D
+    d_pershkrimi = mapped_column(Text)
+    pv_meparshem_nr = mapped_column(String(40))
+    pv_meparshem_data = mapped_column(Date)
+    foto_bashkangjitur = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    nr_fatures = mapped_column(String(40))
+    data_vendimit = mapped_column(Date)
+    arsyetimi = mapped_column(JSON)  # the reasoning paragraphs
+    arsyetimi_burimi = mapped_column(Enum("ai", "shabllon"), nullable=False, server_default="shabllon")
+    # what the system / AI filled ({field: value}): the editor marks a field until it is edited
+    sugjeruar = mapped_column(JSON)
+    # "Plotëso me dorë pas protokollit": issued as "13 Nr. ___"; the number may be entered later
+    numri_manual = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
+    numri_viti = mapped_column(Integer)
+    numri_rendor = mapped_column(Integer)
+    numri = mapped_column(String(40))  # "13 Nr.45" as printed
+    shablloni_versioni = mapped_column(Integer)
+    shablloni = mapped_column(JSON)  # the template values it was issued with
+    nr_karteles = mapped_column(String(40))  # the issuing inspector's card number (the signature line)
+    inspektori_id = fk_column("perdoruesit.id", "SET NULL")
+    leshuar_nga = fk_column("perdoruesit.id", "SET NULL")
+    leshuar_at = mapped_column(DATETIME(fsp=6))
+    dorezuar_data = mapped_column(Date)
+    paguar_data = mapped_column(Date)
+    paguar_shuma = mapped_column(Numeric(10, 2))
+    paguar_50 = mapped_column(Boolean)  # paid within the payment term, half the amount (Ligji 05/L-087)
+    anuluar_nga = fk_column("perdoruesit.id", "SET NULL")
+    anuluar_at = mapped_column(DATETIME(fsp=6))
+    arsyeja_anulimit = mapped_column(Text)
+    created_at = created_at_column()
+    updated_at = updated_at_column()
+
+
 class Njoftim(Base):
     __tablename__ = "njoftimet"
     __table_args__ = TABLE_OPTIONS
@@ -639,7 +714,8 @@ class Njoftim(Base):
     perdoruesi_id = fk_column("perdoruesit.id", "CASCADE")
     kerkesa_id = fk_column("kerkesat.id", "CASCADE")
     lloji = mapped_column(
-        Enum("caktim", "afat", "ndryshim_statusi", "aprovim", "ankese", "mesazh", "anulim", "raport", "biseda"),
+        Enum("caktim", "afat", "ndryshim_statusi", "aprovim", "ankese", "mesazh", "anulim", "raport", "biseda",
+             "vendim"),
         nullable=False,
     )
     teksti = mapped_column(String(255), nullable=False)

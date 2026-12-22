@@ -1,0 +1,228 @@
+STEP 35 — the fine decision "Vendim për ndëshkim me gjobë"
+
+A fine decision is generated from a confirmed procesverbal, in the exact official format (US Letter,
+two pages), with the backend, the frontend and the database. The interface is translated (sq / en / sr);
+the document itself is always Albanian. One decision per procesverbal; the inspectors of the case team
+prepare and issue it, the director sees all of them and annuls, the admin reads them and keeps the
+template settings.
+
+=========================================================================
+WHAT WAS BUILT
+=========================================================================
+Database (migration 0019, up / down / up tested):
+- shabllonet_vendimit: the versioned template settings (versioni unique, vlerat JSON, who, when);
+  version 1 = the official values.
+- vendimet_gjobe: one row per decision — the procesverbal (+ procesverbal_aktiv, unique: one active
+  decision per procesverbal), the case, the scenario A–D, how the case started, the party and the
+  vehicle (JSON), the violated article (catalog nr) and the penal article, the amount, the invoice, the
+  date, the reasoning (paragraphs + "ai" / "shabllon"), the suggested values (to mark them until
+  edited), the photos flag, scenario D's earlier procesverbal and non-compliance, the status
+  (draft / leshuar / anuluar), the number (year + sequence, unique per year; or "13 Nr. ___" by
+  hand), the template snapshot and card number at issue, delivered / paid (date, amount, the 50 % rule),
+  the annulment (who, when, why), the link to the existing vendimet table (for the appeals).
+- njoftimet.lloji gets "vendim" (the director's notification when a decision is issued).
+
+Backend (FastAPI):
+- app/services/vendim_gjobe_tekst.py — the pure rules: the official texts and the template defaults,
+  the amount in Albanian words, the article texts ("nenit 126.3 … e që është e ndëshkueshme sipas
+  nenit 165 paragrafi 1 lidhur me nënparagrafin 15 (165.1.15)"), the fine options of a catalog row
+  (ranges, "duhet verifikuar"), the required fields of each scenario, masking (10065****29).
+- app/ai/vendimi.py — the reasoning: ONE Gemini call through the gateway (feature "raport", the report
+  priority), facts only from the procesverbal and the form, a style per scenario, and the guard: a
+  sentence with a number, date, code, plate or name that is not in the facts drops its paragraph, which
+  is replaced by the template paragraph. AI off / quota used up / an error → the template text.
+- app/services/vendim_gjobe.py + app/api/routes/vendim_gjobe.py + app/schemas/vendim_gjobe.py:
+  GET/POST /procesverbal/{id}/vendim-gjobe (the button's state / generate — an existing decision opens),
+  GET/PATCH /vendim-gjobe/{id} (autosave), POST …/arsyetimi (rewrite the reasoning), …/lesho (issue),
+  …/numri (the number by hand, after the protocol), …/dorezimi (delivered), …/pagesa (paid), …/anulo
+  (the director), GET /vendimet-gjobe (the list, masked), GET /shablloni-vendimit,
+  GET/PUT /admin/shablloni-vendimit (versioned, audited).
+- Issuing: blocked while required fields are missing; the next "13 Nr.{n}" of the year (a retry if two
+  issue at the same instant); locked; audited; the directors notified; the Evidenca issued-document
+  reference = the number; the weekly report row of that procesverbal gets "U shqiptua gjobë {shuma} €
+  me vendimin 13 Nr.{n}." (also when the report is refreshed or re-worded by the AI).
+- Delivered → the appeal deadline (+8) and the payment deadline (+15). Paid → within the term half the
+  fine is accepted (the 50 % rule is flagged), after it only the whole fine. An unpaid decision past its
+  payment deadline appears in GET /afatet/paralajmerime ("gjoba_pa_paguar") and on the dashboards'
+  deadline card. Annulled (the director, with a reason): the reference and the weekly line are removed,
+  the link row becomes "refuzuar", the procesverbal is free for a new decision.
+- The procesverbal and the case page carry the button's state ("vendim_gjobe": the decision, its status
+  and number, and what is missing: procesverbali / masa / neni).
+
+Frontend (React), frontend/src/pages/vendim/:
+- tekst.js — the document as blocks, in the official order (the emblems, "Republika e Kosovës" /
+  "Komuna Vushtrri", "Drejtoria për Inspektime", "Inspektorati Komunal", "13 Nr.{n}" + the date, the
+  legal basis, "V E N D I M", "Për ndëshkim me gjobë", the dispositive 1–3 (1–4 in D), "A r s y e t i m",
+  the reasoning, "Andaj, …", then on page 2 the payment-slip note, the photos line, "Këshillë Juridike:",
+  the signature block with "1x1 Palës" / "1x1 Arkivës", "Vërejtje:"), the party texts of A–D exactly
+  as given, the amount in words, the required fields, pagination.
+- VendimDokument.jsx + vendim.css — the Letter pages: Times New Roman 12 (Liberation Serif), justified,
+  single spacing, 6 pt after paragraphs, Calibri (Carlito) header lines, 1.27 cm margins, letter-spaced
+  bold headings, bold / italic / underlined parts as in the original. The preview and the printed copy
+  use the same pages, so what is printed is what the preview shows.
+- VendimGjobe.jsx — the editor: the form on the left (Skenari, Pala, Automjeti for B and C, the earlier
+  order for D, Gjoba, Baza ligjore, Arsyetimi, Bashkëngjitjet), the live preview on the right; autosave;
+  system / AI text marked until edited; required fields highlighted with "N fusha mungojnë"; "Lësho
+  vendimin" with a confirmation; after issuing: "Printo" (with "2 kopje: 1x1 Palës, 1x1 Arkivës"),
+  delivered, paid, the appeals, and "Anulo vendimin" for the director.
+- GjeneroVendim.jsx — "Gjenero vendim për gjobë" on the procesverbal's toolbar and on the case page:
+  disabled with a tooltip naming what is missing ("Konfirmo procesverbalin" / "Zgjidh masën Gjobë" /
+  "Konfirmo nenin"); the dialog asks the scenario and, with several confirmed articles, the basis.
+  An existing decision opens instead.
+- VendimetGjobe.jsx — the list (all three staff roles; personal numbers and VIN masked).
+- ShablloniVendimit.jsx — the admin page "Shablloni i vendimit për gjobë": account, prefix, payment
+  days, appeal days, legal basis, legal advice, note, distribution; the versions list; "Vlerat zyrtare".
+- The sidebar: "Vendimet për gjobë" for the inspector, the director and the admin; the template page in
+  the admin's procesverbal group. The dashboards' deadline card lists the unpaid fines.
+- frontend/public/emblema/kosova.svg, vushtrri.svg (see the emblem note below).
+
+=========================================================================
+DECISIONS MADE (where the specification left it open)
+=========================================================================
+- The emblems: the procesverbal PDF has none, so they could not be reused. The Kosovo coat of arms is
+  the app's existing stema.svg (copied to /emblema/kosova.svg). There is NO Vushtrri emblem anywhere in
+  the project, so /emblema/vushtrri.svg is a neutral placeholder shield "KOMUNA VUSHTRRI" — replace that
+  file with the municipality's official emblem (same name, any SVG; it is shown at 1.6 × 1.9 cm).
+- The photos are the case's photos (the procesverbal has no photo upload); a checkbox attaches them.
+  The photos line on page 2 and " dhe foto" in D's attachment line appear only when they are attached.
+- The party is prefilled from the procesverbal only: A/C split "udhëhequr nga" (else the subject) into
+  first and last name; B/D take the subject as the business and "udhëhequr nga" as the person in
+  charge; the address goes to the street (A, D) or the registered address (B). Never the complainant.
+- The number is given at issue, as the next one of the YEAR OF ISSUE. "Plotëso me dorë pas protokollit"
+  issues it as "13 Nr. ___"; the number can then be entered once, and only then are the Evidenca
+  reference and the weekly line set.
+- The invoice number: the highest numeric one so far + 1 as a suggestion, empty before the first.
+- The payment term and the 50 % window run from the delivery date (from the decision date until it is
+  delivered). A payment below the amount due is refused; above the fine too.
+- The deadline alerts list only DELIVERED unpaid decisions (the term starts at delivery).
+- Delivered / paid can be recorded by the case team and the director.
+- The procesverbal cannot be reopened while it has an issued decision (409); after the director annuls
+  it, it can. Annulling frees the procesverbal for a new decision. The case's status is not changed.
+- The reasoning guard replaces the whole paragraph (not only the sentence) with the template paragraph,
+  so a paragraph never reads half-AI, half-template. The AI never receives the party's name, personal
+  number, VIN or plates; the findings are redacted the same way as in the weekly report.
+- Unedited template paragraphs follow later field changes (e.g. the MPB date); edited ones are kept.
+  "Rishkruaj arsyetimin" is one more explicit AI call (still one per click, through the gateway).
+- Printing is offered for issued decisions only (a draft is not an official document). Page 2 always
+  opens with the payment-slip note, as in the original; a very long reasoning may need a third page.
+- The admin's back link from a decision goes to the list (the admin has no procesverbal page).
+- Personal numbers and VIN are shown in full only inside the decision (to the team, the director and
+  the admin); everywhere else (the list, the alerts) they are masked, and they are never sent to the
+  map, the chat or the reports.
+
+=========================================================================
+BUGS FOUND AND FIXED (each with its own test)
+=========================================================================
+1. The fine options paired the 100 € of catalog row 241 with a side remark (166.1.11) instead of its
+   penal article 168: an amount is now tied to an article only by "sipas Nenit X", the others apply to
+   every penal article of the row — test_vendim_gjobe_unit (row 241 → 168: 50 € / 100 €).
+2. The AI guard skipped the first word of every sentence, so an invented name at the start of a
+   sentence passed: it is now checked against the facts and the template's vocabulary —
+   test_vendim_gjobe_unit (an invented name first in a sentence → the template paragraph).
+3. Pagination only flowed the blocks, so a short decision put the payment-slip note on page 1, unlike
+   the original: page 2 now always opens with it — tekst.test.js (paginate).
+4. The decision's back link and breadcrumb pointed the admin to a procesverbal page the admin cannot
+   open — test_vendim_gjobe_ui::test_the_admin_reads_the_decision_and_edits_the_template.
+5. The delivered / paid pickers used the UTC day (toISOString): just after midnight in Kosovo "today"
+   was yesterday and the picker's maximum refused today — helpers.test.js (localDay).
+6. The appeals' "Hap evidencën" link was shown to inspectors, who cannot open the register —
+   helpers.test.js (opensRegister).
+7. The pages used common.save, which did not exist (the button showed the raw key) — helpers.test.js
+   now checks every key the decision pages use exists in sq, en and sr.
+8. The sticky toolbar hid a field focused (or scrolled to) right under it — the editor's controls now
+   keep 96 px clear (scroll-margin-top) — test_vendim_gjobe_ui (scenario A).
+9. The app's global print rule hid everything except the map's print copy (body * {visibility:
+   hidden}): a decision would have printed blank. It now applies only while the map's print copy is on
+   the page — the print tests of test_vendim_gjobe_ui (Chrome's PDF of the print media holds the whole
+   decision) and test_harta_ui (the map still prints).
+10. The street was prefilled with the procesverbal's whole address ("Rr. Dëshmorët 5") while the texts
+   already say "rr." (D) and "në rrugën" (A): the decision read "rr. Rr. Dëshmorët 5". The prefill now
+   keeps only the street, and the document drops a typed "Rr." / "Rruga" — test_vendim_gjobe_unit
+   (test_the_prefilled_street_has_no_prefix_of_its_own) and tekst.test.js (streetName). Found in the
+   screenshots of scenario D.
+Also from the screenshots: scenario D's template reasoning had two sentences in a row starting "Një
+veprim i tillë"; the first now reads "Ky veprim paraqet mosrespektim …".
+Not a bug: two Selenium tests of the full run before the migration was in place (deleting a user)
+failed because the reference check reads every foreign key from the models and the test database did
+not yet have vendimet_gjobe; with 0019 applied they pass.
+
+=========================================================================
+THE REAL DATABASE
+=========================================================================
+- Backup: backend/backups/inspektorati_2026-12-22_0018.sql (mysqldump, single transaction, routines,
+  triggers, events), verified by restoring it into a temporary schema: 36 tables, every row count equal;
+  the temporary schema was dropped. No other schema was touched.
+- alembic upgrade head: 0018 → 0019. Now: version 0019, template version 1, no decisions yet.
+
+=========================================================================
+SCREENSHOTS — docs/35-screenshots
+=========================================================================
+Taken by test/e2e/screenshots_step35.py (opt-in, SCREENSHOTS_DIR) on the e2e stack (the test database,
+fictional people, the AI off — so the reasoning is the template text). The printed pages are the print
+media of the issued decision (what "Printo" sends to the printer), one image per Letter page.
+| 00-butoni-ne-procesverbal                         | "Gjenero vendim për gjobë" on the procesverbal |
+| 01a-editori-draft, 01a-editori-leshuar            | Scenario A: the editor, draft and issued       |
+| 01a-faqja-1, 01a-faqja-2                          | Scenario A: the two printed pages              |
+| 02b-… (same four)                                 | Scenario B (business, vehicle)                 |
+| 03c-… (same four)                                 | Scenario C (vehicle owner, MPB verification)   |
+| 04d-… (same four)                                 | Scenario D (order not complied with, 1–4)      |
+| 05-lista-drejtori                                 | The director's list (masked)                   |
+| 06-shablloni-admin                                | The admin's template page                      |
+
+=========================================================================
+TESTS (not the full backend suite, as asked)
+=========================================================================
+New tests:
+- test/unit/test_vendim_gjobe_unit.py (58): the amount in words (100 njëqind … 1250 një mijë e dyqind e
+  pesëdhjetë), the article texts (126.3 / 165.1.15 / 166.1.4), the ranges and "duhet verifikuar", the
+  required fields of each scenario, the AI guard (invented numbers, dates, names — also first in a
+  sentence — and plates dropped), the template fallback (AI off, an error, a wrong paragraph count),
+  masking, the prefill from the procesverbal only, the street without its prefix.
+- test/integration/test_vendim_gjobe.py (18): the button enabled / disabled with exactly what is
+  missing (also on the case page); another measure; the draft filled by the system and NEVER from the
+  complainant; generating again opens the same draft; several articles → the inspector picks the basis,
+  outside the range refused with the range; the template reasoning follows the fields; one AI call per
+  generate; issuing blocked while incomplete; issue → number, lock, audit, the director notified, the
+  Evidenca reference, the weekly row (also after a refresh), the procesverbal cannot be reopened; the
+  numbers of the year and the number by hand; delivered → deadlines, paid with the 50 % rule; the
+  unpaid fine in the deadline alerts; annul (the director only, a reason, everything undone); the
+  appeals; the roles (team / director / admin read-only / an outsider 403); the list masked and nothing
+  on the map; the template editable, versioned, audited.
+- test/integration/test_migrations_step35.py: 0019 up / down / up on a scratch database (the tables,
+  the unique keys, version 1 of the template, the enum value; down removes them and the notifications).
+- frontend/src/pages/vendim/tekst.test.js (23) and helpers.test.js (9): the document's blocks in the
+  official order with every fixed text, bold / italic / underline, the A–D party texts exactly as
+  given, scenario D's points 1–4 and attachment line, the invoice and photo lines only when present,
+  pagination (page 2 opens with the payment note), the form helpers, and the bugs 3, 5, 6, 7, 10.
+- test/e2e/test_vendim_gjobe_ui.py (8): the button disabled with its tooltip; scenarios A, B, C and D
+  end to end from a confirmed procesverbal (generate, the prefill, the required fields, the amount range,
+  issue, the number, the lock, audit + Evidenca reference, the preview's block order, letter-spaced bold
+  headings, Calibri bold italic header, Times New Roman 12 justified body, the underlined and italic
+  parts, the signature block with the distribution; "Printo" → Chrome's PDF of the print media is US
+  Letter 612 × 792 pt, two pages (up to three for a long reasoning), the fixed texts in the exact
+  order, page 2 opening with the payment note; delivered → the deadlines; the director's masked list
+  and the annulment); the document stays Albanian with the interface in English and in Serbian; the
+  admin reads the decision (read-only, back to the list) and saves the template as new versions.
+Updated: frontend/src/components/nav.test.js and test/e2e/test_qa_step19.py (the sidebars now hold
+"Vendimet për gjobë" and, for the admin, the template page), test/integration/conftest.py (the new
+tables are emptied, the template's version 1 restored between tests).
+
+TOTALS
+| Set                                                              | Result                          | Time      |
+| Unit: test/unit (all) + integration: test_migrations_step35,     | 597 passed                      | 7 m 42 s  |
+|   test_procesverbal (+ konfigurimi, refuzimi), test_kerkesa_nenet,|                                 |           |
+|   test_ligji, test_ai_gateway, test_evidenca, test_raportet,     |                                 |           |
+|   test_admin, test_admin_users                                   |                                 |           |
+| ... after the last fixes: test_vendim_gjobe_unit + test_vendim_gjobe | 58 + 18 = 76 passed         | 1 m 13 s  |
+| Vitest (all)                                                     | 267 passed (24 files)           | 10 s      |
+| oxlint                                                           | clean                           | 2 s       |
+| vite build                                                       | OK                              | 1 s       |
+| Selenium: the FULL suite (with STEP 35 wired in)                 | 208 passed, 1 failed, 2 skipped | 46 m 58 s |
+| ... test_qa_step19 after adding the new sidebar links            | 11 passed                       | 2 m 17 s  |
+| Selenium: test_vendim_gjobe_ui + the screenshots, after the last fixes | 9 passed                  | 7 m 44 s  |
+The one failure of the full run was test_qa_step19's exact list of sidebar links, which did not yet
+know the two new links (updated above). The two skipped: test_live_journey.py (real Gemini, only with
+E2E_LIVE=1) and the opt-in screenshots. The build's chunk-size warning comes from the map's chunks
+(STEP 32), not from this step.
+
+Note: the dev servers that are running (8000 / 5173) need a restart to pick up the new code.

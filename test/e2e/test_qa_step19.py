@@ -24,12 +24,14 @@ CATALOG = load_catalog()
 REGISTER = ["/evidenca", "/raporti", "/llojet-parashtreses"]
 # STEP 23 the admin's "Procesverbali" group: the lists behind the procesverbal dropdowns
 PV_CONFIG = ["/admin/llojet-inspektimit", "/admin/arsyet-devijimit", "/admin/llojet-mostrave", "/admin/masat"]
+# STEP 35: "Vendimet për gjobë" for the three staff roles; the admin's template page in the procesverbal group
+FINES = "/vendimet-gjobe"
 EXPECTED_NAV = {
     "admin": ["/admin", "/admin/perdoruesit", "/admin/titujt", "/admin/kategorite", "/admin/audit",
-              "/admin/baza-ligjore", *PV_CONFIG, *REGISTER, "/raportet"],
-    "drejtor": ["/drejtor", "/drejtor/caktimi", "/harta", "/procesverbalet", "/drejtor/baza-ligjore", *REGISTER,
+              "/admin/baza-ligjore", *PV_CONFIG, FINES, "/admin/shablloni-vendimit", *REGISTER, "/raportet"],
+    "drejtor": ["/drejtor", "/drejtor/caktimi", "/harta", "/procesverbalet", FINES, "/drejtor/baza-ligjore", *REGISTER,
                 "/biseda", "/drejtor/inspektore", "/drejtor/pushimet", "/raportet", "/drejtor/anuluara", "/njoftimet"],
-    "inspektor": ["/inspektor", "/inspektor/rastet", "/harta", "/procesverbalet", "/inspektor/raportet", "/inspektor/pushimet",
+    "inspektor": ["/inspektor", "/inspektor/rastet", "/harta", "/procesverbalet", FINES, "/inspektor/raportet", "/inspektor/pushimet",
                   "/biseda", "/njoftimet"],
 }
 HOME = {"admin": "/admin", "drejtor": "/drejtor", "inspektor": "/inspektor"}
@@ -85,6 +87,7 @@ def test_qa_c2_every_link_opens_its_page_and_becomes_active(app, seed_users):
         "/admin/llojet-mostrave": "Llojet e mostrave", "/admin/masat": "Masat",
         "/raportet": "Raportet e punës", "/inspektor/raportet": "Raportet e mia", "/biseda": "Biseda e ekipit",
         "/harta": "Harta e ankesave",  # STEP 32's link, missing here until STEP 34
+        FINES: "Vendimet për gjobë", "/admin/shablloni-vendimit": "Shablloni i vendimit për gjobë",  # STEP 35
     }
     for role in ("admin", "drejtor", "inspektor"):
         login(app, seed_users[role], HOME[role])

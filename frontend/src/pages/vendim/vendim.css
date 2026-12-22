@@ -1,0 +1,146 @@
+/* The fine decision on US Letter (STEP 35): the official layout. Not editable by any setting. */
+
+.vendim-doc {
+  font-family: 'Times New Roman', 'Liberation Serif', Times, serif;
+  font-size: 12pt;
+  line-height: 1.15;
+  color: #000;
+  font-kerning: normal;
+}
+.vendim-doc .calibri {
+  font-family: Calibri, Carlito, 'Segoe UI', Arial, sans-serif;
+}
+.vendim-doc p {
+  margin: 0 0 6pt;
+  text-align: justify;
+}
+.vendim-doc .vendim-pika {
+  display: flow-root;
+}
+.vendim-doc .vendim-pika .vendim-pas {
+  margin-top: -3pt;
+}
+
+.vendim-faqe {
+  box-sizing: border-box;
+  width: 8.5in;
+  height: 11in;
+  padding: 1.27cm;
+  background: #fff;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
+}
+
+/* measured off-screen, one column of the page's text width */
+.vendim-matja {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  width: calc(8.5in - 2.54cm);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.vendim-emblemat {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2pt;
+}
+.vendim-emblemat img {
+  width: 1.6cm;
+  height: 1.9cm;
+  object-fit: contain;
+}
+.vendim-koka {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11pt;
+  font-weight: 700;
+  font-style: italic;
+  border-bottom: 0.75pt solid #000;
+  padding-bottom: 1pt;
+  margin-bottom: 4pt;
+}
+.vendim-doc p.vendim-qender {
+  text-align: center;
+  font-weight: 700;
+  margin: 0;
+}
+.vendim-doc p.vendim-11 {
+  font-size: 11pt;
+}
+.vendim-doc p.vendim-9 {
+  font-size: 9pt;
+  margin-bottom: 8pt;
+}
+.vendim-numri {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-bottom: 10pt;
+}
+.vendim-doc p.vendim-titull {
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin: 6pt 0;
+}
+.vendim-doc p.vendim-nentitull {
+  text-align: center;
+  font-weight: 700;
+  font-style: italic;
+  text-decoration: underline;
+  margin-bottom: 10pt;
+}
+.vendim-nenshkrimi {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 14pt 0 12pt;
+}
+.vendim-nenshkrimi td {
+  padding: 0 0 4pt;
+  vertical-align: top;
+}
+.vendim-nenshkrimi td[data-side='right'] {
+  text-align: right;
+}
+.vendim-mungon {
+  background: #fde68a;
+  color: #92400e;
+}
+
+/* the printed copy: hidden on the screen; when printing, the only thing on the page */
+.vendim-print {
+  display: none;
+}
+@media print {
+  @page vendim {
+    size: letter portrait;
+    margin: 0;
+  }
+  body:has(> .vendim-print) > :not(.vendim-print) {
+    display: none !important;
+  }
+  .vendim-print {
+    display: block;
+  }
+  .vendim-print .vendim-faqe {
+    page: vendim;
+    box-shadow: none;
+    height: calc(11in - 2px);
+    break-after: page;
+  }
+  .vendim-print .vendim-faqe:last-child {
+    break-after: auto;
+  }
+  .vendim-mungon {
+    background: none;
+    color: inherit;
+  }
+}
+
+/* the editor's sticky toolbar must never hide the focused field (keyboard focus scrolls it into view) */
+.vendim-editori :is(input, select, textarea, button) {
+  scroll-margin-top: 96px;
+}

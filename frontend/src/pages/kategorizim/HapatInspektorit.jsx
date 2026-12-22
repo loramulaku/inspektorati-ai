@@ -2,6 +2,7 @@ import { Check, FileText, Scale } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button, Card } from '../../components/ui'
 import { ProcesverbalAction } from '../RastetEMia'
+import GjeneroVendim from '../vendim/GjeneroVendim'
 import { inspectorSteps } from './helpers'
 
 /* STEP 27: the inspector's guided flow on a request — 1. Gjej dhe konfirmo nenin → 2. Procesverbal →
@@ -79,6 +80,14 @@ export default function HapatInspektorit({ detail, canAct, onError }) {
           </li>
         ))}
       </ol>
+      {/* STEP 35: the fine decision of the case's procesverbal */}
+      {detail.procesverbal_id && detail.vendim_gjobe && (detail.vendim_gjobe.vendim_id || canAct) && (
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3" data-testid="hapi-vendimi">
+          <span className="text-meta font-semibold text-ink">{t('fineDecision.title')}</span>
+          <div className="flex-1" />
+          <GjeneroVendim procesverbalId={detail.procesverbal_id} state={detail.vendim_gjobe} canCreate={canAct} articles={detail.nenet_konfirmuara ?? []} />
+        </div>
+      )}
     </Card>
   )
 }

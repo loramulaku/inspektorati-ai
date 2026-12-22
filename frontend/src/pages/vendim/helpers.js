@@ -1,0 +1,110 @@
+/* The fine decision's editor (STEP 35): the form state, the autosave body, the marks of what the
+   system / AI filled. Pure functions (tested in helpers.test.js). */
+
+import { REQUIRED, VEHICLE_SCENARIOS, amountAllowed } from './tekst'
+
+export const AUTOSAVE_DELAY_MS = 900
+export const STATUS_TONE = { draft: 'amber', leshuar: 'green', anuluar: 'neutral' }
+export const PARTY_FIELDS = ['emri', 'mbiemri', 'nr_personal', 'vendbanimi', 'rruga', 'biznesi', 'forma', 'nrb',
+  'adresa_selise', 'seli', 'pergjegjesi', 'urdhresa']
+export const VEHICLE_FIELDS = ['lloji', 'marka', 'ngjyra', 'targat', 'vin', 'regjistrim_deri']
+const SIMPLE = ['skenari', 'fillimi', 'nr_katalogut', 'neni_ndeshkues', 'mpb_data', 'd_veprimi', 'd_pershkrimi',
+  'pv_meparshem_nr', 'pv_meparshem_data', 'foto_bashkangjitur', 'nr_fatures', 'data_vendimit', 'numri_manual']
+
+/** The party fields shown for each scenario (the required ones first, then the optional). */
+export const PARTY_BY_SCENARIO = {
+  A: ['emri', 'mbiemri', 'nr_personal', 'vendbanimi', 'rruga'],
+  B: ['biznesi', 'forma', 'nrb', 'adresa_selise'],
+  C: ['emri', 'mbiemri', 'vendbanimi', 'nr_personal'],
+  D: ['forma', 'biznesi', 'nrb', 'rruga', 'seli', 'pergjegjesi', 'nr_personal', 'urdhresa'],
+}
+
+export const hasVehicle = (scenario) => VEHICLE_SCENARIOS.includes(scenario)
+export const isRequired = (scenario, group, field) => (REQUIRED[scenario]?.[group] ?? []).includes(field)
+
+/** The editable fields of a decision, as the form holds them (texts, the amount as a string). */
+export function toForm(v) {
+  const form = Object.fromEntries(SIMPLE.map((key) => [key, v[key] ?? (key === 'foto_bashkangjitur' || key === 'numri_manual' ? false : '')]))
+  form.shuma = v.shuma === null || v.shuma === undefined ? '' : String(v.shuma)
+  form.pala = Object.fromEntries(PARTY_FIELDS.map((key) => [key, v.pala?.[key] ?? '']))
+  form.automjeti = Object.fromEntries(VEHICLE_FIELDS.map((key) => [key, v.automjeti?.[key] ?? '']))
+  form.arsyetimi = [...(v.arsyetimi ?? [])]
+  return form
+}
+
+/** "pala.emri" → form.pala.emri; "arsyetimi.1" → form.arsyetimi[1]. */
+export function getPath(form, path) {
+  const [head, tail] = path.split('.')
+  if (tail === undefined) return form[head]
+  return head === 'arsyetimi' ? form.arsyetimi?.[Number(tail)] : form[head]?.[tail]
+}
+
+export function setPath(form, path, value) {
+  const [head, tail] = path.split('.')
+  if (tail === undefined) return { ...form, [head]: value }
+  if (head === 'arsyetimi') {
+    const list = [...(form.arsyetimi ?? [])]
+    list[Number(tail)] = value
+    return { ...form, arsyetimi: list }
+  }
+  return { ...form, [head]: { ...form[head], [tail]: value } }
+}
+
+/** The pending changes as the PATCH body: nested party / vehicle fields, the whole reasoning, the amount
+    as a number — an amount outside the allowed ranges is not sent (the form shows why). */
+export function patchBody(form, paths, ranges) {
+  const body = {}
+  for (const path of paths) {
+    const [head, tail] = path.split('.')
+    if (head === 'pala' || head === 'automjeti') body[head] = { ...body[head], [tail]: form[head][tail] }
+    else if (head === 'arsyetimi') body.arsyetimi = form.arsyetimi
+    else if (head === 'shuma') {
+      if (form.shuma === '') body.shuma = null
+      else if (amountAllowed(form.shuma, ranges)) body.shuma = Number(form.shuma)
+    } else if (head === 'nr_katalogut') body.nr_katalogut = form.nr_katalogut === '' ? null : Number(form.nr_katalogut)
+    else body[head] = form[head] === '' ? null : form[head]
+  }
+  return body
+}
+
+/** After a save: the server's values, except the fields typed again meanwhile (still pending). */
+export function reconcile(form, saved, pendingPaths) {
+  let next = toForm(saved)
+  for (const path of pendingPaths) next = setPath(next, path, getPath(form, path))
+  return next
+}
+
+/** True while a field still holds what the system / AI filled (it is marked until edited). */
+export function isSuggested(v, form, path) {
+  const suggested = v?.sugjeruar?.[path]
+  if (suggested === null || suggested === undefined || suggested === '') return false
+  return String(getPath(form, path) ?? '') === String(suggested)
+}
+
+/** The decision for the preview: the server's state with the form typed on top. */
+export function previewOf(v, form, ranges) {
+  return {
+    ...v,
+    ...form,
+    nr_katalogut: form.nr_katalogut === '' ? null : form.nr_katalogut,
+    shuma: amountAllowed(form.shuma, ranges) ? Number(form.shuma) : '',
+  }
+}
+
+const MISSING_ORDER = ['procesverbali', 'masa', 'neni']
+
+/** The tooltip of a disabled "Gjenero vendim për gjobë": "Konfirmo procesverbalin · Zgjidh masën Gjobë · Konfirmo nenin". */
+export function missingText(t, missing) {
+  return MISSING_ORDER.filter((m) => missing.includes(m)).map((m) => t(`fineDecision.button.missing.${m}`)).join(' · ')
+}
+
+/** The day in the user's time zone as YYYY-MM-DD (toISOString is UTC: just after midnight in Kosovo it
+    would still say yesterday, and the date pickers' max would refuse today). */
+export function localDay(now = new Date()) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+}
+
+/** The case register (where the appeals are handled) is the director's and the admin's page only. */
+export function opensRegister(role) {
+  return role === 'drejtor' || role === 'admin'
+}

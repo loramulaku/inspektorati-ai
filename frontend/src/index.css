@@ -168,7 +168,9 @@
     size: A4 landscape;
     margin: 10mm;
   }
-  body * {
+  /* the map's print (STEP 32) only while the map's print copy is on the page; the fine decision
+     (STEP 35) has its own Letter print rules in pages/vendim/vendim.css */
+  body:has(.harta-print) * {
     visibility: hidden;
   }
   .harta-print,

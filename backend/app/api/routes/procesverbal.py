@@ -46,6 +46,7 @@ from app.schemas.procesverbal import (
     PVInspektorOut,
 )
 from app.services import procesverbal as service
+from app.services import vendim_gjobe
 
 router = APIRouter(tags=["procesverbal"])
 staff = require_role("inspektor", "drejtor", "admin")
@@ -83,6 +84,7 @@ def _out(db, pv, user):
         "perfunduar_nga": _person(db, pv.perfunduar_nga),
         "mund_ta_ndryshoje": service.can_edit(db, pv, user),
         "mund_ta_rihape": service.can_reopen(db, pv, user),
+        "vendim_gjobe": vendim_gjobe.button_state(db, pv),
     })
 
 

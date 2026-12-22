@@ -13,7 +13,8 @@
     "no": "No",
     "noMatches": "Nothing matches your search.",
     "noMatchesHint": "Try another word or clear the search.",
-    "emptyAddHint": "Add the first one with the form on this page."
+    "emptyAddHint": "Add the first one with the form on this page.",
+    "save": "Save"
   },
   "language": {
     "choose": "Choose language"
@@ -65,7 +66,9 @@
     "myReports": "My reports",
     "workReports": "Work reports",
     "chat": "Team chat",
-    "map": "Complaints map"
+    "map": "Complaints map",
+    "fineDecisions": "Fine decisions",
+    "fineTemplate": "Fine decision template"
   },
   "roles": {
     "inspektor": "Inspector",
@@ -315,7 +318,31 @@
     "location_invalid": "The place's coordinates are not valid",
     "alias_exists": "This phrase is already learned for another place",
     "phrase_invalid": "The phrase must contain at least one word",
-    "alias_not_found": "The learned place was not found"
+    "alias_not_found": "The learned place was not found",
+    "vendim_not_found": "The fine decision was not found",
+    "vendim_not_in_team": "Only the inspectors of the case team can prepare and issue the decision",
+    "vendim_not_draft": "The decision has been issued and cannot be changed",
+    "vendim_not_issued": "The decision has not been issued",
+    "vendim_cannot_generate": "The fine decision cannot be generated yet",
+    "article_invalid": "The chosen article is not confirmed for this case",
+    "penal_invalid": "Choose the penal article from the catalog row",
+    "amount_invalid": "The amount must be a whole number above zero",
+    "amount_out_of_range": "The amount is outside the fine's range",
+    "date_future": "The decision date cannot be in the future",
+    "vendim_incomplete": "Fill in the required fields before issuing",
+    "personal_invalid": "A personal number has 10 digits",
+    "annul_director_only": "Only the director can annul the decision",
+    "delivery_invalid": "The delivery date must be between the decision date and today",
+    "payment_date_invalid": "The payment date must be between the decision date and today",
+    "payment_too_low": "The amount paid is below the amount due",
+    "payment_too_high": "The amount paid cannot exceed the fine",
+    "number_not_manual": "This decision's number was given by the system",
+    "number_taken": "This number belongs to another decision of this year",
+    "procesverbal_has_fine": "The minutes have an issued fine decision: the director must annul it first",
+    "template_empty": "Fill in every field of the template",
+    "template_placeholder": "The text has unknown fields (allowed: {dite_pagese} and {dite_ankese})",
+    "template_conflict": "The template was changed meanwhile: refresh",
+    "scenario_invalid": "Choose the scenario"
   },
   "landing": {
     "eyebrow": "Municipal inspectorate · Municipality of Vushtrri",
@@ -400,7 +427,8 @@
     "raport_derguar": "{{emri}} sent the {{llojiEmri}} report ({{nga}} – {{deri}}).",
     "raport_pranuar": "The {{llojiEmri}} report ({{nga}} – {{deri}}) was accepted.",
     "raport_kthyer": "The {{llojiEmri}} report ({{nga}} – {{deri}}) was returned for correction.",
-    "biseda_permendje": "{{emri}} mentioned you in the Team chat"
+    "biseda_permendje": "{{emri}} mentioned you in the Team chat",
+    "vendim_gjobe_leshuar": "{{emri}} issued the fine decision {{vendimi}} ({{shuma}} €) for case {{numri}}."
   },
   "pending": {
     "title": "Requests to categorize",
@@ -786,13 +814,24 @@
     "vendndodhja_vendosur": "Location placed on the map",
     "vendndodhja_mesuar": "Place learned from a correction",
     "vendndodhja_mesuar_ndryshuar": "Learned place changed",
-    "vendndodhja_mesuar_fshire": "Learned place deleted"
+    "vendndodhja_mesuar_fshire": "Learned place deleted",
+    "vendim_gjobe_krijuar": "Fine decision generated",
+    "vendim_gjobe_ruajtur": "Fine decision saved",
+    "vendim_gjobe_arsyetimi": "Reasoning rewritten",
+    "vendim_gjobe_leshuar": "Fine decision issued",
+    "vendim_gjobe_numri": "Decision number entered",
+    "vendim_gjobe_dorezuar": "Decision delivered to the party",
+    "vendim_gjobe_paguar": "Fine paid",
+    "vendim_gjobe_anuluar": "Fine decision annulled",
+    "shablloni_vendimit_ndryshuar": "Decision template changed"
   },
   "auditEntities": {
     "kerkesa": "Request",
     "pushim": "Leave",
     "procesverbal": "Minutes",
-    "biseda_mesazh": "Chat message"
+    "biseda_mesazh": "Chat message",
+    "vendim_gjobe": "Fine decision",
+    "shablloni_vendimit": "Decision template"
   },
   "cancellation": {
     "case": "Case",
@@ -1231,7 +1270,10 @@
     "threshold": "Near = {{count}} days or fewer",
     "openRegister": "Open the register",
     "inspector": "Inspector: {{name}}",
-    "noInspector": "No inspector"
+    "noInspector": "No inspector",
+    "unpaid": "Fines unpaid past the deadline",
+    "unpaidLate_one": "{{count}} day late",
+    "unpaidLate_other": "{{count}} days late"
   },
   "pvConfig": {
     "list": "List",
@@ -1805,6 +1847,182 @@
       "deleted": "Learned place deleted",
       "saved": "Changes saved",
       "loadError": "The learned places could not be loaded."
+    }
+  },
+  "fineDecision": {
+    "title": "Fine decision",
+    "titleWithNumber": "Decision {{numri}}",
+    "subtitle": "From the minutes {{serial}} · case {{numri}}",
+    "aiSuggested": "Suggested by AI — please check",
+    "systemSuggested": "Filled by the system — please check",
+    "saved": "Saved",
+    "missing_one": "{{count}} field missing",
+    "missing_other": "{{count}} fields missing",
+    "complete": "All fields are filled",
+    "issuedBy": "Issued by {{name}} · {{date}}",
+    "issue": "Issue the decision",
+    "annul": "Annul the decision",
+    "annulled": "The decision was annulled by {{name}} · {{date}}:",
+    "readOnlyDraft": "Draft: the inspectors of the case team fill it in and issue it.",
+    "required": "Required",
+    "partyHint": "The fined party is filled from the minutes (subject, person in charge, address) — never from the complainant.",
+    "verifyAmount": "Check the amount in the regulation",
+    "noAmount": "no amount in the catalog",
+    "amountRange": "The amount must be within: {{ranges}}",
+    "amountHint": "Range in the catalog: {{ranges}}",
+    "manualNumber": "Fill in by hand after the protocol (13 Nr. ___)",
+    "reasoningHint": "Every paragraph can be edited. Suggested text stays marked until you edit it.",
+    "rewrite": "Rewrite the reasoning",
+    "rewritten": "The reasoning was rewritten from the current fields.",
+    "paragraph": "Paragraph {{n}}",
+    "photos_one": "Attach the photo evidence ({{count}} photo in the case)",
+    "photos_other": "Attach the photo evidence ({{count}} photos in the case)",
+    "pvLine": "Minutes {{serial}} of {{date}}",
+    "issueTitle": "Issue the decision?",
+    "issueText": "The decision gets the number {{number}}, is locked and the director is notified. Fine: {{amount}} €.",
+    "nextNumber": "next of the year",
+    "issued": "Decision {{numri}} was issued.",
+    "annulTitle": "Annul the decision",
+    "annulReason": "Reason for the annulment",
+    "annulledToast": "The decision was annulled.",
+    "status": {
+      "draft": "Draft",
+      "leshuar": "Issued",
+      "anuluar": "Annulled"
+    },
+    "scenarios": {
+      "A": "A — Natural person, found in the field",
+      "B": "B — Legal person (business), vehicle owner",
+      "C": "C — Natural person, vehicle owner (checked with MPB)",
+      "D": "D — Business, order not complied with"
+    },
+    "scenarioShort": {
+      "A": "Natural person",
+      "B": "Business, vehicle",
+      "C": "Natural person, vehicle",
+      "D": "Order not complied with"
+    },
+    "start": {
+      "detyre_zyrtare": "Field inspection ex officio",
+      "informacion_foto": "Information with photo evidence",
+      "urdhrese": "An earlier order not complied with"
+    },
+    "compliance": {
+      "nuk_ka_vepruar": "Did not act",
+      "pjeserisht": "Acted only partly"
+    },
+    "sections": {
+      "scenario": "Scenario",
+      "party": "Party",
+      "vehicle": "Vehicle",
+      "order": "Earlier order",
+      "fine": "Fine",
+      "basis": "Legal basis",
+      "reasoning": "Reasoning",
+      "attachments": "Attachments"
+    },
+    "fields": {
+      "skenari": "Scenario",
+      "fillimi": "How the case started",
+      "nr_katalogut": "Violated article (basis)",
+      "neni_ndeshkues": "Penal article",
+      "shuma": "Amount (€)",
+      "nr_fatures": "Invoice no.",
+      "data_vendimit": "Date of the decision",
+      "mpb_data": "Checked with MPB on",
+      "d_veprimi": "Compliance with the order",
+      "d_pershkrimi": "Description of the non-compliance",
+      "pv_meparshem_nr": "Earlier minutes (no.)",
+      "pv_meparshem_data": "Earlier minutes (date)",
+      "pala": {
+        "emri": "First name",
+        "mbiemri": "Last name",
+        "nr_personal": "Personal no.",
+        "vendbanimi": "Place of residence",
+        "rruga": "Street",
+        "biznesi": "Business name",
+        "forma": "Legal form (SHPK, DPT, …)",
+        "nrb": "Business no. / tax no.",
+        "adresa_selise": "Registered address",
+        "seli": "Seat (place)",
+        "pergjegjesi": "Owner / person in charge",
+        "urdhresa": "The order given (for …)"
+      },
+      "automjeti": {
+        "lloji": "Vehicle type",
+        "marka": "Make",
+        "ngjyra": "Colour",
+        "targat": "Plates",
+        "vin": "VIN",
+        "regjistrim_deri": "Registered until"
+      }
+    },
+    "followUp": {
+      "title": "After issuing",
+      "number": "Number after the protocol",
+      "numberHint": "Issued as 13 Nr. ___",
+      "numberSaved": "The number was saved.",
+      "delivered": "Delivered to the party on",
+      "deliveredSaved": "The delivery date was saved.",
+      "deliveredHint": "Once delivered, the appeal and payment deadlines are shown.",
+      "appealUntil": "Appeal deadline (+{{count}} days)",
+      "payUntil": "Payment deadline (+{{count}} days)",
+      "paidOn": "Paid on",
+      "paidAmount": "Amount paid (€)",
+      "markPaid": "Mark as paid",
+      "paidSaved": "The payment was saved.",
+      "paid": "Paid {{amount}} € on {{date}}.",
+      "half": "50% rule",
+      "appeals": "Appeals",
+      "noAppeals": "No appeal against this decision.",
+      "openRegister": "Open the case register"
+    },
+    "appealStatus": {
+      "e_re": "New",
+      "ne_shqyrtim": "Under review",
+      "pranuar": "Accepted",
+      "refuzuar": "Rejected"
+    },
+    "button": {
+      "generate": "Generate fine decision",
+      "generating": "Generating…",
+      "openDraft": "Open the draft decision",
+      "open": "Decision {{numri}}",
+      "dialogTitle": "Generate fine decision",
+      "dialogText": "The system fills it from the minutes, the catalog and the template; you check and complete the party's details.",
+      "missing": {
+        "procesverbali": "Confirm the minutes",
+        "masa": "Choose the measure Fine",
+        "neni": "Confirm the article"
+      }
+    },
+    "list": {
+      "subtitle": "Decisions generated from the minutes. Personal numbers and VIN are masked.",
+      "search": "Search by number, party or minutes",
+      "empty": "No fine decisions",
+      "emptyHint": "A decision is generated from confirmed minutes with the measure Fine.",
+      "paid": "Paid"
+    }
+  },
+  "fineTemplate": {
+    "subtitle": "The texts and numbers of the fine decision. Every save creates a new version.",
+    "saved": "Version {{version}} was saved.",
+    "version": "Version {{version}}",
+    "defaults": "Official values",
+    "layoutNote": "The layout of the document cannot be changed. The document's texts are always in Albanian.",
+    "placeholders": "{dite_pagese} and {dite_ankese} are filled with the days above.",
+    "distributionHint": "One line per copy (e.g. 1x1 Palës).",
+    "versions": "Versions",
+    "system": "System",
+    "fields": {
+      "prefiksi": "Archive prefix",
+      "llogaria": "Municipality's current account",
+      "dite_pagese": "Payment days",
+      "dite_ankese": "Appeal days",
+      "baza_ligjore": "Legal basis",
+      "keshilla_juridike": "Legal advice",
+      "verejtja": "Note",
+      "shperndarja": "Distribution"
     }
   }
 }

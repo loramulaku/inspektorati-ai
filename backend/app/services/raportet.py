@@ -274,6 +274,13 @@ def next_step_text(pv):
     return MONITORING
 
 
+def fine_line(db: Session, pv):
+    """The line of the procesverbal's issued fine decision (STEP 35), or None."""
+    from app.services import vendim_gjobe  # imported here: it imports this module
+
+    return vendim_gjobe.weekly_line_for(db, pv.id)
+
+
 def build_row(db: Session, pv, inspector):
     """Every cell of the row of one procesverbal, the facts the AI may use and their fingerprint."""
     kerkese = db.get(Kerkese, pv.kerkesa_id)
@@ -297,6 +304,10 @@ def build_row(db: Session, pv, inspector):
              "lloji_inspektimit": kind_title, "riinspektim": reinspection, "gjetjet": findings or None,
              "masa": (masa.pershkrimi or masa.emri) if masa else None,
              "afati": fmt(pv.masa_data) if pv.masa_data else None}
+    fine = fine_line(db, pv)
+    if fine:  # STEP 35: "U shqiptua gjobë 150 € me vendimin 13 Nr.45."
+        cells["veprimi"] = f"{cells['veprimi']} {fine}"
+        facts["gjoba"] = fine
     fingerprint = hashlib.sha1(json.dumps(facts, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
     return cells, facts, fingerprint
 
@@ -324,6 +335,9 @@ def _fill_week(db: Session, raport):
     for pv_id, (cells, _, fingerprint) in built.items():
         words = phrased.get(pv_id, {})
         texts = {**cells, **{k: v for k, v in words.items() if v}}
+        fine = built[pv_id][1].get("gjoba")
+        if fine and fine not in texts["veprimi"]:  # the AI's wording keeps the fine decision's line
+            texts["veprimi"] = f"{texts['veprimi']} {fine}"
         row = by_pv.get(pv_id)
         if row is None:
             db.add(RaportRresht(raport_id=raport.id, procesverbal_id=pv_id, manual=False, **texts,

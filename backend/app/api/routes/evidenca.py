@@ -6,7 +6,8 @@
     PATCH /evidenca/{burimi}/{id}                                  burimi = kerkese | ankese: edit the register fields
     GET   /raporti?nga=&deri=                                      the statistical report of the period
     GET   /raporti/eksport.pdf | /raporti/eksport.xlsx
-    GET   /afatet/paralajmerime                                    open cases near their deadline / overdue
+    GET   /afatet/paralajmerime                                    open cases near their deadline / overdue, and the
+                                                                   issued fines unpaid past their payment deadline
 """
 
 from datetime import date
@@ -21,7 +22,7 @@ from app.core import config
 from app.db.models import Perdorues
 from app.db.session import get_db
 from app.schemas.evidenca import EvidencaPatch, Rezultati
-from app.services import afatet, evidenca, evidenca_eksport
+from app.services import afatet, evidenca, evidenca_eksport, vendim_gjobe
 
 router = APIRouter(tags=["evidenca e lëndëve"])
 managers = require_role("drejtor", "admin")
@@ -107,4 +108,8 @@ def deadline_alerts(db: Session = Depends(get_db), user=Depends(managers)):
             "inspektori": {"id": inspector.id, "emri": inspector.emri, "mbiemri": inspector.mbiemri} if inspector
             else None,
         })
-    return {"prag_dite": config.AFAT_PARALAJMERIM_DITE, **result}
+    # STEP 35: an issued fine decision, delivered, unpaid past its payment deadline (no personal number here)
+    unpaid = [{"id": d.id, "numri": d.numri, "pala": vendim_gjobe.party_name(d), "shuma": d.shuma,
+               "afati_pageses": due, "dite_vonese": late, "kerkesa_id": d.kerkesa_id}
+              for d, due, late in vendim_gjobe.unpaid_overdue(db)]
+    return {"prag_dite": config.AFAT_PARALAJMERIM_DITE, **result, "gjoba_pa_paguar": unpaid}

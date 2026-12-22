@@ -447,6 +447,11 @@ def reopen(db: Session, pv, user):
         raise ApiError(status.HTTP_409_CONFLICT, "procesverbal_case_decided", CASE_DECIDED)
     if not can_reopen(db, pv, user):
         raise ApiError(status.HTTP_409_CONFLICT, "procesverbal_not_final", NOT_FINAL)
+    from app.services import vendim_gjobe  # (STEP 35; imported here: it imports this module's neighbours)
+
+    active = vendim_gjobe.active_of(db, pv.id)
+    if active is not None and active.statusi == "leshuar":
+        raise ApiError(status.HTTP_409_CONFLICT, "procesverbal_has_fine", vendim_gjobe.PV_REOPEN_BLOCKED)
     pv.status = "draft"
     if kerkese.status == "procesverbal":
         kerkese.status = EDITABLE_CASE_STATUS

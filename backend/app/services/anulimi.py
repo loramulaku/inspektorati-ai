@@ -50,6 +50,12 @@ def _person(db, user_id):
     return PersonRef(id=user.id, emri=user.emri, mbiemri=user.mbiemri) if user else None
 
 
+def _fine_state(db, procesverbal):
+    from app.services import vendim_gjobe  # STEP 35
+
+    return vendim_gjobe.button_state(db, procesverbal) if procesverbal else None
+
+
 def case_fields(db, kerkese):
     """Who has the case, and its cancellation request / cancellation (for the staff screens)."""
     procesverbal = db.scalar(select(Procesverbal).where(Procesverbal.kerkesa_id == kerkese.id))
@@ -59,6 +65,7 @@ def case_fields(db, kerkese):
                for u, kryesor in ekipi.members(db, kerkese)],
         procesverbal_id=procesverbal.id if procesverbal else None,
         procesverbal_status=procesverbal.status if procesverbal else None,
+        vendim_gjobe=_fine_state(db, procesverbal),
         caktuar_at=kerkese.caktuar_at,
         anulim_kerkuar=AnulimKerkuar(
             nga=_person(db, kerkese.anulim_kerkuar_nga), arsyeja=kerkese.anulim_kerkuar_arsyeja,

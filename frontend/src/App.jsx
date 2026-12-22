@@ -31,6 +31,9 @@ import Login from './pages/Login'
 import { NjoftimetPage, RastetEMiaPage } from './pages/MyPages'
 import Procesverbali from './pages/procesverbal/Procesverbali'
 import Procesverbalet from './pages/procesverbal/Procesverbalet'
+import ShablloniVendimit from './pages/vendim/ShablloniVendimit'
+import VendimGjobe from './pages/vendim/VendimGjobe'
+import VendimetGjobe from './pages/vendim/VendimetGjobe'
 import Raporti from './pages/raporti/Raporti'
 import RaportiPunes from './pages/raportet/Raporti'
 import RaportetDrejtori from './pages/raportet/RaportetDrejtori'
@@ -91,6 +94,8 @@ function App() {
             </Route>
             <Route element={<ProtectedRoute roles={['inspektor', 'drejtor', 'admin']} />}>
               <Route path="/raportet/:id" element={<RaportiPunes />} />
+              <Route path="/vendimet-gjobe" element={<VendimetGjobe />} />
+              <Route path="/vendim-gjobe/:id" element={<VendimGjobe />} />
             </Route>
             <Route element={<ProtectedRoute roles={['admin']} />}>
               <Route path="/admin" element={<Overview />} />
@@ -103,6 +108,7 @@ function App() {
               <Route path="/admin/arsyet-devijimit" element={<ListaEmrave key="arsyet" endpoint="/admin/arsyet-devijimit" list="deviationReasons" />} />
               <Route path="/admin/llojet-mostrave" element={<ListaEmrave key="mostrat" endpoint="/admin/llojet-mostrave" list="sampleTypes" />} />
               <Route path="/admin/masat" element={<Masat />} />
+              <Route path="/admin/shablloni-vendimit" element={<ShablloniVendimit />} />
             </Route>
 
             <Route path="*" element={<Navigate to="/" replace />} />

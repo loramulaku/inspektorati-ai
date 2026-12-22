@@ -18,8 +18,10 @@ import {
   ListChecks,
   MessagesSquare,
   NotebookPen,
+  Receipt,
   Scale,
   ScrollText,
+  Stamp,
   Users,
 } from 'lucide-react'
 
@@ -43,6 +45,9 @@ const WORK_REPORTS = { label: 'nav.workReports', to: '/raportet', icon: Notebook
 
 // "Harta e ankesave": the offline map of the cases (STEP 32): the director sees all, an inspector their own
 const MAP = { label: 'nav.map', to: '/harta', icon: MapIcon }
+
+// "Vendimet për gjobë": the fine decisions (STEP 35): the case team, the director, the admin read-only
+const FINE_DECISIONS = { label: 'nav.fineDecisions', to: '/vendimet-gjobe', icon: Receipt }
 
 // "Biseda e ekipit": the group chat of the director and the inspectors (STEP 31)
 const TEAM_CHAT = { label: 'nav.chat', to: '/biseda', icon: MessagesSquare, badge: 'chat' }
@@ -68,6 +73,8 @@ export const NAV = {
         { label: 'nav.deviationReasons', to: '/admin/arsyet-devijimit', icon: ListChecks },
         { label: 'nav.sampleTypes', to: '/admin/llojet-mostrave', icon: FlaskConical },
         { label: 'nav.measures', to: '/admin/masat', icon: Gavel },
+        FINE_DECISIONS,
+        { label: 'nav.fineTemplate', to: '/admin/shablloni-vendimit', icon: Stamp },
       ],
     },
     REGISTER_GROUP,
@@ -94,6 +101,7 @@ export const NAV = {
       items: [
         MAP,
         { label: 'nav.procesverbals', to: '/procesverbalet', icon: FileText },
+        FINE_DECISIONS,
         { label: 'nav.legalBases', to: '/drejtor/baza-ligjore', icon: Scale },
       ],
     },
@@ -122,6 +130,7 @@ export const NAV = {
         { label: 'nav.myCases', to: '/inspektor/rastet', icon: Briefcase },
         MAP,
         { label: 'nav.procesverbals', to: '/procesverbalet', icon: FileText },
+        FINE_DECISIONS,
         { label: 'nav.myReports', to: '/inspektor/raportet', icon: NotebookPen },
         { label: 'nav.myLeave', to: '/inspektor/pushimet', icon: CalendarDays },
         TEAM_CHAT,

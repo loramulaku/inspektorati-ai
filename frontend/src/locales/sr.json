@@ -13,7 +13,8 @@
     "no": "Ne",
     "noMatches": "Ništa ne odgovara pretrazi.",
     "noMatchesHint": "Pokušajte drugu reč ili obrišite pretragu.",
-    "emptyAddHint": "Dodajte prvi pomoću obrasca na ovoj stranici."
+    "emptyAddHint": "Dodajte prvi pomoću obrasca na ovoj stranici.",
+    "save": "Sačuvaj"
   },
   "language": {
     "choose": "Izaberite jezik"
@@ -65,7 +66,9 @@
     "myReports": "Moji izveštaji",
     "workReports": "Izveštaji o radu",
     "chat": "Timski čet",
-    "map": "Mapa pritužbi"
+    "map": "Mapa pritužbi",
+    "fineDecisions": "Rešenja o novčanoj kazni",
+    "fineTemplate": "Šablon rešenja o kazni"
   },
   "roles": {
     "inspektor": "Inspektor",
@@ -315,7 +318,31 @@
     "location_invalid": "Koordinate mesta nisu ispravne",
     "alias_exists": "Ova fraza je već naučena za drugo mesto",
     "phrase_invalid": "Fraza mora sadržati bar jednu reč",
-    "alias_not_found": "Naučeno mesto nije pronađeno"
+    "alias_not_found": "Naučeno mesto nije pronađeno",
+    "vendim_not_found": "Rešenje o kazni nije pronađeno",
+    "vendim_not_in_team": "Samo inspektori tima predmeta mogu da pripreme i izdaju rešenje",
+    "vendim_not_draft": "Rešenje je izdato i ne može se menjati",
+    "vendim_not_issued": "Rešenje nije izdato",
+    "vendim_cannot_generate": "Rešenje o kazni još ne može da se generiše",
+    "article_invalid": "Izabrani član nije potvrđen za ovaj predmet",
+    "penal_invalid": "Izaberite kazneni član iz reda kataloga",
+    "amount_invalid": "Iznos mora biti ceo broj veći od nule",
+    "amount_out_of_range": "Iznos je van raspona kazne",
+    "date_future": "Datum rešenja ne može biti u budućnosti",
+    "vendim_incomplete": "Popunite obavezna polja pre izdavanja",
+    "personal_invalid": "Lični broj ima 10 cifara",
+    "annul_director_only": "Samo direktor može da poništi rešenje",
+    "delivery_invalid": "Datum uručenja mora biti između datuma rešenja i danas",
+    "payment_date_invalid": "Datum plaćanja mora biti između datuma rešenja i danas",
+    "payment_too_low": "Plaćeni iznos je manji od dugovanog",
+    "payment_too_high": "Plaćeni iznos ne može biti veći od kazne",
+    "number_not_manual": "Broj ovog rešenja je dao sistem",
+    "number_taken": "Ovaj broj pripada drugom rešenju ove godine",
+    "procesverbal_has_fine": "Zapisnik ima izdato rešenje o kazni: direktor ga prvo mora poništiti",
+    "template_empty": "Popunite sva polja šablona",
+    "template_placeholder": "Tekst ima nepoznata polja (dozvoljeno: {dite_pagese} i {dite_ankese})",
+    "template_conflict": "Šablon je u međuvremenu izmenjen: osvežite",
+    "scenario_invalid": "Izaberite scenario"
   },
   "landing": {
     "eyebrow": "Opštinski inspektorat · Opština Vučitrn",
@@ -400,7 +427,8 @@
     "raport_derguar": "{{emri}} je poslao/la {{llojiEmri}} izveštaj ({{nga}} – {{deri}}).",
     "raport_pranuar": "Prihvaćen je {{llojiEmri}} izveštaj ({{nga}} – {{deri}}).",
     "raport_kthyer": "Vraćen je na ispravku {{llojiEmri}} izveštaj ({{nga}} – {{deri}}).",
-    "biseda_permendje": "{{emri}} vas je pomenuo/la u Timskom četu"
+    "biseda_permendje": "{{emri}} vas je pomenuo/la u Timskom četu",
+    "vendim_gjobe_leshuar": "{{emri}} je izdao/la rešenje o kazni {{vendimi}} ({{shuma}} €) za predmet {{numri}}."
   },
   "pending": {
     "title": "Zahtevi za kategorizaciju",
@@ -791,13 +819,24 @@
     "vendndodhja_vendosur": "Lokacija postavljena na mapu",
     "vendndodhja_mesuar": "Mesto naučeno iz ispravke",
     "vendndodhja_mesuar_ndryshuar": "Naučeno mesto izmenjeno",
-    "vendndodhja_mesuar_fshire": "Naučeno mesto obrisano"
+    "vendndodhja_mesuar_fshire": "Naučeno mesto obrisano",
+    "vendim_gjobe_krijuar": "Rešenje o kazni generisano",
+    "vendim_gjobe_ruajtur": "Rešenje o kazni sačuvano",
+    "vendim_gjobe_arsyetimi": "Obrazloženje ponovo napisano",
+    "vendim_gjobe_leshuar": "Rešenje o kazni izdato",
+    "vendim_gjobe_numri": "Broj rešenja upisan",
+    "vendim_gjobe_dorezuar": "Rešenje uručeno strani",
+    "vendim_gjobe_paguar": "Kazna plaćena",
+    "vendim_gjobe_anuluar": "Rešenje o kazni poništeno",
+    "shablloni_vendimit_ndryshuar": "Šablon rešenja izmenjen"
   },
   "auditEntities": {
     "kerkesa": "Zahtev",
     "pushim": "Odsustvo",
     "procesverbal": "Zapisnik",
-    "biseda_mesazh": "Poruka četa"
+    "biseda_mesazh": "Poruka četa",
+    "vendim_gjobe": "Rešenje o kazni",
+    "shablloni_vendimit": "Šablon rešenja"
   },
   "cancellation": {
     "case": "Predmet",
@@ -1241,7 +1280,11 @@
     "threshold": "Blizu roka = {{count}} dana ili manje",
     "openRegister": "Otvori evidenciju",
     "inspector": "Inspektor: {{name}}",
-    "noInspector": "Bez inspektora"
+    "noInspector": "Bez inspektora",
+    "unpaid": "Neplaćene kazne posle roka",
+    "unpaidLate_one": "{{count}} dan kašnjenja",
+    "unpaidLate_few": "{{count}} dana kašnjenja",
+    "unpaidLate_other": "{{count}} dana kašnjenja"
   },
   "pvConfig": {
     "list": "Lista",
@@ -1818,6 +1861,184 @@
       "deleted": "Naučeno mesto je obrisano",
       "saved": "Izmene su sačuvane",
       "loadError": "Naučena mesta nisu učitana."
+    }
+  },
+  "fineDecision": {
+    "title": "Rešenje o novčanoj kazni",
+    "titleWithNumber": "Rešenje {{numri}}",
+    "subtitle": "Iz zapisnika {{serial}} · predmet {{numri}}",
+    "aiSuggested": "Predlog AI — proverite",
+    "systemSuggested": "Popunio sistem — proverite",
+    "saved": "Sačuvano",
+    "missing_one": "Nedostaje {{count}} polje",
+    "missing_few": "Nedostaju {{count}} polja",
+    "missing_other": "Nedostaje {{count}} polja",
+    "complete": "Sva polja su popunjena",
+    "issuedBy": "Izdao/la {{name}} · {{date}}",
+    "issue": "Izdaj rešenje",
+    "annul": "Poništi rešenje",
+    "annulled": "Rešenje je poništio/la {{name}} · {{date}}:",
+    "readOnlyDraft": "Nacrt: popunjavaju ga i izdaju inspektori tima predmeta.",
+    "required": "Obavezno",
+    "partyHint": "Kažnjena strana se popunjava iz zapisnika (subjekt, odgovorno lice, adresa) — nikada od podnosioca prijave.",
+    "verifyAmount": "Proverite iznos u pravilniku",
+    "noAmount": "bez iznosa u katalogu",
+    "amountRange": "Iznos mora biti u rasponu: {{ranges}}",
+    "amountHint": "Raspon u katalogu: {{ranges}}",
+    "manualNumber": "Popuniti ručno posle protokola (13 Nr. ___)",
+    "reasoningHint": "Svaki pasus se može izmeniti. Predloženi tekst je označen dok ga ne izmenite.",
+    "rewrite": "Ponovo napiši obrazloženje",
+    "rewritten": "Obrazloženje je ponovo napisano iz trenutnih polja.",
+    "paragraph": "Pasus {{n}}",
+    "photos_one": "Priloži foto-dokaze ({{count}} fotografija u predmetu)",
+    "photos_few": "Priloži foto-dokaze ({{count}} fotografije u predmetu)",
+    "photos_other": "Priloži foto-dokaze ({{count}} fotografija u predmetu)",
+    "pvLine": "Zapisnik {{serial}} od {{date}}",
+    "issueTitle": "Izdati rešenje?",
+    "issueText": "Rešenje dobija broj {{number}}, zaključava se i direktor se obaveštava. Kazna: {{amount}} €.",
+    "nextNumber": "sledeći u godini",
+    "issued": "Rešenje {{numri}} je izdato.",
+    "annulTitle": "Poništi rešenje",
+    "annulReason": "Razlog poništenja",
+    "annulledToast": "Rešenje je poništeno.",
+    "status": {
+      "draft": "Nacrt",
+      "leshuar": "Izdato",
+      "anuluar": "Poništeno"
+    },
+    "scenarios": {
+      "A": "A — Fizičko lice, utvrđeno na terenu",
+      "B": "B — Pravno lice (preduzeće), vlasnik vozila",
+      "C": "C — Fizičko lice, vlasnik vozila (provera u MUP)",
+      "D": "D — Privredni subjekt, nepoštovanje naloga"
+    },
+    "scenarioShort": {
+      "A": "Fizičko lice",
+      "B": "Preduzeće, vozilo",
+      "C": "Fizičko lice, vozilo",
+      "D": "Nepoštovanje naloga"
+    },
+    "start": {
+      "detyre_zyrtare": "Inspekcija na terenu po službenoj dužnosti",
+      "informacion_foto": "Informacija sa foto-dokazima",
+      "urdhrese": "Nepoštovanje ranijeg naloga"
+    },
+    "compliance": {
+      "nuk_ka_vepruar": "Nije postupio",
+      "pjeserisht": "Postupio samo delimično"
+    },
+    "sections": {
+      "scenario": "Scenario",
+      "party": "Strana",
+      "vehicle": "Vozilo",
+      "order": "Raniji nalog",
+      "fine": "Kazna",
+      "basis": "Pravni osnov",
+      "reasoning": "Obrazloženje",
+      "attachments": "Prilozi"
+    },
+    "fields": {
+      "skenari": "Scenario",
+      "fillimi": "Kako je predmet počeo",
+      "nr_katalogut": "Prekršeni član (osnov)",
+      "neni_ndeshkues": "Kazneni član",
+      "shuma": "Iznos (€)",
+      "nr_fatures": "Br. fakture",
+      "data_vendimit": "Datum rešenja",
+      "mpb_data": "Provereno u MUP dana",
+      "d_veprimi": "Izvršenje naloga",
+      "d_pershkrimi": "Opis nepoštovanja",
+      "pv_meparshem_nr": "Raniji zapisnik (br.)",
+      "pv_meparshem_data": "Raniji zapisnik (datum)",
+      "pala": {
+        "emri": "Ime",
+        "mbiemri": "Prezime",
+        "nr_personal": "Lični br.",
+        "vendbanimi": "Mesto prebivališta",
+        "rruga": "Ulica",
+        "biznesi": "Naziv preduzeća",
+        "forma": "Pravni oblik (SHPK, DPT, …)",
+        "nrb": "Br. preduzeća / poreski br.",
+        "adresa_selise": "Adresa sedišta",
+        "seli": "Sedište (mesto)",
+        "pergjegjesi": "Vlasnik / odgovorno lice",
+        "urdhresa": "Izdati nalog (za …)"
+      },
+      "automjeti": {
+        "lloji": "Vrsta vozila",
+        "marka": "Marka",
+        "ngjyra": "Boja",
+        "targat": "Tablice",
+        "vin": "VIN",
+        "regjistrim_deri": "Registrovano do"
+      }
+    },
+    "followUp": {
+      "title": "Posle izdavanja",
+      "number": "Broj posle protokola",
+      "numberHint": "Izdato kao 13 Nr. ___",
+      "numberSaved": "Broj je sačuvan.",
+      "delivered": "Uručeno strani dana",
+      "deliveredSaved": "Datum uručenja je sačuvan.",
+      "deliveredHint": "Posle uručenja prikazuju se rok za žalbu i rok za plaćanje.",
+      "appealUntil": "Rok za žalbu (+{{count}} dana)",
+      "payUntil": "Rok za plaćanje (+{{count}} dana)",
+      "paidOn": "Plaćeno dana",
+      "paidAmount": "Plaćeni iznos (€)",
+      "markPaid": "Označi kao plaćeno",
+      "paidSaved": "Plaćanje je sačuvano.",
+      "paid": "Plaćeno {{amount}} € dana {{date}}.",
+      "half": "Pravilo 50%",
+      "appeals": "Žalbe",
+      "noAppeals": "Nema žalbe na ovo rešenje.",
+      "openRegister": "Otvori evidenciju predmeta"
+    },
+    "appealStatus": {
+      "e_re": "Nova",
+      "ne_shqyrtim": "U razmatranju",
+      "pranuar": "Prihvaćena",
+      "refuzuar": "Odbijena"
+    },
+    "button": {
+      "generate": "Generiši rešenje o kazni",
+      "generating": "Generisanje…",
+      "openDraft": "Otvori nacrt rešenja",
+      "open": "Rešenje {{numri}}",
+      "dialogTitle": "Generiši rešenje o kazni",
+      "dialogText": "Sistem ga popunjava iz zapisnika, kataloga i šablona; vi proveravate i dopunjujete podatke strane.",
+      "missing": {
+        "procesverbali": "Potvrdite zapisnik",
+        "masa": "Izaberite meru Kazna",
+        "neni": "Potvrdite član"
+      }
+    },
+    "list": {
+      "subtitle": "Rešenja generisana iz zapisnika. Lični brojevi i VIN su skriveni.",
+      "search": "Pretraga po broju, strani ili zapisniku",
+      "empty": "Nema rešenja o kazni",
+      "emptyHint": "Rešenje se generiše iz potvrđenog zapisnika sa merom Kazna.",
+      "paid": "Plaćeno"
+    }
+  },
+  "fineTemplate": {
+    "subtitle": "Tekstovi i brojevi rešenja o kazni. Svako čuvanje pravi novu verziju.",
+    "saved": "Verzija {{version}} je sačuvana.",
+    "version": "Verzija {{version}}",
+    "defaults": "Zvanične vrednosti",
+    "layoutNote": "Raspored dokumenta se ne menja. Tekstovi dokumenta su uvek na albanskom.",
+    "placeholders": "{dite_pagese} i {dite_ankese} popunjavaju se danima iznad.",
+    "distributionHint": "Jedan red po primerku (npr. 1x1 Palës).",
+    "versions": "Verzije",
+    "system": "Sistem",
+    "fields": {
+      "prefiksi": "Prefiks arhive",
+      "llogaria": "Tekući račun opštine",
+      "dite_pagese": "Dani za plaćanje",
+      "dite_ankese": "Dani za žalbu",
+      "baza_ligjore": "Pravni osnov",
+      "keshilla_juridike": "Pravna pouka",
+      "verejtja": "Napomena",
+      "shperndarja": "Dostavljanje"
     }
   }
 }

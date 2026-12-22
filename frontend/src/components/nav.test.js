@@ -9,7 +9,8 @@ describe('sidebar per role', () => {
   it('admin: Përmbledhja · Përdoruesit · Titujt · Kategoritë · Auditimi · Baza ligjore · Procesverbali (4) · Evidenca (3) · Raportet e punës', () => {
     expect(labels('admin')).toEqual([
       'Përmbledhja', 'Përdoruesit', 'Titujt', 'Kategoritë', 'Auditimi', 'Baza ligjore',
-      'Llojet e inspektimit', 'Arsyet e devijimit', 'Llojet e mostrave', 'Masat',
+      'Llojet e inspektimit', 'Arsyet e devijimit', 'Llojet e mostrave', 'Masat', 'Vendimet për gjobë',
+      'Shablloni i vendimit për gjobë',
       'Evidenca e lëndëve', 'Raporti statistikor', 'Llojet e parashtresës', 'Raportet e punës',
     ])
   })
@@ -24,7 +25,7 @@ describe('sidebar per role', () => {
 
   it('drejtor: Paneli · Caktimi i rasteve (3 tabs) · Harta e ankesave · Procesverbalet · Baza ligjore · Evidenca (3) · Biseda e ekipit · Inspektorët · Pushimet · Raportet e punës · Rastet e anuluara · Njoftimet', () => {
     expect(labels('drejtor')).toEqual([
-      'Paneli', 'Caktimi i rasteve', 'Harta e ankesave', 'Procesverbalet', 'Baza ligjore', 'Evidenca e lëndëve', 'Raporti statistikor',
+      'Paneli', 'Caktimi i rasteve', 'Harta e ankesave', 'Procesverbalet', 'Vendimet për gjobë', 'Baza ligjore', 'Evidenca e lëndëve', 'Raporti statistikor',
       'Llojet e parashtresës', 'Biseda e ekipit', 'Inspektorët', 'Pushimet', 'Raportet e punës', 'Rastet e anuluara',
       'Njoftimet',
     ])
@@ -34,8 +35,18 @@ describe('sidebar per role', () => {
 
   it('inspektor: Paneli · Rastet e mia · Harta e ankesave · Procesverbalet · Raportet e mia · Pushimet e mia · Biseda e ekipit · Njoftimet', () => {
     expect(labels('inspektor')).toEqual([
-      'Paneli', 'Rastet e mia', 'Harta e ankesave', 'Procesverbalet', 'Raportet e mia', 'Pushimet e mia', 'Biseda e ekipit', 'Njoftimet',
+      'Paneli', 'Rastet e mia', 'Harta e ankesave', 'Procesverbalet', 'Vendimet për gjobë', 'Raportet e mia', 'Pushimet e mia', 'Biseda e ekipit', 'Njoftimet',
     ])
+  })
+
+  it('"Vendimet për gjobë" (STEP 35) for every staff role; the template for the admin only', () => {
+    for (const role of ['admin', 'drejtor', 'inspektor']) {
+      expect(navLinks(role).filter((l) => l.to === '/vendimet-gjobe'), role).toHaveLength(1)
+    }
+    expect(navLinks('admin').some((l) => l.to === '/admin/shablloni-vendimit')).toBe(true)
+    for (const role of ['drejtor', 'inspektor']) {
+      expect(navLinks(role).some((l) => l.to === '/admin/shablloni-vendimit'), role).toBe(false)
+    }
   })
 
   it('"Biseda e ekipit" (STEP 31) is for the director and the inspectors only, with the unread badge', () => {
