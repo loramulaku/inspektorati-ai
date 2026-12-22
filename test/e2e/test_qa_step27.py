@@ -126,6 +126,27 @@ def test_back_without_history_goes_to_the_logical_parent(app, api, seed_users):
         back(app, parent)
 
 
+def test_while_the_procesverbal_loads_back_never_goes_to_the_wrong_page(app, api, seed_users):
+    """Bug (found by the full run, under load): while the procesverbal loaded, "←" pointed to the list of
+    procesverbals; a quick click left for the wrong page instead of the case. Its answer is held back
+    here for 3 s: no "←" while it loads, then "←" goes to the case."""
+    inspector = api.create_user("inspektor", emri="Ngadale")
+    kerkesa_id, _ = assigned_case(api, seed_users, inspector)
+    pv_id = create_procesverbal(api, inspector, kerkesa_id)
+    login(app, inspector, "/inspektor")
+    app.driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {"source": """
+        const open = XMLHttpRequest.prototype.open, send = XMLHttpRequest.prototype.send;
+        XMLHttpRequest.prototype.open = function (method, url, ...rest) { this.__url = String(url); return open.call(this, method, url, ...rest) };
+        XMLHttpRequest.prototype.send = function (...args) {
+          if (/\\/procesverbal\\/\\d+$/.test(this.__url)) { setTimeout(() => send.apply(this, args), 3000); return }
+          return send.apply(this, args)
+        };"""})
+    app.open(f"/procesverbal/{pv_id}")
+    app.find("main [role=status][aria-busy=true]")  # still loading
+    assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=kthehu]") == []
+    back(app, f"/kerkesat/{kerkesa_id}/kategorizim")  # appears once loaded, and goes to the case
+
+
 # --- 2. breadcrumb -------------------------------------------------------------------------------
 
 def test_breadcrumb_shows_where_the_user_is_and_navigates(app, api, seed_users):

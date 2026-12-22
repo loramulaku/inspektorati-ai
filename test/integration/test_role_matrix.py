@@ -152,11 +152,28 @@ EXPECTED = {
     'GET /biseda/ngulura': '401 A A 403',
     'GET /biseda/statusi': '401 A A 403',
     'GET /biseda/te-reja': '401 A A 403',
+    # the fine decision (STEP 35): any logged-in role passes the route; the decision's own checks answer
+    # (the case team edits and issues, the director annuls, the admin reads — test_vendim_gjobe.test_roles);
+    # the template settings are the admin's
+    'GET /procesverbal/{procesverbal_id}/vendim-gjobe': '401 A A A',
+    'POST /procesverbal/{procesverbal_id}/vendim-gjobe': '401 A A A',
+    'GET /vendim-gjobe/{vendim_id}': '401 A A A',
+    'PATCH /vendim-gjobe/{vendim_id}': '401 A A A',
+    'POST /vendim-gjobe/{vendim_id}/anulo': '401 A A A',
+    'POST /vendim-gjobe/{vendim_id}/arsyetimi': '401 A A A',
+    'POST /vendim-gjobe/{vendim_id}/dorezimi': '401 A A A',
+    'POST /vendim-gjobe/{vendim_id}/lesho': '401 A A A',
+    'POST /vendim-gjobe/{vendim_id}/numri': '401 A A A',
+    'POST /vendim-gjobe/{vendim_id}/pagesa': '401 A A A',
+    'GET /vendimet-gjobe': '401 A A A',
+    'GET /shablloni-vendimit': '401 A A A',
+    'GET /admin/shablloni-vendimit': '401 403 403 A',
+    'PUT /admin/shablloni-vendimit': '401 403 403 A',
 }
 
 IDS = ("kerkesa_id", "procesverbal_id", "user_id", "kategori_id", "title_id", "baza_id", "lloji_id", "entry_id",
        "type_id", "masa_id", "inspektori_id", "pushim_id", "attachment_id", "case_id", "nr", "raport_id", "row_id",
-       "mesazh_id")
+       "mesazh_id", "vendim_id")
 
 
 def concrete(path):

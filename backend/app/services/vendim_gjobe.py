@@ -80,6 +80,7 @@ NUMBER_TAKEN = "Ky numër i është dhënë një vendimi tjetër të këtij viti
 PV_REOPEN_BLOCKED = "Procesverbali ka një vendim të lëshuar për gjobë: drejtori duhet ta anulojë më parë vendimin"
 TEMPLATE_PLACEHOLDER = "Teksti ka fusha të panjohura: {fushat} (lejohen {{dite_pagese}} dhe {{dite_ankese}})"
 TEMPLATE_EMPTY = "Plotësoni të gjitha fushat e shabllonit"
+NO_PHOTOS = "Rasti nuk ka foto: vendimi nuk mund të thotë se i ka bashkëngjitur foto"
 
 START_BY_SCENARIO = {"A": "detyre_zyrtare", "B": "detyre_zyrtare", "C": "informacion_foto", "D": "urdhrese"}
 PERSONAL = re.compile(r"^\d{10}$")
@@ -394,7 +395,8 @@ def template_paragraphs(f):
         return [" ".join(p for p in (first, photos) if p), owner, basis, measure]
     order = f.get("urdhresa_meparshme") or {}
     earlier = (f"Inspektorati Komunal, me procesverbalin inspektues nr. {order.get('procesverbali') or EMPTY} të dt. "
-               f"{order.get('data') or EMPTY}, i kishte urdhëruar subjektit të lartcekur që {order.get('urdhresa') or EMPTY}.")
+               f"{order.get('data') or EMPTY}, i kishte dhënë urdhëresë subjektit të lartcekur për "
+               f"{order.get('urdhresa') or EMPTY}.")  # "për {urdhëresa}", as in the party text (a noun phrase)
     done = order.get("zbatimi") or "nuk ka vepruar"
     detail = f": {lower_first(order['pershkrimi'])}" if order.get("pershkrimi") else ""
     follow = sentence(f"Gjatë kontrollit të përcjelljes, me datë {day}, është konstatuar se subjekti {done} në "
@@ -552,10 +554,14 @@ def update(db: Session, decision, changes, user):
                     changed.append(f"{key}.{field}")
             setattr(decision, key, current)
 
+    if changes.get("foto_bashkangjitur") and not decision.foto_bashkangjitur and not photo_count(db, decision.kerkesa_id):
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "vendim_no_photos", NO_PHOTOS)
     if "data_vendimit" in changes and changes["data_vendimit"] is not None and changes["data_vendimit"] > date.today():
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "date_future", DATE_FUTURE)
     if "arsyetimi" in changes and changes["arsyetimi"] is not None:
-        changes["arsyetimi"] = [str(p).strip()[:3000] for p in changes["arsyetimi"]][:6]
+        current = list(decision.arsyetimi or [])
+        changes["arsyetimi"] = [str(p).strip()[:3000] if p is not None else (current[i] if i < len(current) else "")
+                                for i, p in enumerate(changes["arsyetimi"])][:6]
     simple = ("skenari", "fillimi", "mpb_data", "d_veprimi", "d_pershkrimi", "pv_meparshem_nr", "pv_meparshem_data",
               "foto_bashkangjitur", "nr_fatures", "data_vendimit", "arsyetimi", "numri_manual")
     for field in simple:

@@ -87,16 +87,16 @@ const CONTROL =
   'disabled:bg-neutral-tint disabled:text-ink-3'
 
 export function Input({ invalid, className = '', ...props }) {
-  return <input className={`${CONTROL} ${invalid ? 'border-danger' : ''} ${className}`} {...props} />
+  return <input className={`${CONTROL} ${invalid ? 'border-danger' : ''} ${className}`} aria-invalid={invalid || undefined} {...props} />
 }
 
 export function Textarea({ invalid, className = '', ...props }) {
-  return <textarea className={`${CONTROL} h-[120px] resize-y ${invalid ? 'border-danger' : ''} ${className}`} {...props} />
+  return <textarea className={`${CONTROL} h-[120px] resize-y ${invalid ? 'border-danger' : ''} ${className}`} aria-invalid={invalid || undefined} {...props} />
 }
 
 export function Select({ invalid, className = '', children, ...props }) {
   return (
-    <select className={`${CONTROL} ${invalid ? 'border-danger' : ''} ${className}`} {...props}>
+    <select className={`${CONTROL} ${invalid ? 'border-danger' : ''} ${className}`} aria-invalid={invalid || undefined} {...props}>
       {children}
     </select>
   )

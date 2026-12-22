@@ -323,6 +323,7 @@
     "vendim_not_found": "Vendimi për gjobë nuk u gjet",
     "vendim_not_in_team": "Vetëm inspektorët e ekipit të kërkesës mund ta përgatisin dhe ta lëshojnë vendimin",
     "vendim_not_draft": "Vendimi është lëshuar dhe nuk mund të ndryshohet",
+    "vendim_no_photos": "Rasti nuk ka foto: vendimi nuk mund të thotë se i ka bashkëngjitur foto",
     "vendim_not_issued": "Vendimi nuk është lëshuar",
     "vendim_cannot_generate": "Vendimi për gjobë nuk mund të gjenerohet ende",
     "article_invalid": "Neni i zgjedhur nuk është i konfirmuar për këtë rast",

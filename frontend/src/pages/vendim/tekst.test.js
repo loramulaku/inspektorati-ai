@@ -162,7 +162,9 @@ describe('the document (always Albanian, the exact order)', () => {
     expect(paginate([['a', 1200]], 960)).toEqual([['a']])
     // page 2 always opens with the payment-slip note, even when page 1 has room left
     expect(paginate([['baza', 300], ['andaj', 100], ['fletepagesa', 50], ['verejtje', 60]], 960)).toEqual([['baza', 'andaj'], ['fletepagesa', 'verejtje']])
-    // a long page 1 flows onto the next page first
-    expect(paginate([['a', 900], ['b', 300], ['fletepagesa', 50]], 960)).toEqual([['a'], ['b'], ['fletepagesa']])
+    // a long reasoning that already flowed onto page 2: the note follows it on page 2 (no page 3 for one line)
+    expect(paginate([['a', 900], ['b', 300], ['fletepagesa', 50], ['verejtje', 60]], 960)).toEqual([['a'], ['b', 'fletepagesa', 'verejtje']])
+    // and page 2 still breaks onto page 3 only when it is full
+    expect(paginate([['a', 900], ['b', 900], ['fletepagesa', 100]], 960)).toEqual([['a'], ['b'], ['fletepagesa']])
   })
 })

@@ -14,10 +14,13 @@ from datetime import date, timedelta
 import pytest
 from sqlalchemy import select
 
+from app.ai import gateway
 from app.ai import vendimi as ai
 from app.db.models import (
     Ankese,
+    Attachment,
     AuditLog,
+    BisedaMesazh,
     Kategori,
     Kerkese,
     MaseShkallezimi,
@@ -434,3 +437,115 @@ def test_a_confirmed_procesverbal_record_is_untouched(client, db, case):
     issued(client, case, pv_id)
     db.commit()
     assert db.get(Procesverbal, pv_id).status == "perfunduar"
+
+
+# --- found by the STEP 35 verification --------------------------------------------------------------------------
+
+def test_the_photos_line_needs_photos_of_the_case(client, db, case):
+    """A decision may not say "Bashkëngjitur … foto-dëshmitë" / "… dhe foto." for a case without photos."""
+    pv_id = procesverbal(client, db, case)
+    v = generate(client, case, pv_id).json()
+    url, h = f"/vendim-gjobe/{v['id']}", case["headers"]["first"]
+    assert v["foto_bashkangjitur"] is False and v["foto_numri"] == 0
+    refused = client.patch(url, headers=h, json={"foto_bashkangjitur": True})
+    assert refused.status_code == 422 and refused.json()["code"] == "vendim_no_photos"
+    assert client.get(url, headers=h).json()["foto_bashkangjitur"] is False
+    db.add(Attachment(lloji="foto", path="uploads/test/vendi.jpg", kerkesa_id=case["kerkesa_id"]))
+    db.commit()
+    allowed = client.patch(url, headers=h, json={"foto_bashkangjitur": True})
+    assert allowed.status_code == 200 and allowed.json()["foto_bashkangjitur"] is True
+    assert allowed.json()["foto_numri"] == 1
+    assert client.patch(url, headers=h, json={"foto_bashkangjitur": False}).json()["foto_bashkangjitur"] is False
+
+
+def test_each_penal_article_enforces_its_own_range_at_the_limits(client, db, case):
+    """Catalog row 26: 150–750 € for the legal person (164.1.2), 100–500 € for the natural person (165.1.1)."""
+    pv_id = procesverbal(client, db, case, articles=(26,))
+    v = generate(client, case, pv_id, nr=26).json()
+    url, h = f"/vendim-gjobe/{v['id']}", case["headers"]["first"]
+    assert v["neni_ndeshkues"] == "164.1.2" and v["intervalet"] == [[150, 750]]
+    for amount, code in ((150, 200), (750, 200), (149, 422), (751, 422)):
+        assert client.patch(url, headers=h, json={"shuma": amount}).status_code == code, amount
+    natural = client.patch(url, headers=h, json={"neni_ndeshkues": "165.1.1", "shuma": 100})
+    assert natural.status_code == 200 and natural.json()["intervalet"] == [[100, 500]]
+    for amount, code in ((500, 200), (99, 422), (501, 422), (750, 422)):  # 750 € is only the legal person's
+        response = client.patch(url, headers=h, json={"shuma": amount})
+        assert response.status_code == code, amount
+        if code == 422:
+            assert response.json()["code"] == "amount_out_of_range" and "100–500 €" in response.json()["detail"]
+    assert client.get(url, headers=h).json()["shuma"] == 500
+
+
+def test_one_call_through_the_gateway_and_the_template_without_quota(client, db, case, monkeypatch):
+    calls = []
+
+    def answer(feature, request, **_):
+        calls.append((feature, request))
+        return {"paragrafet": ["Inspektorati Komunal ka hasur në parregullsi."] * 4}
+
+    monkeypatch.setattr(ai, "enabled", lambda: True)
+    monkeypatch.setattr(gateway, "call", answer)
+    pv_id = procesverbal(client, db, case)
+    v = generate(client, case, pv_id, skenari="C").json()
+    assert [feature for feature, _ in calls] == ["raport"] and v["arsyetimi_burimi"] == "ai"
+    url, h = f"/vendim-gjobe/{v['id']}", case["headers"]["first"]
+    client.patch(url, headers=h, json={"pala": {"nr_personal": "1006543229"},
+                                       "automjeti": {"vin": "WVWZZZ1JZXW000001", "targat": "11-123-AB"}})
+    assert generate(client, case, pv_id, skenari="C").json()["id"] == v["id"] and len(calls) == 1  # no new call
+
+    def exhausted(feature, request, **_):
+        calls.append((feature, request))
+        raise gateway.AIUnavailable("exhausted", "Kuota ditore e Gemini është shteruar")
+
+    monkeypatch.setattr(gateway, "call", exhausted)
+    rewritten = client.post(f"{url}/arsyetimi", headers=h).json()
+    assert len(calls) == 2 and rewritten["arsyetimi_burimi"] == "shabllon"
+    assert rewritten["arsyetimi"][0].startswith("Inspektorati Komunal")
+    for _, request in calls:
+        for private in ("1006543229", "WVWZZZ1JZXW000001", "11-123-AB", "Besnik", "Hoxha"):
+            assert private not in request
+
+
+def test_personal_numbers_and_the_vin_stay_in_the_decision(client, db, case):
+    h = case["headers"]["first"]
+    pv_id = procesverbal(client, db, case)
+    client.post("/raportet", headers=h, json={"lloji": "javor", "data": date.today().isoformat()})
+    v = generate(client, case, pv_id, skenari="C").json()
+    url = f"/vendim-gjobe/{v['id']}"
+    body = {"pala": {"emri": "Besnik", "mbiemri": "Hoxha", "vendbanimi": "Vushtrri", "nr_personal": "1006543229"},
+            "automjeti": {"lloji": "veturë", "marka": "VW Golf", "ngjyra": "e zezë", "targat": "11-123-AB",
+                          "vin": "WVWZZZ1JZXW000001"}}
+    assert client.patch(url, headers=h, json=body).status_code == 200
+    assert client.post(f"{url}/lesho", headers=h).status_code == 200
+    db.commit()
+    stored = [n.teksti for n in db.scalars(select(Njoftim)).all()]
+    stored += [str(n.parametrat) for n in db.scalars(select(Njoftim)).all()]
+    stored += [f"{r.subjekti_vendi} {r.aktiviteti} {r.veprimi} {r.hapi_pasues}" for r in db.scalars(select(RaportRresht)).all()]
+    stored += [m.teksti or "" for m in db.scalars(select(BisedaMesazh)).all()]
+    stored += [f"{a.vlera_vjeter} {a.vlera_re}" for a in db.scalars(select(AuditLog)).all()]
+    director = case["headers"]["director"]
+    pages = [client.get(path, headers=director).text
+             for path in ("/harta/rastet", "/evidenca", "/raportet", "/vendimet-gjobe", "/njoftimet")]
+    for text in stored + pages:
+        assert "1006543229" not in text and "WVWZZZ1JZXW000001" not in text
+
+
+def test_two_inspectors_editing_the_same_draft_keep_each_others_fields(client, db, case):
+    pv_id = procesverbal(client, db, case)
+    v = generate(client, case, pv_id).json()
+    assert generate(client, case, pv_id, who="second").json()["id"] == v["id"]  # the same draft for the colleague
+    url, first, second = f"/vendim-gjobe/{v['id']}", case["headers"]["first"], case["headers"]["second"]
+    count = len(v["arsyetimi"])
+    # each sends only what was typed: another party field, another paragraph (null = unchanged)
+    assert client.patch(url, headers=first, json={"pala": {"vendbanimi": "Vushtrri"},
+                                                  "arsyetimi": ["Paragrafi i parë."] + [None] * (count - 1)}).status_code == 200
+    after = client.patch(url, headers=second, json={"pala": {"nr_personal": "1006543229"},
+                                                    "arsyetimi": [None] * (count - 1) + ["Paragrafi i fundit."]}).json()
+    assert after["pala"]["vendbanimi"] == "Vushtrri" and after["pala"]["nr_personal"] == "1006543229"
+    assert after["arsyetimi"][0] == "Paragrafi i parë." and after["arsyetimi"][-1] == "Paragrafi i fundit."
+    assert after["arsyetimi"][1:-1] == v["arsyetimi"][1:-1]
+    # the colleague issues it: the other one's late autosave is refused, the decision stays as issued
+    assert client.post(f"{url}/lesho", headers=second).status_code == 200
+    late = client.patch(url, headers=first, json={"nr_fatures": "999"})
+    assert late.status_code == 409 and late.json()["code"] == "vendim_not_draft"
+    assert client.get(url, headers=first).json()["nr_fatures"] != "999"

@@ -67,6 +67,37 @@ def test_a_range_per_penal_article_from_the_catalog():
     assert [(o["neni"], o["intervalet"]) for o in mandatory["opsionet"]] == [("168", [[50, 50], [100, 100]])]
 
 
+@pytest.mark.parametrize("row, expected", [
+    # one article "për personin juridik", the other "për personin fizik": each keeps its own subject's range
+    (26, [("164.1.2", [[150, 750]]), ("165.1.1", [[100, 500]])]),
+    (55, [("163.1.6", [[250, 850]]), ("166.1.1", [[150, 500]])]),
+    # "Neni 163.1.7: 250–850 €…. Neni 166.1.2: 150–500 €…"
+    (76, [("163.1.7", [[250, 850]]), ("166.1.2", [[150, 500]])]),
+    # "…; 150–750 € për subjektet juridike të përfshira në Nenin 164.1.4": the other part is 165.1.3's
+    (84, [("165.1.3", [[100, 500]]), ("164.1.4", [[150, 750]])]),
+    # "250–850 € për subjektet e përfshira në Nenin 163.1" = the row's 163.1.x article, not a new "163.1"
+    (110, [("163.1.9", [[250, 850]]), ("165.1.4", [[100, 500]])]),
+    # "50 € për …; 100 € për …, sipas Nenit 168. Neni 165.1.18 parasheh 100–500 € …"
+    (290, [("168", [[50, 50], [100, 100]]), ("165.1.18", [[100, 500]])]),
+    # "…, kur plotësohen kushtet e Nenit 168": both amounts are 168's
+    (244, [("168", [[50, 50], [100, 100]])]),
+    # "Neni 168 nuk përmend … 50/100 €": a remark, not a fine — 168 is to be verified
+    (324, [("163.2", [[100, 100]]), ("168", [])]),
+    # "Për nenin 163.1.6: 250–850 €": 165.1.8 has no amount of its own
+    (22, [("163.1.6", [[250, 850]]), ("165.1.8", [])]),
+])
+def test_each_penal_article_keeps_only_the_range_the_catalog_gives_it(row, expected):
+    options = tekst.fine_options(load_catalog()[row])["opsionet"]
+    assert [(o["neni"], o["intervalet"]) for o in options] == expected
+    assert all(o["verifiko"] for o in options if not o["intervalet"])
+
+
+def test_a_natural_person_cannot_be_fined_the_legal_persons_amount():
+    options = {o["neni"]: o["intervalet"] for o in tekst.fine_options(load_catalog()[26])["opsionet"]}
+    assert tekst.amount_allowed(500, options["165.1.1"]) and not tekst.amount_allowed(750, options["165.1.1"])
+    assert tekst.amount_allowed(750, options["164.1.2"]) and not tekst.amount_allowed(100, options["164.1.2"])
+
+
 def test_the_duhet_verifikuar_flag():
     catalog = load_catalog()
     flagged = tekst.fine_options(catalog[101])  # the catalog says "duhet verifikuar"
@@ -204,7 +235,7 @@ def test_the_template_reasoning_of_each_scenario():
              "fillimi": {"A": "inspektim në terren sipas detyrës zyrtare", "B": "inspektim në terren sipas detyrës zyrtare",
                          "C": "informacion me dëshmi fotografike", "D": "mosrespektim i një urdhërese të mëparshme"}[scenario],
              "automjeti": {"lloji": "Veturë", "marka": "Golf", "ngjyra": "e zezë"},
-             "urdhresa_meparshme": {"procesverbali": "PV-2026-0002", "data": "01.12.2026", "urdhresa": "largojë mallin",
+             "urdhresa_meparshme": {"procesverbali": "PV-2026-0002", "data": "01.12.2026", "urdhresa": "largimin e mallrave nga trotuari",
                                     "zbatimi": "nuk ka vepruar", "pershkrimi": None}}
         paragraphs = service.template_paragraphs(f)
         assert len(paragraphs) == count, scenario
@@ -215,6 +246,12 @@ def test_the_template_reasoning_of_each_scenario():
     assert a[0].startswith("Inspektorati Komunal për shërbime publike, me rastin e ushtrimit të veprimtarisë mbikëqyrëse "
                            "në terren, duke vepruar sipas detyrës zyrtare, me datë 10.12.2026 ka hasur në parregullsi.")
     assert "Konstatimi i gjendjes është bërë me procesverbalin e dt. 10.12.2026." in a[0]
+    # D: the order as the form holds it ("Urdhëresa e dhënë (për …)") reads as in the party text
+    d = service.template_paragraphs({**base, "skenari": "D", "fillimi": "mosrespektim i një urdhërese të mëparshme",
+                                     "urdhresa_meparshme": {"procesverbali": "PV-2026-0002", "data": "01.12.2026",
+                                                            "urdhresa": "largimin e mallrave nga trotuari"}})
+    assert d[0] == ("Inspektorati Komunal, me procesverbalin inspektues nr. PV-2026-0002 të dt. 01.12.2026, i kishte "
+                    "dhënë urdhëresë subjektit të lartcekur për largimin e mallrave nga trotuari.")
 
 
 def test_the_template_mentions_the_mpb_date_only_when_entered():

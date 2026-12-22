@@ -323,6 +323,7 @@
     "vendim_not_found": "Rešenje o kazni nije pronađeno",
     "vendim_not_in_team": "Samo inspektori tima predmeta mogu da pripreme i izdaju rešenje",
     "vendim_not_draft": "Rešenje je izdato i ne može se menjati",
+    "vendim_no_photos": "Predmet nema fotografija: rešenje ne može navesti da su fotografije priložene",
     "vendim_not_issued": "Rešenje nije izdato",
     "vendim_cannot_generate": "Rešenje o kazni još ne može da se generiše",
     "article_invalid": "Izabrani član nije potvrđen za ovaj predmet",

@@ -57,7 +57,11 @@ export function patchBody(form, paths, ranges) {
   for (const path of paths) {
     const [head, tail] = path.split('.')
     if (head === 'pala' || head === 'automjeti') body[head] = { ...body[head], [tail]: form[head][tail] }
-    else if (head === 'arsyetimi') body.arsyetimi = form.arsyetimi
+    else if (head === 'arsyetimi' && tail !== undefined) {
+      // only the paragraphs typed here (null = unchanged): a colleague's edit of another paragraph stays
+      body.arsyetimi = body.arsyetimi ?? form.arsyetimi.map(() => null)
+      body.arsyetimi[Number(tail)] = form.arsyetimi[Number(tail)]
+    } else if (head === 'arsyetimi') body.arsyetimi = form.arsyetimi
     else if (head === 'shuma') {
       if (form.shuma === '') body.shuma = null
       else if (amountAllowed(form.shuma, ranges)) body.shuma = Number(form.shuma)
@@ -65,6 +69,15 @@ export function patchBody(form, paths, ranges) {
     else body[head] = form[head] === '' ? null : form[head]
   }
   return body
+}
+
+/** The amounts the penal article chosen in the form allows, before that choice is saved (the server's ranges
+    are those of the article saved last: an amount typed right after picking another article is checked
+    against the new one). */
+export function rangesOf(v, form) {
+  const article = v?.nenet?.find((n) => n.nr === Number(form?.nr_katalogut))
+  const penal = article?.opsionet?.find((o) => o.neni === form?.neni_ndeshkues)
+  return penal ? penal.intervalet : (v?.intervalet ?? [])
 }
 
 /** After a save: the server's values, except the fields typed again meanwhile (still pending). */

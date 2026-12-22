@@ -19,6 +19,7 @@ import pytest
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select
 
+from test_vendim_gjobe_spec_ui import capture
 from test_vendim_gjobe_ui import confirmed_procesverbal, field, fill, generate, issue
 
 OUT = os.getenv("SCREENSHOTS_DIR")
@@ -54,7 +55,7 @@ def printed_pages(app, prefix):
         pages = app.driver.find_elements(By.CSS_SELECTOR, ".vendim-print .vendim-faqe")
         assert len(pages) == 2, len(pages)
         for number, page in enumerate(pages, start=1):
-            page.screenshot(str(Path(OUT) / f"{prefix}-faqja-{number}.png"))
+            capture(app.driver, page, Path(OUT) / f"{prefix}-faqja-{number}.png")
     finally:
         app.driver.execute_cdp_cmd("Emulation.setEmulatedMedia", {"media": ""})
 

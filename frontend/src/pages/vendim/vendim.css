@@ -104,6 +104,7 @@
 }
 .vendim-nenshkrimi td[data-side='right'] {
   text-align: right;
+  white-space: pre; /* "KVU 0019  ______________": the two spaces before the line, as in the official form */
 }
 .vendim-mungon {
   background: #fde68a;

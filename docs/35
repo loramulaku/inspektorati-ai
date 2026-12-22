@@ -225,4 +225,221 @@ know the two new links (updated above). The two skipped: test_live_journey.py (r
 E2E_LIVE=1) and the opt-in screenshots. The build's chunk-size warning comes from the map's chunks
 (STEP 32), not from this step.
 
+=========================================================================
+VERIFICATION AGAINST THE SPEC (22.12.2026)
+=========================================================================
+Every point of the spec was checked on the running app: the e2e stack (test database, the fake Gemini),
+headless Edge, end to end from a confirmed procesverbal. The new Selenium file
+test/e2e/test_vendim_gjobe_spec_ui.py prints each scenario and reads Chrome's PDF back with pypdf. The
+WHOLE text of the PDF must equal the spec's document, built in the test from the spec's own words
+(section 2 a → p, the party text of section 3, the values typed in the form, the reasoning stored in the
+database); one character off fails. The font of each part is read from the PDF itself, and the print
+media's layout is measured (and must equal the live preview).
+
+The four scenarios printed:
+| Scenario | Articles (catalog nr) | Penal article, amount | Invoice | Photos | UI language |
+| A        | 241                   | 168, 100 € (njëqind)  | 1201    | 2      | sq          |
+| B        | 241 + 26 (26 picked)  | 164.1.2, 250 € (dyqind e pesëdhjetë) | none | none | en |
+| C        | 55                    | 166.1.1, 150 € (njëqind e pesëdhjetë) | 1202 | 1 | sr          |
+| D        | 26                    | 164.1.2, 500 € (pesëqind) | 1203 | 1   | sq          |
+
+CHECKLIST (PASS = works as specified; FIXED = it did not, now it does — the bugs are listed below)
+
+1) Where & when (the button)
+- [PASS] "Gjenero vendim për gjobë" on a confirmed procesverbal and on its case page.
+- [PASS] Enabled only with the measure "Gjobë" and a confirmed article; disabled otherwise, with the
+  tooltip saying exactly what is missing ("Konfirmo procesverbalin · Zgjidh masën Gjobë", …).
+- [PASS] One decision per procesverbal: generating again opens the same draft (also for a colleague:
+  "Hap draftin" in the second browser opens the same id).
+- [PASS] Several confirmed articles: the inspector picks the basis in the dialog (scenario B picks 26).
+- [PASS] Roles: the team's inspectors create / edit / issue; the director sees all and annuls; the admin
+  reads (plus the template); anyone else 403.
+
+2) The document's format (checked in the printed PDF of A, B, C, D and in the print media)
+- [PASS] US Letter: every page 612 × 792 pt, portrait.
+- [PASS] Margins 1.27 cm: the text starts at 48 px (36 pt) from the left; every block lies inside the
+  1.27 cm margins; nothing overflows or is cut off (measured on every printed page).
+- [PASS] Body Times New Roman 12 (the PDF embeds TimesNewRomanPSMT / -BoldMT / -ItalicMT /
+  -BoldItalicMT, size 12), justified; the header in Calibri (Calibri-Bold / Calibri-BoldItalic).
+- [PASS] a) Two emblems: the Republic of Kosovo top-left, Vushtrri top-right, at the margins, each
+  1.6 × 1.9 cm (60.5 × 71.8 px measured).
+- [PASS] b) "Republika e Kosovës" left and "Komuna Vushtrri" right on one line, Calibri bold italic 11;
+  a solid rule under it across the full text width.
+- [PASS] c) "Drejtoria për Inspektime" (Calibri bold 11) and "Inspektorati Komunal" (Calibri bold 9),
+  centred.
+- [PASS] d) "13 Nr.{n}" and the date dd/mm/yyyy right-aligned, two lines, Times 12.
+- [PASS] e) The legal basis, word for word.
+- [PASS] f) "V E N D I M" bold, centred, letter-spaced. g) "Për ndëshkim me gjobë" bold italic underlined.
+- [PASS] h) The points with bold numbers; point 1 with the party; point 2 with "Shqiptohet gjoba" in bold,
+  the amount in figures and words, 15 days, the account 1000650310000041; the italic invoice line only
+  with an invoice (B has none and prints none); point 3. Scenario D: the extra point 2 ("nuk ka vepruar"),
+  the fine and the entry into force renumbered 3 and 4, and before point 4 "Bashkëngjitur këtij vendimi e
+  keni: procesverbalin inspektues nr. PV-2026-0002 i dt. … dhe foto."
+- [PASS] i) "A r s y e t i m"; j) the reasoning paragraphs; k) "Andaj, nga e gjithë kjo …".
+- [FIXED] Page 2 "flows on as needed": a long reasoning that runs onto page 2 is followed there by l)
+  (it used to push l) onto a page 3 of its own); see bugs 3, 4 and 5.
+- [PASS] l) The payment-slip note, italic underlined, opens page 2.
+- [FIXED] m) The photos line only if photos are attached: it could be claimed for a case without photos
+  (bug 7). Now B (no photos) cannot tick it and prints no photos line; A, C and D print it.
+- [PASS] n) "Këshillë Juridike:" bold, the 8 days, word for word.
+- [FIXED] o) "Inspektorati Komunal:" bold, right; "KVU 0019  ______________" with the spec's TWO spaces
+  (bug 6); "1x1 Palës" / "1x1 Arkivës" left, on the same lines.
+- [PASS] p) "Vërejtje:" bold underlined, the 50 % note, word for word.
+- [PASS] The fixed texts are the template's defaults: editable, versioned, audited.
+- [PASS] The document stays Albanian with the interface in English (B) and Serbian (C): the PDF text
+  equals the Albanian document exactly; the "Printo" button reads "Print" / "Štampaj".
+- [PASS] The live preview is the printed document: the same pages, the same blocks on each page, the
+  same text.
+
+3) The fined party
+- [PASS] A, B, C (both optional parts) and D: the party text printed word for word as the spec gives it.
+- [PASS] Never prefilled from the complainant (Arben Krasniqi), only from the procesverbal.
+- [PASS] The "Automjeti" group only for B and C; the required fields of each scenario highlighted, the
+  counter "N fusha mungojnë", "Lësho vendimin" blocked until they are filled.
+
+4) Filled by the system
+- [PASS] The number: the next "13 Nr.{n}" of the year, given on issue. The option "Plotëso me dorë pas
+  protokollit" prints "13 Nr. ___"; the number entered later prints as "13 Nr.{n}".
+- [PASS] The date: today, editable.
+- [PASS] The articles as the officials write them (126.3 / 165.1.15 / 166.1.4).
+- [FIXED] The amount from the catalog row: a row that gives one penal article to legal persons and another
+  to natural persons gave BOTH ranges to both articles (bug 1). Also, an amount typed right after
+  picking another penal article was silently dropped (bug 2).
+- [PASS] The range limits are enforced, in the form and on the server (B: 149 and 751 € refused, 150 and
+  750 € accepted; row 26: 750 € refused under 165.1.1, the natural person's article).
+- [PASS] "duhet verifikuar" → the amber "Verifiko shumën në rregullore".
+- [PASS] The amount in words: all seven examples of the spec (unit test); 100, 150, 250 and 500 also in
+  the printed PDFs.
+- [PASS] The account, the days and the legal texts from the template; the invoice number suggested and
+  editable; the procesverbal number / date, the photo count, D's earlier procesverbal; the card number.
+
+5) The reasoning
+- [PASS] ONE Gemini call per generation, through the gateway (feature "raport"); autosave and opening the
+  draft again make no call; "Rishkruaj arsyetimin" makes one more.
+- [PASS] The facts only: no name, personal number, VIN or plate is sent to Gemini.
+- [PASS] The guard drops a sentence with an invented number, date, name or plate (the template paragraph
+  replaces it).
+- [PASS] AI off, an error, or the quota used up ("exhausted" from the gateway) → the template text.
+- [FIXED] Scenario D's template reasoning read "i kishte urdhëruar subjektit … që largimin e mallrave
+  nga trotuari", which is ungrammatical, since the order is a noun phrase ("Urdhëresa e dhënë (për …)")
+  (bug 13).
+- [PASS] Every paragraph stays editable.
+- [FIXED] Two people editing different paragraphs of the same draft overwrote each other (bug 9).
+
+6) Editor, issuing, view and print
+- [PASS] The form on the left, the live preview on the right; autosave; suggested text marked until
+  edited.
+- [PASS] "Lësho vendimin" (with the confirmation dialog): blocked while fields are missing; the number;
+  locked; status "Lëshuar"; audit; the director notified; the Evidenca reference; the weekly report row
+  "U shqiptua gjobë {shuma} € me vendimin 13 Nr.{n}".
+- [PASS] An issued decision cannot be edited (409); only the director annuls, with a reason; after an
+  annulment a new decision can be generated (a new draft, a new id).
+- [FIXED] Two people on one draft: when one issues it, the other's open editor stayed editable and only
+  showed an error on its next autosave (bug 8). Now it reloads, shown issued and locked.
+- [PASS] Delivered → the appeal (+8) and payment (+15) deadlines; paid with the 50 % rule; the appeals;
+  an unpaid decision past its deadline in the alerts.
+- [PASS] "Printo" inside the app, Letter, no download; the reminder "2 kopje: 1x1 Palës, 1x1 Arkivës".
+- [PASS] The personal number and the VIN masked in the lists (10065****29); never in the notifications,
+  the weekly report rows, the chat, the audit log, the map, Evidenca, the reports list or the
+  notifications list.
+
+BUGS FOUND AND FIXED (each with its own test)
+1. The fine ranges of a catalog row did not follow its subjects. "Neni 164.1.2 për personin juridik; neni
+   165.1.1 për personin fizik" with "150–750 € për subjektin juridik; 100–500 € për personin fizik" gave
+   both ranges to both articles, so a natural person could be fined 750 €. The parser now reads the
+   catalog sentence by sentence: an amount belongs to the article its part names ("sipas Nenit X",
+   "Neni X: …", "Neni X parasheh …", "… nga Neni X", "në Nenin 163.1" = the row's 163.1.x), then to the
+   article the penal field names for the part's subject, then to the one article the sentence's "sipas /
+   kushtet e Nenit X" covers; a remark ("Neni 168 nuk përmend …") gives no amount. 35 distinct catalog
+   rows changed, each checked by hand; every change is a correction (e.g. rows 26, 55, 76, 84, 110, 127,
+   186, 249, 290, 327).
+   Tests: unit test_each_penal_article_keeps_only_the_range_the_catalog_gives_it (9 rows),
+   test_a_natural_person_cannot_be_fined_the_legal_persons_amount; integration
+   test_each_penal_article_enforces_its_own_range_at_the_limits.
+2. An amount typed right after picking another penal article was lost: the form checked it against the
+   range of the article saved last (catalog row 55: 163.1.6, 250–850 €), so 150 € for 166.1.1
+   (150–500 €) was not sent and the field fell back to 250. The range now follows the article chosen in
+   the form (helpers.rangesOf), also inside the autosave.
+   Tests: Vitest "checks the amount against the penal article picked in the form"; Selenium scenario C
+   (it failed with 250 € stored before the fix).
+3. A long reasoning was cut off when printed. In print media the app is hidden, and the off-screen
+   measurer with it, so the pages were recomputed from blocks of height 0 and all the reasoning landed
+   on page 1, 415 px of it beyond the page. The PDF's text was all there (clipped text stays in a PDF),
+   only the page measurement showed it. The pages measured on screen are now kept while the measurer is
+   hidden.
+   Test: Selenium test_long_names_special_characters_and_a_long_reasoning_print_cleanly (the overflow of
+   every printed page is measured).
+4. The pages were filled up to 960 px, but the printed page is 2 px shorter (so that rounding adds no
+   blank page): a page filled to the brim lost its last 2 px on paper. Pages are now filled up to what
+   the printed page holds (958 px). Guarded by the same overflow measurement of every printed page.
+5. A reasoning that already ran onto page 2 pushed the payment-slip note (l) onto a page 3, leaving page 2
+   almost empty. The note starts a new page only while it is still on page 1.
+   Tests: Vitest paginate (two new cases); Selenium long-reasoning test (2 pages, l) on page 2).
+6. The signature line printed "KVU 0019 ______________" with one space: HTML collapsed the spec's two.
+   The cell keeps its spaces now (white-space: pre).
+   Test: Selenium — the PDF's run must contain "KVU 0019  ______________", on one line.
+7. The photos line could be claimed for a case without photos ("Bashkëngjitur me vendim mund të gjeni
+   foto-dëshmitë …" with nothing attached). The checkbox is disabled without photos, and the server
+   refuses it (422 vendim_no_photos, message in sq / en / sr).
+   Tests: integration test_the_photos_line_needs_photos_of_the_case; Selenium B (the box disabled).
+8. When a colleague issued the draft, the other open editor stayed editable and every autosave failed
+   with an error. On that 409 the editor now reloads the decision: shown issued, locked, with the message.
+   Tests: Selenium test_two_inspectors_on_one_draft_then_a_late_edit_after_the_issue; integration
+   test_two_inspectors_editing_the_same_draft_keep_each_others_fields (the late edit refused, 409).
+9. Two people editing different paragraphs of the reasoning overwrote each other: the editor sent the
+   whole list. It now sends only the paragraphs typed (null = unchanged) and the server merges them.
+   Tests: Vitest "sends only the paragraphs typed"; the integration and Selenium two-inspector tests.
+10. Invalid form fields were only red, not announced: Input / Textarea / Select now set aria-invalid
+   (also used by the range check of the Selenium test).
+
+11. Found by the full Selenium run (STEP 35 touches the procesverbal page): while a procesverbal loaded,
+   "←" pointed to the list of procesverbals, and only after loading to its case. A quick click (or a slow
+   server, as under the load of the full run) left for the wrong page. "←" now appears once the case is
+   known (after a load error it goes to the list).
+   Test: Selenium test_qa_step27.test_while_the_procesverbal_loads_back_never_goes_to_the_wrong_page (its
+   answer held back 3 s; it fails on the old page, passes on the fix).
+12. Found by the full backend run: the API access matrix (test_role_matrix) did not know the 14 routes of
+   STEP 35, so the test failed. They are added with their guards (any logged-in role passes the route,
+   the decision's own checks answer, as for the procesverbal; the template settings are the admin's).
+13. Found by looking at the page images: in scenario D's template reasoning, the earlier order was joined
+   with "që" ("… i kishte urdhëruar subjektit të lartcekur që largimin e mallrave nga trotuari."). It now
+   reads as the party text does: "… i kishte dhënë urdhëresë subjektit të lartcekur për largimin e
+   mallrave nga trotuari."
+   Test: unit test_the_template_reasoning_of_each_scenario (the D paragraph, word for word).
+
+Also added (checks with no bug found): integration test_one_call_through_the_gateway_and_the_template_
+without_quota and test_personal_numbers_and_the_vin_stay_in_the_decision; Selenium
+test_annul_then_generate_again_and_the_manual_number.
+
+THE PRINTED PAGES (docs/35-screenshots; the print media, exactly what "Printo" prints)
+| A-faqja-1 / A-faqja-2                  | Scenario A (invoice, photos)                             |
+| B-faqja-1 / B-faqja-2                  | Scenario B (no invoice, no photos; UI in English)        |
+| C-faqja-1 / C-faqja-2                  | Scenario C (MPB verification, both optional parts; UI sr)|
+| D-faqja-1 / D-faqja-2                  | Scenario D (points 1–4, the attachments line)            |
+| A-gjate-faqja-1 / A-gjate-faqja-2      | Long names, ë ç " –, a long reasoning flowing to page 2  |
+| A-numri-me-dore-faqja-1 / -2           | The number entered by hand after the protocol            |
+The editor screenshots and 01a…04d-faqja-* were taken again (whole pages; the earlier page images were
+cut at the bottom of the window).
+
+TOTALS (the full suite, run once; then the fixed parts again)
+| Set                                                              | Result                          | Time      |
+| Backend: test/unit + test/integration, the whole suite           | 917 passed, then 1 failed (-x)  | 18 m 16 s |
+| ... test_role_matrix with the STEP 35 routes                     | 2 passed                        | 16 s      |
+| Backend: the whole suite again                                   | 961 passed, 1 skipped           | 20 m 17 s |
+| Selenium: the whole suite (test/e2e)                             | 225 passed, 1 failed, 2 skipped | 53 m 11 s |
+| ... test_qa_step27 after bug 11 (with its new test)              | 7 passed                        | 3 m 21 s  |
+| Selenium: test_vendim_gjobe_ui + test_vendim_gjobe_spec_ui + the screenshots | 16 passed           | 18 m 40 s |
+| Selenium: test_vendim_gjobe_spec_ui + the screenshots, retaken    | 8 passed                        | 7 m 50 s  |
+| ... D and the screenshots again, after bug 13                    | 2 passed                        | 3 m 47 s  |
+| Vitest (all)                                                     | 278 passed (25 files)           | 8 s       |
+| oxlint                                                           | clean                           | 2 s       |
+| vite build                                                       | OK                              | 1 s       |
+Once, in a combined run, the screenshot script timed out while it waited for a page. It passed alone and
+in the two combined runs after that. The page images are now taken with the whole page in view (CDP
+captureBeyondViewport, 816 × 1054 px each).
+The one Selenium failure was bug 11. The two skipped: test_live_journey.py (real Gemini, only with
+E2E_LIVE=1). New tests in this verification: unit +10 (68 in test_vendim_gjobe_unit), integration +5
+(23 in test_vendim_gjobe), Vitest +2 (and 2 new paginate cases), Selenium +8 (test_vendim_gjobe_spec_ui: A, B, C, D and three edge
+cases; test_qa_step27: one).
+
 Note: the dev servers that are running (8000 / 5173) need a restart to pick up the new code.

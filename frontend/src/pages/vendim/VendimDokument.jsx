@@ -11,7 +11,9 @@ import './vendim.css'
 
 const PAGE_HEIGHT_PX = 1056 // 11 in at 96 px / in
 const MARGIN_PX = 48 // 1.27 cm
-const CONTENT_HEIGHT = PAGE_HEIGHT_PX - 2 * MARGIN_PX
+const PRINT_SHORTER_PX = 2 // the printed page is 2 px shorter (vendim.css), so no rounding adds a blank page
+// a page is filled up to what the PRINTED page holds: a block at the very bottom is never cut off on paper
+const CONTENT_HEIGHT = PAGE_HEIGHT_PX - 2 * MARGIN_PX - PRINT_SHORTER_PX
 const PAGE_WIDTH_PX = 816 // 8.5 in
 
 function Runs({ runs }) {
@@ -126,6 +128,9 @@ function usePages(blocks) {
     const root = measure.current
     if (!root) return undefined
     const observer = new ResizeObserver(() => {
+      // printing hides the app (and this off-screen measurer with it): every block then measures 0 and would
+      // all land on page 1, clipped. Keep the pages measured on screen until the measurer is shown again.
+      if (!root.getClientRects().length) return
       const heights = [...root.children].map((child) => {
         const style = getComputedStyle(child)
         return [child.dataset.part, child.getBoundingClientRect().height + parseFloat(style.marginTop) + parseFloat(style.marginBottom)]

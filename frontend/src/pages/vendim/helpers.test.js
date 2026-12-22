@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import i18n from '../../i18n'
-import { isSuggested, localDay, missingText, opensRegister, patchBody, previewOf, reconcile, setPath, toForm } from './helpers'
+import { isSuggested, localDay, missingText, opensRegister, patchBody, previewOf, rangesOf, reconcile, setPath, toForm } from './helpers'
 
 const SAVED = {
   skenari: 'A', fillimi: 'detyre_zyrtare', nr_katalogut: 241, neni_ndeshkues: '168', shuma: 50,
@@ -25,8 +25,27 @@ describe('the fine decision form', () => {
     form = setPath(form, 'shuma', '100')
     form = setPath(form, 'arsyetimi.1', 'P2 i ri')
     expect(patchBody(form, ['pala.rruga', 'shuma', 'arsyetimi.1'], [[50, 50], [100, 100]])).toEqual({
-      pala: { rruga: 'Dëshmorët' }, shuma: 100, arsyetimi: ['P1', 'P2 i ri'],
+      pala: { rruga: 'Dëshmorët' }, shuma: 100, arsyetimi: [null, 'P2 i ri'],
     })
+  })
+
+  it('sends only the paragraphs typed, so two people can edit different paragraphs', () => {
+    let form = toForm({ ...SAVED, arsyetimi: ['P1', 'P2', 'P3'] })
+    form = setPath(form, 'arsyetimi.0', 'P1 e re')
+    form = setPath(form, 'arsyetimi.2', 'P3 e re')
+    expect(patchBody(form, ['arsyetimi.0', 'arsyetimi.2'], [])).toEqual({ arsyetimi: ['P1 e re', null, 'P3 e re'] })
+  })
+
+  it('checks the amount against the penal article picked in the form, before it is saved', () => {
+    // catalog row 55: 163.1.6 (250–850 €) saved; the inspector picks 166.1.1 (150–500 €) and types 150
+    const v = { ...SAVED, nr_katalogut: 55, neni_ndeshkues: '163.1.6', intervalet: [[250, 850]],
+      nenet: [{ nr: 55, opsionet: [{ neni: '163.1.6', intervalet: [[250, 850]] }, { neni: '166.1.1', intervalet: [[150, 500]] }] }] }
+    let form = setPath(toForm(v), 'neni_ndeshkues', '166.1.1')
+    form = setPath(form, 'shuma', '150')
+    expect(rangesOf(v, form)).toEqual([[150, 500]])
+    expect(patchBody(form, ['neni_ndeshkues', 'shuma'], rangesOf(v, form))).toEqual({ neni_ndeshkues: '166.1.1', shuma: 150 })
+    expect(rangesOf(v, toForm(v))).toEqual([[250, 850]])
+    expect(rangesOf({ intervalet: [[50, 50]] }, { nr_katalogut: 1, neni_ndeshkues: 'x' })).toEqual([[50, 50]])
   })
 
   it('does not send an amount outside the range (the form explains it)', () => {

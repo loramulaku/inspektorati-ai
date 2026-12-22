@@ -21,6 +21,7 @@ import {
   opensRegister,
   patchBody,
   previewOf,
+  rangesOf,
   reconcile,
   setPath,
   toForm,
@@ -194,7 +195,26 @@ export default function VendimGjobe() {
     formRef.current = form
   }, [form])
 
-  const ranges = useMemo(() => v?.intervalet ?? [], [v])
+  const ranges = useMemo(() => rangesOf(v, form), [v, form])
+  const vRef = useRef(null)
+  useEffect(() => {
+    vRef.current = v
+  }, [v])
+
+  // A colleague issued (or annulled) the draft meanwhile: show the decision as it is now, locked.
+  const lockedElsewhere = useCallback(async (err) => {
+    if (err.response?.status !== 409 || err.response?.data?.code !== 'vendim_not_draft') return false
+    pending.current = new Set()
+    clearTimeout(timer.current)
+    try {
+      const { data } = await api.get(`/vendim-gjobe/${id}`)
+      setV(data)
+      setForm(toForm(data))
+    } catch {
+      // the message already shown says why nothing was saved
+    }
+    return true
+  }, [id])
 
   const flush = useCallback(() => {
     clearTimeout(timer.current)
@@ -202,7 +222,7 @@ export default function VendimGjobe() {
       const paths = [...pending.current]
       const current = formRef.current
       if (!paths.length || !current) return
-      const body = patchBody(current, paths, ranges)
+      const body = patchBody(current, paths, rangesOf(vRef.current, current))
       pending.current = new Set()
       if (!Object.keys(body).length) {
         setSaveState('idle')
@@ -216,11 +236,11 @@ export default function VendimGjobe() {
         setSaveState(pending.current.size ? 'dirty' : 'saved')
       } catch (err) {
         setError(errorMessage(err))
-        setSaveState('error')
+        setSaveState((await lockedElsewhere(err)) ? 'idle' : 'error')
       }
     })
     return saving.current
-  }, [id, ranges])
+  }, [id, lockedElsewhere])
 
   function change(path, value) {
     setForm((current) => setPath(current, path, value))
@@ -244,6 +264,7 @@ export default function VendimGjobe() {
       return data
     } catch (err) {
       setError(errorMessage(err))
+      await lockedElsewhere(err)
       return null
     } finally {
       setBusy(false)
@@ -483,7 +504,7 @@ export default function VendimGjobe() {
 
           <Section title={t('fineDecision.sections.attachments')} testid="seksioni-bashkengjitjet">
             <label className="flex items-center gap-2 text-meta text-ink">
-              <input type="checkbox" checked={Boolean(form.foto_bashkangjitur)} onChange={onInput('foto_bashkangjitur')} disabled={!editable} data-testid="me-foto" />
+              <input type="checkbox" checked={Boolean(form.foto_bashkangjitur)} onChange={onInput('foto_bashkangjitur')} disabled={!editable || (!v.foto_numri && !form.foto_bashkangjitur)} data-testid="me-foto" />
               {t('fineDecision.photos', { count: v.foto_numri })}
             </label>
             <p className="text-caption text-ink-2">

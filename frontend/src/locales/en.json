@@ -323,6 +323,7 @@
     "vendim_not_found": "The fine decision was not found",
     "vendim_not_in_team": "Only the inspectors of the case team can prepare and issue the decision",
     "vendim_not_draft": "The decision has been issued and cannot be changed",
+    "vendim_no_photos": "The case has no photos: the decision cannot say photos are attached",
     "vendim_not_issued": "The decision has not been issued",
     "vendim_cannot_generate": "The fine decision cannot be generated yet",
     "article_invalid": "The chosen article is not confirmed for this case",

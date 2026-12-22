@@ -252,12 +252,13 @@ export function copiesNote(template) {
 export const PAGE_BREAK_BEFORE = ['fletepagesa']
 
 /** Greedy pagination of measured blocks: [[block ids of page 1], [page 2], …] — a block never splits;
-    a block of `breakBefore` always starts a new page. */
+    a block of `breakBefore` found still on page 1 starts page 2 (when a long reasoning has already
+    flowed onto page 2, the note follows it there instead of leaving page 2 half empty). */
 export function paginate(heights, pageHeight, breakBefore = PAGE_BREAK_BEFORE) {
   const pages = [[]]
   let used = 0
   for (const [id, height] of heights) {
-    if (used > 0 && (used + height > pageHeight || breakBefore.includes(id))) {
+    if (used > 0 && (used + height > pageHeight || (pages.length === 1 && breakBefore.includes(id)))) {
       pages.push([])
       used = 0
     }

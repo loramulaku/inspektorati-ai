@@ -233,8 +233,10 @@ export default function Procesverbali() {
 
 
   if (!pv || !form || !options) {
+    // while it loads, its case (the "←" target) is not known yet: no "←" until then (a quick click went to
+    // the list of procesverbals instead of the case); after an error, the list
     return (
-      <AppShell title={t('procesverbal.title')} back={pv ? `/kerkesat/${pv.kerkesa_id}/kategorizim` : '/procesverbalet'}
+      <AppShell title={t('procesverbal.title')} back={pv ? `/kerkesat/${pv.kerkesa_id}/kategorizim` : error ? '/procesverbalet' : false}
         crumbs={[{ key: 'nav.panel', to: panelPath(user.role) }, { key: 'nav.procesverbals', to: '/procesverbalet' }, { key: 'procesverbal.title' }]}>
         {error ? <Alert>{error}</Alert> : <Loading />}
       </AppShell>

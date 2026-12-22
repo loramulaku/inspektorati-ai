@@ -66,7 +66,8 @@ class VendimPatch(BaseModel):
     foto_bashkangjitur: bool | None = None
     nr_fatures: str | None = Field(None, max_length=40)
     data_vendimit: date | None = None
-    arsyetimi: list[Annotated[str, Field(max_length=3000)]] | None = Field(None, max_length=6)
+    # a paragraph sent as null is left as it is (the editor sends only the paragraphs typed)
+    arsyetimi: list[Annotated[str, Field(max_length=3000)] | None] | None = Field(None, max_length=6)
     numri_manual: bool | None = None
 
     def changes(self):

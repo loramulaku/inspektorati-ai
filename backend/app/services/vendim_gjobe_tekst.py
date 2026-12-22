@@ -148,31 +148,79 @@ def _fold(text):
     return unicodedata.normalize("NFKD", text or "").encode("ascii", "ignore").decode().lower()
 
 
-TIED = re.compile(r"sipas\s+Nen(?:i|it)\s+(\d+(?:\.\d+)*)", re.IGNORECASE)
+# "100–500 € sipas Nenit 165.1.7", "… kur plotësohen kushtet e Nenit 168"
+TIED = re.compile(r"(?:sipas|kushte(?:t|ve)\s+e)\s+Nen(?:i|it)\s+(\d+(?:\.\d+)*)", re.IGNORECASE)
+LEADING = re.compile(r"^\s*(?:për\s+)?nen(?:i|in|it)\s+(\d+(?:\.\d+)*)\s*(:|parasheh)?", re.IGNORECASE)
+SENTENCES = re.compile(r"\n|\.\s+(?=[A-ZËÇ])")
+
+
+def _subject(text):
+    """"për personin fizik/pronarin e punëtorisë zejtare" → "fizik"; "për subjektet juridike" → "juridik";
+    both or neither → None."""
+    folded = _fold(text)
+    natural, legal = "fizik" in folded or "zejtar" in folded, "juridik" in folded
+    return "fizik" if natural and not legal else "juridik" if legal and not natural else None
+
+
+def _subjects_of(penal_field):
+    """{"164.1.2": "juridik", "165.1.1": "fizik"} from "Neni 164.1.2 për personin juridik; neni 165.1.1 për
+    personin fizik …" (an article named without a subject is left out)."""
+    result = {}
+    for segment in re.split(r"[;\n]", penal_field):
+        subject = _subject(segment)
+        for number in _penal_numbers(segment):
+            if subject and number not in result:
+                result[number] = subject
+    return result
 
 
 def fine_options(row):
     """The penal articles of a catalog row with the amounts each allows:
     {"opsionet": [{"neni": "165.1.7", "teksti": …, "intervalet": [[100, 500]], "verifiko": bool}], "verifiko": bool}.
-    The "gjoba" text is read part by part (split by ";"): the amounts of a part that says "sipas Nenit X"
-    belong to that article; the amounts of the other parts apply to every penal article of the row.
+    The "gjoba" text is read sentence by sentence and part by part (split by ";"). The amounts of a part
+    belong, in this order, to: the article the part names ("sipas Nenit X", "Neni X: …", "Neni X parasheh …",
+    "… nga Neni X"; "në Nenin 163.1" = the row's 163.1.x articles); the article the penal field names for the
+    part's subject, when it names one article "për personin juridik" and another "për personin fizik"; the one
+    article the sentence's "sipas Nenit X" / "kushtet e Nenit X" covers ("50 € për …; 100 € për …, sipas Nenit
+    168."). The amounts of the other parts apply to every penal article of the row; a sentence that opens with
+    a remark on an article ("Neni 168 nuk përmend …") gives no amount.
     "verifiko" = the catalog marks the row "duhet verifikuar", or it states no penal article; an option
     without an amount is to be verified too (the inspector checks the regulation)."""
     penal_field, fine_field = row.get("neni_ndeshkues") or "", row.get("gjoba") or ""
     penal = _penal_numbers(penal_field)
+    subjects = _subjects_of(penal_field)
     general, by_article = [], {}
-    for part in (p for p in re.split(r"[;\n]", fine_field) if p.strip()):
-        ranges = [[int(a), int(b or a)] for a, b in AMOUNT.findall(part)]
-        if not ranges:
-            continue
-        tied = [n for n in TIED.findall(part) if int(n.split(".")[0]) >= PENAL_FROM]
-        if tied:
-            for number in tied:
-                by_article.setdefault(number, []).extend(ranges)
-                if number not in penal:
-                    penal.append(number)
-        else:
-            general.extend(ranges)
+
+    def penal_of(number):  # "164.1.4" → itself; "163.1" (a paragraph) → the row's 163.1.x articles
+        return [number] if number in penal else [n for n in penal if n.startswith(number + ".")]
+
+    for sentence in (s for s in SENTENCES.split(fine_field) if s.strip()):
+        leading = LEADING.match(sentence)
+        if leading and not leading.group(2):
+            continue  # "Neni 168 nuk përmend …": a remark on an article, its amounts are not a fine
+        parts = [p for p in sentence.split(";") if p.strip()]
+        named = [n for n in TIED.findall(sentence) if n in penal]  # "50 €…; 100 €…, sipas Nenit 168." (both)
+        for part in parts:
+            ranges = [[int(a), int(b or a)] for a, b in AMOUNT.findall(part)]
+            if not ranges:
+                continue
+            tied = [n for n in TIED.findall(part) if int(n.split(".")[0]) >= PENAL_FROM]
+            if leading and part is parts[0]:
+                tied += penal_of(leading.group(1)) or [leading.group(1)]
+            if not tied:  # "… që mbulohen nga Neni 165.1.14", "… të përfshira në Nenin 163.1"
+                tied = [n for number in ARTICLE.findall(part) if int(number.split(".")[0]) >= PENAL_FROM
+                        for n in (penal_of(number) or [number])]
+            if not tied and _subject(part) and len(set(subjects.values())) == 2:  # one article per subject
+                tied = [n for n in penal if subjects.get(n) == _subject(part)]
+            if not tied and len(set(named)) == 1:
+                tied = named
+            if tied:
+                for number in dict.fromkeys(tied):
+                    by_article.setdefault(number, []).extend(ranges)
+                    if number not in penal:
+                        penal.append(number)
+            else:
+                general.extend(ranges)
     row_verify = "verifik" in _fold(penal_field + " " + fine_field)
     options = []
     for number in penal:
