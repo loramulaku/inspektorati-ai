@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
+import { TABLE } from '../../components/table'
 import { Alert, Button, EmptyState, Pill, ReasonDialog, useConfirm } from '../../components/ui'
 import { dateTime } from '../../utils/date'
 import { fullName, pickList } from './helpers'
@@ -193,25 +194,25 @@ export function CancelledTable({ rows }) {
   const { t } = useTranslation()
   if (rows.length === 0) return <EmptyState title={t('cancelled.empty')} hint={t('cancelled.emptyHint')} />
   return (
-    <div className="overflow-x-auto">
+    <div className={TABLE.frame}>
       <table className="w-full min-w-[760px] border-collapse text-left" data-testid="te-anuluarat">
-        <thead>
-          <tr className="text-eyebrow font-bold text-ink-2 uppercase">
-            <th className="py-2 pr-3">{t('cancellation.case')}</th>
-            <th className="py-2 pr-3">{t('cancellation.inspector')}</th>
-            <th className="py-2 pr-3">{t('cancellation.reason')}</th>
-            <th className="py-2 pr-3">{t('cancelled.by')}</th>
-            <th className="py-2">{t('cancelled.when')}</th>
+        <thead className={TABLE.head}>
+          <tr className={TABLE.headRow}>
+            <th className={TABLE.th}>{t('cancellation.case')}</th>
+            <th className={TABLE.th}>{t('cancellation.inspector')}</th>
+            <th className={TABLE.th}>{t('cancellation.reason')}</th>
+            <th className={TABLE.th}>{t('cancelled.by')}</th>
+            <th className={TABLE.th}>{t('cancelled.when')}</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id} className="border-t border-line align-top" data-id={r.id}>
-              <td className="py-3 pr-3 text-body font-semibold text-ink">{r.numri_gjurmimit}</td>
-              <td className="py-3 pr-3 text-meta text-ink-2">{r.inspektori ? fullName(r.inspektori) : '—'}</td>
-              <td className="py-3 pr-3 text-meta text-ink">{r.anulimi?.arsyeja}</td>
-              <td className="py-3 pr-3 text-meta text-ink-2">{r.anulimi?.nga ? fullName(r.anulimi.nga) : '—'}</td>
-              <td className="py-3 text-meta text-ink-2">{dateTime(r.anulimi?.at)}</td>
+              <td className={`${TABLE.td} text-body font-semibold text-ink`}>{r.numri_gjurmimit}</td>
+              <td className={`${TABLE.td} text-meta text-ink-2`}>{r.inspektori ? fullName(r.inspektori) : '—'}</td>
+              <td className={`${TABLE.td} text-meta text-ink`}>{r.anulimi?.arsyeja}</td>
+              <td className={`${TABLE.td} text-meta text-ink-2`}>{r.anulimi?.nga ? fullName(r.anulimi.nga) : '—'}</td>
+              <td className={`${TABLE.td} text-meta text-ink-2`}>{dateTime(r.anulimi?.at)}</td>
             </tr>
           ))}
         </tbody>

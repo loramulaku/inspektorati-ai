@@ -147,6 +147,13 @@ describe('the bars of a week row', () => {
     expect(hidden).toEqual([2, 2, 2, 0, 0, 0, 0])
     expect(leavesOnDay([...same, later], '2026-11-17', today)).toHaveLength(5)
   })
+
+  it('a shorter row draws fewer lanes and counts the rest (STEP 34: the month fills the page)', () => {
+    const same = Array.from({ length: 3 }, () => leave('2026-11-16', '2026-11-19'))
+    const { bars, hidden } = weekBars(same, weeks[3], today, 1)
+    expect(bars.map((b) => b.lane)).toEqual([0])
+    expect(hidden).toEqual([2, 2, 2, 0, 0, 0, 0]) // back on the 19th: away 16–18
+  })
 })
 
 describe('the phone agenda', () => {

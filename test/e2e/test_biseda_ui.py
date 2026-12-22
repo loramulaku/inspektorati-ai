@@ -200,3 +200,87 @@ def test_a_complaint_waiting_for_the_budget_is_marked_on_the_case_and_in_the_que
     app.open("/drejtor/caktimi")
     item = app.find(f"[data-testid=kerkesa-caktim][data-id='{kerkesa_id}']")
     assert "Në pritje të analizës AI" in item.text and "AI dështoi" not in item.text
+
+
+# --- STEP 34: the chat fills the visible height; only the message list scrolls ------------------
+
+LAYOUT = """
+const list = document.querySelector('[data-testid=chat-list]')
+const composer = document.querySelector('[data-testid=composer]')
+const box = (el) => el.getBoundingClientRect()
+const messages = [...list.querySelectorAll('[data-testid=chat-message]')]
+const separator = list.querySelector('[data-testid=new-separator]')
+const inList = (el) => !!el && box(el).top >= box(list).top - 1 && box(el).bottom <= box(list).bottom + 1
+return {
+  page: document.scrollingElement.scrollHeight, viewport: window.innerHeight,
+  composerBottom: Math.round(box(composer).bottom), listScrolls: list.scrollHeight > list.clientHeight + 10,
+  lastVisible: inList(messages[messages.length - 1]), separatorVisible: inList(separator),
+  separatorTop: separator ? Math.round(box(separator).top - box(list).top) : null,
+}
+"""
+
+
+def post_many(api, user, count, word):
+    token = api.token(user)
+    for index in range(count):
+        request = urllib.request.Request(api.base + "/biseda/mesazhet", method="POST",
+                                         data=urlencode({"teksti": f"Mesazhi {index + 1} i provës ({word})"}).encode())
+        request.add_header("Authorization", f"Bearer {token}")
+        urllib.request.urlopen(request, timeout=10).close()
+
+
+def viewport(app, width, height):
+    app.driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride",
+                               {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
+
+
+def layout(app):
+    message_with(app, "Mesazhi")
+    return app.driver.execute_script(LAYOUT)
+
+
+def test_the_chat_fits_the_screen_and_opens_on_the_newest_message(app, api, seed_users):
+    director, inspector = seed_users["drejtor"], seed_users["inspektor"]
+    word = tag()
+    post_many(api, inspector, 30, word)
+    read_all(api, director)  # nothing unread: the newest messages are shown
+    viewport(app, 1366, 768)
+    open_chat(app, director, "/drejtor")
+    message_with(app, f"Mesazhi 30 i provës ({word})")
+    shown = layout(app)
+    assert shown["page"] == shown["viewport"]  # the page itself does not scroll
+    assert shown["composerBottom"] <= shown["viewport"]  # the input is on screen
+    assert shown["listScrolls"] and shown["lastVisible"]  # only the list scrolls; it opens at the bottom
+
+
+def test_many_unread_messages_open_at_the_new_messages_separator(app, api, seed_users):
+    director, inspector = seed_users["drejtor"], seed_users["inspektor"]
+    read_all(api, director)
+    word = tag()
+    post_many(api, inspector, 30, word)  # more than fit on the screen
+    viewport(app, 1366, 768)
+    open_chat(app, director, "/drejtor")
+    shown = layout(app)
+    assert shown["page"] == shown["viewport"]
+    assert shown["separatorVisible"] and shown["separatorTop"] < 40  # "Mesazhet e reja" at the top
+    assert not shown["lastVisible"]  # the first unread message is read first
+
+
+def test_the_chat_on_a_phone_keeps_the_input_above_the_keyboard(app, api, seed_users):
+    director, inspector = seed_users["drejtor"], seed_users["inspektor"]
+    word = tag()
+    post_many(api, inspector, 20, word)
+    read_all(api, director)
+    open_chat(app, director, "/drejtor")  # the sidebar link, then the phone size (the chat opens again)
+    viewport(app, 390, 844)
+    app.driver.refresh()
+    app.wait(lambda d: d.find_element(By.CSS_SELECTOR, "[data-testid=connection]").get_attribute("data-live") == "true",
+             "the chat socket never connected")
+    shown = layout(app)
+    assert shown["page"] == shown["viewport"] and shown["composerBottom"] <= 844 and shown["lastVisible"]
+
+    app.find("[data-testid=composer]").click()
+    viewport(app, 390, 480)  # the on-screen keyboard takes the lower part of the screen
+    app.wait(lambda d: d.execute_script(LAYOUT)["composerBottom"] <= 480, "the input stayed under the keyboard")
+    shown = app.driver.execute_script(LAYOUT)
+    assert shown["page"] <= 480

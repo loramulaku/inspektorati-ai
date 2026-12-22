@@ -119,8 +119,9 @@ export const MAX_LANES = 3
 
 /** The bars of one week row: each leave seen that week, clipped to it, with its parts as columns
     (0 = Monday) and the ↩ return day when it falls in the week. Bars are stacked in lanes; lane
-    >= MAX_LANES is not drawn and `hidden[col]` counts those per day ("+N të tjerë"). */
-export function weekBars(leaves, week, today) {
+    >= maxLanes is not drawn and `hidden[col]` counts those per day ("+N të tjerë"). maxLanes
+    follows the height of the row (STEP 34: the month fills the page), at most MAX_LANES. */
+export function weekBars(leaves, week, today, maxLanes = MAX_LANES) {
   const first = week[0]
   const last = week[6]
   const col = (iso) => dayNumber(iso) - dayNumber(first)
@@ -158,10 +159,10 @@ export function weekBars(leaves, week, today) {
   }
   const hidden = Array(7).fill(0)
   for (const bar of bars) {
-    if (bar.lane < MAX_LANES || !bar.drawn) continue
+    if (bar.lane < maxLanes || !bar.drawn) continue
     for (let day = bar.start; day <= bar.end; day += 1) hidden[day] += 1
   }
-  return { bars: bars.filter((bar) => bar.lane < MAX_LANES), hidden }
+  return { bars: bars.filter((bar) => bar.lane < maxLanes), hidden }
 }
 
 /** The leaves the inspector is away on `day` (the list behind "+N të tjerë"). */

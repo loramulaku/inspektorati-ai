@@ -5,7 +5,6 @@ import { errorMessage } from '../api/client'
 import { ROLE_HOME } from '../auth/roles'
 import { useAuth } from '../auth/useAuth'
 import AuthLayout from '../components/AuthLayout'
-import { BackButton } from '../components/PageHeader'
 import BrandName from '../components/BrandName'
 import { Stema } from '../components/ui'
 
@@ -56,11 +55,8 @@ export default function Login() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout back="/">
       <div className="w-full max-w-[440px] rounded-[22px] border border-white/10 bg-[#172036]/75 px-6 py-9 backdrop-blur sm:px-10 sm:py-10">
-        <div className="mb-5">
-          <BackButton parent="/" tone="dark" />
-        </div>
         <div className="flex items-center gap-3">
           <Stema className="h-9" />
           <BrandName className="text-[20px]" />

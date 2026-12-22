@@ -1,0 +1,193 @@
+STEP 34 — layout polish across the whole app + the token refresh fix
+
+Two things:
+- every page lost about 80 px before its content: a big "← Kthehu" pill, then the breadcrumb on its own
+  row, then the title. The chat and the map sized themselves with fixed numbers (calc(100dvh-210px),
+  calc(100dvh-252px)), so the page itself still scrolled; on a phone the chat's input was below the
+  screen (its bottom at 847 px on an 844 px screen).
+- deleting the access token from localStorage sent the user to the login page although the refresh
+  cookie was still valid.
+
+Decision with the author: the citizen pages and the login page get the same compact pattern.
+No database change, no new dependency.
+
+=========================================================================
+4) THE TOKEN BUG — DIAGNOSIS
+=========================================================================
+The cause: (a), not (b).
+- AuthProvider decided "logged out" when no access token was in localStorage: its status started as
+  "ready", it called neither /auth/me nor /auth/refresh, and ProtectedRoute redirected to /kycu. It did
+  NOT call /auth/logout and the cookie was NOT cleared: the refresh token stayed valid in the browser
+  and in the database (an orphaned session until it expired, 7 days); the next login simply made a
+  second one.
+- A hidden second part: tokens.getAccess() fell back to an in-memory copy when the key was missing.
+  In a page that had logged in (or refreshed) without a reload, deleting the key changed nothing:
+  requests kept sending the old token from memory and no new token was stored until it expired.
+- (b) did not happen. Requests in one tab share one refresh promise, so StrictMode's double effect or
+  two parallel 401s sent ONE /auth/refresh; tabs were serialised by a Web Lock (the app runs on
+  localhost, a secure context). The real database confirmed it (read-only): 53 refresh tokens, no
+  mass revocation, no two rotations within 2 seconds — the theft rule had never fired.
+
+Found on the way (each fixed, each with its own test):
+1. Any refresh failure (offline, a 500, a timeout) ended the session. Now only a 401 from
+   /auth/refresh does (an invalid / expired / revoked / reused cookie, or a deactivated user).
+2. Without Web Locks the lock helper returned the other tab's token as a plain value and `.finally`
+   threw a TypeError instead of using it. It now always returns a promise.
+3. The chat socket asked for a refresh without saying which token it had used: after the page had
+   already renewed, a 4401 close rotated a second time. It now passes its token (no second refresh).
+4. Server: two /auth/refresh calls with the same cookie at the same instant could both read the row
+   as unused and both rotate — a copied token used in parallel went unnoticed. The row is now read
+   with SELECT … FOR UPDATE: the second call waits, sees the rotation and ends every session. A test
+   proved it: without the lock both calls got 200.
+
+=========================================================================
+THE FIX
+=========================================================================
+frontend/src/api/client.js
+- getAccess(): the in-memory copy only when localStorage cannot be used (blocked, or a write failed);
+  a deleted key is missing → the next request is sent without a token → 401 → ONE refresh → retried.
+- the 401 interceptor: endSession() (forget the token, show the login page) only when /auth/refresh
+  answers 401; otherwise only that request fails. Nothing calls /auth/logout automatically.
+frontend/src/auth/session.js (new): restoreSession() — with a token GET /auth/me; without one, first
+  refreshAccessToken(null), then GET /auth/me. One restore at a time for the whole app (a module-level
+  promise): StrictMode's double effect and several routes asking at once send ONE /auth/refresh; across
+  tabs refreshAccessToken holds the Web Lock, and a tab that gets the lock after another one stored a
+  new token uses it without a refresh.
+frontend/src/auth/AuthContext.jsx: status "idle" when no token is stored (nothing asked yet),
+  "loading", "ready"; ensureSession() restores once.
+frontend/src/auth/ProtectedRoute.jsx: on "idle" it asks for the session and shows "Duke u ngarkuar"
+  on the same URL. Only protected pages ask: the citizen pages never call /auth/refresh.
+frontend/src/pages/biseda/useChatSocket.js: passes the token the socket used.
+backend/app/api/routes/auth.py: the token row is locked while it is checked and rotated. The reuse
+  rule is unchanged: a rotated token used again revokes every session of the user.
+
+Known residual risk, not changed: a reload in the few milliseconds while a refresh is on the server
+can lose the new cookie; the old one is then reused and counts as theft (every session ends). A grace
+window would weaken theft detection, which the author ruled out.
+
+=========================================================================
+1) "←" AND THE BREADCRUMB IN THE TOP BAR (every page)
+=========================================================================
+- The staff top bar (56 px, one line): ☰ (phone), "←" (a 36 px icon button, name and tooltip "Kthehu",
+  the same behaviour: the previous page, else the logical parent) and the breadcrumb ("Paneli ›
+  Inspektorët") on the left; the language and the user on the right, unchanged.
+- The page starts right under it with its title and one line on what it is for (+ actions on the right).
+  The pill and the extra rows are gone: the title now ends at 103 px instead of 186 px (1366×768).
+- Phone: "←" and only the last two crumbs, each cut with "…"; the whole trail is the tooltip.
+- Dashboards: no "←" (as before).
+- Citizen pages (Paraqit kërkesë, Gjurmo, Konfirmimi): the same "←" and breadcrumb on a compact line
+  under the portal's header. Login: a small dark "←" in the top-left corner, across from the language.
+Components: PageHeader.jsx (BackButton, Breadcrumb, HeaderTrail, PageHeader), AppShell.jsx,
+PublicHeader.jsx, AuthLayout.jsx. No new texts: nav.back and nav.breadcrumb already existed (sq/en/sr).
+
+=========================================================================
+2) "BISEDA E EKIPIT" WITHOUT PAGE SCROLL
+=========================================================================
+- AppShell's `fill` (the shared full-height pattern): the shell is exactly the visible height
+  (--app-h = window.visualViewport.height, so the phone keyboard shrinks it; 100dvh otherwise) and the
+  page gets the rest under its title as one frame. Printing is not clipped.
+- The chat: only the message list scrolls; the input is always at the bottom; the pinned announcements
+  are one compact line (the newest, cut with "…") with a chevron that opens all of them.
+- On open: the newest messages. When the unread ones do not fit, "Mesazhet e reja" is at the top of the
+  list instead, so the first unread message is read first (it is marked read when the user reaches the
+  bottom, as before).
+- The map and both calendars (the director's and "Pushimet e mia") use the same pattern. The calendar's
+  weeks share the height; a week shows as many bars as fit (2 or 3, slightly slimmer bars: 22 px) and
+  counts the rest ("+N të tjerë"). On a short screen (1366×768, a six-week month) a week keeps at least
+  two bars and only the weeks scroll inside the calendar's frame — the page does not.
+
+=========================================================================
+3) CONSISTENCY (all roles, all pages)
+=========================================================================
+Measured first (test/e2e/screenshots_step34.py at 1366×768, before and after; measure.json beside the
+screenshots): every staff page of every role and the citizen pages.
+One scale, in shared code:
+- page: 16 px between parts, padding 20 px / 24 px; header title + one line (PageHeader);
+- Card: padding 16 px / 20 px, 12 px inside; EmptyState more compact;
+- tables (components/table.js, TABLE): the table scrolls inside its card under a sticky header (the
+  title and actions stay in view), the same header style and row height (10 px / 12 px, the first and
+  last column 20 px from the edge). Used by: Përdoruesit, Auditimi, Rastet e anuluara (and the admin's
+  overview), Vendet e mësuara, Evidenca e lëndëve, the weekly work report.
+- Evidenca: "Shkarko PDF / Excel" moved to the page's actions (a row less), the summary in 4 columns.
+Before → after (page height at 1366×768; 768 = no page scroll):
+| Page                                 | before | after |
+| Biseda e ekipit (director, inspector)|   808  |  768  |
+| Biseda, phone 390×844                |   884  |  844  |
+| Harta e ankesave                     |   770  |  768  |
+| Kalendari i pushimeve / Pushimet e mia | 1274 / 1266 | 768 / 768 |
+| Caktimi i rasteve                    |   836  |  768  |
+| Inspektorët                          |   848  |  768  |
+| Raportet e mia (inspector)           |   796  |  768  |
+| Evidenca e lëndëve (table from 585 px)|  1404  |  1260 |
+| The case page (director)             |  2219  |  2066 |
+| Every page: where the title ends     |   186  |  103  |
+Long pages stay long where the content is long (the case page, Kategoritë, Llojet e parashtresës):
+their title, main content and primary action are now in the first screen.
+
+=========================================================================
+TESTS (not the full backend suite, as asked)
+=========================================================================
+New tests:
+- test/integration/test_auth.py (+2): two refreshes with the same cookie at the same instant → one
+  200, one 401, every session ended (fails without FOR UPDATE: both got 200); a copy of an old cookie
+  used by another client after the app's rotations → every session ended, the app's too.
+- frontend/src/api/tokens.test.js (+10): a deleted key is not replaced by the in-memory copy (the
+  request renews through the cookie and the new token is stored); the copy is still used when
+  localStorage cannot be written; restoreSession() asked twice at once → ONE refresh and ONE /auth/me;
+  with a token → /auth/me only; a refused cookie → rejected, nothing else sent; a request whose token
+  is older than the stored one → no refresh (the socket case; this one found the Web Locks bug);
+  offline and a 500 during the refresh do not end the session; only a 401 does, never via /auth/logout.
+- frontend/src/components/PageHeader.test.jsx (5, new): "←" is a 36 px icon button named and titled
+  "Kthehu"; the breadcrumb is one line, on a phone only the last two crumbs, the whole trail as the
+  tooltip; the trail is empty on a dashboard; the page header is only the title, the line and actions.
+- frontend/src/pages/pushimet/calendar.test.js (+1): a shorter row draws fewer lanes, counts the rest.
+- test/e2e/test_auth_refresh_ui.py (9, new), for EACH role: the access token deleted → reload → the
+  same page, a new token in localStorage, the cookie present and rotated, exactly one refresh, the
+  login's row revoked → replaced by the new one; the same without a reload (in-app navigation keeps the
+  page that logged in running, then a click): on the old code these failed ("the page …" → /kycu; "0
+  refreshes"). Plus: two tabs reloading at once → ONE rotation, both logged in, nothing revoked as
+  stolen; a copied old cookie replayed by another client → 401 session_expired, every row revoked, the
+  app goes to /kycu; the citizen pages (/, /kerkese, /gjurmo, /gjurmo/…) make no /auth/refresh call
+  even in a browser holding a staff cookie without an access token (resource timing + the database +
+  the cookie unchanged). The e2e frontend runs the Vite dev server, so StrictMode's double effects
+  are part of every "exactly one refresh".
+- test/e2e/test_biseda_ui.py (+3): at 1366×768 the page does not scroll, the input is on screen, only
+  the list scrolls and it opens on the newest message; 30 unread → "Mesazhet e reja" at the top of the
+  list (< 40 px), the last message not yet shown; on a phone (390×844) the same, and with the
+  keyboard taking the lower part (the visible height 480 px) the input stays above it.
+Tests updated: test_nenet_ui (the back button is now the icon button: no text, name and tooltip
+"Kthehu", 36 px), test_pushimet_kalendari_ui (a week shows as many bars as fit: 2 or 3 and
+"+N të tjerë" for the rest), test_qa_step19 (its list of page titles never got STEP 32's
+"/harta" → "Harta e ankesave": a KeyError, now added).
+
+TOTALS
+| Set                                                       | Result                       | Time      |
+| Backend: test_auth (integration)                          | 30 passed                    | 47 s      |
+| Vitest (all)                                              | 234 passed (22 files)        | 10 s      |
+| oxlint                                                    | clean                        | 2 s       |
+| vite build                                                | OK                           | 3 s       |
+| Selenium: test_auth_refresh_ui (new)                      | 9 passed                     | 4 m 30 s  |
+| Selenium: test_biseda_ui (the chat)                       | 9 passed                     | 5 m 10 s  |
+| Selenium: the FULL suite                                  | 199 passed, 2 failed, 2 skipped | 42 m 37 s |
+| ... the two failing files, after the fixes                | 20 passed                    | 5 m 2 s   |
+The two failures of the full run: the calendar test expected exactly three bars at the test browser's
+884 px (the weeks then had room for one: the bars were made slimmer and a week keeps at least two),
+and test_qa_step19's missing "/harta" title (above). The two skipped: test_live_journey.py (real
+Gemini, only with E2E_LIVE=1).
+
+=========================================================================
+SCREENSHOTS — docs/34-screenshots/before and /after
+=========================================================================
+Taken by test/e2e/screenshots_step34.py (opt-in, SCREENSHOTS_DIR) on the e2e stack (fictional people
+and cases) at 1366×768, the phone ones at 390×844; measure.json beside them holds the numbers for
+every page (all were measured; the main ones are kept as images). Same names in both folders:
+| admin--admin, admin--admin-perdoruesit, admin--admin-audit           | The admin's overview, users, audit       |
+| drejtor--drejtor, drejtor--drejtor-caktimi, drejtor--harta           | The director's panel, assignment, map    |
+| drejtor--biseda, drejtor--drejtor-pushimet-kalendari                 | The chat, the leave calendar             |
+| drejtor--evidenca, drejtor--rasti                                    | The register, a case page                |
+| drejtor--biseda--telefoni, drejtor--drejtor-caktimi--telefoni        | On a phone: the chat, the assignment     |
+| inspektor--inspektor, inspektor--inspektor-rastet, inspektor--rasti  | The inspector's panel, cases, a case     |
+| inspektor--biseda, inspektor--inspektor-pushimet                     | The chat, "Pushimet e mia"               |
+| qytetari--kerkese, qytetari--gjurmo, qytetari--kycu                  | The citizen's form, tracking, the login  |
+
+Note: the dev servers that were running (8000 / 5173) need a restart to pick up the new code.

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import LanguageSwitcher from './LanguageSwitcher'
-import PageHeader from './PageHeader'
+import PageHeader, { HeaderTrail } from './PageHeader'
 import { panelPath } from '../nav/back'
 import { useUnread } from '../pages/biseda/unread'
 import { isTabActive, navFor } from './nav'
@@ -128,13 +128,32 @@ function Sidebar({ user, open, onClose, onLogout }) {
   )
 }
 
+/** The visible height, as --app-h on <html>, for the full-height pages: on a phone the on-screen
+    keyboard shrinks it (visualViewport), so the chat's input stays above the keyboard. */
+function useAppHeight(active) {
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!active || !viewport) return undefined
+    const root = document.documentElement
+    const update = () => root.style.setProperty('--app-h', `${Math.round(viewport.height)}px`)
+    update()
+    viewport.addEventListener('resize', update)
+    return () => {
+      viewport.removeEventListener('resize', update)
+      root.style.removeProperty('--app-h')
+    }
+  }, [active])
+}
+
 /** Staff app shell (spec 5.1): sidebar + top bar + content area. On a phone the sidebar is
-    hidden behind a ☰ button and closes after choosing a page. STEP 27: the page's own header
-    (← Kthehu, the breadcrumb, the title and what the page is for) opens the content area;
-    `back` = the parent page when there is no history (dashboards pass none). A page directly
-    under the panel passes only `section` (its nav i18n key): back → the panel, and the
-    breadcrumb "Paneli › <section>". */
-export default function AppShell({ title, subtitle, back, crumbs, section, actions, children }) {
+    hidden behind a ☰ button and closes after choosing a page.
+    The top bar (STEP 34), one line: ☰ (phone), "←" and the breadcrumb on the left, the language and
+    the user on the right. `back` = the parent page when there is no history (dashboards pass none).
+    A page directly under the panel passes only `section` (its nav i18n key): back → the panel,
+    and the breadcrumb "Paneli › <section>". The page body starts with its title.
+    `fill` (the map, the chat, the calendar): the shell is exactly the visible height and the page
+    gets the rest under its title as one frame (flex-1 min-h-0); only parts inside it scroll. */
+export default function AppShell({ title, subtitle, back, crumbs, section, actions, fill = false, children }) {
   const { t } = useTranslation()
   const { user, logout } = useAuth()
   const panel = panelPath(user.role)
@@ -143,6 +162,7 @@ export default function AppShell({ title, subtitle, back, crumbs, section, actio
   const navigate = useNavigate()
   const location = useLocation()
   const [open, setOpen] = useState(false)
+  useAppHeight(fill)
 
   // a new page closes the phone menu
   const [shownFor, setShownFor] = useState(location.key)
@@ -164,11 +184,11 @@ export default function AppShell({ title, subtitle, back, crumbs, section, actio
   }
 
   return (
-    <div className="min-h-screen md:flex">
+    <div className={fill ? 'h-[var(--app-h,100dvh)] overflow-hidden md:flex print:h-auto print:overflow-visible' : 'min-h-screen md:flex'} data-fill={fill || undefined}>
       {open && <div className="fixed inset-0 z-30 bg-ink/40 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
       <Sidebar user={user} open={open} onClose={() => setOpen(false)} onLogout={handleLogout} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-[60px] shrink-0 items-center justify-between gap-4 border-b border-line bg-white px-4 sm:px-7">
+      <div className={`flex min-w-0 flex-1 flex-col ${fill ? 'h-full min-h-0 print:h-auto' : ''}`}>
+        <header className="flex h-14 shrink-0 items-center gap-2.5 border-b border-line bg-white px-4 sm:px-6" data-testid="topbar">
           <button
             type="button"
             onClick={() => setOpen(true)}
@@ -177,12 +197,12 @@ export default function AppShell({ title, subtitle, back, crumbs, section, actio
             aria-controls="sidebar"
             aria-expanded={open}
             data-testid="menu"
-            className="rounded-sm border border-line p-2 text-ink-2 hover:text-ink md:hidden"
+            className="shrink-0 rounded-sm border border-line p-2 text-ink-2 hover:text-ink md:hidden"
           >
             <Menu size={18} />
           </button>
-          <div className="hidden md:block" />
-          <div className="flex items-center gap-3">
+          <HeaderTrail parent={parent} crumbs={trail} />
+          <div className="ml-auto flex shrink-0 items-center gap-2.5">
             <LanguageSwitcher />
             <div
               className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint text-meta font-bold text-primary"
@@ -192,8 +212,8 @@ export default function AppShell({ title, subtitle, back, crumbs, section, actio
             </div>
           </div>
         </header>
-        <main className="flex flex-1 flex-col gap-5 px-4 py-6 sm:px-7">
-          <PageHeader title={title} subtitle={subtitle} back={parent} crumbs={trail} actions={actions} />
+        <main className={`flex flex-col gap-4 px-4 py-5 sm:px-6 ${fill ? 'min-h-0 flex-1 overflow-hidden print:overflow-visible' : 'flex-1'}`}>
+          <PageHeader title={title} subtitle={subtitle} actions={actions} />
           {children}
         </main>
       </div>

@@ -33,7 +33,8 @@ export default function useChatSocket(onEvent) {
 
     function connect() {
       if (stopped) return
-      socket = new WebSocket(socketUrl(API_URL, tokens.getAccess()))
+      const token = tokens.getAccess()
+      socket = new WebSocket(socketUrl(API_URL, token))
       socket.onopen = () => {
         attempt = 0
         setConnected(true)
@@ -51,7 +52,8 @@ export default function useChatSocket(onEvent) {
         setConnected(false)
         if (stopped || event.code === 4403) return
         if (event.code === 4401) {
-          refreshAccessToken().then(connect, () => {}) // a failed refresh ends the session elsewhere
+          // the token this socket used: if the page already renewed it, no second refresh is sent
+          refreshAccessToken(token).then(connect, () => {}) // a failed refresh ends the session elsewhere
           return
         }
         const delay = Math.min(MAX_DELAY_MS, 1000 * 2 ** attempt)

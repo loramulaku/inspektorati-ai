@@ -1,5 +1,6 @@
 import { AxiosError } from 'axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { restoreSession } from '../auth/session'
 import { ACCESS_KEY, api, authApi, refreshAccessToken, setSessionExpiredHandler, tokens } from './client'
 
 /* The STEP 21 token flow, with fake axios adapters (no network):
@@ -42,6 +43,7 @@ function backend({ valid, next = 'new-token', refreshFails = false }) {
 beforeEach(() => {
   storage = fakeStorage()
   vi.stubGlobal('window', { localStorage: storage })
+  tokens.clear()
   apiCalls = []
   refreshCalls = []
   setSessionExpiredHandler(() => {})
@@ -186,5 +188,95 @@ describe('auto-refresh on 401', () => {
     backend({ valid: 'x', next: 'fresh' })
     expect(await refreshAccessToken()).toBe('fresh')
     expect(tokens.getAccess()).toBe('fresh')
+  })
+})
+
+/* STEP 34: a missing access token (deleted, or expired and removed) is renewed through the cookie;
+   only the server's refusal ends the session; one refresh however many ask for it. */
+describe('a missing access token', () => {
+  it('a deleted key is not replaced by the in-memory copy: the request renews it through the cookie', async () => {
+    backend({ valid: 'new-token' })
+    tokens.setAccess('old-but-valid')
+    storage.removeItem(ACCESS_KEY) // deleted in the browser's dev tools
+    expect(tokens.getAccess()).toBeNull()
+    const response = await api.get('/a')
+    expect(response.status).toBe(200)
+    expect(apiCalls.map((c) => c.token)).toEqual([undefined, 'Bearer new-token'])
+    expect(refreshCalls).toHaveLength(1)
+    expect(storage.getItem(ACCESS_KEY)).toBe('new-token') // stored again
+  })
+
+  it('the in-memory copy is still used when localStorage cannot be written', async () => {
+    backend({ valid: 'kept' })
+    storage.setItem = () => {
+      throw new Error('QuotaExceededError')
+    }
+    tokens.setAccess('kept')
+    expect(tokens.getAccess()).toBe('kept')
+    expect((await api.get('/a')).status).toBe(200)
+    expect(refreshCalls).toHaveLength(0)
+  })
+
+  it('restoreSession without a token: ONE refresh, then /auth/me — however many times it is asked', async () => {
+    backend({ valid: 'new-token' })
+    const [first, second] = await Promise.all([restoreSession(), restoreSession()]) // StrictMode's double effect
+    expect(first).toEqual({ ok: '/auth/me' })
+    expect(second).toBe(first)
+    expect(refreshCalls).toHaveLength(1)
+    expect(apiCalls).toEqual([expect.objectContaining({ url: '/auth/me', token: 'Bearer new-token' })])
+    expect(storage.getItem(ACCESS_KEY)).toBe('new-token')
+  })
+
+  it('restoreSession with a token asks /auth/me only', async () => {
+    backend({ valid: 'stored' })
+    tokens.setAccess('stored')
+    await restoreSession()
+    expect(refreshCalls).toHaveLength(0)
+    expect(apiCalls.map((c) => c.url)).toEqual(['/auth/me'])
+  })
+
+  it('restoreSession: a refused cookie rejects with the 401 and sends nothing else', async () => {
+    backend({ valid: 'never', refreshFails: true })
+    await expect(restoreSession()).rejects.toMatchObject({ response: { status: 401 } })
+    expect(apiCalls).toHaveLength(0)
+  })
+
+  // also a bug found here: without Web Locks the lock helper returned the stored token as a plain
+  // value and `.finally` threw (TypeError) instead of using it
+  it('a request whose token is older than the stored one is retried with it: no refresh (the socket case)', async () => {
+    backend({ valid: 'renewed' })
+    tokens.setAccess('renewed') // the page already refreshed
+    expect(await refreshAccessToken('the-socket-token')).toBe('renewed')
+    expect(refreshCalls).toHaveLength(0)
+  })
+
+  it.each([
+    ['offline', () => new AxiosError('Network Error', 'ERR_NETWORK')],
+    ['a server error', (config) => new AxiosError('HTTP 500', 'ERR_BAD_RESPONSE', config, null,
+      { status: 500, data: {}, headers: {}, config, statusText: '500' })],
+  ])('%s during the refresh does not end the session', async (_, failure) => {
+    backend({ valid: 'never' })
+    authApi.defaults.adapter = async (config) => {
+      refreshCalls.push({ url: config.url })
+      throw failure(config)
+    }
+    const expired = vi.fn()
+    setSessionExpiredHandler(expired)
+    tokens.setAccess('expired')
+    await expect(api.get('/a')).rejects.toMatchObject({ response: { status: 401 } })
+    expect(refreshCalls).toHaveLength(1)
+    expect(expired).not.toHaveBeenCalled()
+    expect(storage.getItem(ACCESS_KEY)).toBe('expired') // nothing cleared
+  })
+
+  it('only a 401 from /auth/refresh ends the session, and never through /auth/logout', async () => {
+    backend({ valid: 'never', refreshFails: true })
+    const expired = vi.fn()
+    setSessionExpiredHandler(expired)
+    tokens.setAccess('expired')
+    await expect(api.get('/a')).rejects.toBeTruthy()
+    expect(expired).toHaveBeenCalledTimes(1)
+    expect(apiCalls.map((c) => c.url)).toEqual(['/a']) // no /auth/logout
+    expect(refreshCalls.map((c) => c.url)).toEqual(['/auth/refresh'])
   })
 })

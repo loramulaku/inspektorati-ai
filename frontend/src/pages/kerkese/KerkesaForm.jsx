@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
-import { BackTrail } from '../../components/PageHeader'
 import PublicHeader from '../../components/PublicHeader'
 import { Alert, Field, Input, Textarea } from '../../components/ui'
 import { messageText } from '../../labels'
@@ -270,11 +269,8 @@ export default function KerkesaForm() {
 
   return (
     <div className="min-h-screen bg-page">
-      <PublicHeader />
+      <PublicHeader back="/" crumbs={[{ key: 'nav.home', to: '/' }, { key: 'nav.submit' }]} />
       <main className="mx-auto max-w-[840px] px-4 pt-6 pb-16">
-        <div className="mb-4">
-          <BackTrail parent="/" crumbs={[{ key: 'nav.home', to: '/' }, { key: 'nav.submit' }]} />
-        </div>
         <div className="flex flex-col items-start gap-2">
           <span className="rounded-pill bg-primary-tint px-3 py-[5px] text-caption font-semibold text-primary">
             {t('form.badge')}

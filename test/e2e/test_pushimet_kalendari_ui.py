@@ -281,10 +281,12 @@ def test_more_than_three_on_a_day_shows_plus_n(app, api, seed_users):
     row = week_row(app, start)
     app.wait(lambda d: row.find_elements(By.CSS_SELECTOR, "[data-testid=pushim-bar]"))
     shown = row.find_elements(By.CSS_SELECTOR, "[data-testid=pushim-bar]")
-    assert len(shown) == 3  # stacked, three at most
+    # STEP 34: the weeks share the page's height; a week shows as many bars as fit (2 or 3)
+    lanes = int(app.find("[data-lanes]").get_attribute("data-lanes"))
+    assert lanes in (2, 3) and len(shown) == lanes  # stacked
     more = row.find_elements(By.CSS_SELECTOR, "[data-testid=me-shume]")
     assert [m.get_attribute("data-date") for m in more] == [(start + timedelta(days=i)).isoformat() for i in range(4)]
-    assert {m.text for m in more} == {"+2 të tjerë"}
+    assert {m.text for m in more} == {f"+{5 - lanes} të tjerë"}
     more[1].click()
     day_list = app.find(f"[data-testid=dita-lista][data-date='{(start + timedelta(days=1)).isoformat()}']")
     assert day_list.text.startswith(f"Në pushim më {dmy(start + timedelta(days=1))}")

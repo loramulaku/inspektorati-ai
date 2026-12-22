@@ -39,6 +39,7 @@ export default function Biseda() {
   const loadingOlder = useRef(false)
   const keepScroll = useRef(null)
   const stickToBottom = useRef(true)
+  const opened = useRef(false) // the first page has been shown
 
   const lastId = messages?.length ? messages[messages.length - 1].id : 0
 
@@ -124,7 +125,19 @@ export default function Biseda() {
   useLayoutEffect(() => {
     const el = list.current
     if (!el || !messages) return
-    if (keepScroll.current !== null) {
+    if (!opened.current) {
+      // on open (STEP 34): the newest messages; when the unread ones do not fit, "Mesazhet e reja"
+      // at the top instead, so the first unread message is the first one read
+      opened.current = true
+      const separator = el.querySelector('[data-testid=new-separator]')
+      const offset = separator ? separator.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop : null
+      if (offset !== null && el.scrollHeight - offset > el.clientHeight) {
+        el.scrollTop = Math.max(0, offset - 8)
+        stickToBottom.current = false
+        return
+      }
+      el.scrollTop = el.scrollHeight
+    } else if (keepScroll.current !== null) {
       el.scrollTop = el.scrollHeight - keepScroll.current
       keepScroll.current = null
     } else if (stickToBottom.current) {
@@ -252,12 +265,12 @@ export default function Biseda() {
   const me = { id: user.id }
 
   return (
-    <AppShell title={t('chat.title')} subtitle={group ? t('chat.subtitle', { group: group.emri, count: members.length }) : undefined} section="nav.chat">
+    <AppShell title={t('chat.title')} subtitle={group ? t('chat.subtitle', { group: group.emri, count: members.length }) : undefined} section="nav.chat" fill>
       {confirmDialog}
       {error && <Alert onClose={() => setError('')}>{error}</Alert>}
-      <div className="flex h-[calc(100dvh-210px)] min-h-[420px] overflow-hidden rounded-card border border-line bg-white shadow-card" data-testid="chat">
-        <section className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-center gap-2 border-b border-line px-3 py-2.5 sm:px-4">
+      <div className="flex min-h-0 flex-1 overflow-hidden rounded-card border border-line bg-white shadow-card" data-testid="chat">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2 sm:px-4">
             <MessagesSquare size={18} className="text-primary" aria-hidden="true" />
             <span className="truncate text-card-title font-bold text-ink">{group?.emri ?? t('chat.title')}</span>
             <span
@@ -276,7 +289,7 @@ export default function Biseda() {
           </div>
           {showSearch && <SearchPanel onJump={jump} onClose={() => setShowSearch(false)} />}
           <PinnedBar pinned={pinned} isDirector={isDirector} onUnpin={(m) => pin(m, false)} onJump={jump} />
-          <div ref={list} onScroll={onScroll} className="flex flex-1 flex-col overflow-y-auto px-2 py-3 sm:px-3" data-testid="chat-list">
+          <div ref={list} onScroll={onScroll} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-3 sm:px-3" data-testid="chat-list">
             {messages === null && !error && <Loading className="px-2" />}
             {hasMore && <div className="py-2 text-center text-caption text-ink-2">{t('chat.loadingOlder')}</div>}
             {messages?.length === 0 && (

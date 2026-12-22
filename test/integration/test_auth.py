@@ -143,6 +143,67 @@ def test_a_reused_rotated_token_is_rejected_and_ends_every_session(client, make_
         assert client.post("/auth/refresh").status_code == 401
 
 
+def test_two_refreshes_with_the_same_cookie_at_the_same_instant_cannot_both_rotate(client, make_user, db, monkeypatch):
+    """STEP 34: the token row is locked while it is checked and rotated. Two calls with the same
+    cookie at the same moment (a copied token used in parallel) are handled one after the other:
+    the first rotates, the second sees the rotation → reuse → every session ends. Without the lock
+    both read the row as unused and both get a new token, so the copy would go unnoticed. The
+    rotation is slowed down here so the two calls really overlap."""
+    import threading
+    import time
+
+    from fastapi.testclient import TestClient
+
+    from app.api.routes import auth as auth_routes
+    from app.main import app
+
+    user = make_user("inspektor")
+    cookie = cookie_from(login_response(client, user))
+    original = auth_routes._issue_refresh
+
+    def slow_issue(*args, **kwargs):
+        time.sleep(0.4)  # the row has been read; the other call arrives meanwhile
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(auth_routes, "_issue_refresh", slow_issue)
+    start = threading.Barrier(2)
+    results = []
+
+    def refresh():
+        other = TestClient(app)
+        other.cookies.set(NAME, cookie, path="/auth")
+        start.wait()
+        results.append(other.post("/auth/refresh").status_code)
+
+    threads = [threading.Thread(target=refresh) for _ in range(2)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(30)
+
+    assert sorted(results) == [200, 401]  # one rotation, the parallel copy is refused
+    assert all(r.revoked for r in rows(db))  # ... and treated as reuse: every session ended
+
+
+def test_reuse_by_another_client_after_a_rotation_still_ends_every_session(client, make_user, db):
+    """STEP 34: the app's own single refresh is never theft, but a client that kept a copy of the
+    old cookie and uses it after the rotation still ends every session (the rule is unchanged)."""
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    user = make_user("drejtor")
+    stolen = cookie_from(login_response(client, user))
+    assert client.post("/auth/refresh").status_code == 200  # the app rotates (one call)
+    assert client.post("/auth/refresh").status_code == 200  # ... and again, with its new cookie
+    thief = TestClient(app)
+    thief.cookies.set(NAME, stolen, path="/auth")
+    response = thief.post("/auth/refresh")
+    assert response.status_code == 401 and response.json()["code"] == "session_expired"
+    assert all(r.revoked for r in rows(db))
+    assert client.post("/auth/refresh").status_code == 401  # the app's session ended too
+
+
 def test_a_rotated_token_is_rejected_even_after_logout(client, make_user, db):
     user = make_user("drejtor")
     old = cookie_from(login_response(client, user))

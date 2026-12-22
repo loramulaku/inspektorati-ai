@@ -9,12 +9,15 @@ export const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000'
    - REFRESH token (7 days): an httpOnly cookie set by the backend (Path=/auth).
      JavaScript never sees it; the browser sends it to /auth/refresh and
      /auth/logout because the requests use withCredentials.
-   - A 401 from an expired access token triggers ONE refresh (shared by every
-     request that failed at the same time); each of them is then retried. Tabs
-     refresh one at a time (a Web Lock), because the backend rejects a refresh
-     token that was already rotated. If the
-     refresh fails, the session is over: localStorage is cleared and the app
-     goes back to the login page. */
+   - A 401 from an expired (or missing) access token triggers ONE refresh (shared
+     by every request that failed at the same time); each of them is then retried.
+     Tabs refresh one at a time (a Web Lock), because the backend treats a refresh
+     token that was already rotated as stolen and ends every session.
+   - A page reload with no access token stored (deleted, or never renewed) restores
+     the session through the cookie too: ProtectedRoute asks for it (STEP 34), so
+     the citizen pages never call /auth/refresh.
+   - Only a 401 from /auth/refresh ends the session: localStorage is cleared and
+     the app goes back to the login page. Offline or a server error ends nothing. */
 
 export const ACCESS_KEY = 'inspektorati.accessToken'
 const LEGACY_REFRESH_KEY = 'inspektorati.refreshToken' // before STEP 21 the refresh token was stored here
@@ -28,21 +31,33 @@ function storage() {
 }
 
 let memoryToken = null // fallback when localStorage is blocked
+let storageWorks = true // false once writing to localStorage failed
 
 export const tokens = {
+  /** The stored access token. The in-memory copy is used ONLY when localStorage cannot be used:
+      a key that was deleted (or expired and removed) is missing, so the next request renews it
+      through the refresh cookie instead of sending a token nobody stores any more (STEP 34). */
   getAccess() {
-    return storage()?.getItem(ACCESS_KEY) ?? memoryToken
+    const store = storage()
+    if (!store || !storageWorks) return memoryToken
+    try {
+      return store.getItem(ACCESS_KEY)
+    } catch {
+      return memoryToken
+    }
   },
   setAccess(token) {
     memoryToken = token
     try {
       storage()?.setItem(ACCESS_KEY, token)
+      storageWorks = true
     } catch {
-      // storage full / blocked: the in-memory copy is used
+      storageWorks = false // storage full / blocked: the in-memory copy is used
     }
   },
   clear() {
     memoryToken = null
+    storageWorks = true // the next setAccess finds out again
     try {
       storage()?.removeItem(ACCESS_KEY)
       storage()?.removeItem(LEGACY_REFRESH_KEY)
@@ -91,7 +106,8 @@ const REFRESH_LOCK = 'inspektorati.refresh'
 /** Run `task` while holding a lock shared by every tab of the app (Web Locks API). */
 function withTabLock(task) {
   const locks = typeof navigator !== 'undefined' ? navigator.locks : undefined
-  return locks ? locks.request(REFRESH_LOCK, task) : task()
+  // always a promise: without Web Locks the task may return the other tab's token as a plain value
+  return locks ? locks.request(REFRESH_LOCK, task) : Promise.resolve().then(task)
 }
 
 /** A new access token from the refresh cookie (one call, however many requests are waiting).
@@ -140,17 +156,32 @@ api.interceptors.response.use(
       return api(original)
     }
 
+    let token
     try {
-      const token = await refreshAccessToken(sentToken(original))
-      original.headers.Authorization = `Bearer ${token}`
-      return api(original)
-    } catch {
-      tokens.clear()
-      onSessionExpired() // the AuthProvider forgets the user → ProtectedRoute shows the login page
+      token = await refreshAccessToken(sentToken(original))
+    } catch (refreshError) {
+      // Only the server's "no" ends the session (an invalid / expired / revoked / reused refresh
+      // token, or a deactivated user). Offline, a timeout or a server error: this request fails,
+      // the session stays (STEP 34).
+      if (sessionRefused(refreshError)) endSession()
       return Promise.reject(error)
     }
+    original.headers.Authorization = `Bearer ${token}`
+    return api(original)
   },
 )
+
+/** Did /auth/refresh refuse the session (401)? */
+export function sessionRefused(error) {
+  return error?.response?.status === 401
+}
+
+/** The session is over: the access token is forgotten and the app shows the login page. Never
+    calls /auth/logout: the server already refused the refresh cookie (and cleared it). */
+export function endSession() {
+  tokens.clear()
+  onSessionExpired() // the AuthProvider forgets the user → ProtectedRoute shows the login page
+}
 
 /** Turn an API error into a short message in the chosen language.
     The backend sends {detail: <Albanian>, code}; the code is translated

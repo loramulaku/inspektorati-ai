@@ -6,6 +6,7 @@ import { api, errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
 import { useToast } from '../../components/Toast'
+import { TABLE } from '../../components/table'
 import { Alert, Button, Card, EmptyState, Field, IconButton, Input, Loading, Pill, ReasonDialog, Select, Textarea, useConfirm } from '../../components/ui'
 import { statusTone } from '../../labels'
 import { panelPath } from '../../nav/back'
@@ -254,9 +255,10 @@ function WeeklyTable({ report, editable, onSaveRow, onDelete }) {
     )
   }
   return (
-    <Card className="overflow-x-auto px-0 py-0">
+    <Card className={TABLE.card}>
+      <div className={TABLE.frame}>
       <table className="w-full min-w-[980px] border-collapse text-left" data-testid="tabela-javore">
-        <thead>
+        <thead className={TABLE.head}>
           <tr className="bg-sidebar/5 text-caption font-semibold text-ink-2">
             {['nr', 'data', ...CELLS, 'emri_inspektorit'].map((column) => (
               <th key={column} className="border-b border-line px-3 py-2.5 align-bottom" data-column={column}>
@@ -304,6 +306,7 @@ function WeeklyTable({ report, editable, onSaveRow, onDelete }) {
           ))}
         </tbody>
       </table>
+      </div>
       {editable && (
         <p className="flex items-center gap-2 px-4 py-2.5 text-caption text-ink-2">
           <span className="inline-block h-3 w-3 rounded-sm border border-warning/40 bg-warning-bg" aria-hidden="true" />

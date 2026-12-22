@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
+import { TABLE } from '../../components/table'
 import { Alert, Button, Card, EmptyState, Field, Input, Loading, Pill, Select } from '../../components/ui'
 import { downloadFile } from '../../utils/download'
 import EvidencaDialog from './EvidencaDialog'
@@ -39,8 +40,8 @@ function Summary({ summary }) {
   return (
     <Card data-testid="evidenca-summary">
       <h2 className="text-card-title font-bold text-ink">{t('register.summary.title')}</h2>
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-2 sm:grid-cols-3">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <dl className="grid content-start grid-cols-2 gap-x-5 gap-y-2.5 sm:grid-cols-4">
           {SUMMARY_RESULTS.map((key) => (
             <div key={key} className="flex flex-col" data-testid={`sum-${key}`}>
               <dt className="text-caption text-ink-2">{t(`register.summaryResults.${key}`)}</dt>
@@ -72,26 +73,26 @@ function Summary({ summary }) {
             <caption className="mb-1 text-left text-meta font-semibold text-ink">{t('register.summary.byDeadline')}</caption>
             <thead>
               <tr className="border-b border-line text-left text-ink-2">
-                <th className="py-1.5 pr-3 font-semibold">{t('register.summary.deadline')}</th>
-                <th className="py-1.5 pr-3 text-right font-semibold">{t('register.summary.cases')}</th>
-                <th className="py-1.5 pr-3 text-right font-semibold">{t('register.summary.days')}</th>
-                <th className="py-1.5 text-right font-semibold">{t('register.summary.overdue')}</th>
+                <th className="py-1 pr-3 font-semibold">{t('register.summary.deadline')}</th>
+                <th className="py-1 pr-3 text-right font-semibold">{t('register.summary.cases')}</th>
+                <th className="py-1 pr-3 text-right font-semibold">{t('register.summary.days')}</th>
+                <th className="py-1 text-right font-semibold">{t('register.summary.overdue')}</th>
               </tr>
             </thead>
             <tbody>
               {summary.sipas_afatit.map((row) => (
                 <tr key={row.afati} className="border-b border-line" data-bucket={row.afati}>
-                  <td className="py-1.5 pr-3">{bucketLabel(t, row.afati)}</td>
-                  <td className="py-1.5 pr-3 text-right">{row.lende}</td>
-                  <td className="py-1.5 pr-3 text-right">{row.dite}</td>
-                  <td className="py-1.5 text-right">{row.jashte_afatit}</td>
+                  <td className="py-1 pr-3">{bucketLabel(t, row.afati)}</td>
+                  <td className="py-1 pr-3 text-right">{row.lende}</td>
+                  <td className="py-1 pr-3 text-right">{row.dite}</td>
+                  <td className="py-1 text-right">{row.jashte_afatit}</td>
                 </tr>
               ))}
               <tr className="font-bold" data-bucket="total">
-                <td className="py-1.5 pr-3">{t('register.summary.totalRow')}</td>
-                <td className="py-1.5 pr-3 text-right">{total.te_shqyrtuara}</td>
-                <td className="py-1.5 pr-3 text-right">{total.dite}</td>
-                <td className="py-1.5 text-right">{total.jashte_afatit}</td>
+                <td className="py-1 pr-3">{t('register.summary.totalRow')}</td>
+                <td className="py-1 pr-3 text-right">{total.te_shqyrtuara}</td>
+                <td className="py-1 pr-3 text-right">{total.dite}</td>
+                <td className="py-1 text-right">{total.jashte_afatit}</td>
               </tr>
             </tbody>
           </table>
@@ -147,7 +148,23 @@ export default function Evidenca() {
   }
 
   return (
-    <AppShell section="nav.register" title={t('register.title')} subtitle={t('register.subtitle')}>
+    <AppShell
+      section="nav.register"
+      title={t('register.title')}
+      subtitle={t('register.subtitle')}
+      actions={
+        <>
+          <Button size="sm" variant="soft" onClick={() => download('pdf')} data-testid="export-pdf">
+            <Download size={14} aria-hidden="true" />
+            {t('register.exportPdf')}
+          </Button>
+          <Button size="sm" variant="soft" onClick={() => download('xlsx')} data-testid="export-xlsx">
+            <Download size={14} aria-hidden="true" />
+            {t('register.exportExcel')}
+          </Button>
+        </>
+      }
+    >
       {error && <Alert onClose={() => setError('')}>{error}</Alert>}
 
       <Card data-testid="evidenca-filters">
@@ -186,28 +203,18 @@ export default function Evidenca() {
             </Select>
           </Field>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button size="sm" variant="soft" onClick={() => download('pdf')} data-testid="export-pdf">
-            <Download size={14} aria-hidden="true" />
-            {t('register.exportPdf')}
-          </Button>
-          <Button size="sm" variant="soft" onClick={() => download('xlsx')} data-testid="export-xlsx">
-            <Download size={14} aria-hidden="true" />
-            {t('register.exportExcel')}
-          </Button>
-        </div>
       </Card>
 
       {data && <Summary summary={data.permbledhje} />}
 
-      <Card className="!px-0" data-testid="evidenca">
-        {!data && !error && <div className="px-5"><Loading /></div>}
+      <Card className={data?.rreshtat.length > 0 ? TABLE.card : ''} data-testid="evidenca">
+        {!data && !error && <Loading />}
         {data?.rreshtat.length === 0 && <EmptyState title={t('register.empty')} hint={t('register.emptyHint')} />}
         {data?.rreshtat.length > 0 && (
-          <div className="max-h-[75vh] overflow-auto">
+          <div className={TABLE.frame}>
             <table className="w-full min-w-[1100px] text-meta" data-testid="evidenca-table">
-              <thead className="sticky top-0 z-10 bg-white">
-                <tr className="border-b border-line text-left align-bottom text-ink-2">
+              <thead className={TABLE.head}>
+                <tr className={`${TABLE.headRow} align-bottom`}>
                   {['protocol', 'applicant', 'description', 'deadline', 'type', 'result', 'endDate', 'duration', 'within', 'officer', 'reference', 'actions'].map(
                     (column) => (
                       <th key={column} className="px-3 py-2 font-semibold first:pl-5 last:pr-5">
@@ -220,19 +227,19 @@ export default function Evidenca() {
               <tbody>
                 {data.rreshtat.map((row) => (
                   <tr key={`${row.burimi}-${row.id}`} className="border-b border-line align-top last:border-b-0" data-id={`${row.burimi}-${row.id}`}>
-                    <td className="px-3 py-2.5 pl-5">
+                    <td className={TABLE.td}>
                       <div className="font-semibold text-ink">{row.numri_protokollit ?? '—'}</div>
                       <div className="text-caption text-ink-2">{row.numri_gjurmimit}</div>
                     </td>
-                    <td className="px-3 py-2.5">
+                    <td className={TABLE.td}>
                       {row.parashtruesi}
                       {row.burimi === 'ankese' && <div className="text-caption text-ink-2">{t('register.appeal')}</div>}
                     </td>
-                    <td className="max-w-[260px] px-3 py-2.5 text-ink-2">{row.pershkrimi}</td>
-                    <td className="px-3 py-2.5">
+                    <td className={`${TABLE.td} max-w-[260px] text-ink-2`}>{row.pershkrimi}</td>
+                    <td className={TABLE.td}>
                       <DeadlineNote row={row} />
                     </td>
-                    <td className="px-3 py-2.5" data-testid="lloji">
+                    <td className={TABLE.td} data-testid="lloji">
                       {row.lloji_parashtreses?.emri ?? '—'}
                       {row.lloji_konfirmuar === false && (
                         <div className="mt-1" data-testid="pa-konfirmuar">
@@ -240,17 +247,17 @@ export default function Evidenca() {
                         </div>
                       )}
                     </td>
-                    <td className="px-3 py-2.5" data-testid="rezultati">
+                    <td className={TABLE.td} data-testid="rezultati">
                       <Pill tone={RESULT_TONE[row.rezultati]}>{t(`results.${row.rezultati}`)}</Pill>
                     </td>
-                    <td className="px-3 py-2.5 whitespace-nowrap">{shortDate(row.data_perfundimit)}</td>
-                    <td className="px-3 py-2.5">{row.kohezgjatja_dite ?? '—'}</td>
-                    <td className="px-3 py-2.5" data-testid="brenda">
+                    <td className={`${TABLE.td} whitespace-nowrap`}>{shortDate(row.data_perfundimit)}</td>
+                    <td className={TABLE.td}>{row.kohezgjatja_dite ?? '—'}</td>
+                    <td className={TABLE.td} data-testid="brenda">
                       {yesNo(t, row.brenda_afatit)}
                     </td>
-                    <td className="px-3 py-2.5">{row.zyrtari ? `${row.zyrtari.emri} ${row.zyrtari.mbiemri}` : '—'}</td>
-                    <td className="px-3 py-2.5">{row.numri_references_dokumentit ?? '—'}</td>
-                    <td className="px-3 py-2.5 pr-5">
+                    <td className={TABLE.td}>{row.zyrtari ? `${row.zyrtari.emri} ${row.zyrtari.mbiemri}` : '—'}</td>
+                    <td className={TABLE.td}>{row.numri_references_dokumentit ?? '—'}</td>
+                    <td className={TABLE.td}>
                       <Button size="sm" variant="secondary" onClick={() => setEditing(row)} data-testid="ndrysho">
                         <Pencil size={14} aria-hidden="true" />
                         {t('register.edit')}

@@ -247,9 +247,11 @@ def test_the_back_button_is_a_real_button_and_works_with_and_without_history(app
         # button (a stale element is looked up again by app.wait)
         def checked(d):
             button = d.find_element(By.CSS_SELECTOR, "[data-testid=kthehu]")
-            assert button.text == "Kthehu" and button.get_attribute("aria-label") == "Kthehu"
-            assert button.size["height"] >= 40
-            assert button.find_element(By.TAG_NAME, "svg").size["width"] >= 20
+            # STEP 34: a small "←" icon button in the top bar, named and titled "Kthehu"
+            assert button.text == "" and button.get_attribute("aria-label") == "Kthehu"
+            assert button.get_attribute("title") == "Kthehu"
+            assert button.size["height"] >= 36 and button.size["width"] >= 36
+            assert button.find_element(By.TAG_NAME, "svg").size["width"] >= 18
             return button
         return app.wait(checked, "the back button")
 

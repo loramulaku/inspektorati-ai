@@ -14,7 +14,9 @@ Tokens (the same for every role):
 - ROTATION: every refresh issues a new refresh token (new cookie) and revokes
   the old one. A revoked token is always rejected; a ROTATED token used again
   means it was copied, so every refresh token of the user is revoked (every
-  session ends). Tabs never race: the frontend refreshes under a cross-tab lock.
+  session ends). Tabs never race: the frontend refreshes under a cross-tab lock. The token row
+  is locked while it is checked and rotated, so even two calls at the same instant cannot both
+  rotate it.
 """
 
 from fastapi import APIRouter, Depends, Request, Response, status
@@ -111,7 +113,11 @@ def refresh(request: Request, response: Response, db: Session = Depends(get_db))
     the request body is never read."""
     token = request.cookies.get(config.REFRESH_COOKIE_NAME)
     payload = decode_token(token, REFRESH) if token else None
-    stored = db.scalar(select(RefreshToken).where(RefreshToken.token == hash_token(token))) if token else None
+    # FOR UPDATE (STEP 34): two refreshes with the same cookie at the same instant are handled one
+    # after the other, so the second one sees the rotation and is treated as reuse. Without the lock
+    # both could read the row as unused, both rotate, and a copied token would go unnoticed.
+    stored = db.scalar(select(RefreshToken).where(RefreshToken.token == hash_token(token))
+                       .with_for_update()) if payload is not None else None
     now = utcnow()
     if payload is None or stored is None or stored.expires_at <= now:
         _session_expired()

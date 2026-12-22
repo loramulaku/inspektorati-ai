@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import BrandName from './BrandName'
 import LanguageSwitcher from './LanguageSwitcher'
+import { BackButton } from './PageHeader'
 import { Stema } from './ui'
 
 const FEATURES = [
@@ -68,8 +69,9 @@ function BrandPanel() {
   )
 }
 
-/** Split screen: brand panel on the left, the form card centred on the right. */
-export default function AuthLayout({ children }) {
+/** Split screen: brand panel on the left, the form card centred on the right. `back` (STEP 34):
+    a small "←" in the top-left corner, across from the language. */
+export default function AuthLayout({ back, children }) {
   return (
     <div className="flex min-h-screen">
       <BrandPanel />
@@ -79,6 +81,11 @@ export default function AuthLayout({ children }) {
           backgroundImage: 'radial-gradient(ellipse 80% 60% at 90% 0%, rgba(37, 99, 235, 0.14), transparent 60%)',
         }}
       >
+        {back && (
+          <div className="absolute top-5 left-5">
+            <BackButton parent={back} tone="dark" />
+          </div>
+        )}
         <div className="absolute top-5 right-5">
           <LanguageSwitcher tone="dark" />
         </div>

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import AppShell from '../../components/AppShell'
+import { TABLE } from '../../components/table'
 import { Alert, Button, Card, EmptyState, Input, Loading, useConfirm } from '../../components/ui'
 import { useToast } from '../../components/Toast'
 import { dateTime } from '../../utils/date'
@@ -73,7 +74,7 @@ export default function VendetEMesuara() {
     }
   }
 
-  const cell = 'px-3 py-3 align-top text-meta'
+  const cell = `${TABLE.td} align-top text-meta`
   return (
     <AppShell
       title={t('map.learned.title')}
@@ -88,16 +89,17 @@ export default function VendetEMesuara() {
         <EmptyState icon={BookMarked} title={t('map.learned.empty')} hint={t('map.learned.emptyHint')} testid="learned-empty" />
       )}
       {items && items.length > 0 && (
-        <Card className="overflow-x-auto px-0 py-0">
+        <Card className={TABLE.card}>
+          <div className={TABLE.frame}>
           <table className="w-full min-w-[760px] border-collapse text-left" data-testid="learned-list">
-            <thead className="bg-sunken">
-              <tr className="text-eyebrow font-bold text-ink-2 uppercase">
-                <th className="px-5 py-3">{t('map.learned.phrase')}</th>
-                <th className="px-3 py-3">{t('map.learned.place')}</th>
-                <th className="px-3 py-3">{t('map.learned.who')}</th>
-                <th className="px-3 py-3">{t('map.learned.when')}</th>
-                <th className="px-3 py-3">{t('map.learned.case')}</th>
-                <th className="px-5 py-3 text-right">{t('map.learned.actions')}</th>
+            <thead className={TABLE.head}>
+              <tr className={TABLE.headRow}>
+                <th className={TABLE.th}>{t('map.learned.phrase')}</th>
+                <th className={TABLE.th}>{t('map.learned.place')}</th>
+                <th className={TABLE.th}>{t('map.learned.who')}</th>
+                <th className={TABLE.th}>{t('map.learned.when')}</th>
+                <th className={TABLE.th}>{t('map.learned.case')}</th>
+                <th className={`${TABLE.th} text-right`}>{t('map.learned.actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -105,7 +107,7 @@ export default function VendetEMesuara() {
                 const open = editing?.id === item.id
                 return (
                   <tr key={item.id} className="border-t border-line" data-testid="learned-row">
-                    <td className={`${cell} pl-5`}>
+                    <td className={cell}>
                       {open ? (
                         <Input
                           value={editing.fraza}
@@ -169,6 +171,7 @@ export default function VendetEMesuara() {
               })}
             </tbody>
           </table>
+          </div>
         </Card>
       )}
       {picking && editing && (

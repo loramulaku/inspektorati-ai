@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
+import { TABLE } from '../../components/table'
 import { Alert, Button, Card, EmptyState, Field, Input, Loading, Pill, Select } from '../../components/ui'
 import { dateTime } from '../../utils/date'
 import { fullName } from '../caktimi/helpers'
@@ -87,33 +88,33 @@ export default function Audit() {
         </div>
       </Card>
 
-      <Card>
+      <Card className={data?.rreshtat.length > 0 ? TABLE.card : ''}>
         {!data && !error && <Loading />}
         {data?.rreshtat.length === 0 && <EmptyState title={t('audit.empty')} hint={t('audit.emptyHint')} />}
         {data?.rreshtat.length > 0 && (
-          <div className="max-h-[70vh] overflow-auto">
+          <div className={TABLE.frame}>
             <table className="w-full min-w-[900px] border-collapse text-left" data-testid="audit">
-              <thead className="sticky top-0 z-10 bg-white">
-                <tr className="text-eyebrow font-bold text-ink-2 uppercase">
-                  <th className="py-2 pr-3">{t('audit.when')}</th>
-                  <th className="py-2 pr-3">{t('audit.user')}</th>
-                  <th className="py-2 pr-3">{t('audit.action')}</th>
-                  <th className="py-2 pr-3">{t('audit.entity')}</th>
-                  <th className="py-2 pr-3">{t('audit.case')}</th>
-                  <th className="py-2">{t('audit.details')}</th>
+              <thead className={TABLE.head}>
+                <tr className={TABLE.headRow}>
+                  <th className={TABLE.th}>{t('audit.when')}</th>
+                  <th className={TABLE.th}>{t('audit.user')}</th>
+                  <th className={TABLE.th}>{t('audit.action')}</th>
+                  <th className={TABLE.th}>{t('audit.entity')}</th>
+                  <th className={TABLE.th}>{t('audit.case')}</th>
+                  <th className={TABLE.th}>{t('audit.details')}</th>
                 </tr>
               </thead>
               <tbody>
                 {data.rreshtat.map((row) => (
                   <tr key={row.id} className="border-t border-line align-top" data-veprimi={row.veprimi}>
-                    <td className="py-2.5 pr-3 text-meta whitespace-nowrap text-ink-2">{dateTime(row.created_at)}</td>
-                    <td className="py-2.5 pr-3 text-meta text-ink">
+                    <td className={`${TABLE.td} text-meta whitespace-nowrap text-ink-2`}>{dateTime(row.created_at)}</td>
+                    <td className={`${TABLE.td} text-meta text-ink`}>
                       {row.perdoruesi ? fullName(row.perdoruesi) : <Pill tone="teal">{t('audit.system')}</Pill>}
                     </td>
-                    <td className="py-2.5 pr-3 text-meta font-semibold text-ink">{actionLabel(row.veprimi)}</td>
-                    <td className="py-2.5 pr-3 text-meta text-ink-2">{entityLabel(row.entiteti)}</td>
-                    <td className="py-2.5 pr-3 text-meta text-ink-2">{row.numri_gjurmimit ?? '—'}</td>
-                    <td className="py-2.5 text-caption text-ink-2" data-testid="detajet">
+                    <td className={`${TABLE.td} text-meta font-semibold text-ink`}>{actionLabel(row.veprimi)}</td>
+                    <td className={`${TABLE.td} text-meta text-ink-2`}>{entityLabel(row.entiteti)}</td>
+                    <td className={`${TABLE.td} text-meta text-ink-2`}>{row.numri_gjurmimit ?? '—'}</td>
+                    <td className={`${TABLE.td} text-caption text-ink-2`} data-testid="detajet">
                       {auditDetails(t, row.vlera_re).length === 0
                         ? '—'
                         : (

@@ -36,7 +36,7 @@ export function Button({ variant = 'primary', size = 'md', to, className = '', .
 
 export function Card({ className = '', children, ...props }) {
   return (
-    <div className={`flex flex-col gap-3.5 rounded-card border border-line bg-white px-5 py-[18px] ${className}`} {...props}>
+    <div className={`flex flex-col gap-3 rounded-card border border-line bg-white px-5 py-4 ${className}`} {...props}>
       {children}
     </div>
   )
@@ -152,9 +152,9 @@ export function IconButton({ label, className = '', children, ...props }) {
 /** An empty list (STEP 27): what is missing + what to do, and an optional action. */
 export function EmptyState({ icon: Icon, title, hint, action, testid }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-item border border-dashed border-line-strong bg-sunken px-5 py-7 text-center" data-testid={testid ?? 'empty-state'}>
+    <div className="flex flex-col items-center gap-1.5 rounded-item border border-dashed border-line-strong bg-sunken px-5 py-5 text-center" data-testid={testid ?? 'empty-state'}>
       {Icon && (
-        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-neutral-tint text-ink-2">
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-tint text-ink-2">
           <Icon size={18} aria-hidden="true" />
         </span>
       )}

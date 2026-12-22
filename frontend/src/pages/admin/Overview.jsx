@@ -111,9 +111,12 @@ export default function Overview() {
               }))} />
             )}
           </Card>
-          <Card>
+          <Card className={cancelled.length ? 'overflow-hidden !pb-0' : ''}>
             <h2 className="text-card-title font-bold text-ink">{t('cancelled.title')}</h2>
-            <CancelledTable rows={cancelled} />
+            {/* the table spans the card; its first column lines up with the title */}
+            <div className={cancelled.length ? '-mx-5' : ''}>
+              <CancelledTable rows={cancelled} />
+            </div>
           </Card>
         </>
       )}

@@ -1,4 +1,4 @@
-import { FileText, Paperclip, Pencil, Pin, PinOff, SendHorizontal, Trash2, X } from 'lucide-react'
+import { ChevronDown, ChevronUp, FileText, Paperclip, Pencil, Pin, PinOff, SendHorizontal, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
@@ -233,7 +233,7 @@ export function Composer({ members, me, maxMb, onSend, sending }) {
   }
 
   return (
-    <div className="relative border-t border-line bg-white px-3 py-3 sm:px-4">
+    <div className="relative shrink-0 border-t border-line bg-white px-3 py-3 sm:px-4">
       {choices.length > 0 && (
         <ul role="listbox" className="absolute bottom-full left-3 z-10 mb-1 w-72 max-w-[calc(100%-24px)] overflow-hidden rounded-item border border-line bg-white shadow-card" data-testid="mention-list">
           {choices.map((person, index) => (
@@ -323,38 +323,54 @@ export function Members({ members, onClose }) {
   )
 }
 
+/** The pinned announcements (STEP 34: compact): one line with the newest, a chevron opens all of
+    them in full. A click on one shows it in the list. */
 export function PinnedBar({ pinned, isDirector, onUnpin, onJump }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   if (pinned.length === 0) return null
   const shown = open ? pinned : pinned.slice(0, 1)
   return (
-    <div className="border-b border-line bg-primary-tint/40 px-3 py-2 sm:px-4" data-testid="pinned">
-      <div className="flex items-center gap-2">
-        <Pin size={14} className="shrink-0 text-primary" aria-hidden="true" />
-        <span className="text-eyebrow font-semibold text-primary uppercase">{t('chat.announcements')}</span>
-        <span className="flex-1" />
-        {pinned.length > 1 && (
-          <button type="button" onClick={() => setOpen((v) => !v)} className="text-caption font-semibold text-primary hover:underline">
-            {open ? t('chat.showLess') : t('chat.showAll', { count: pinned.length })}
-          </button>
-        )}
+    <div className="shrink-0 border-b border-line bg-primary-tint/40 px-3 py-1.5 sm:px-4" data-testid="pinned" data-open={open}>
+      <div className="flex items-start gap-2">
+        <Pin size={14} className="mt-[3px] shrink-0 text-primary" aria-label={t('chat.announcements')} />
+        <ul className={`flex min-w-0 flex-1 flex-col ${open ? 'gap-1.5 py-0.5' : ''}`}>
+          {shown.map((message) => (
+            <li key={message.id} className="flex min-w-0 items-start gap-2" data-testid="pinned-item">
+              <button type="button" onClick={() => onJump(message.id)} className="min-w-0 flex-1 text-left">
+                {open ? (
+                  <>
+                    <span className="block text-caption font-semibold text-ink-2">{fullName(message.autori)} · {dateTime(message.created_at)}</span>
+                    <span className="block text-meta whitespace-pre-line text-ink">{message.teksti || message.skedari?.emri}</span>
+                  </>
+                ) : (
+                  <span className="block truncate text-meta text-ink">
+                    <span className="font-semibold text-ink-2">{fullName(message.autori)}: </span>
+                    {message.teksti || message.skedari?.emri}
+                  </span>
+                )}
+              </button>
+              {isDirector && (
+                <IconButton label={t('chat.unpin')} onClick={() => onUnpin(message)} className="-my-1">
+                  <PinOff size={14} />
+                </IconButton>
+              )}
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          className="flex shrink-0 items-center gap-1 rounded-sm text-caption font-semibold text-primary hover:underline"
+          data-testid="pinned-toggle"
+        >
+          {pinned.length > 1 && !open && <span>{t('chat.showAll', { count: pinned.length })}</span>}
+          {open && <span className="max-sm:sr-only">{t('chat.showLess')}</span>}
+          {open ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}
+          {pinned.length === 1 && !open && <span className="sr-only">{t('chat.showAll', { count: 1 })}</span>}
+        </button>
       </div>
-      <ul className="mt-1 flex flex-col gap-1">
-        {shown.map((message) => (
-          <li key={message.id} className="flex items-start gap-2" data-testid="pinned-item">
-            <button type="button" onClick={() => onJump(message.id)} className="min-w-0 flex-1 text-left">
-              <span className="text-caption font-semibold text-ink-2">{fullName(message.autori)} · {dateTime(message.created_at)}</span>
-              <span className="line-clamp-2 block text-meta text-ink">{message.teksti || message.skedari?.emri}</span>
-            </button>
-            {isDirector && (
-              <IconButton label={t('chat.unpin')} onClick={() => onUnpin(message)}>
-                <PinOff size={14} />
-              </IconButton>
-            )}
-          </li>
-        ))}
-      </ul>
     </div>
   )
 }

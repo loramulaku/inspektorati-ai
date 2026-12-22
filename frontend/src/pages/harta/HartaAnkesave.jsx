@@ -257,11 +257,11 @@ export default function HartaAnkesave() {
   )
 
   return (
-    <AppShell title={t('map.title')} subtitle={t(director ? 'map.subtitle' : 'map.subtitleInspector')} section="nav.map">
+    <AppShell title={t('map.title')} subtitle={t(director ? 'map.subtitle' : 'map.subtitleInspector')} section="nav.map" fill>
       {(error || casesError) && <Alert>{t('map.loadError')}</Alert>}
       <div
         ref={frame}
-        className="flex h-[calc(100dvh-252px)] min-h-[520px] flex-col overflow-hidden rounded-card-lg border border-line bg-page max-md:fixed max-md:inset-x-0 max-md:top-[60px] max-md:bottom-0 max-md:z-20 max-md:h-auto max-md:min-h-0 max-md:rounded-none max-md:border-0 print:hidden"
+        className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card-lg border border-line bg-page max-md:fixed max-md:inset-x-0 max-md:top-14 max-md:bottom-0 max-md:z-20 max-md:h-auto max-md:min-h-0 max-md:rounded-none max-md:border-0 print:hidden"
         data-testid="map-page"
         data-loaded={loaded ? 'true' : 'false'}
       >

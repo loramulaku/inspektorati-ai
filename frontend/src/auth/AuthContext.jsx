@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { api, setSessionExpiredHandler, tokens } from '../api/client'
+import { api, sessionRefused, setSessionExpiredHandler, tokens } from '../api/client'
+import { restoreSession } from './session'
 import { AuthContext } from './useAuth'
 
 /**
  * Holds the logged-in staff user and the login / logout actions.
  * Staff accounts are created only by an admin, so there is no register here.
- * status: 'loading' while an existing session is being restored, then 'ready'.
+ * status:
+ *   'idle'    no access token stored: nothing asked yet. A protected page calls ensureSession()
+ *             (the refresh cookie may still hold a session); the citizen pages never do.
+ *   'loading' a session is being restored;
+ *   'ready'   known: `user` is the user, or null (logged out).
  * welcome: { emri, role } for the greeting shown once on the dashboard right after a login.
  *
  * The access token is in localStorage; the refresh token is an httpOnly cookie
@@ -13,32 +18,43 @@ import { AuthContext } from './useAuth'
  */
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
-  // A stored access token means there is a session to restore (citizens have none: no call).
-  const [status, setStatus] = useState(() => (tokens.getAccess() ? 'loading' : 'ready'))
+  const [status, setStatus] = useState(() => (tokens.getAccess() ? 'loading' : 'idle'))
   const [welcome, setWelcome] = useState(null)
 
-  useEffect(() => {
-    setSessionExpiredHandler(() => setUser(null))
-
-    // After a page reload: who is logged in? An expired access token is renewed
-    // through the refresh cookie by the axios interceptor.
-    if (!tokens.getAccess()) {
-      return
-    }
-    api
-      .get('/auth/me')
-      .then((response) => setUser(response.data))
+  // status is already 'loading' when this runs (set at start, or by ensureSession)
+  const restore = useCallback(() => {
+    return restoreSession()
+      .then((me) => setUser(me))
       .catch((error) => {
-        // Forget the session only if the server rejected it, not when it's offline.
-        if (error.response?.status === 401) tokens.clear()
+        // the server refused the session → forget the access token (the cookie is already cleared);
+        // offline / a server error: nothing is cleared, the login page is shown for now
+        if (sessionRefused(error)) tokens.clear()
+        setUser(null)
       })
       .finally(() => setStatus('ready'))
   }, [])
+
+  useEffect(() => {
+    setSessionExpiredHandler(() => {
+      setUser(null)
+      setStatus('ready')
+    })
+    // after a page reload with an access token: who is logged in?
+    if (tokens.getAccess()) restore()
+  }, [restore])
+
+  /** Called by a protected page: restore the session if nobody asked yet. */
+  const ensureSession = useCallback(() => {
+    if (status !== 'idle') return
+    setStatus('loading')
+    restore()
+  }, [status, restore])
 
   const login = useCallback(async (email, password) => {
     const { data } = await api.post('/auth/login', { email, password }) // also sets the refresh cookie
     tokens.setAccess(data.access_token)
     setUser(data.user)
+    setStatus('ready')
     setWelcome({ emri: data.user.emri, role: data.user.role })
     return data.user
   }, [])
@@ -51,14 +67,15 @@ export function AuthProvider({ children }) {
     }
     tokens.clear()
     setUser(null)
+    setStatus('ready')
     setWelcome(null)
   }, [])
 
   const dismissWelcome = useCallback(() => setWelcome(null), [])
 
   const value = useMemo(
-    () => ({ user, status, welcome, login, logout, dismissWelcome }),
-    [user, status, welcome, login, logout, dismissWelcome],
+    () => ({ user, status, welcome, login, logout, ensureSession, dismissWelcome }),
+    [user, status, welcome, login, logout, ensureSession, dismissWelcome],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

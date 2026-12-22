@@ -84,6 +84,7 @@ def test_qa_c2_every_link_opens_its_page_and_becomes_active(app, seed_users):
         "/admin/llojet-inspektimit": "Llojet e inspektimit", "/admin/arsyet-devijimit": "Arsyet e devijimit",
         "/admin/llojet-mostrave": "Llojet e mostrave", "/admin/masat": "Masat",
         "/raportet": "Raportet e punës", "/inspektor/raportet": "Raportet e mia", "/biseda": "Biseda e ekipit",
+        "/harta": "Harta e ankesave",  # STEP 32's link, missing here until STEP 34
     }
     for role in ("admin", "drejtor", "inspektor"):
         login(app, seed_users[role], HOME[role])

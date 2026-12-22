@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Link, NavLink } from 'react-router-dom'
 import LanguageSwitcher from './LanguageSwitcher'
+import { HeaderTrail } from './PageHeader'
 import { Stema } from './ui'
 
 const LINKS = [
@@ -8,8 +9,9 @@ const LINKS = [
   { to: '/gjurmo', label: 'publicHeader.track' },
 ]
 
-/** White header of the citizen portal pages (spec 5.3). */
-export default function PublicHeader() {
+/** White header of the citizen portal pages (spec 5.3). With `back` / `crumbs` (STEP 34) a compact
+    line under it holds "←" and the breadcrumb, so the page starts with its title. */
+export default function PublicHeader({ back, crumbs }) {
   const { t } = useTranslation()
   return (
     <header className="border-b border-line bg-white">
@@ -38,6 +40,11 @@ export default function PublicHeader() {
           <LanguageSwitcher />
         </nav>
       </div>
+      {(back || crumbs) && (
+        <div className="flex h-12 items-center border-t border-line px-4 sm:px-10">
+          <HeaderTrail parent={back} crumbs={crumbs} />
+        </div>
+      )}
     </header>
   )
 }

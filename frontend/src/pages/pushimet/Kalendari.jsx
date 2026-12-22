@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, CornerDownLeft } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
@@ -29,9 +29,26 @@ import { EXTRA_PART, STATUS, STATUS_ORDER, statusText } from './style'
    On a phone the grid becomes an agenda grouped by day. The month is in ?muaji=YYYY-MM and the
    director's inspector filter in ?inspektori=, so a link or a reload keeps them. */
 
-const DAY_HEAD = 30 // px above the bars: the day number
-const LANE = 24 // px per bar
-const ROW = DAY_HEAD + MAX_LANES * LANE + 26 // + the "+N të tjerë" line
+const DAY_HEAD = 28 // px above the bars: the day number
+const LANE = 22 // px per bar (a 20 px bar and a 2 px gap)
+const MORE_LINE = 16 // the "+N të tjerë" line under the bars
+const MIN_ROW = DAY_HEAD + 2 * LANE + MORE_LINE // the smallest week row: two bars and "+N"
+
+/** How many bars fit in a week row: the weeks share the height of their frame (STEP 34). */
+function useLanes(frame, weekCount) {
+  const [lanes, setLanes] = useState(MAX_LANES)
+  useEffect(() => {
+    const element = frame.current
+    if (!element || typeof ResizeObserver === 'undefined') return undefined
+    const observer = new ResizeObserver(() => {
+      const row = element.clientHeight / weekCount
+      setLanes(Math.max(1, Math.min(MAX_LANES, Math.floor((row - DAY_HEAD - MORE_LINE) / LANE))))
+    })
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [frame, weekCount])
+  return lanes
+}
 
 const position = (start, end) => ({
   left: `calc(${start} * 100% / 7 + 3px)`,
@@ -143,76 +160,81 @@ function Bar({ bar, today, onOpen }) {
 function MonthGrid({ month, leaves, today, onOpen, onMore, onDay }) {
   const { t } = useTranslation()
   const weeks = useMemo(() => monthGrid(month), [month])
+  const frame = useRef(null)
+  const lanes = useLanes(frame, weeks.length)
   const prefix = monthKey(month)
   const weekdays = t('calendar.weekdaysShort', { returnObjects: true })
   return (
-    <Card className="hidden gap-0 overflow-hidden p-0 md:flex" data-testid="kalendari" data-month={prefix}>
-      <div className="grid grid-cols-7 border-b border-line bg-sunken">
+    <Card className="hidden min-h-0 flex-1 gap-0 overflow-hidden p-0 md:flex" data-testid="kalendari" data-month={prefix}>
+      <div className="grid shrink-0 grid-cols-7 border-b border-line bg-sunken">
         {weekdays.map((name, index) => (
           <div key={name} className={`px-2.5 py-2 text-eyebrow font-bold uppercase ${index >= 5 ? 'text-ink-3' : 'text-ink-2'}`}>
             {name}
           </div>
         ))}
       </div>
-      {weeks.map((week) => {
-        const { bars, hidden } = weekBars(leaves, week, today)
-        return (
-          <div key={week[0]} className="relative border-b border-line last:border-b-0" style={{ height: ROW }} data-testid="java" data-from={week[0]}>
-            <div className="absolute inset-0 grid grid-cols-7">
-              {week.map((day) => {
-                const outside = !day.startsWith(prefix)
-                const isToday = day === today
-                const classes = `flex h-full flex-col items-start border-r border-line px-2 pt-1.5 text-left last:border-r-0
-                  ${isWeekend(day) ? 'bg-page/80' : 'bg-white'} ${outside ? 'text-ink-3' : 'text-ink'}`
-                const number = (
-                  <span
-                    className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-meta font-semibold
-                      ${isToday ? 'bg-primary text-white ring-2 ring-primary/25' : ''}`}
-                  >
-                    {Number(day.slice(8))}
-                  </span>
-                )
-                return onDay ? (
+      {/* STEP 34: the weeks share the height of the page (at least two bars each); without room, only they scroll */}
+      <div ref={frame} className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-lanes={lanes}>
+        {weeks.map((week) => {
+          const { bars, hidden } = weekBars(leaves, week, today, lanes)
+          return (
+            <div key={week[0]} className="relative flex-1 border-b border-line last:border-b-0" style={{ minHeight: MIN_ROW }} data-testid="java" data-from={week[0]}>
+              <div className="absolute inset-0 grid grid-cols-7">
+                {week.map((day) => {
+                  const outside = !day.startsWith(prefix)
+                  const isToday = day === today
+                  const classes = `flex h-full flex-col items-start border-r border-line px-2 pt-1 text-left last:border-r-0
+                    ${isWeekend(day) ? 'bg-page/80' : 'bg-white'} ${outside ? 'text-ink-3' : 'text-ink'}`
+                  const number = (
+                    <span
+                      className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-meta font-semibold
+                        ${isToday ? 'bg-primary text-white ring-2 ring-primary/25' : ''}`}
+                    >
+                      {Number(day.slice(8))}
+                    </span>
+                  )
+                  return onDay ? (
+                    <button
+                      key={day}
+                      type="button"
+                      onClick={() => onDay(day)}
+                      className={`${classes} hover:bg-primary-tint/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary`}
+                      aria-label={t('calendar.addOn', { date: shortDate(day) })}
+                      data-testid="dita"
+                      data-date={day}
+                      data-today={isToday || undefined}
+                    >
+                      {number}
+                    </button>
+                  ) : (
+                    <div key={day} className={classes} data-testid="dita" data-date={day} data-today={isToday || undefined}>
+                      {number}
+                    </div>
+                  )
+                })}
+              </div>
+              {bars.map((bar) => (
+                <Bar key={bar.leave.id} bar={bar} today={today} onOpen={onOpen} />
+              ))}
+              {hidden.map((count, col) =>
+                count > 0 ? (
                   <button
-                    key={day}
+                    key={col}
                     type="button"
-                    onClick={() => onDay(day)}
-                    className={`${classes} hover:bg-primary-tint/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary`}
-                    aria-label={t('calendar.addOn', { date: shortDate(day) })}
-                    data-testid="dita"
-                    data-date={day}
-                    data-today={isToday || undefined}
+                    onClick={() => onMore(week[col])}
+                    className="absolute rounded-sm px-1.5 py-0.5 text-left text-caption font-semibold text-primary hover:bg-primary-tint"
+                    style={{ ...position(col, col), top: DAY_HEAD + lanes * LANE + 1 }}
+                    data-testid="me-shume"
+                    data-date={week[col]}
                   >
-                    {number}
+                    {t('calendar.more', { count })}
                   </button>
-                ) : (
-                  <div key={day} className={classes} data-testid="dita" data-date={day} data-today={isToday || undefined}>
-                    {number}
-                  </div>
-                )
-              })}
+                ) : null,
+              )}
             </div>
-            {bars.map((bar) => (
-              <Bar key={bar.leave.id} bar={bar} today={today} onOpen={onOpen} />
-            ))}
-            {hidden.map((count, col) =>
-              count > 0 ? (
-                <button
-                  key={col}
-                  type="button"
-                  onClick={() => onMore(week[col])}
-                  className="absolute rounded-sm px-1.5 py-0.5 text-left text-caption font-semibold text-primary hover:bg-primary-tint"
-                  style={{ ...position(col, col), top: DAY_HEAD + MAX_LANES * LANE + 1 }}
-                  data-testid="me-shume"
-                  data-date={week[col]}
-                >
-                  {t('calendar.more', { count })}
-                </button>
-              ) : null,
-            )}
-          </div>
-        )
-      })}
+          )
+        })}
+      </div>
     </Card>
   )
 }
@@ -222,7 +244,7 @@ function Agenda({ month, leaves, today, onOpen }) {
   const { t } = useTranslation()
   const groups = agenda(leaves, month, today)
   return (
-    <div className="flex flex-col gap-3 md:hidden" data-testid="agjenda">
+    <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto md:hidden" data-testid="agjenda">
       {groups.length === 0 && <p className="text-body text-ink-2">{t('calendar.empty')}</p>}
       {groups.map((group) => (
         <section key={group.day} className="flex flex-col gap-2" data-testid="agjenda-dita" data-date={group.day}>
@@ -323,7 +345,7 @@ export default function Kalendari({ mine = false }) {
       }
 
   return (
-    <AppShell {...shell}>
+    <AppShell {...shell} fill>
       {error && <Alert>{error}</Alert>}
 
       <div className="flex flex-wrap items-center gap-3">

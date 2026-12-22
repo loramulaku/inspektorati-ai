@@ -5,6 +5,7 @@ import { ROLES } from '../../auth/roles'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
 import { Search } from 'lucide-react'
+import { TABLE } from '../../components/table'
 import { Alert, Button, Card, EmptyState, Field, Input, Pill, Select, useConfirm } from '../../components/ui'
 import { dateTime } from '../../utils/date'
 import { useToast } from '../../components/Toast'
@@ -222,22 +223,22 @@ export default function Perdoruesit() {
         />
       )}
 
-      <div className="max-h-[70vh] overflow-auto rounded-card border border-line bg-white">
+      <div className={`${TABLE.frame} rounded-card border border-line bg-white`}>
         <table className="w-full min-w-[860px] border-collapse text-left" data-testid="perdoruesit">
-          <thead className="sticky top-0 z-10 bg-sunken">
-            <tr className="text-eyebrow font-bold text-ink-2 uppercase">
-              <th className="px-5 py-[13px]">{t('admin.name')}</th>
-              <th className="px-3 py-[13px]">{t('common.email')}</th>
-              <th className="w-[100px] px-3 py-[13px] text-center">{t('admin.role')}</th>
-              <th className="px-3 py-[13px]">{t('admin.jobTitle')}</th>
-              <th className="w-[100px] px-3 py-[13px] text-center">{t('admin.status')}</th>
-              <th className="px-5 py-[13px] text-right">{t('admin.actions')}</th>
+          <thead className={TABLE.head}>
+            <tr className={TABLE.headRow}>
+              <th className={TABLE.th}>{t('admin.name')}</th>
+              <th className={TABLE.th}>{t('common.email')}</th>
+              <th className={`${TABLE.th} w-[100px] text-center`}>{t('admin.role')}</th>
+              <th className={TABLE.th}>{t('admin.jobTitle')}</th>
+              <th className={`${TABLE.th} w-[100px] text-center`}>{t('admin.status')}</th>
+              <th className={`${TABLE.th} text-right`}>{t('admin.actions')}</th>
             </tr>
           </thead>
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={6} className="px-5 py-12 text-center text-meta text-ink-2">{t('common.loading')}</td>
+                <td colSpan={6} data-keep className="px-5 py-12 text-center text-meta text-ink-2">{t('common.loading')}</td>
               </tr>
             )}
             {!loading && shown.length === 0 && (
@@ -249,22 +250,22 @@ export default function Perdoruesit() {
             )}
             {shown.map((u) => (
               <tr key={u.id} className="border-t border-line" data-email={u.email}>
-                <td className="px-5 py-3.5 whitespace-nowrap">
+                <td className={`${TABLE.td} whitespace-nowrap`}>
                   <div className="text-body font-semibold text-ink">
                     {u.emri} {u.mbiemri}
                     {u.id === me.id && <span className="font-normal text-ink-2"> {t('common.you')}</span>}
                   </div>
                   <div className="text-caption text-ink-2">{t('admin.createdAt', { date: dateTime(u.created_at) })}</div>
                 </td>
-                <td className="px-3 py-3.5 text-meta text-ink-2">{u.email}</td>
-                <td className="px-3 py-3.5 text-center">
+                <td className={`${TABLE.td} text-meta text-ink-2`}>{u.email}</td>
+                <td className={`${TABLE.td} text-center`}>
                   <Pill tone={ROLE_TONE[u.role]}>{t(`roles.${u.role}`)}</Pill>
                 </td>
-                <td className="px-3 py-3.5 text-meta text-ink-2">{u.titulli ?? '—'}</td>
-                <td className="px-3 py-3.5 text-center">
+                <td className={`${TABLE.td} text-meta text-ink-2`}>{u.titulli ?? '—'}</td>
+                <td className={`${TABLE.td} text-center`}>
                   <Pill tone={u.aktiv ? 'green' : 'neutral'}>{u.aktiv ? t('admin.active') : t('admin.inactive')}</Pill>
                 </td>
-                <td className="px-5 py-3.5">
+                <td className={TABLE.td}>
                   <div className="flex justify-end gap-2">
                     <Button size="sm" variant="secondary" onClick={() => setEditing(u)}>
                       {t('admin.edit')}

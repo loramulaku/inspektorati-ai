@@ -1,0 +1,452 @@
+{
+ "qytetari--kreu": {
+  "path": "/",
+  "composer_bottom": null,
+  "content_top": null,
+  "header": 81,
+  "scroll": 832,
+  "title_bottom": 439,
+  "viewport": 768
+ },
+ "qytetari--kerkese": {
+  "path": "/kerkese",
+  "composer_bottom": null,
+  "content_top": null,
+  "header": 69,
+  "scroll": 2291,
+  "title_bottom": 251,
+  "viewport": 768
+ },
+ "qytetari--gjurmo": {
+  "path": "/gjurmo",
+  "composer_bottom": null,
+  "content_top": null,
+  "header": 69,
+  "scroll": 768,
+  "title_bottom": 449,
+  "viewport": 768
+ },
+ "qytetari--kycu": {
+  "path": "/kycu",
+  "composer_bottom": null,
+  "content_top": null,
+  "header": null,
+  "scroll": 768,
+  "title_bottom": 260,
+  "viewport": 768
+ },
+ "admin--admin": {
+  "path": "/admin",
+  "composer_bottom": null,
+  "content_top": 157,
+  "header": 60,
+  "scroll": 1164,
+  "title_bottom": 117,
+  "viewport": 768
+ },
+ "admin--admin-perdoruesit": {
+  "path": "/admin/perdoruesit",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "admin--admin-titujt": {
+  "path": "/admin/titujt",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "admin--admin-kategorite": {
+  "path": "/admin/kategorite",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 1348,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "admin--admin-audit": {
+  "path": "/admin/audit",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 1000,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "admin--admin-baza-ligjore": {
+  "path": "/admin/baza-ligjore",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "admin--admin-llojet-inspektimit": {
+  "path": "/admin/llojet-inspektimit",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 1016,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "admin--admin-arsyet-devijimit": {
+  "path": "/admin/arsyet-devijimit",
+  "composer_bottom": null,
+  "content_top": 157,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 117,
+  "viewport": 768
+ },
+ "admin--admin-llojet-mostrave": {
+  "path": "/admin/llojet-mostrave",
+  "composer_bottom": null,
+  "content_top": 157,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 117,
+  "viewport": 768
+ },
+ "admin--admin-masat": {
+  "path": "/admin/masat",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "admin--evidenca": {
+  "path": "/evidenca",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 1404,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "admin--raporti": {
+  "path": "/raporti",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 1059,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "admin--raportet": {
+  "path": "/raportet",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "admin--llojet-parashtreses": {
+  "path": "/llojet-parashtreses",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 1265,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--drejtor": {
+  "path": "/drejtor",
+  "composer_bottom": null,
+  "content_top": 157,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 117,
+  "viewport": 768
+ },
+ "drejtor--drejtor-caktimi": {
+  "path": "/drejtor/caktimi",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 836,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--drejtor-anuluara": {
+  "path": "/drejtor/anuluara",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--drejtor-pushimet": {
+  "path": "/drejtor/pushimet",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 771,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--drejtor-pushimet-kalendari": {
+  "path": "/drejtor/pushimet/kalendari",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 1274,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--drejtor-inspektore": {
+  "path": "/drejtor/inspektore",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 848,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--drejtor-baza-ligjore": {
+  "path": "/drejtor/baza-ligjore",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--harta-vendet-e-mesuara": {
+  "path": "/harta/vendet-e-mesuara",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--rasti": {
+  "path": "/kerkesat/1/kategorizim",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 2219,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--baza-ligjore": {
+  "path": "/baza-ligjore",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--njoftimet": {
+  "path": "/njoftimet",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--procesverbalet": {
+  "path": "/procesverbalet",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--biseda": {
+  "path": "/biseda",
+  "composer_bottom": 748,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 808,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--harta": {
+  "path": "/harta",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 770,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--evidenca": {
+  "path": "/evidenca",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 1404,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--raporti": {
+  "path": "/raporti",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 1059,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--raportet": {
+  "path": "/raportet",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--llojet-parashtreses": {
+  "path": "/llojet-parashtreses",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 982,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "drejtor--biseda--telefoni": {
+  "path": "/biseda",
+  "composer_bottom": 847,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 884,
+  "title_bottom": 186,
+  "viewport": 844
+ },
+ "drejtor--drejtor-caktimi--telefoni": {
+  "path": "/drejtor/caktimi",
+  "composer_bottom": null,
+  "content_top": 244,
+  "header": 60,
+  "scroll": 1077,
+  "title_bottom": 186,
+  "viewport": 844
+ },
+ "drejtor--rasti--telefoni": {
+  "path": "/kerkesat/1/kategorizim",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 3985,
+  "title_bottom": 186,
+  "viewport": 844
+ },
+ "inspektor--inspektor": {
+  "path": "/inspektor",
+  "composer_bottom": null,
+  "content_top": 157,
+  "header": 60,
+  "scroll": 835,
+  "title_bottom": 117,
+  "viewport": 768
+ },
+ "inspektor--inspektor-rastet": {
+  "path": "/inspektor/rastet",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "inspektor--inspektor-pushimet": {
+  "path": "/inspektor/pushimet",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 1266,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "inspektor--inspektor-raportet": {
+  "path": "/inspektor/raportet",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 796,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "inspektor--rasti": {
+  "path": "/kerkesat/1/kategorizim",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 2261,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "inspektor--baza-ligjore": {
+  "path": "/baza-ligjore",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "inspektor--njoftimet": {
+  "path": "/njoftimet",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "inspektor--procesverbalet": {
+  "path": "/procesverbalet",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 768,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "inspektor--biseda": {
+  "path": "/biseda",
+  "composer_bottom": 748,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 808,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "inspektor--harta": {
+  "path": "/harta",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 770,
+  "title_bottom": 186,
+  "viewport": 768
+ },
+ "inspektor--inspektor-rastet--telefoni": {
+  "path": "/inspektor/rastet",
+  "composer_bottom": null,
+  "content_top": 226,
+  "header": 60,
+  "scroll": 844,
+  "title_bottom": 186,
+  "viewport": 844
+ }
+}
