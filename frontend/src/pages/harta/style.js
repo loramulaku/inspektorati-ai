@@ -193,9 +193,12 @@ export function origin() {
   return typeof window === 'undefined' ? '' : window.location.origin
 }
 
+/** The basemap's source (its errors are the map's "tiles" problem). */
+export const BASEMAP = 'protomaps'
+
 /** The full MapLibre style of the basemap in the given theme ('light' or 'dark'). */
 export function basemapStyle(theme = 'light') {
-  const base = layers('protomaps', THEMES[theme], { lang: 'en' })
+  const base = layers(BASEMAP, THEMES[theme], { lang: 'en' })
     .filter((layer) => !LEFT_OUT.has(layer.id))
     .map((layer) => {
       if (!layer.layout?.['text-field']) return layer
@@ -206,7 +209,7 @@ export function basemapStyle(theme = 'light') {
     version: 8,
     glyphs: `${origin()}/map/fonts/{fontstack}/{range}.pbf`,
     sources: {
-      protomaps: {
+      [BASEMAP]: {
         type: 'vector',
         url: `pmtiles://${origin()}/map/vushtrri.pmtiles`,
         attribution: '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a> · <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>',

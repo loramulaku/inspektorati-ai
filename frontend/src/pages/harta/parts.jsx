@@ -429,13 +429,14 @@ export function CaseList({ cases, selectedId, onPick }) {
   )
 }
 
-/** The details of one case. Never the complainant's identity. */
+/** The details of one case. Never the complainant's identity. The details scroll and the actions
+    stay in view below them (on a 768 px screen the details are taller than the panel). */
 export function CaseDetails({ item, showInspector, onBack, onClose, backLabel, header = true, onCorrect }) {
   const { t } = useTranslation()
   const group = statusGroup(item.status)
   const row = 'flex items-center justify-between gap-3 py-2.5 text-meta'
   return (
-    <div className="flex flex-col" data-testid="drawer">
+    <div className="flex min-h-0 flex-1 flex-col" data-testid="drawer">
       {header && (
       <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
         {onBack ? (
@@ -448,7 +449,7 @@ export function CaseDetails({ item, showInspector, onBack, onClose, backLabel, h
         </button>
       </header>
       )}
-      <div className="flex flex-col gap-4 px-4 py-4">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4" data-testid="drawer-body">
         <div className="flex items-center gap-3">
           <img src={markerUrl(group, item.nenkategoria, item.perafert)} alt="" className="h-11 w-11" />
           <div className="flex flex-col">
@@ -488,6 +489,8 @@ export function CaseDetails({ item, showInspector, onBack, onClose, backLabel, h
             </div>
           )}
         </div>
+      </div>
+      <div className="flex shrink-0 flex-col gap-2 border-t border-line bg-white px-4 py-3" data-testid="drawer-actions">
         <Button to={`/kerkesat/${item.id}/kategorizim`} data-testid="drawer-open">{t('map.drawer.open')}</Button>
         {onCorrect && (
           <Button variant="secondary" onClick={() => onCorrect(item)} data-testid="drawer-correct">
@@ -538,7 +541,7 @@ export function BottomSheet({ title, onClose, children, testid, peek = false }) 
           <X size={18} aria-hidden="true" />
         </button>
       </header>
-      <div className="overflow-y-auto">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
     </div>
   )
 }

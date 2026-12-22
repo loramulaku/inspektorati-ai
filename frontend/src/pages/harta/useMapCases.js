@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../../api/client'
+import { DATA_TIMEOUT, requestProblem } from './problem'
 
 /* The cases on the map (STEP 32): GET /harta/rastet with the filters, done by the server (role
    scoping included). A filter change waits 250 ms (typing dates, ticking several boxes), and an
@@ -22,8 +23,10 @@ export function mapQuery(filters) {
   return query.toString()
 }
 
+/** { cases (null until the first answer), inspectors, unlocated, problem (see problem.js) | null,
+    reload() } — reload() also clears a problem (it is the "Provo përsëri" of the cases). */
 export function useMapCases(filters) {
-  const [state, setState] = useState({ cases: null, inspectors: [], unlocated: 0, error: false })
+  const [state, setState] = useState({ cases: null, inspectors: [], unlocated: 0, problem: null })
   const [version, setVersion] = useState(0)
   const latest = useRef(0)
   const loaded = useRef(false) // the first load is not delayed
@@ -33,16 +36,20 @@ export function useMapCases(filters) {
     const call = ++latest.current
     const timer = setTimeout(async () => {
       try {
-        const { data } = await api.get(`/harta/rastet${query ? `?${query}` : ''}`)
+        const { data } = await api.get(`/harta/rastet${query ? `?${query}` : ''}`, { timeout: DATA_TIMEOUT })
         if (call !== latest.current) return
         loaded.current = true
-        setState({ cases: data.rastet, inspectors: data.inspektoret ?? [], unlocated: data.pa_vendndodhje ?? 0, error: false })
-      } catch {
-        if (call === latest.current) setState((current) => ({ ...current, error: true }))
+        setState({ cases: data.rastet, inspectors: data.inspektoret ?? [], unlocated: data.pa_vendndodhje ?? 0, problem: null })
+      } catch (error) {
+        if (call === latest.current) setState((current) => ({ ...current, problem: requestProblem(error) }))
       }
     }, loaded.current ? DEBOUNCE : 0)
     return () => clearTimeout(timer)
   }, [query, version])
 
-  return { ...state, reload: () => setVersion((v) => v + 1) }
+  const reload = useCallback(() => {
+    setState((current) => ({ ...current, problem: null }))
+    setVersion((v) => v + 1)
+  }, [])
+  return { ...state, reload }
 }

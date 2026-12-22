@@ -1,9 +1,11 @@
 import { Crosshair, MapPin, Route, Search, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Alert, Button, Loading } from '../../components/ui'
+import { Button } from '../../components/ui'
 import { insideMunicipality, nearest, searchPlaces } from './geo'
+import { MapLoading, MapProblem } from './MapProblem'
 import MapView from './MapView'
+import { firstProblem } from './problem'
 import { usePlaces } from './usePlaces'
 
 /* "Shëno vendin në hartë" (STEP 32): the citizen form's optional pin. Loaded only when a
@@ -22,7 +24,10 @@ function placeText(t, place) {
 /** The modal: a draggable pin on the map, the search, GPS, the nearest place, Konfirmo vendin. */
 export function PickerModal({ value, onConfirm, onClose }) {
   const { t } = useTranslation()
-  const { places, error } = usePlaces()
+  const { places, problem: placesProblem, retry: retryPlaces } = usePlaces()
+  const [mapStatus, setMapStatus] = useState('loading')
+  const [attempt, setAttempt] = useState(0)
+  const problem = firstProblem(placesProblem, mapStatus)
   const map = useRef(null)
   const dialog = useRef(null)
   const [chosen, setPoint] = useState(value)
@@ -130,11 +135,21 @@ export function PickerModal({ value, onConfirm, onClose }) {
         </div>
 
         <div className="relative min-h-0 flex-1">
-          {error && <div className="p-4"><Alert>{t('map.loadError')}</Alert></div>}
-          {!places && !error && <Loading className="absolute inset-0 m-auto h-fit" />}
+          {problem ? (
+            <MapProblem
+              problem={problem}
+              onRetry={() => {
+                if (placesProblem) retryPlaces()
+                setMapStatus('loading')
+                setAttempt((value) => value + 1)
+              }}
+            />
+          ) : mapStatus === 'loading' && <MapLoading />}
           {places && point && (
             <MapView
+              key={attempt}
               ref={map}
+              onStatus={setMapStatus}
               places={places}
               cases={[]}
               mode="pikat"
@@ -181,14 +196,29 @@ export function PickerModal({ value, onConfirm, onClose }) {
 /** The chosen place on the form: a small still map with the pin, the nearest place, Ndrysho / Hiq. */
 export function PickerPreview({ value, onChange, onRemove }) {
   const { t } = useTranslation()
-  const { places } = usePlaces()
+  const { places, problem: placesProblem, retry: retryPlaces } = usePlaces()
+  const [mapStatus, setMapStatus] = useState('loading')
+  const [attempt, setAttempt] = useState(0)
+  const problem = firstProblem(placesProblem, mapStatus)
   const label = useCallback((key, params) => t(`map.${key}`, params), [t])
   return (
     <div className="overflow-hidden rounded-sm border border-line bg-white" data-testid="picker-preview">
-      <div className="h-[140px]">
-        {places ? (
+      <div className="relative h-[140px]">
+        {problem ? (
+          <MapProblem
+            problem={problem}
+            compact
+            onRetry={() => {
+              if (placesProblem) retryPlaces()
+              setMapStatus('loading')
+              setAttempt((count) => count + 1)
+            }}
+          />
+        ) : mapStatus === 'loading' && <MapLoading />}
+        {places && (
           <MapView
-            key={`${value.lng},${value.lat}`}
+            key={`${attempt}-${value.lng},${value.lat}`}
+            onStatus={setMapStatus}
             places={places}
             cases={[]}
             mode="pikat"
@@ -199,8 +229,6 @@ export function PickerPreview({ value, onChange, onRemove }) {
             start={{ center: [value.lng, value.lat], zoom: 15.5 }}
             pin={value}
           />
-        ) : (
-          <Loading className="h-full" />
         )}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line px-3 py-2">

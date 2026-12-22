@@ -10,4 +10,7 @@ export default defineConfig({
   preview: { host: 'localhost' },
   // the map's worker (STEP 32) is an ES module worker
   worker: { format: 'es' },
+  // Vite 8 refuses a second dev server with the same cache (its "command lock"): the Selenium
+  // tests' frontend (5180) gets its own, so the tests run while the everyday one (5173) is open
+  cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
 })

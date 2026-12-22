@@ -1,6 +1,7 @@
 import { MapPin } from 'lucide-react'
-import { Suspense, lazy, useState } from 'react'
+import { lazy, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import LazyPart from '../../components/LazyPart'
 import { Button, Loading } from '../../components/ui'
 
 /* "Shëno vendin në hartë" on the citizen form (STEP 32): optional. The map itself (MapLibre and
@@ -19,9 +20,9 @@ export default function MapPickField({ value, onChange, error }) {
         {t('form.mapPickLabel')} <span className="font-normal text-ink-2">{t('common.optional')}</span>
       </span>
       {value ? (
-        <Suspense fallback={<Loading className="h-[180px]" />}>
+        <LazyPart fallback={<Loading className="h-[180px]" />}>
           <PickerPreview value={value} onChange={() => setOpen(true)} onRemove={() => onChange(null)} />
-        </Suspense>
+        </LazyPart>
       ) : (
         <div>
           <Button variant="secondary" size="sm" onClick={() => setOpen(true)} data-testid="map-pick-open">
@@ -35,7 +36,7 @@ export default function MapPickField({ value, onChange, error }) {
         <p className="text-caption text-ink-2">{t('form.mapPickHint')}</p>
       )}
       {open && (
-        <Suspense fallback={null}>
+        <LazyPart fallback={null}>
           <PickerModal
             value={value}
             onClose={() => setOpen(false)}
@@ -44,7 +45,7 @@ export default function MapPickField({ value, onChange, error }) {
               setOpen(false)
             }}
           />
-        </Suspense>
+        </LazyPart>
       )}
     </div>
   )

@@ -1,4 +1,4 @@
-import { MapPinOff, MapPinPlus, X } from 'lucide-react'
+import { MapPinOff, MapPinPlus, RotateCw, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui'
 import { day, subcategoryText } from './format'
@@ -23,8 +23,9 @@ export function UnlocatedPill({ count, onOpen }) {
   )
 }
 
-/** The list (the right panel on a computer, a sheet on a phone). */
-export function UnlocatedList({ items, onPlace, onClose, header = true }) {
+/** The list (the right panel on a computer, a sheet on a phone). items: null while loading, the
+    cases, or {problem} when the list could not be loaded (with "Provo përsëri"). */
+export function UnlocatedList({ items, onPlace, onClose, onRetry, header = true }) {
   const { t } = useTranslation()
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="unlocated-list">
@@ -37,7 +38,16 @@ export function UnlocatedList({ items, onPlace, onClose, header = true }) {
         </header>
       )}
       <p className="border-b border-line px-4 py-2.5 text-caption text-ink-2">{t('map.unlocated.hint')}</p>
-      {items === null ? null : items.length === 0 ? (
+      {items === null ? null : items.problem ? (
+        <div className="flex flex-col items-start gap-2.5 px-4 py-5" role="alert" data-testid="unlocated-error">
+          <p className="text-meta text-danger">{t('map.unlocated.loadError')} {t(`map.problem.${items.problem}`)}</p>
+          {onRetry && (
+            <Button variant="secondary" size="sm" onClick={onRetry} data-testid="unlocated-retry">
+              <RotateCw size={15} aria-hidden="true" /> {t('map.problem.retry')}
+            </Button>
+          )}
+        </div>
+      ) : items.length === 0 ? (
         <p className="px-4 py-6 text-meta text-ink-2" data-testid="unlocated-empty">{t('map.unlocated.empty')}</p>
       ) : (
         <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto">

@@ -18,12 +18,13 @@ import {
   Trash2,
   Trees,
 } from 'lucide-react'
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
+import { lazy, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
+import LazyPart from '../../components/LazyPart'
 import { useToast } from '../../components/Toast'
 import { Alert, Button, Card, Loading, Pill } from '../../components/ui'
 import { statusLabel, subcategoryDescription, subcategoryLabel } from '../../labels'
@@ -408,9 +409,9 @@ export default function Kategorizimi() {
             </div>
           </Card>
 
-          <Suspense fallback={<Card><Loading /></Card>}>
+          <LazyPart fallback={<Card><Loading /></Card>}>
             <MiniMap detail={detail} onLocated={(vendndodhja) => setDetail((current) => ({ ...current, vendndodhja }))} />
-          </Suspense>
+          </LazyPart>
           <AiCard detail={detail} analyzing={analyzing} onAnalyze={analyze} canAnalyze={open} />
           <LlojiAfati kerkesaId={detail.id} refresh={analyses} />
         </div>

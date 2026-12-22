@@ -145,7 +145,8 @@ def servers(seed_users, rag_index, legal_kb, tmp_path_factory):
         [sys.executable, "-m", "uvicorn", *app_args, "--port", str(API_PORT)],
         cwd=BACKEND_DIR, env=api_env, stdout=api_log.open("w"), stderr=subprocess.STDOUT,
     )
-    web_env = {**os.environ, "VITE_API_URL": API_URL}
+    # its own Vite cache: Vite 8 refuses a second dev server sharing one (the user's 5173)
+    web_env = {**os.environ, "VITE_API_URL": API_URL, "VITE_CACHE_DIR": "node_modules/.vite-e2e"}
     npm = "npm.cmd" if os.name == "nt" else "npm"
     web = subprocess.Popen(
         [npm, "run", "dev", "--", "--port", str(WEB_PORT), "--strictPort"],
@@ -184,7 +185,7 @@ def degraded_api(seed_users, tmp_path_factory):
         _stop(process)
 
 
-def _new_driver(network_log=False):
+def _new_driver(network_log=False, extra_args=()):
     headed = os.getenv("E2E_HEADED") == "1"
     if os.getenv("E2E_BROWSER", "edge").lower() == "chrome":
         options = webdriver.ChromeOptions()
@@ -201,6 +202,8 @@ def _new_driver(network_log=False):
     # The browser reaches nothing but this computer: the app must work offline, and a slow
     # connection must not fail a test.
     options.add_argument("--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1")
+    for argument in extra_args:
+        options.add_argument(argument)
     if network_log:
         # every request the browser makes, its workers too (the map's CDP network check, STEP 32)
         options.set_capability("ms:loggingPrefs" if factory is webdriver.Edge else "goog:loggingPrefs", {"performance": "ALL"})

@@ -1,7 +1,8 @@
-import { Suspense, lazy } from 'react'
+import { lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import ProtectedRoute from './auth/ProtectedRoute'
+import LazyPart from './components/LazyPart'
 import { ToastProvider } from './components/Toast'
 import Audit from './pages/admin/Audit'
 import Kategorite from './pages/admin/Kategorite'
@@ -75,7 +76,7 @@ function App() {
               <Route path="/drejtor/inspektore" element={<Inspektoret />} />
               <Route path="/drejtor/inspektore/regjistro" element={<Navigate to="/drejtor/inspektore" replace />} />
               <Route path="/drejtor/baza-ligjore" element={<BazatLigjore />} />
-              <Route path="/harta/vendet-e-mesuara" element={<Suspense fallback={<Loading className="m-auto mt-24" />}><VendetEMesuara /></Suspense>} />
+              <Route path="/harta/vendet-e-mesuara" element={<LazyPart fallback={<Loading className="m-auto mt-24" />}><VendetEMesuara /></LazyPart>} />
             </Route>
             <Route element={<ProtectedRoute roles={['inspektor', 'drejtor']} />}>
               <Route path="/kerkesat/:id/kategorizim" element={<Kategorizimi />} />
@@ -84,7 +85,7 @@ function App() {
               <Route path="/procesverbalet" element={<Procesverbalet />} />
               <Route path="/procesverbal/:id" element={<Procesverbali />} />
               <Route path="/biseda" element={<Biseda />} />
-              <Route path="/harta" element={<Suspense fallback={<Loading className="m-auto mt-24" />}><HartaAnkesave /></Suspense>} />
+              <Route path="/harta" element={<LazyPart fallback={<Loading className="m-auto mt-24" />}><HartaAnkesave /></LazyPart>} />
             </Route>
             <Route element={<ProtectedRoute roles={['drejtor', 'admin']} />}>
               <Route path="/evidenca" element={<Evidenca />} />

@@ -2,12 +2,14 @@ import { MapPinned, Move, Navigation } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api/client'
-import { Alert, Button, Card, Loading } from '../../components/ui'
+import { Button, Card } from '../../components/ui'
 import { useToast } from '../../components/Toast'
 import { subcategoryKey } from './constants'
 import { insideMunicipality, nearest } from './geo'
 import { locationSource, navigationUrl, subcategoryText } from './format'
+import { MapLoading, MapProblem } from './MapProblem'
 import MapView from './MapView'
+import { firstProblem, needsReload } from './problem'
 import { usePlaces } from './usePlaces'
 
 /* The case page's mini-map (STEP 32): the case's marker (dashed when the point is approximate),
@@ -22,7 +24,10 @@ const NO_VILLAGES = { counts: {}, ranges: [], classOf: () => 0 }
 export default function MiniMap({ detail, onLocated }) {
   const { t } = useTranslation()
   const toast = useToast()
-  const { places, error } = usePlaces()
+  const { places, problem: placesProblem, retry: retryPlaces } = usePlaces()
+  const [mapStatus, setMapStatus] = useState('loading')
+  const [attempt, setAttempt] = useState(0)
+  const problem = firstProblem(placesProblem, mapStatus)
   const point = detail.vendndodhja
   const [editing, setEditing] = useState(null) // the pin {lng, lat} while correcting
   const [state, setState] = useState({ saving: false, error: '' })
@@ -35,6 +40,16 @@ export default function MiniMap({ detail, onLocated }) {
     (c) => [[`#${c.numri}`, 'harta-tooltip-title'], [subcategoryText(t, c.nenkategoria)]],
     [t],
   )
+
+  function retry() {
+    if (needsReload(mapStatus)) {
+      window.location.reload()
+      return
+    }
+    if (placesProblem) retryPlaces()
+    setMapStatus('loading')
+    setAttempt((value) => value + 1)
+  }
 
   function navigate() {
     window.open(navigationUrl(point), '_blank', 'noopener,noreferrer')
@@ -74,12 +89,12 @@ export default function MiniMap({ detail, onLocated }) {
       {!showMap ? (
         <p className="text-meta text-ink-2" data-testid="mini-map-none">{t('map.mini.none')}</p>
       ) : (
-        <div className="h-[200px] overflow-hidden rounded-sm border border-line">
-          {error && <Alert>{t('map.loadError')}</Alert>}
-          {!places && !error && <Loading className="h-full" />}
+        <div className="relative h-[200px] overflow-hidden rounded-sm border border-line">
+          {problem ? <MapProblem problem={problem} onRetry={retry} compact /> : mapStatus === 'loading' && <MapLoading />}
           {places && (
             <MapView
-              key={editing ? 'edit' : `view-${point.lat},${point.lng}`} // a new point (an analysis, a correction): a new view
+              key={`${attempt}-${editing ? 'edit' : `view-${point.lat},${point.lng}`}`} // a new point (an analysis, a correction): a new view
+              onStatus={setMapStatus}
               places={places}
               cases={cases}
               mode="pikat"

@@ -424,6 +424,31 @@ def test_case_page_mini_map_open_on_map_and_navigation(app, api, seed_users):
     app.wait(lambda d: "rasti" not in d.current_url, "the case id stayed in the address")
 
 
+def test_the_drawer_actions_are_reachable_on_a_laptop_screen(app, api, seed_users):
+    """At 1366 x 768 the details of an approximate case (with its amber note) are taller than the
+    panel: they scroll, and "Hap rastin" / "Korrigjo vendin" stay in view — they were cut off."""
+    kerkesa_id, numri = submit(api, lokacioni=f"në Pantinë {uuid.uuid4().hex[:6]}")
+    assert location(kerkesa_id).saktesia == "e_perafert"
+    app.driver.set_window_size(1366, 768)
+    director = seed_users["drejtor"]
+    app.login(director["email"], director["password"], expect_path="/drejtor")
+    app.open(f"/harta?rasti={kerkesa_id}")
+    assert app.find("[data-testid=drawer-number]").text == f"#{numri}"
+    app.find("[data-testid=drawer] [role=status]")  # the "Vendndodhje e përafërt" note
+
+    for testid in ("drawer-open", "drawer-correct"):
+        button = app.find(f"[data-testid={testid}]")
+        inside, on_top = app.driver.execute_script(
+            "const b = arguments[0].getBoundingClientRect();"
+            "const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);"
+            "return [b.top >= 0 && b.bottom <= window.innerHeight, !!hit && arguments[0].contains(hit)]", button)
+        assert inside and on_top, f"{testid} is not reachable on a 1366 x 768 screen"
+    # the page itself never scrolls (the map fills the screen); the details do when needed
+    assert app.driver.execute_script("return document.documentElement.scrollHeight <= window.innerHeight + 1")
+    app.find("[data-testid=drawer-open]").click()
+    app.wait_path(f"/kerkesat/{kerkesa_id}/kategorizim")
+
+
 def test_print_the_map(app, api, seed_users):
     submit(api, point=near(*TOWN))
     open_map(app, seed_users["drejtor"], "/drejtor")

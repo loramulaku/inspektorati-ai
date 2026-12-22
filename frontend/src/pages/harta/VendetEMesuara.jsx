@@ -1,9 +1,10 @@
 import { BookMarked, MapPin, Pencil, Trash2 } from 'lucide-react'
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { lazy, useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { api } from '../../api/client'
 import AppShell from '../../components/AppShell'
+import LazyPart from '../../components/LazyPart'
 import { TABLE } from '../../components/table'
 import { Alert, Button, Card, EmptyState, Input, Loading, useConfirm } from '../../components/ui'
 import { useToast } from '../../components/Toast'
@@ -175,7 +176,7 @@ export default function VendetEMesuara() {
         </Card>
       )}
       {picking && editing && (
-        <Suspense fallback={null}>
+        <LazyPart fallback={null}>
           <PickerModal
             value={editing.point ?? (() => {
               const item = items.find((other) => other.id === editing.id)
@@ -187,7 +188,7 @@ export default function VendetEMesuara() {
             }}
             onClose={() => setPicking(false)}
           />
-        </Suspense>
+        </LazyPart>
       )}
       {confirmDialog}
     </AppShell>

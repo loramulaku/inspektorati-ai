@@ -14,7 +14,8 @@
     "noMatches": "Asgjë nuk përputhet me kërkimin.",
     "noMatchesHint": "Provoni një fjalë tjetër ose fshini kërkimin.",
     "emptyAddHint": "Shtoni të parin me formularin në këtë faqe.",
-    "save": "Ruaj"
+    "save": "Ruaj",
+    "partLoadError": "Kjo pjesë e faqes nuk u ngarkua. Provoni përsëri."
   },
   "language": {
     "choose": "Zgjidh gjuhën"
@@ -1654,7 +1655,17 @@
     "subtitle": "Rastet në Komunën e Vushtrrisë, sipas vendndodhjes",
     "subtitleInspector": "Rastet tuaja në hartë",
     "region": "Harta e ankesave në Komunën e Vushtrrisë",
-    "loadError": "Harta nuk u ngarkua. Rifreskoni faqen.",
+    "problem": {
+      "title": "Harta nuk u ngarkua",
+      "outdated": "Serveri (backend) nuk e njeh hartën: po punon me një version më të vjetër të aplikacionit. Riniseni serverin dhe provoni përsëri.",
+      "offline": "Serveri nuk po përgjigjet. Kontrolloni që serveri (backend) është ndezur dhe provoni përsëri.",
+      "timeout": "Harta po vonon shumë të ngarkohet. Provoni përsëri.",
+      "load": "Ndodhi një gabim në server gjatë ngarkimit të hartës. Provoni përsëri.",
+      "tiles": "Harta bazë (rrugët dhe vendbanimet) nuk u ngarkua. Provoni përsëri.",
+      "webgl": "Harta nuk mund të shfaqet: ky shfletues nuk e mbështet WebGL ose përshpejtimi grafik është i çaktivizuar. Aktivizoni „Hardware acceleration” te cilësimet e shfletuesit ose përdorni një shfletues tjetër.",
+      "retry": "Provo përsëri",
+      "list": "Rastet nuk u ngarkuan."
+    },
     "groups": {
       "pritje": "Në pritje",
       "proces": "Në proces",
@@ -1788,7 +1799,8 @@
       "placing": "Vendosni #{{numri}} në hartë",
       "clickMap": "Klikoni në hartë për ta vendosur shenjën.",
       "save": "Ruaj vendin",
-      "back": "Pa vendndodhje"
+      "back": "Pa vendndodhje",
+      "loadError": "Lista nuk u ngarkua."
     },
     "print": {
       "municipality": "Komuna e Vushtrrisë · Drejtoria e Inspekcionit",

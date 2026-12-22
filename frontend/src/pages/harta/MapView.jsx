@@ -6,19 +6,30 @@ import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { GROUPS, HEAT_COLORS, VILLAGE_SCALE } from './constants'
 import { addMarkerImages, clusterSvg } from './markers'
 import { caseFeatures, outsideMask, polygonsOf } from './geo'
-import { MEDIUM, OVERLAY, REGULAR, basemapStyle } from './style'
+import { MAP_TIMEOUT, webglSupported } from './problem'
+import { BASEMAP, MEDIUM, OVERLAY, REGULAR, basemapStyle } from './style'
 
 /* The MapLibre map of "Harta e ankesave" (STEP 32). Everything it loads comes from the app:
    the tile extract, the glyphs, the places (GET /harta/vendet) and the cases. */
 
-let protocolAdded = false
+let workerSet = false
+let protocol = null
 function addProtocol() {
-  if (protocolAdded) return
-  // MapLibre's worker, bundled by Vite next to the app (its own lookup breaks once bundled)
-  maplibregl.setWorkerUrl(workerUrl)
-  const protocol = new Protocol()
+  if (!workerSet) {
+    // MapLibre's worker, bundled by Vite next to the app (its own lookup breaks once bundled)
+    maplibregl.setWorkerUrl(workerUrl)
+    workerSet = true
+  }
+  if (protocol) return
+  protocol = new Protocol()
   maplibregl.addProtocol('pmtiles', protocol.tile)
-  protocolAdded = true
+}
+
+/** pmtiles remembers a failed read of the basemap file for the page's whole life (its cache keeps
+    the rejected promise): after a failure the next map starts with a fresh protocol. */
+function resetProtocol() {
+  maplibregl.removeProtocol('pmtiles')
+  protocol = null
 }
 
 const HOME_ZOOM = 13.2
@@ -163,17 +174,20 @@ function tooltipNode(lines) {
  * onVillage(name), placing (director placement mode: crosshair + onPlace(lngLat)), ref.
  * pin {lng, lat} (a teal pin; draggable with pinDraggable: onPin(lngLat, moving) while / after it
  * moves, also with the arrow keys), start {center, zoom} (the first view instead of the town).
+ * onStatus(status): 'loading', then 'ready' once the basemap and the first tiles are drawn, or the
+ * problem: 'webgl' (the browser cannot draw it), 'tiles' (the basemap failed to load), 'timeout'
+ * (not loaded within MAP_TIMEOUT, e.g. MapLibre's worker never started). Remount (a new key) to retry.
  */
 export default function MapView({
   ref, places, cases, mode, theme, selectedId, villages, describe, describeVillage, label, onSelect, onView,
   onVillage, onPlace, placing = false, interactive = true, padding, className = '',
-  pin = null, pinDraggable = false, onPin, start,
+  pin = null, pinDraggable = false, onPin, start, onStatus,
 }) {
   const container = useRef(null)
   const mapRef = useRef(null)
   const ready = useRef(false)
   const latest = useRef({})
-  latest.current = { cases, mode, selectedId, villages, describe, describeVillage, onSelect, onView, onVillage, onPlace, placing, theme, padding, onPin }
+  latest.current = { cases, mode, selectedId, villages, describe, describeVillage, onSelect, onView, onVillage, onPlace, placing, theme, padding, onPin, onStatus }
   const pinMarker = useRef(null)
   const [loaded, setLoaded] = useState(false)
   const clusterMarkers = useRef(new Map())
@@ -181,22 +195,53 @@ export default function MapView({
   // create the map once (and again only if the places change)
   useEffect(() => {
     if (!places) return undefined
+    const status = (value) => latest.current.onStatus?.(value)
+    // without WebGL MapLibre cannot draw at all (and its constructor throws): say so
+    if (!webglSupported()) {
+      status('webgl')
+      return undefined
+    }
     addProtocol()
     const [west, south, east, north] = places.kufijte
-    const map = new maplibregl.Map({
-      container: container.current,
-      style: basemapStyle(latest.current.theme),
-      center: start?.center ?? places.qendra,
-      zoom: start?.zoom ?? HOME_ZOOM,
-      minZoom: 10.5,
-      maxZoom: 18,
-      maxBounds: bounds([west - 0.045, south - 0.035, east + 0.045, north + 0.035]),
-      attributionControl: { compact: false },
-      interactive,
-      dragRotate: false,
-      pitchWithRotate: false,
-      touchPitch: false,
-      fadeDuration: 0,
+    let map
+    try {
+      map = new maplibregl.Map({
+        container: container.current,
+        style: basemapStyle(latest.current.theme),
+        center: start?.center ?? places.qendra,
+        zoom: start?.zoom ?? HOME_ZOOM,
+        minZoom: 10.5,
+        maxZoom: 18,
+        maxBounds: bounds([west - 0.045, south - 0.035, east + 0.045, north + 0.035]),
+        attributionControl: { compact: false },
+        interactive,
+        dragRotate: false,
+        pitchWithRotate: false,
+        touchPitch: false,
+        fadeDuration: 0,
+      })
+    } catch {
+      status('webgl')
+      return undefined
+    }
+    status('loading')
+    // the first load: the style, the basemap's tiles and glyphs (MapLibre's worker parses them).
+    // A basemap that fails, or a load that never ends, is reported instead of a blank map.
+    let settled = false
+    const settle = (value) => {
+      if (settled) return
+      settled = true
+      clearTimeout(loadTimer)
+      map.getContainer().dataset.status = value
+      status(value)
+    }
+    const loadTimer = setTimeout(() => settle('timeout'), MAP_TIMEOUT)
+    map.once('load', () => settle('ready'))
+    map.on('error', (event) => {
+      // only while starting: a live map keeps using its protocol
+      if (event.sourceId !== BASEMAP || settled) return
+      resetProtocol()
+      settle('tiles')
     })
     // for the browser tests: the map object and the time it last finished drawing
     container.current.harta = map
@@ -340,6 +385,7 @@ export default function MapView({
     const markers = clusterMarkers.current
     return () => {
       clearTimeout(viewTimer)
+      clearTimeout(loadTimer)
       for (const marker of markers.values()) marker.remove()
       markers.clear()
       ready.current = false

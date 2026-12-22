@@ -14,7 +14,8 @@
     "noMatches": "Ništa ne odgovara pretrazi.",
     "noMatchesHint": "Pokušajte drugu reč ili obrišite pretragu.",
     "emptyAddHint": "Dodajte prvi pomoću obrasca na ovoj stranici.",
-    "save": "Sačuvaj"
+    "save": "Sačuvaj",
+    "partLoadError": "Ovaj deo stranice se nije učitao. Pokušajte ponovo."
   },
   "language": {
     "choose": "Izaberite jezik"
@@ -1668,7 +1669,17 @@
     "subtitle": "Slučajevi u Opštini Vučitrn, prema lokaciji",
     "subtitleInspector": "Vaši slučajevi na mapi",
     "region": "Mapa pritužbi u Opštini Vučitrn",
-    "loadError": "Mapa se nije učitala. Osvežite stranicu.",
+    "problem": {
+      "title": "Mapa se nije učitala",
+      "outdated": "Server (backend) ne poznaje mapu: radi sa starijom verzijom aplikacije. Ponovo pokrenite server i pokušajte ponovo.",
+      "offline": "Server ne odgovara. Proverite da li je server (backend) pokrenut i pokušajte ponovo.",
+      "timeout": "Mapa se predugo učitava. Pokušajte ponovo.",
+      "load": "Došlo je do greške na serveru pri učitavanju mape. Pokušajte ponovo.",
+      "tiles": "Osnovna mapa (ulice i naselja) se nije učitala. Pokušajte ponovo.",
+      "webgl": "Mapa ne može da se prikaže: ovaj pregledač ne podržava WebGL ili je grafičko ubrzanje isključeno. Uključite „Hardware acceleration” u podešavanjima pregledača ili koristite drugi pregledač.",
+      "retry": "Pokušaj ponovo",
+      "list": "Slučajevi se nisu učitali."
+    },
     "groups": {
       "pritje": "Na čekanju",
       "proces": "U toku",
@@ -1804,7 +1815,8 @@
       "placing": "Postavite #{{numri}} na mapu",
       "clickMap": "Kliknite na mapu da postavite oznaku.",
       "save": "Sačuvaj mesto",
-      "back": "Bez lokacije"
+      "back": "Bez lokacije",
+      "loadError": "Lista se nije učitala."
     },
     "print": {
       "municipality": "Opština Vučitrn · Direkcija za inspekciju",

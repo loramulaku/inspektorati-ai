@@ -14,7 +14,8 @@
     "noMatches": "Nothing matches your search.",
     "noMatchesHint": "Try another word or clear the search.",
     "emptyAddHint": "Add the first one with the form on this page.",
-    "save": "Save"
+    "save": "Save",
+    "partLoadError": "This part of the page did not load. Try again."
   },
   "language": {
     "choose": "Choose language"
@@ -1657,7 +1658,17 @@
     "subtitle": "Cases in the Municipality of Vushtrri, by location",
     "subtitleInspector": "Your cases on the map",
     "region": "Map of complaints in the Municipality of Vushtrri",
-    "loadError": "The map did not load. Refresh the page.",
+    "problem": {
+      "title": "The map did not load",
+      "outdated": "The server (backend) does not know the map: it is running an older version of the app. Restart the server and try again.",
+      "offline": "The server is not responding. Check that the server (backend) is running and try again.",
+      "timeout": "The map is taking too long to load. Try again.",
+      "load": "A server error occurred while loading the map. Try again.",
+      "tiles": "The base map (streets and settlements) did not load. Try again.",
+      "webgl": "The map cannot be shown: this browser does not support WebGL or graphics acceleration is turned off. Turn on “Hardware acceleration” in the browser's settings or use another browser.",
+      "retry": "Try again",
+      "list": "The cases did not load."
+    },
     "groups": {
       "pritje": "Waiting",
       "proces": "In progress",
@@ -1791,7 +1802,8 @@
       "placing": "Place #{{numri}} on the map",
       "clickMap": "Click on the map to drop the pin.",
       "save": "Save the place",
-      "back": "Without location"
+      "back": "Without location",
+      "loadError": "The list did not load."
     },
     "print": {
       "municipality": "Municipality of Vushtrri · Inspection Directorate",

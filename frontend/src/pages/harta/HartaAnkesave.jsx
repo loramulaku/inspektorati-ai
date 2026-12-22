@@ -4,10 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 import { api } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Loading } from '../../components/ui'
+import { Button, Loading } from '../../components/ui'
 import { useAuth } from '../../auth/useAuth'
 import { inBounds, insideMunicipality, nearest, villageBreaks, villageClass, villageCounts } from './geo'
+import { MapLoading, MapProblem } from './MapProblem'
 import MapView from './MapView'
+import { DATA_TIMEOUT, firstProblem, needsReload, requestProblem } from './problem'
 import { activeFilterCount, canCorrect, subcategoryText } from './format'
 import { BottomSheet, CaseDetails, CaseList, Controls, FilterCard, Filters, KpiChips, Legend, LegendContent } from './parts'
 import PrintSheet from './PrintSheet'
@@ -53,7 +55,7 @@ export default function HartaAnkesave() {
   const director = user.role === 'drejtor'
   const phone = useIsPhone()
   const [params, setParams] = useSearchParams()
-  const { places, error } = usePlaces()
+  const { places, problem: placesProblem, retry: retryPlaces } = usePlaces()
   const map = useRef(null)
   const frame = useRef(null)
 
@@ -73,7 +75,11 @@ export default function HartaAnkesave() {
   const [placeState, setPlaceState] = useState({ saving: false, error: '' })
   const [print, setPrint] = useState(null)
 
-  const { cases: loaded, inspectors, unlocated: unlocatedCount, error: casesError, reload } = useMapCases(filters)
+  const { cases: loaded, inspectors, unlocated: unlocatedCount, problem: casesProblem, reload } = useMapCases(filters)
+  // the map's own start: 'loading' → 'ready', or its problem (webgl / tiles / timeout)
+  const [mapStatus, setMapStatus] = useState('loading')
+  const [mapKey, setMapKey] = useState(0)
+  const problem = firstProblem(placesProblem, casesProblem, mapStatus)
   const cases = useMemo(() => loaded ?? [], [loaded])
   const inView = useMemo(() => inBounds(cases, view).sort((a, b) => b.data.localeCompare(a.data)), [cases, view])
   const selected = cases.find((c) => c.id === selectedId) ?? null
@@ -164,13 +170,33 @@ export default function HartaAnkesave() {
     else frame.current?.requestFullscreen?.()
   }
 
+  /** "Provo përsëri": whatever failed is asked again, and the map is started anew. */
+  function retry() {
+    if (needsReload(mapStatus)) {
+      window.location.reload()
+      return
+    }
+    if (placesProblem) retryPlaces()
+    if (casesProblem || !loaded) reload()
+    if (mapStatus !== 'loading' && mapStatus !== 'ready') {
+      setMapStatus('loading')
+      setMapKey((key) => key + 1)
+    }
+  }
+
   async function loadUnlocated() {
     try {
-      const { data } = await api.get('/harta/pa-vendndodhje')
+      const { data } = await api.get('/harta/pa-vendndodhje', { timeout: DATA_TIMEOUT })
       setUnlocated(data)
-    } catch {
-      setUnlocated([])
+    } catch (error) {
+      // never an empty list for a failed load: it would say "every case is on the map"
+      setUnlocated({ problem: requestProblem(error) })
     }
+  }
+
+  function retryUnlocated() {
+    setUnlocated(null)
+    loadUnlocated()
   }
 
   function openUnlocated() {
@@ -253,17 +279,17 @@ export default function HartaAnkesave() {
     />
   )
   const unlocatedList = (header) => (
-    <UnlocatedList items={unlocated} onPlace={startPlacing} onClose={() => setPanel(null)} header={header} />
+    <UnlocatedList items={unlocated} onPlace={startPlacing} onClose={() => setPanel(null)} onRetry={retryUnlocated} header={header} />
   )
 
   return (
     <AppShell title={t('map.title')} subtitle={t(director ? 'map.subtitle' : 'map.subtitleInspector')} section="nav.map" fill>
-      {(error || casesError) && <Alert>{t('map.loadError')}</Alert>}
       <div
         ref={frame}
         className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card-lg border border-line bg-page max-md:fixed max-md:inset-x-0 max-md:top-14 max-md:bottom-0 max-md:z-20 max-md:h-auto max-md:min-h-0 max-md:rounded-none max-md:border-0 print:hidden"
         data-testid="map-page"
         data-loaded={loaded ? 'true' : 'false'}
+        data-problem={problem ?? ''}
       >
         <div className="flex shrink-0 items-center gap-3 border-b border-line bg-white px-3 py-2 max-md:px-2">
           <KpiChips cases={inView} />
@@ -276,10 +302,12 @@ export default function HartaAnkesave() {
         </div>
         <div className="flex min-h-0 flex-1">
         <div className="relative min-w-0 flex-1">
-          {!places && !error && <Loading className="absolute inset-0 m-auto h-fit" />}
+          {problem ? <MapProblem problem={problem} onRetry={retry} /> : (!places || mapStatus === 'loading' || !loaded) && <MapLoading />}
           {places && (
             <MapView
+              key={mapKey}
               ref={map}
+              onStatus={setMapStatus}
               places={places}
               cases={cases}
               mode={mode}
@@ -384,7 +412,13 @@ export default function HartaAnkesave() {
                   <span className="rounded-pill bg-neutral-tint px-2 py-0.5 text-caption font-semibold text-ink-2" data-testid="list-count">{inView.length}</span>
                 </header>
                 <div className="min-h-0 flex-1 overflow-y-auto">
-                  {loaded ? <CaseList cases={inView} selectedId={selectedId} onPick={pick} /> : <Loading className="mt-8" />}
+                  {loaded ? (
+                    <CaseList cases={inView} selectedId={selectedId} onPick={pick} />
+                  ) : problem ? (
+                    <p className="px-4 py-6 text-meta text-ink-2" data-testid="list-error">{t('map.problem.list')}</p>
+                  ) : (
+                    <Loading className="mt-8" />
+                  )}
                 </div>
               </>
             )}
