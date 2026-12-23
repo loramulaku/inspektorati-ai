@@ -209,13 +209,27 @@ Fixed by the full runs (tests only, the app was right):
   the unfiltered month again. It now waits until today really shows both leaves (bars or the "+N" list).
   Run alone with five extra leaves on today it passed before and after the change.
 
-Not fixed, and why:
-- test_harta_ui "500 cases in under two seconds": 5.7 s and 6.1 s in the full run and alone. The same
-  test with the frontend BEFORE STEP 36 (commit 01581a6, the map code is unchanged since) takes 4.6 s and
-  5.3 s, so it is not a change of this step. Measured inside the page: the API answers after ~1.5 s, the
-  rest is the map drawing 500 points with software WebGL (the tests start Edge 159 with --disable-gpu
-  and SwiftShader). This computer ran everything about twice as slowly today (the full Selenium suite
-  took 2 h, in STEP 35 47–53 min). The 2-second limit is kept as it is.
+The 500-case map test (test_harta_ui "500 cases in under two seconds"): 5.7 s and 6.1 s in the full run
+and alone, 4.6 / 5.3 s with the frontend before STEP 36. Profiled afterwards with 500 cases, in the
+test browser (headless, SwiftShader), headless Edge with the GPU and a real Edge window with the GPU
+(ANGLE Direct3D11, Intel UHD), three loads each:
+    whole page until the 500 are drawn:  real Edge + GPU 923–1133 ms · headless + GPU 944–1159 ms ·
+                                         the test browser 1112–1324 ms
+    GET /harta/rastet                    23–43 ms (the server is not the problem)
+    GeoJSON of 500 cases                 0.04 ms
+    the points / the clusters loaded     14 / 7–9 ms (GPU), 26–32 / 15–17 ms (SwiftShader)
+    the heatmap                          hidden until turned on; then 38–69 ms
+    the 104 marker images                ~45 ms
+    the app until the map exists         ~450–700 ms (dev server modules, the login check)
+The map is not slow. In the morning every module took the dev server 120–200 ms (now 2–5 ms) and the
+whole computer ran slowly (the full suite 2 h instead of ~50 min, this one test 5 min instead of
+1 min): the 6 s were the computer, not the map. With the CPU slowed 4× (CDP) the page takes 3.2–3.5 s,
+most of it MapLibre's own start (style, worker, tiles). No change to the app was needed.
+The test now measures the parts separately, from the first byte of the page (a script injected
+before the app's): the 2 s for the whole load stays, and also GET /harta/rastet < 500 ms, the map
+from its creation until the data is in it < 1 s, from the data until idle (drawn) < 1 s; best of
+three loads, and a failure prints every part of every run (plus the dev server's median module time,
+which shows a slow computer). Now: best 1142 ms (API 24, map 222, drawn 460).
 
 | Run                                                              | Result                          | Time      |
 |------------------------------------------------------------------|---------------------------------|-----------|
@@ -230,6 +244,9 @@ Not fixed, and why:
 | Vitest (all)                                                      | 283 passed (25 files)           | 32 s      |
 | oxlint                                                            | 0 warnings, 0 errors            |           |
 | npm run build                                                     | built (the known chunk-size warning) | 4 s  |
+| After the map profile: test_harta_ui (with the new 500-case test) + the demo map layers | 19 passed | 5 m 20 s |
+| ... test_harta_load_ui + test_vendndodhja_ui                     | 13 passed                       | 3 m 30 s  |
+| ... Vitest / oxlint / build                                      | 283 passed / clean / built      |           |
 Earlier in the step: the subsets (test_caktimi, test_biseda, test_role_matrix, the config unit test,
 test_seed_demo) 74 passed; test_step36_ui with the calendar and chat UI tests 33 + 7 passed after fixes.
 

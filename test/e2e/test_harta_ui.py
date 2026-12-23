@@ -571,30 +571,63 @@ def five_hundred_cases(api):
         db.commit()
 
 
+# From the first byte of the page: when the map exists, when the 500+ cases are in its source (data
+# ready) and when it is idle after that (drawn). Injected before the page's own scripts run.
+MAP_TIMELINE = r"""
+window.__harta = {};
+const mark = (key) => { if (!(key in window.__harta)) window.__harta[key] = performance.now(); };
+const tick = setInterval(() => {
+  const element = document.querySelector('[data-testid=map]');
+  const map = element && element.harta;
+  if (!map) return;
+  mark('created');
+  const source = element.dataset.ready === 'true' && map.getSource('rastet');
+  const count = source ? (source.serialize().data.features || []).length : 0;
+  if (count < 500) return;
+  clearInterval(tick);
+  mark('data');
+  window.__harta.count = count;
+  const drawn = () => mark('idle');
+  if (map.loaded() && !map.isMoving()) requestAnimationFrame(drawn); else map.once('idle', drawn);
+}, 5);
+"""
+
+# The budgets of one load (ms). The 2 s is the requirement; the parts say where a slow load went.
+TOTAL_MS, API_MS, MAP_MS, DRAW_MS = 2000, 500, 1000, 1000
+
+
 def test_500_cases_render_in_under_two_seconds(app, seed_users, five_hundred_cases):
+    """500+ cases on the map: from the start of the page load until they are in the map and drawn,
+    in under 2 s. Each part has its own budget: the API answer, the map from its creation until the
+    data is in it (style, overlays, marker images), and from the data until the map is idle (drawn).
+    Measured three times (the best counts); a failure prints every part of every run."""
     open_map(app, seed_users["drejtor"], "/drejtor")  # once: the dev server prepares the modules
     total = app.driver.execute_script("return [...document.querySelectorAll('[data-testid=kpi-total]')][0].textContent")
     assert int(total) >= 1
-    timings = []
-    for _ in range(2):
+    app.driver.execute_cdp_cmd("Page.addScriptToEvaluateOnNewDocument", {"source": MAP_TIMELINE})
+    runs = []
+    for _ in range(3):
         app.driver.refresh()
-        # from the start of the page load until the 500+ markers are in the map and drawn
-        elapsed = app.driver.execute_async_script("""
-            const done = arguments[arguments.length - 1];
-            const check = () => {
-              const element = document.querySelector('[data-testid=map]');
-              const map = element && element.harta;
-              const source = map && element.dataset.ready === 'true' && map.getSource('rastet');
-              const count = source ? (source.serialize().data.features || []).length : 0;
-              if (count >= 500) {
-                const finish = () => done([performance.now(), count]);
-                if (map.loaded() && !map.isMoving()) requestAnimationFrame(finish); else map.once('idle', finish);
-              } else setTimeout(check, 10);
-            };
-            check();
-        """)
-        timings.append(elapsed)
-    best = min(ms for ms, _ in timings)
-    print(f"\n500-case map: {[round(ms) for ms, _ in timings]} ms ({timings[0][1]} markers)")
-    assert timings[0][1] >= five_hundred_cases
-    assert best < 2000, f"the map took {best:.0f} ms"
+        app.wait(lambda d: d.execute_script("return !!(window.__harta && 'idle' in window.__harta)"),
+                 "the 500 cases were never drawn", timeout=30)
+        runs.append(app.driver.execute_script("""
+            const t = window.__harta;
+            const api = performance.getEntriesByType('resource').find((e) => e.name.includes('/harta/rastet'));
+            const modules = performance.getEntriesByType('resource').filter((e) => e.name.includes('/src/'))
+              .map((e) => e.duration).sort((a, b) => a - b);
+            return {
+              total: t.idle, count: t.count,
+              boot: t.created,                      // the app until the map exists (dev server modules, login check)
+              api: api ? api.duration : null,       // GET /harta/rastet
+              map: t.data - t.created,              // style, overlays, marker images, the data in the source
+              draw: t.idle - t.data,                // tiles and the 500 markers drawn
+              module_median: modules.length ? modules[Math.floor(modules.length / 2)] : null,
+            };"""))
+    report = "; ".join(", ".join(f"{k} {round(v)}" for k, v in run.items() if v is not None) for run in runs)
+    print(f"\n500-case map (ms): {report}")
+    best = min(runs, key=lambda run: run["total"])
+    assert best["count"] >= five_hundred_cases
+    assert best["api"] is not None and best["api"] < API_MS, f"GET /harta/rastet is slow: {report}"
+    assert best["map"] < MAP_MS, f"the map took long to take the data: {report}"
+    assert best["draw"] < DRAW_MS, f"the map took long to draw the 500 cases: {report}"
+    assert best["total"] < TOTAL_MS, f"the map took {best['total']:.0f} ms: {report}"
