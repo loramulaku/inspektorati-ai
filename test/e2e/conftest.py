@@ -232,10 +232,10 @@ class App:
     def path(self):
         return urlparse(self.driver.current_url).path
 
-    def wait(self, condition, message=""):
+    def wait(self, condition, message="", timeout=None):
         # stale = React replaced the element between finding it and reading it: look again
-        return WebDriverWait(self.driver, WAIT_SECONDS, ignored_exceptions=[StaleElementReferenceException]).until(
-            condition, message)
+        return WebDriverWait(self.driver, timeout or WAIT_SECONDS,
+                             ignored_exceptions=[StaleElementReferenceException]).until(condition, message)
 
     def wait_path(self, path):
         self.wait(lambda d: urlparse(d.current_url).path == path, f"URL path never became {path}")

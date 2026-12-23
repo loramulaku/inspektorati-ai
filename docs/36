@@ -1,0 +1,252 @@
+STEP 36 — the chat and the map on the real setup, the leave calendar, the tables, decisions and reports
+verified end to end, and a database full of demo data
+
+Everything was diagnosed, fixed and verified on the real setup (backend 8000, Vite 5173, the database
+`inspektorati`), then the real database was filled with demo data that stays there. Interface texts are
+in sq / en / sr.
+
+=========================================================================
+1) CHAT AND MAP NOT WORKING — THE CAUSE
+=========================================================================
+The suspicion was right, but the port was only half of it. Found on this computer:
+- Port 8000 was held by a backend started on 17.12 (before STEP 31–32). It still ran the old code: its
+  API had 77 routes, with no /biseda (the chat) and no /harta (the map); /vendime-gjobe/1 answered 404.
+- start.bat's new backend could not bind 8000 and stopped, so the page talked to that old backend:
+  the chat's requests and socket and the map's requests answered 404 → "messages not sent", "the
+  map stays loading".
+- Port 5173 was held by an old Vite as well, so the new Vite moved to 5174.
+- CORS was NOT the cause: .env allowed both 5173 and 5174. The WebSocket had no origin check at all.
+
+THE FIXES (permanent)
+- frontend/vite.config.js: `server: { host: 'localhost', port: 5173, strictPort: true }` — Vite stops
+  with a clear error instead of moving to another port.
+- stop_servers.ps1 (new) + start.bat: before starting, this project's old servers are stopped: the
+  uvicorn of backend\venv on 8000, the Vite of frontend\ on 5173, and a Vite that drifted to 5174–5179.
+  Only processes whose program or command line lies inside this project are stopped (the whole tree:
+  cmd → npm → node), and only after that does start.bat start the new ones. If 8000 or 5173 is held by
+  ANOTHER program, it says which one and start.bat stops (nothing is killed). `-DryRun` shows what it
+  would stop.
+- backend/app/core/config.py: the allowed origins come from FRONTEND_ORIGIN in .env (comma separated);
+  in development (APP_ENV, default "development") each localhost origin also allows the same port on
+  127.0.0.1 and back. The same list is used for CORS and, new, for the chat's WebSocket: a page from
+  another origin is closed with code 4408 before the token is checked (routes/biseda.py).
+  .env.example documents FRONTEND_ORIGIN and APP_ENV.
+- The chat (useChatSocket.js, Biseda.jsx, parts.jsx): the link has four states — connecting, live,
+  reconnecting, refused. When the socket drops it reconnects by itself (1 s, 2 s, … 30 s) and the header
+  says "Po rilidhet…" (role=status) while the page keeps polling; 4403 (not in the group) and 4408 (not an
+  allowed origin) stop it ("refused"). A message that cannot be sent shows "Mesazhi nuk u dërgua: …" with
+  "Provo përsëri"; the text and the file stay in the composer; nothing fails silently.
+- Note: Vite listens on "localhost" only (on this computer that is ::1). Opening http://127.0.0.1:5173
+  is refused by the system — making Vite listen on every interface would open the dev server to the
+  local network, so it was left as it is; the backend accepts the 127.0.0.1 origin for computers where
+  localhost is 127.0.0.1.
+- backend/.env (not in git): FRONTEND_ORIGIN had http://localhost:5174 next to 5173 — the port the drifted
+  Vite used. Vite can no longer move there, so it was removed: only http://localhost:5173 (and, in
+  development, 127.0.0.1:5173) is allowed. The running backend picks it up at the next start.bat.
+
+Verified on the real setup after start.bat: 8000 and 5173 are the new servers, 5174 is free; the chat
+is "live" in two browsers (director and a demo inspector), a message with a #VU link arrived in the
+other browser in 0.3 s with its case chip; the map loads with the real data in every layer (points,
+clusters, heatmap, villages) as the director and as an inspector.
+
+=========================================================================
+2) LEAVE CALENDAR AND LEAVE FORM
+=========================================================================
+- Kalendari.jsx: a day of the calendar is no longer a button or a link (the navigation to
+  /drejtor/pushimet?fillimi=… is gone); only a leave's bar opens its details.
+- Cancelling a PLANNED leave (migration 0020: pushimet.anuluar_me, anuluar_nga, arsyeja_anulimit;
+  njoftimet.lloji gets "pushim"): POST /pushim/{id}/anulo (the director). Only a leave that has not
+  started (start after today); confirmation with an optional reason; audited ("pushim_anuluar");
+  the inspector is notified ("Pushimi juaj 06.01.2027 – 11.01.2027 u anulua nga drejtori.", with the
+  reason). A cancelled leave counts nowhere: not in the calendar, the lists, the proposals, the
+  availability, the overlap check, the missing weekly reports. 409 for a started or already cancelled
+  leave. In the details panel: "Anulo pushimin" with the reason dialog (Esc closes only the dialog).
+- New leave: the date pickers offer no past day (start ≥ today, expected return > start, also after the
+  start is changed); the form says why ("Data e fillimit nuk mund të jetë në të kaluarën.", "Data e
+  parashikuar e kthimit duhet të jetë pas datës së fillimit."); the server refuses it too (422
+  leave_start_past; the return must be strictly after the start — the return day is the first day back).
+- Recording the actual return: the picker offers only the start .. today; the form checks it before the
+  server does.
+
+=========================================================================
+3) TABLES AND VISUAL BUGS
+=========================================================================
+- One table style for the whole app (index.css `.data-table`, components/table.js): a sunken header with
+  a strong line under it, single-line headers, a line under every row, zebra rows, a hover colour, the
+  same padding, numbers on the right in tabular figures (`.num`), dates on one line (`.date`), long
+  text that breaks inside its cell (`.wrap`), a total row with a line above it, and every table inside
+  its own horizontal scroll frame (the page never scrolls sideways). Applied to: Auditimi, Përdoruesit,
+  Anuluara (CaseActions), Vendet e mësuara, Evidenca (summary + register), Raporti statistikor (both
+  tables), the report tables (weekly table, figures).
+- Every page of every role was opened with the demo data at 1366×768 and 390×844 (screenshots below,
+  and test_step36_ui.py checks it on every run). Found and fixed:
+  • the page title squeezed into a one-word column on a phone when the page has actions (Evidenca,
+    Raporti statistikor, …): PageHeader keeps the title at least 16rem wide, the actions move below;
+  • Evidenca's register (12 columns) got too wide with single-line headers: its headers may wrap again;
+  • Përdoruesit on a phone: the e-mail addresses broke in the middle of a word — one line now (the table
+    scrolls inside);
+  • Auditimi: a report's "lloji: vjetor" was shown as "Pushim vjetor" (a leave type) and "gjashtemujor"
+    raw; a report's and a fine decision's kind / status now get their own labels;
+  • a report that the AI words can take over 30 s (found on the real key): the buttons "Gjenero raportin
+    e konsoliduar", "Gjenero" and "Rifresko" now say "Duke gjeneruar…" / "Duke rifreskuar…" with a status
+    line ("… mund të zgjasë deri në një minutë") instead of only turning grey.
+- The app has no dark mode of its own; the map's dark theme was checked (drejtor--harta-erret.png).
+
+=========================================================================
+4) DECISIONS AND REPORTS ON THE REAL SETUP
+=========================================================================
+Driven in a browser on http://localhost:5173 against the real database (with the real Gemini key, as
+the app is set up): a demo inspector logged in through the form; the director by a short-lived access
+token (their password is not known here).
+- "Gjenero vendim për gjobë" in all four scenarios on four confirmed procesverbale: A, B, C, D generated,
+  filled, issued as 13 Nr.16–19, printed (US Letter, 2 pages, the number and the amount in the PDF);
+  A delivered → the payment deadline shown; the director's list shows all 21 decisions and opens them.
+- Weekly report: generated, refreshed, a cell edited, viewed and printed in the app, sent → the director
+  returned it with a comment → the inspector saw the comment and sent it again → the director accepted
+  it, viewed and printed it. Six-month (H2) and annual: generated, sent, accepted, viewed, printed.
+- The director's consolidated report (H2): generated, viewed (8 pages, 11 inspectors), printed.
+- Then every page of every role at 1366×768 and 390×844 with the browser's network log: no failed API
+  call, nothing outside the screen, no squeezed title, no unfilled text.
+The only problem found was the long wait without feedback above (fixed). The rows these checks made
+(4 decisions, their audit rows and notifications, a report, a chat message) were added to the demo
+register, so --remove takes them away too.
+
+=========================================================================
+5) DEMO DATA IN THE REAL DATABASE
+=========================================================================
+Backup first: backend/backups/inspektorati_2026-12-23_0019.sql (mysqldump, before the migrations),
+verified by restoring it into a temporary schema (38 tables, 276 rows, every count identical), which was
+then dropped. Then `alembic upgrade head` (0019 → 0020 → 0021).
+
+backend/scripts/seed_demo.py
+    python scripts/seed_demo.py            seed (does nothing if the demo data is already there)
+    python scripts/seed_demo.py --fresh    remove the demo data, then seed again
+    python scripts/seed_demo.py --remove   delete only the demo data
+    python scripts/seed_demo.py --counts   the demo rows per table
+- Every row it creates is recorded in demo_te_dhena (migration 0021: table, row id) by an SQLAlchemy
+  after_flush listener — also the rows the app's own services make while seeding (audit, notifications,
+  report rows). --remove deletes them newest first, each in its own savepoint: a demo row that real data
+  has come to depend on is kept and reported. It also deletes the audit rows the running app wrote later
+  about demo data (its AI analysing a demo complaint, someone trying the app on a demo case); everything
+  else that hangs on a demo row goes with it by the database's CASCADE. The demo files live in
+  uploads/demo/<database>/ and are deleted with it.
+- No Gemini call: the AI is switched off inside the script and its results (subcategory, type, deadline,
+  articles, summaries, places) are written as if already analysed. Note: the real backend runs with the
+  AI on, and its worker analyses complaints that wait for the AI — it analysed the two demo complaints the
+  seed leaves "Në pritje të analizës AI" (and the verification used the AI for the four decisions and the
+  report wording): a handful of calls of the free daily quota.
+- Fictional people only; personal numbers of 10 digits, business numbers of 9 (81xxxxxxx), e-mails
+  @demo.vushtrri.rks-gov.net. Seeded with a fixed random seed (36): the same data every time.
+- The numbers follow the dates: after the cases and decisions are made, the tracking numbers
+  (VU-YYYY-NNNN), the protocol numbers, the procesverbal numbers and the decision numbers are given again
+  in date order, and every text that quotes them is updated (a real row's number is never reused).
+  Staff actions fall in office hours (Mon–Fri 8–16), nothing lies in the future.
+
+What is in the real database now (demo rows per table, 5779 in all):
+    audit_log 2434 · njoftimet 978 · raportet 407 · kerkesa_inspektoret 278 · procesverbal_inspektoret 229 ·
+    kerkesat 220 · kerkesa_ai 220 · lokacionet 220 · raport_rreshtat 200 · attachments 173 ·
+    procesverbalet 172 · kerkesa_nenet 118 · biseda_mesazhet 49 · vendimet_gjobe 21 · vendimet 20 ·
+    pushimet 10 · biseda_lexuar 9 · perdoruesit 8 · vendet_e_mesuara 5 · ankesat 2 · bazat_ligjore 2 ·
+    llojet_inspektimit 2 · titujt_pozites 2
+    (+ the link rows procesverbal_bazat and procesverbal_mostrat, deleted with their procesverbal)
+- 8 inspectors (Valon Rexhepi, Fitore Kastrati, Driton Shala, Blerta Morina, Ilir Zeqiri, Mimoza Hasani,
+  Shpend Gjinovci, Liridona Bajrami), cards KVU 0021–0028, two new titles; the existing director and admin.
+  They log in with the password Demo-Vushtrri-2026.
+- 220 complaints from 29.12.2025 to today (13 months), all 13 subcategories, on real Vushtrri addresses,
+  villages and streets from the local data: 126 exact, 62 approximate, 32 "Pa vendndodhje"; statuses
+  mbyllur 117 · caktuar 35 · procesverbal 32 · per_caktim 14 · riinspektim 11 · anuluar 11 (the newest
+  were "e re" / waiting for the AI until the real backend analysed them); 48 team cases; 6 cancellation
+  requests; confirmed articles.
+- 172 procesverbale (160 confirmed, 12 drafts) with measures, dates, photos and legal bases.
+- 21 fine decisions: A 5 · B 5 · C 6 · D 5 — issued, delivered, paid with and without the 50 % rule,
+  6 unpaid past the payment deadline, 2 appealed, one annulled and generated again, a draft, a manual
+  number ("13 Nr. ___").
+- Evidenca: 18 decided after the legal deadline, 35 open past it, 5 open within 5 days of it, the rest
+  within it.
+- 10 leaves: past on time (3), past late (2), current, overdue without a return, planned (2), cancelled.
+- Weekly reports from each inspector's start: accepted 325, sent 24, returned 14, draft 22, a few weeks
+  missing; six-month reports (H1 accepted, H2 sent / draft), annual drafts; the consolidated H1, H2 and
+  annual reports.
+- The team chat: 49 messages with 7 mentions, 18 #VU links, a pinned announcement of the director, a PDF,
+  an edited and a deleted message, read marks; notifications (older than 5 days read); 5 learned places;
+  2 legal-basis documents and 2 inspection types.
+
+=========================================================================
+TESTS
+=========================================================================
+New:
+- test/integration/test_caktimi.py: past start refused (422 leave_start_past), return = start refused;
+  a planned leave cancelled (audit, notification with the dates and the reason, gone from the lists,
+  the overlap check and the return, director only), a started one refused (409), twice (409), 404; a
+  cancelled leave keeps the inspector in the rotation.
+- test/integration/test_role_matrix.py: POST /pushim/{id}/anulo.
+- test/integration/test_biseda.py: the socket refuses another origin (4408) and 5174, takes localhost and
+  127.0.0.1 on 5173 and a client without an Origin; CORS answers only the allowed origins.
+- test/unit/test_deps_and_config.py: allowed_origins — the 127.0.0.1 twin in development only, never 5174.
+- test/integration/test_seed_demo.py: the seed as the user runs it — every part filled (13 subcategories,
+  every stage, the three location kinds, 12+ months, decisions A–D with every state, leaves, reports, chat,
+  well-formed numbers), no Gemini (no quota, no cache), a demo inspector logs in, a second run changes
+  nothing, --remove brings every table back to exactly its rows before (a hash of every row); a demo row
+  real data depends on is kept; an audit row the app wrote about demo data is removed, one about real
+  data stays.
+- Vitest: leaveDatesProblem; the socket's stop codes; the chat texts in three languages; the audit labels
+  of reports and decisions.
+- Selenium test/e2e/test_step36_ui.py: the chat says "Po rilidhet…" while its socket is down, reconnects
+  by itself and gets a message from a second browser in real time; a failed send shows the reason,
+  keeps the text and "Provo përsëri" sends it; a slow report says it is being prepared; with the demo
+  data: the map loads every layer as the director and as an inspector; the tables' style (header, lines,
+  zebra, numbers right, own scroll on a phone); every page of every role at 1366×768 and 390×844 (nothing
+  outside the screen, no squeezed title, no unfilled text, no error).
+- Selenium test_pushimet_kalendari_ui.py: clicking a day does nothing, only a bar opens; the form's
+  pickers and messages for past dates (and the API's 422); cancelling a planned leave from its panel,
+  the inspector's notification; test_qa_step18.py and test_caktimi_ui.py follow the new rules.
+
+Fixed by the full runs (tests only, the app was right):
+- test_step36_ui table style: it wanted one-line headers everywhere, but Evidenca's 12-column register
+  wraps its headers on purpose (above) — the check now expects that for /evidenca only.
+- test_pushimet_kalendari_ui "an inspector sees only their own": with a crowded today (other tests'
+  leaves) it read the calendar right after the URL changed, before the router's transition had drawn
+  the unfiltered month again. It now waits until today really shows both leaves (bars or the "+N" list).
+  Run alone with five extra leaves on today it passed before and after the change.
+
+Not fixed, and why:
+- test_harta_ui "500 cases in under two seconds": 5.7 s and 6.1 s in the full run and alone. The same
+  test with the frontend BEFORE STEP 36 (commit 01581a6, the map code is unchanged since) takes 4.6 s and
+  5.3 s, so it is not a change of this step. Measured inside the page: the API answers after ~1.5 s, the
+  rest is the map drawing 500 points with software WebGL (the tests start Edge 159 with --disable-gpu
+  and SwiftShader). This computer ran everything about twice as slowly today (the full Selenium suite
+  took 2 h, in STEP 35 47–53 min). The 2-second limit is kept as it is.
+
+| Run                                                              | Result                          | Time      |
+|------------------------------------------------------------------|---------------------------------|-----------|
+| Backend: test/unit + test/integration + test_db.py (970 tests)    | 864 passed, 1 skipped, then cut off at 89 % by the wait limit (no failure) | 50 m |
+| ... the remaining 106 (incl. test_seed_demo after its last change) | 106 passed                    | 22 m 44 s |
+| = backend in all                                                  | 969 passed, 1 skipped, 0 failed |           |
+| Selenium: the whole suite (test/e2e, 239 tests)                   | 234 passed, 3 failed, 2 skipped | 2 h 0 m 47 s |
+| ... test_pushimet_kalendari_ui + the table style + the 500 cases  | 12 passed, 1 failed (500 cases) | 14 m 49 s |
+| ... the 500 cases with the frontend before STEP 36                | 1 failed (4.6 / 5.3 s)          | 5 m 14 s  |
+| ... the calendar test after the wait fix + the table style        | 2 passed                        | 8 m 28 s  |
+| Selenium: the screenshots, before and after                       | 1 passed + 1 passed             | 10 m + 9 m |
+| Vitest (all)                                                      | 283 passed (25 files)           | 32 s      |
+| oxlint                                                            | 0 warnings, 0 errors            |           |
+| npm run build                                                     | built (the known chunk-size warning) | 4 s  |
+Earlier in the step: the subsets (test_caktimi, test_biseda, test_role_matrix, the config unit test,
+test_seed_demo) 74 passed; test_step36_ui with the calendar and chat UI tests 33 + 7 passed after fixes.
+
+=========================================================================
+SCREENSHOTS (docs/36-screenshots)
+=========================================================================
+before/ = the app before STEP 36 (commit 01581a6), after/ = now; both with the same demo data, every
+page of every role at 1366×768 and the busiest ones at 390×844 ("--telefoni"), the map in its dark
+theme. findings.json next to each set: what sticks out of the screen and whether the title is squeezed,
+per page — before: 3 of 70 pages with a squeezed title on a phone (admin and drejtor Evidenca, drejtor
+Pushimet), after: none. 72 pictures in each set, taken at the end with the final code.
+Worth comparing: drejtor--evidenca, drejtor--evidenca--telefoni, admin--admin-audit,
+admin--admin-perdoruesit--telefoni, drejtor--raporti, drejtor--report, drejtor--drejtor-pushimet-kalendari.
+
+=========================================================================
+TO START
+=========================================================================
+start.bat (it stops the old servers first). The demo inspectors: e.g. valon.rexhepi@demo.vushtrri.rks-gov.net
+/ Demo-Vushtrri-2026. To take the demo data away: backend\venv\Scripts\python.exe scripts\seed_demo.py --remove
+(from backend\).

@@ -123,6 +123,31 @@ def test_the_socket_refuses_non_members_and_closes_when_a_member_is_deactivated(
         assert receive(socket) == ("closed", chat.CLOSE_NOT_ALLOWED)
 
 
+def test_the_socket_takes_only_pages_from_an_allowed_origin(client, team, monkeypatch):
+    """STEP 36: the same origins as CORS (FRONTEND_ORIGIN; in development also on 127.0.0.1): a page from
+    elsewhere is closed with 4408 and the client stops; a client without an Origin is judged by its token."""
+    monkeypatch.setattr(config, "FRONTEND_ORIGINS", config.allowed_origins("http://localhost:5173", True))
+    agim, _, token = team["agim"]
+    with client.websocket_connect(f"/biseda/ws?token={token}", headers={"origin": "http://localhost:5174"}) as socket:
+        assert receive(socket) == ("closed", chat.CLOSE_BAD_ORIGIN)
+    with client.websocket_connect(f"/biseda/ws?token={token}", headers={"origin": "https://evil.example"}) as socket:
+        assert receive(socket) == ("closed", chat.CLOSE_BAD_ORIGIN)
+    for origin in ("http://localhost:5173", "http://127.0.0.1:5173"):
+        with client.websocket_connect(f"/biseda/ws?token={token}", headers={"origin": origin}) as socket:
+            assert receive(socket) == {"lloji": "prania", "perdoruesi_id": agim.id, "online": True}
+    with client.websocket_connect(f"/biseda/ws?token={token}") as socket:
+        assert receive(socket)["lloji"] == "prania"
+
+
+def test_cors_answers_the_allowed_origins_only(client):
+    for origin in config.FRONTEND_ORIGINS:
+        response = client.options("/biseda/mesazhet", headers={"Origin": origin, "Access-Control-Request-Method": "POST"})
+        assert response.headers.get("access-control-allow-origin") == origin
+    response = client.options("/biseda/mesazhet", headers={"Origin": "https://evil.example",
+                                                           "Access-Control-Request-Method": "POST"})
+    assert "access-control-allow-origin" not in response.headers
+
+
 def test_the_socket_closes_when_a_member_becomes_an_admin(client, person, team):
     _, admin_headers, _ = person("admin", "Ada", "Admin")
     agim, _, token = team["agim"]

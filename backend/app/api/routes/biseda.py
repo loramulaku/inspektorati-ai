@@ -113,7 +113,14 @@ def _socket_user(token):
 @router.websocket("/ws")
 async def socket(websocket: WebSocket, token: str = ""):
     """Real time: events {"lloji": "i_ri" | "ndryshuar" | "fshire" | "ngulur" | "prania", …}.
-    A bad / expired token: closed with 4401 (the client refreshes it); not a member: 4403 (it stops)."""
+    A bad / expired token: closed with 4401 (the client refreshes it); not a member: 4403 (it stops).
+    A browser page from an address that is not allowed (the same list as CORS, FRONTEND_ORIGIN): 4408.
+    Clients that send no Origin (not a browser) are judged by their token alone."""
+    origin = (websocket.headers.get("origin") or "").rstrip("/")
+    if origin and origin not in config.FRONTEND_ORIGINS:
+        await websocket.accept()
+        await websocket.close(code=chat.CLOSE_BAD_ORIGIN)
+        return
     user_id, refusal = await run_in_threadpool(_socket_user, token)
     await websocket.accept()
     if refusal:

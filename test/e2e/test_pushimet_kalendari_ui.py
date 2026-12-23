@@ -7,7 +7,9 @@ before the actual one. The dates are relative to today, so the tests keep workin
 
 from datetime import date, timedelta
 
+from selenium.common.exceptions import NoSuchElementException, StaleElementReferenceException
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 
 from leave_calendar import (
     CALENDAR, add_leave, bars, close_drawer, field, month_of, open_calendar, open_leave, record_return, set_date,
@@ -82,7 +84,15 @@ def test_the_table_is_gone_and_the_button_opens_the_calendar(app, seed_users):
     assert "bg-primary" in button.get_attribute("class")  # the primary style
     button.click()
     app.wait_path(CALENDAR)
-    crumbs = app.find("[data-testid=breadcrumb]").text.replace("\n", " ")
+
+    def crumbs_now(d):  # the header re-renders with the new page: read it again until it shows the calendar
+        try:
+            text = d.find_element(By.CSS_SELECTOR, "[data-testid=breadcrumb]").text.replace("\n", " ")
+        except (NoSuchElementException, StaleElementReferenceException):
+            return False
+        return text if text.endswith("Kalendari i pushimeve") else False
+
+    crumbs = app.wait(crumbs_now, "the breadcrumb never showed the calendar")
     assert "Paneli" in crumbs and "Pushimet" in crumbs and crumbs.endswith("Kalendari i pushimeve")
     months = ["Janar", "Shkurt", "Mars", "Prill", "Maj", "Qershor", "Korrik", "Gusht", "Shtator", "Tetor", "Nëntor", "Dhjetor"]
     assert app.find("[data-testid=muaji]").text == f"{months[TODAY.month - 1]} {TODAY.year}"
@@ -103,17 +113,50 @@ def test_the_table_is_gone_and_the_button_opens_the_calendar(app, seed_users):
     app.wait_path("/drejtor/pushimet")
 
 
-def test_an_empty_day_opens_the_form_filled_in_and_the_message_links_to_the_calendar(app, api, seed_users):
+def test_clicking_a_day_does_nothing_only_a_bar_opens_its_details(app, api, seed_users):
+    """STEP 36: a day of the calendar is not a link any more (it used to open the form with ?fillimi=)."""
+    resting = api.create_user("inspektor", emri="Klik")
+    leave_id = add_leave(resting["id"], TODAY + timedelta(days=1), TODAY + timedelta(days=4))
+    login(app, seed_users["drejtor"], "/drejtor")
+    open_calendar(app, month_of(TODAY))
+    url = app.driver.current_url
+    for day in (TODAY, TODAY + timedelta(days=2)):  # an empty day and a day under the bar
+        cell = app.find(f"[data-testid=dita][data-date='{day.isoformat()}']")
+        assert cell.tag_name == "div" and cell.get_attribute("role") is None and cell.get_attribute("tabindex") is None
+        app.driver.execute_script("arguments[0].click()", cell)  # on the cell itself, never on the bar
+    assert app.driver.current_url == url and "fillimi=" not in url
+    assert not app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=pushimi-detajet]")
+    assert not app.driver.find_elements(By.CSS_SELECTOR, "button[data-testid=dita], a[data-testid=dita]")
+    drawer = open_leave(app, leave_id)
+    assert field(drawer, "inspektori") == "Klik Selenium"
+
+
+def test_the_form_refuses_a_start_in_the_past_and_a_return_not_after_the_start(app, api, seed_users):
+    """STEP 36: the pickers offer no past day, the form says why, and the server refuses it too."""
     resting = api.create_user("inspektor", emri="Dita")
     day = first_of_next_month(TODAY, 2) + timedelta(days=9)
     login(app, seed_users["drejtor"], "/drejtor")
-    open_calendar(app, month_of(day))
-    app.find(f"[data-testid=dita][data-date='{day.isoformat()}']").click()
-    app.wait(lambda d: d.current_url.endswith(f"/drejtor/pushimet?fillimi={day.isoformat()}"))
-    assert app.find("#p-fillimi").get_attribute("value") == day.isoformat()
-    app.wait(lambda d: d.switch_to.active_element.get_attribute("id") == "p-inspektori", "the form never got the focus")
-
+    app.open("/drejtor/pushimet")
+    start = app.find("#p-fillimi")
+    assert start.get_attribute("min") == TODAY.isoformat()
+    assert app.find("#p-kthimi").get_attribute("min") == (TODAY + timedelta(days=1)).isoformat()
     app.find(f"#p-inspektori option[value='{resting['id']}']").click()
+    set_date(app, "#p-fillimi", (TODAY - timedelta(days=1)).isoformat())
+    set_date(app, "#p-kthimi", (TODAY + timedelta(days=3)).isoformat())
+    app.click_text("Ruaj pushimin", "button")
+    app.wait_text("Data e fillimit nuk mund të jetë në të kaluarën.")
+    set_date(app, "#p-fillimi", day.isoformat())
+    app.wait(lambda d: d.find_element(By.CSS_SELECTOR, "#p-kthimi").get_attribute("min") == (day + timedelta(days=1)).isoformat())
+    set_date(app, "#p-kthimi", day.isoformat())
+    app.click_text("Ruaj pushimin", "button")
+    app.wait_text("Data e parashikuar e kthimit duhet të jetë pas datës së fillimit.")
+    director = api.token(seed_users["drejtor"])
+    status, body = api._call("POST", f"/inspektore/{resting['id']}/pushim", {
+        "lloji": "vjetor", "data_fillimit": (TODAY - timedelta(days=1)).isoformat(),
+        "data_parashikuar_kthimit": (TODAY + timedelta(days=3)).isoformat()}, token=director)
+    assert status == 422 and body["code"] == "leave_start_past"
+
+    set_date(app, "#p-kthimi", (day + timedelta(days=4)).isoformat())
     set_date(app, "#p-kthimi", (day + timedelta(days=4)).isoformat())
     app.click_text("Ruaj pushimin", "button")
     app.wait_text("Pushimi për Dita Selenium u ruajt.")
@@ -207,10 +250,8 @@ def test_the_details_panel_shows_everything_the_table_did(app, api, seed_users):
     inspector = api.create_user("inspektor", emri="Detaje")
     director = api.token(seed_users["drejtor"])
     start, back = TODAY - timedelta(days=9), TODAY - timedelta(days=3)
-    status, body = api._call("POST", f"/inspektore/{inspector['id']}/pushim", {
-        "lloji": "mjekesor", "data_fillimit": start.isoformat(), "data_parashikuar_kthimit": back.isoformat()}, token=director)
-    assert status == 201, body
-    leave_id = body["id"]
+    # a leave in the past goes straight in the database (the form takes no past dates, STEP 36)
+    leave_id = add_leave(inspector["id"], start, back, lloji="mjekesor", by=user_id(seed_users["drejtor"], api))
     assert api._call("PATCH", f"/pushim/{leave_id}/kthim", {"data_reale_kthimit": TODAY.isoformat()}, token=director)[0] == 200
 
     login(app, seed_users["drejtor"], "/drejtor")
@@ -267,6 +308,54 @@ def test_recording_the_return_from_the_panel_updates_the_colour(app, api, seed_u
     assert badge(drawer).text == "U kthye në kohë" and field(drawer, "verejtja").endswith("U kthye më herët")
     queue = api._call("GET", "/kerkesa/per-caktim", token=api.token(seed_users["drejtor"]))[1]
     assert away["id"] in [i["id"] for i in queue["te_lire"]]
+
+
+def test_a_planned_leave_is_cancelled_from_its_panel(app, api, seed_users):
+    """STEP 36: "Anulo pushimin" (planned leaves only), confirmed with an optional reason: the bar is gone,
+    the inspector is back in the rotation and gets a notification; a leave that started has no button."""
+    planned = api.create_user("inspektor", emri="Anulim")
+    start, back = TODAY + timedelta(days=2), TODAY + timedelta(days=6)
+    director = api.token(seed_users["drejtor"])
+    status, body = api._call("POST", f"/inspektore/{planned['id']}/pushim", {
+        "lloji": "vjetor", "data_fillimit": start.isoformat(), "data_parashikuar_kthimit": back.isoformat()}, token=director)
+    assert status == 201, body
+    leave_id = body["id"]
+    started = api.create_user("inspektor", emri="Filluar")
+    started_leave = add_leave(started["id"], TODAY, TODAY + timedelta(days=3))
+    login(app, seed_users["drejtor"], "/drejtor")
+
+    open_calendar(app, month_of(TODAY), started["id"])
+    drawer = open_leave(app, started_leave)
+    assert not drawer.find_elements(By.CSS_SELECTOR, "[data-testid=anulo-pushimin]")
+    assert drawer.find_elements(By.CSS_SELECTOR, "[data-testid=kthimi]")
+    close_drawer(app)
+
+    open_calendar(app, month_of(start), planned["id"])
+    drawer = open_leave(app, leave_id)
+    assert not drawer.find_elements(By.CSS_SELECTOR, "[data-testid=kthimi]")  # nothing to return from yet
+    drawer.find_element(By.CSS_SELECTOR, "[data-testid=anulo-pushimin]").click()
+    dialog = app.find("[data-testid=dialog]")
+    assert dialog.get_attribute("aria-label") == "Anulo pushimin e planifikuar?"
+    # Esc closes the dialog only, the panel stays
+    dialog.find_element(By.CSS_SELECTOR, "#arsyeja").send_keys("\ue00c")
+    app.wait(lambda d: not d.find_elements(By.CSS_SELECTOR, "[data-testid=dialog]"), "Esc did not close the dialog")
+    assert app.driver.find_elements(By.CSS_SELECTOR, f"[data-testid=pushimi-detajet][data-id='{leave_id}']")
+    app.find("[data-testid=anulo-pushimin]").click()
+    app.type("[data-testid=dialog] #arsyeja", "U shty për më vonë")
+    app.find("[data-testid=dialog] button[type=submit]").click()
+    app.wait_text("Pushimi u anulua.")
+    app.wait(lambda d: not bars(app, leave_id), "the cancelled leave is still on the calendar")
+    assert not app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=pushimi-detajet]")
+
+    queue = api._call("GET", "/kerkesa/per-caktim", token=director)[1]
+    assert planned["id"] in [i["id"] for i in queue["te_lire"]]
+
+    app.logout()
+    login(app, planned, "/inspektor")
+    notes = app.find("[data-testid=njoftimet]")
+    app.wait(lambda d: f"Pushimi juaj {dmy(start)} – {dmy(back)} u anulua nga drejtori." in notes.text)
+    open_calendar(app, month_of(start), path="/inspektor/pushimet")
+    assert not bars(app, leave_id)
 
 
 def test_more_than_three_on_a_day_shows_plus_n(app, api, seed_users):
@@ -344,14 +433,24 @@ def test_an_inspector_sees_only_their_own_leaves_the_director_sees_all(app, api,
     assert wait_bars(app, theirs) and f"inspektori={other['id']}" in app.driver.current_url
     app.find("#filtri-inspektori option[value='']").click()  # "Të gjithë inspektorët"
     app.wait(lambda d: "inspektori=" not in d.current_url)
-    on_today = [int(b.get_attribute("data-id")) for b in app.driver.find_elements(
-        By.CSS_SELECTOR, f"[data-testid=pushim-bar]")]
-    more = app.driver.find_elements(By.CSS_SELECTOR, f"[data-testid=me-shume][data-date='{TODAY.isoformat()}']")
-    if more:  # crowded today: the day's list has them all
-        more[0].click()
-        on_today = [int(r.get_attribute("data-id")) for r in app.find("[data-testid=dita-lista]").find_elements(
-            By.CSS_SELECTOR, "button[data-id]")]
-    assert {mine, theirs} <= set(on_today)
+
+    def on_today(driver):
+        """The leaves the calendar shows on today: its bars, or, when today is crowded, the day's list.
+        The URL changes before the calendar re-renders (the router's transition), so this is retried."""
+        try:
+            more = driver.find_elements(By.CSS_SELECTOR, f"[data-testid=me-shume][data-date='{TODAY.isoformat()}']")
+            if not more:
+                return {int(b.get_attribute("data-id")) for b in driver.find_elements(By.CSS_SELECTOR, "[data-testid=pushim-bar]")}
+            more[0].click()
+            ids = {int(r.get_attribute("data-id")) for r in app.find("[data-testid=dita-lista]").find_elements(
+                By.CSS_SELECTOR, "button[data-id]")}
+            driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)  # closes the list, for a retry
+            app.wait(lambda d: not d.find_elements(By.CSS_SELECTOR, "[data-testid=dita-lista]"))
+            return ids
+        except StaleElementReferenceException:
+            return set()
+
+    app.wait(lambda d: {mine, theirs} <= on_today(d), "today shows both inspectors' leaves")
 
 
 # --- a phone ------------------------------------------------------------------------------------------

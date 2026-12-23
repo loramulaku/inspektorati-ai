@@ -33,13 +33,19 @@ const VALUE_KEYS = {
 }
 // The procesverbal's own two statuses (draft / perfunduar) are not request statuses.
 const PV_STATUSES = ['draft', 'perfunduar']
+// STEP 36: a report's kind and status, and a fine decision's status, have their own labels (a report's
+// "vjetor" is the annual report, not an annual leave).
+const ENTITY_VALUE_KEYS = {
+  raport: { lloji: 'reports.kind', status: 'reports.status' },
+  vendim_gjobe: { statusi: 'fineDecision.status' },
+}
 
 function fieldLabel(t, key) {
   const spelled = key.replace(/_/g, ' ')
   return t(`auditFields.${key}`, { defaultValue: spelled.charAt(0).toUpperCase() + spelled.slice(1) })
 }
 
-function valueText(t, key, value) {
+function valueText(t, key, value, entity) {
   if (value === null || value === undefined || value === '') return '—'
   if (typeof value === 'boolean') return t(value ? 'common.yes' : 'common.no')
   if (Array.isArray(value)) {
@@ -48,16 +54,18 @@ function valueText(t, key, value) {
     return value.map((item) => (item !== null && typeof item === 'object' ? (item.neni ?? item.emri ?? JSON.stringify(item)) : item)).join(', ')
   }
   if (typeof value === 'object') return auditValues(value)
+  const own = ENTITY_VALUE_KEYS[entity]?.[key]
+  if (own) return t(`${own}.${value}`, { defaultValue: String(value) })
   if (key === 'status' && PV_STATUSES.includes(value)) return t(`procesverbal.status.${value}`, { defaultValue: value })
   const prefix = VALUE_KEYS[key]
   return prefix ? t(`${prefix}.${value}`, { defaultValue: String(value) }) : String(value)
 }
 
-/** The audit details as [{ key, label, text }] (empty when nothing was recorded). */
-export function auditDetails(t, value) {
+/** The audit details as [{ key, label, text }] (empty when nothing was recorded); `entity` is the row's entiteti. */
+export function auditDetails(t, value, entity) {
   if (value === null || value === undefined) return []
-  if (typeof value !== 'object' || Array.isArray(value)) return [{ key: '', label: '', text: valueText(t, '', value) }]
-  return Object.entries(value).map(([key, v]) => ({ key, label: fieldLabel(t, key), text: valueText(t, key, v) }))
+  if (typeof value !== 'object' || Array.isArray(value)) return [{ key: '', label: '', text: valueText(t, '', value, entity) }]
+  return Object.entries(value).map(([key, v]) => ({ key, label: fieldLabel(t, key), text: valueText(t, key, v, entity) }))
 }
 
 // STEP 27: a field's problem shown under it when the field is left (the server still decides).

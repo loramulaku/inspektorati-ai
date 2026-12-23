@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
 from app.db.connection import get_connection
 
 API = "http://localhost:8000"
-# Vite prints its address on start; it is 5174 when 5173 is already in use.
+# Vite always runs on 5173 (strictPort, STEP 36): start.bat frees the port first.
 FRONTEND = os.getenv("E2E_FRONTEND", "http://localhost:5173")
 ADMIN = ("admin@vushtrri.rks-gov.net", "Admin!2026")
 PASSWORD = "E2e!Fjalekalim1"

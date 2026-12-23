@@ -406,6 +406,76 @@ def test_an_inspector_sees_only_their_own_leaves(client, db, login, auth_header,
     assert client.get("/pushimet/te-mia").status_code == 401
 
 
+# --- STEP 36: no leave in the past; cancelling a planned leave ------------------------------------------------
+
+def test_a_new_leave_starts_today_or_later_and_returns_after_its_start(client, director, inspectors):
+    headers, _ = director
+    url = f"/inspektore/{inspectors[0].id}/pushim"
+    past = {"lloji": "vjetor", "data_fillimit": (TODAY - timedelta(days=1)).isoformat(),
+            "data_parashikuar_kthimit": (TODAY + timedelta(days=3)).isoformat()}
+    response = client.post(url, headers=headers, json=past)
+    assert response.status_code == 422 and response.json()["code"] == "leave_start_past"
+    same_day = {**past, "data_fillimit": TODAY.isoformat(), "data_parashikuar_kthimit": TODAY.isoformat()}
+    response = client.post(url, headers=headers, json=same_day)  # the return day is the first day back
+    assert response.status_code == 422 and "pas datës së fillimit" in response.text
+    ok = {**same_day, "data_parashikuar_kthimit": (TODAY + timedelta(days=1)).isoformat()}
+    assert client.post(url, headers=headers, json=ok).status_code == 201
+
+
+def test_a_planned_leave_is_cancelled_audited_notified_and_counts_nowhere(client, db, login, auth_header, director,
+                                                                           inspectors):
+    headers, boss = director
+    url = f"/inspektore/{inspectors[0].id}/pushim"
+    planned = {"lloji": "vjetor", "data_fillimit": (TODAY + timedelta(days=3)).isoformat(),
+               "data_parashikuar_kthimit": (TODAY + timedelta(days=8)).isoformat()}
+    leave_id = client.post(url, headers=headers, json=planned).json()["id"]
+    mine = auth_header(login(inspectors[0].email)["access_token"])
+    assert client.post(f"/pushim/{leave_id}/anulo", headers=mine, json={}).status_code == 403  # the director only
+
+    response = client.post(f"/pushim/{leave_id}/anulo", headers=headers, json={"arsyeja": "U shty për në janar"})
+    assert response.status_code == 200, response.text
+    assert response.json()["anuluar_me"] and response.json()["arsyeja_anulimit"] == "U shty për në janar"
+    again = client.post(f"/pushim/{leave_id}/anulo", headers=headers, json={})
+    assert again.status_code == 409 and again.json()["code"] == "leave_already_cancelled"
+    # gone from the calendar and the inspector's list, no overlap any more, no return to record
+    assert leave_id not in [r["id"] for r in client.get("/pushimet", headers=headers).json()]
+    assert client.get("/pushimet/te-mia", headers=mine).json() == []
+    assert client.post(url, headers=headers, json=planned).status_code == 201
+    assert client.patch(f"/pushim/{leave_id}/kthim", headers=headers,
+                        json={"data_reale_kthimit": TODAY.isoformat()}).status_code == 404
+    db.commit()
+    row = db.get(Pushim, leave_id)
+    assert row.anuluar_nga == boss.id and row.data_reale_kthimit is None
+    audit = db.scalar(select(AuditLog).where(AuditLog.veprimi == "pushim_anuluar"))
+    assert audit.perdoruesi_id == boss.id and audit.entitet_id == leave_id
+    assert audit.vlera_re["arsyeja"] == "U shty për në janar"
+    note = db.scalar(select(Njoftim).where(Njoftim.perdoruesi_id == inspectors[0].id, Njoftim.lloji == "pushim"))
+    assert note.kodi == "pushim_anuluar" and note.shenim == "U shty për në janar"
+    assert note.parametrat == {"fillimi": (TODAY + timedelta(days=3)).strftime("%d.%m.%Y"),
+                               "kthimi": (TODAY + timedelta(days=8)).strftime("%d.%m.%Y")}
+    # the reason is optional; a leave that has started can no longer be cancelled
+    other = client.post(f"/inspektore/{inspectors[1].id}/pushim", headers=headers, json=planned).json()["id"]
+    assert client.post(f"/pushim/{other}/anulo", headers=headers, json={}).status_code == 200
+    started = client.post(f"/inspektore/{inspectors[2].id}/pushim", headers=headers, json={
+        **planned, "data_fillimit": TODAY.isoformat()}).json()["id"]
+    response = client.post(f"/pushim/{started}/anulo", headers=headers, json={})
+    assert response.status_code == 409 and response.json()["code"] == "leave_started"
+    assert client.post("/pushim/999999/anulo", headers=headers, json={}).status_code == 404
+
+
+def test_a_cancelled_leave_does_not_take_the_inspector_out_of_the_rotation(client, db, director, inspectors,
+                                                                            new_kerkesa):
+    headers, _ = director
+    row = leave(db, inspectors[0], start=TODAY, end=TODAY + timedelta(days=4))
+    row.anuluar_me = date.today()  # the director cancelled it before it began
+    db.commit()
+    new_kerkesa()
+    body = client.get("/kerkesa/per-caktim", headers=headers).json()
+    assert inspectors[0].id in [i["id"] for i in body["te_lire"]]
+    listed = {i["id"]: i for i in client.get("/inspektore", headers=headers).json()}
+    assert listed[inspectors[0].id]["pushimi"] is None
+
+
 # --- registering inspectors ------------------------------------------------------------------------------
 
 def test_director_registers_an_inspector_who_joins_the_rotation(client, db, login, director, new_kerkesa):

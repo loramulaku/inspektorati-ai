@@ -8,7 +8,7 @@ from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, field_v
 from app.schemas.kategorizim import AnetarEkipi
 from app.schemas.users import CardNumber, Name, Phone, _check_password
 
-LEAVE_DATES_INVALID = "Data e kthimit nuk mund të jetë para datës së fillimit"
+LEAVE_DATES_INVALID = "Data e parashikuar e kthimit duhet të jetë pas datës së fillimit"
 
 
 class InspektorShort(BaseModel):
@@ -106,6 +106,8 @@ class PushimOut(BaseModel):
     verejtje: str | None
     regjistruar_nga: str | None = None  # who registered the leave
     created_at: datetime | None
+    anuluar_me: datetime | None = None  # cancelled before it began (STEP 36)
+    arsyeja_anulimit: str | None = None
 
 
 class InspektorOut(BaseModel):
@@ -134,9 +136,14 @@ class PushimIn(BaseModel):
 
     @model_validator(mode="after")
     def _dates_in_order(self):
-        if self.data_parashikuar_kthimit < self.data_fillimit:
+        # the return day is the first day back: a leave covers at least one day (STEP 36)
+        if self.data_parashikuar_kthimit <= self.data_fillimit:
             raise ValueError(LEAVE_DATES_INVALID)
         return self
+
+
+class AnulimPushimiIn(BaseModel):
+    arsyeja: Note | None = None
 
 
 class KthimIn(BaseModel):

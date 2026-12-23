@@ -116,6 +116,7 @@ EXPECTED = {
     'POST /procesverbal/{procesverbal_id}/perfundo': '401 A A A',
     'POST /procesverbal/{procesverbal_id}/rihap': '401 403 A 403',
     'GET /procesverbalet': '401 A A A',
+    'POST /pushim/{pushim_id}/anulo': '401 403 A 403',
     'PATCH /pushim/{pushim_id}/kthim': '401 403 A 403',
     'GET /pushimet': '401 403 A 403',
     'GET /pushimet/te-mia': '401 A 403 403',

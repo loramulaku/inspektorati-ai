@@ -68,31 +68,31 @@ function Summary({ summary }) {
             </div>
           ))}
         </dl>
-        <div className="overflow-x-auto">
-          <table className="w-full text-meta" data-testid="evidenca-buckets">
+        <div className={TABLE.scroll}>
+          <table className={`${TABLE.table} min-w-[420px] text-meta`} data-testid="evidenca-buckets">
             <caption className="mb-1 text-left text-meta font-semibold text-ink">{t('register.summary.byDeadline')}</caption>
             <thead>
-              <tr className="border-b border-line text-left text-ink-2">
-                <th className="py-1 pr-3 font-semibold">{t('register.summary.deadline')}</th>
-                <th className="py-1 pr-3 text-right font-semibold">{t('register.summary.cases')}</th>
-                <th className="py-1 pr-3 text-right font-semibold">{t('register.summary.days')}</th>
-                <th className="py-1 text-right font-semibold">{t('register.summary.overdue')}</th>
+              <tr className="text-ink-2">
+                <th className="px-2 py-1.5 font-semibold">{t('register.summary.deadline')}</th>
+                <th className="num px-2 py-1.5 font-semibold">{t('register.summary.cases')}</th>
+                <th className="num px-2 py-1.5 font-semibold">{t('register.summary.days')}</th>
+                <th className="num px-2 py-1.5 font-semibold">{t('register.summary.overdue')}</th>
               </tr>
             </thead>
             <tbody>
               {summary.sipas_afatit.map((row) => (
-                <tr key={row.afati} className="border-b border-line" data-bucket={row.afati}>
-                  <td className="py-1 pr-3">{bucketLabel(t, row.afati)}</td>
-                  <td className="py-1 pr-3 text-right">{row.lende}</td>
-                  <td className="py-1 pr-3 text-right">{row.dite}</td>
-                  <td className="py-1 text-right">{row.jashte_afatit}</td>
+                <tr key={row.afati} data-bucket={row.afati}>
+                  <td className="px-2 py-1.5">{bucketLabel(t, row.afati)}</td>
+                  <td className="num px-2 py-1.5">{row.lende}</td>
+                  <td className="num px-2 py-1.5">{row.dite}</td>
+                  <td className="num px-2 py-1.5">{row.jashte_afatit}</td>
                 </tr>
               ))}
-              <tr className="font-bold" data-bucket="total">
-                <td className="py-1 pr-3">{t('register.summary.totalRow')}</td>
-                <td className="py-1 pr-3 text-right">{total.te_shqyrtuara}</td>
-                <td className="py-1 pr-3 text-right">{total.dite}</td>
-                <td className="py-1 text-right">{total.jashte_afatit}</td>
+              <tr className="total" data-bucket="total">
+                <td className="px-2 py-1.5">{t('register.summary.totalRow')}</td>
+                <td className="num px-2 py-1.5">{total.te_shqyrtuara}</td>
+                <td className="num px-2 py-1.5">{total.dite}</td>
+                <td className="num px-2 py-1.5">{total.jashte_afatit}</td>
               </tr>
             </tbody>
           </table>
@@ -212,12 +212,12 @@ export default function Evidenca() {
         {data?.rreshtat.length === 0 && <EmptyState title={t('register.empty')} hint={t('register.emptyHint')} />}
         {data?.rreshtat.length > 0 && (
           <div className={TABLE.frame}>
-            <table className="w-full min-w-[1100px] text-meta" data-testid="evidenca-table">
+            <table className={`${TABLE.table} min-w-[1100px] text-meta [&_thead_th]:whitespace-normal`} data-testid="evidenca-table">
               <thead className={TABLE.head}>
                 <tr className={`${TABLE.headRow} align-bottom`}>
                   {['protocol', 'applicant', 'description', 'deadline', 'type', 'result', 'endDate', 'duration', 'within', 'officer', 'reference', 'actions'].map(
                     (column) => (
-                      <th key={column} className="px-3 py-2 font-semibold first:pl-5 last:pr-5">
+                      <th key={column} className={`${TABLE.th} ${column === 'duration' ? 'num' : ''}`}>
                         {t(`register.columns.${column}`)}
                       </th>
                     ),
@@ -226,7 +226,7 @@ export default function Evidenca() {
               </thead>
               <tbody>
                 {data.rreshtat.map((row) => (
-                  <tr key={`${row.burimi}-${row.id}`} className="border-b border-line align-top last:border-b-0" data-id={`${row.burimi}-${row.id}`}>
+                  <tr key={`${row.burimi}-${row.id}`} data-id={`${row.burimi}-${row.id}`}>
                     <td className={TABLE.td}>
                       <div className="font-semibold text-ink">{row.numri_protokollit ?? '—'}</div>
                       <div className="text-caption text-ink-2">{row.numri_gjurmimit}</div>
@@ -235,7 +235,10 @@ export default function Evidenca() {
                       {row.parashtruesi}
                       {row.burimi === 'ankese' && <div className="text-caption text-ink-2">{t('register.appeal')}</div>}
                     </td>
-                    <td className={`${TABLE.td} max-w-[260px] text-ink-2`}>{row.pershkrimi}</td>
+                    <td className={`${TABLE.td} text-ink-2`}>
+                      {/* a cell's max-width is ignored in a table: the text's own box limits it */}
+                      <div className="wrap line-clamp-4 w-[240px]" title={row.pershkrimi}>{row.pershkrimi}</div>
+                    </td>
                     <td className={TABLE.td}>
                       <DeadlineNote row={row} />
                     </td>
@@ -250,8 +253,8 @@ export default function Evidenca() {
                     <td className={TABLE.td} data-testid="rezultati">
                       <Pill tone={RESULT_TONE[row.rezultati]}>{t(`results.${row.rezultati}`)}</Pill>
                     </td>
-                    <td className={`${TABLE.td} whitespace-nowrap`}>{shortDate(row.data_perfundimit)}</td>
-                    <td className={TABLE.td}>{row.kohezgjatja_dite ?? '—'}</td>
+                    <td className={`${TABLE.td} date`}>{shortDate(row.data_perfundimit)}</td>
+                    <td className={`${TABLE.td} num`}>{row.kohezgjatja_dite ?? '—'}</td>
                     <td className={TABLE.td} data-testid="brenda">
                       {yesNo(t, row.brenda_afatit)}
                     </td>

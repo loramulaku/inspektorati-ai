@@ -391,6 +391,7 @@ def can_download(db: Session, attachment, user):
 CLOSE = object()
 CLOSE_BAD_TOKEN = 4401  # an invalid or expired access token: the client refreshes it and connects again
 CLOSE_NOT_ALLOWED = 4403  # not in the group (admin, deactivated, another role): the client stops trying
+CLOSE_BAD_ORIGIN = 4408  # a page from an address not in FRONTEND_ORIGIN (STEP 36): the client stops trying
 
 
 class Hub:

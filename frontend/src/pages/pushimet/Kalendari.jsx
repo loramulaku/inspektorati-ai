@@ -1,12 +1,12 @@
 import { ChevronLeft, ChevronRight, CornerDownLeft } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import { useToast } from '../../components/Toast'
 import { Alert, Button, Card, Loading, Select } from '../../components/ui'
-import { fullName, shortDate, todayIso } from '../caktimi/helpers'
+import { fullName, todayIso } from '../caktimi/helpers'
 import {
   MAX_LANES,
   agenda,
@@ -157,7 +157,7 @@ function Bar({ bar, today, onOpen }) {
   )
 }
 
-function MonthGrid({ month, leaves, today, onOpen, onMore, onDay }) {
+function MonthGrid({ month, leaves, today, onOpen, onMore }) {
   const { t } = useTranslation()
   const weeks = useMemo(() => monthGrid(month), [month])
   const frame = useRef(null)
@@ -193,20 +193,8 @@ function MonthGrid({ month, leaves, today, onOpen, onMore, onDay }) {
                       {Number(day.slice(8))}
                     </span>
                   )
-                  return onDay ? (
-                    <button
-                      key={day}
-                      type="button"
-                      onClick={() => onDay(day)}
-                      className={`${classes} hover:bg-primary-tint/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary`}
-                      aria-label={t('calendar.addOn', { date: shortDate(day) })}
-                      data-testid="dita"
-                      data-date={day}
-                      data-today={isToday || undefined}
-                    >
-                      {number}
-                    </button>
-                  ) : (
+                  // a day is not a button (STEP 36): clicking it does nothing; only a leave bar opens its details
+                  return (
                     <div key={day} className={classes} data-testid="dita" data-date={day} data-today={isToday || undefined}>
                       {number}
                     </div>
@@ -284,7 +272,7 @@ function Agenda({ month, leaves, today, onOpen }) {
 export default function Kalendari({ mine = false }) {
   const { t } = useTranslation()
   const toast = useToast()
-  const navigate = useNavigate()
+
   const [params, setParams] = useSearchParams()
   const today = todayIso()
   const month = parseMonth(params.get('muaji')) ?? parseMonth(today)
@@ -333,6 +321,12 @@ export default function Kalendari({ mine = false }) {
   async function returned() {
     toast(t('leave.returnSaved'))
     await load() // the bar's colour and the badge follow at once
+  }
+
+  async function cancelled() {
+    setOpenId(null) // a cancelled leave is gone from the calendar
+    toast(t('leave.cancelled'))
+    await load()
   }
 
   const shell = mine
@@ -391,7 +385,6 @@ export default function Kalendari({ mine = false }) {
             today={today}
             onOpen={(leave) => setOpenId(leave.id)}
             onMore={setMoreDay}
-            onDay={mine ? null : (day) => navigate(`/drejtor/pushimet?fillimi=${day}`)}
           />
           <Agenda month={month} leaves={shown} today={today} onOpen={(leave) => setOpenId(leave.id)} />
         </>
@@ -409,7 +402,7 @@ export default function Kalendari({ mine = false }) {
           onClose={() => setMoreDay(null)}
         />
       )}
-      {open && <LeaveDrawer leave={open} today={today} canRecord={!mine} onReturned={returned} onClose={() => setOpenId(null)} />}
+      {open && <LeaveDrawer leave={open} today={today} canRecord={!mine} onReturned={returned} onCancelled={cancelled} onClose={() => setOpenId(null)} />}
     </AppShell>
   )
 }

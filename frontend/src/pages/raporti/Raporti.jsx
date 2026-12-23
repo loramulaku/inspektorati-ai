@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
+import { TABLE } from '../../components/table'
 import { Alert, Button, Card, Field, Input } from '../../components/ui'
 import { downloadFile } from '../../utils/download'
 import { bucketLabel, exportName, filterParams, shortDate } from '../evidenca/helpers'
@@ -82,11 +83,12 @@ export default function Raporti() {
             <h2 className="text-card-title font-bold text-ink">{t('report.title')}</h2>
             <p className="text-meta text-ink-2">{t('report.periodLabel', { period: periodText(t, shownPeriod) })}</p>
           </div>
-          <table className="w-full text-body" data-testid="raporti-treguesit">
+          <div className={TABLE.scroll}>
+          <table className={`${TABLE.table} min-w-[420px] text-body`} data-testid="raporti-treguesit">
             <thead>
-              <tr className="border-b-2 border-line text-left text-meta text-ink-2">
-                <th className="py-2 font-semibold">{t('report.indicator')}</th>
-                <th className="py-2 text-right font-semibold">{t('report.count')}</th>
+              <tr className="text-meta text-ink-2">
+                <th className="px-2 py-2 font-semibold">{t('report.indicator')}</th>
+                <th className="num px-2 py-2 font-semibold">{t('report.count')}</th>
               </tr>
             </thead>
             <tbody>
@@ -95,39 +97,42 @@ export default function Raporti() {
                 ['reviewed', report.te_shqyrtuara],
                 ['reviewedWithin', report.brenda_afatit],
               ].map(([key, value]) => (
-                <tr key={key} className="border-b border-line" data-row={key}>
-                  <td className="py-2">{t(`report.${key}`)}</td>
-                  <td className="py-2 text-right font-bold">{value}</td>
+                <tr key={key} data-row={key}>
+                  <td className="px-2 py-2">{t(`report.${key}`)}</td>
+                  <td className="num px-2 py-2 font-bold">{value}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-          <table className="w-full text-body" data-testid="raporti-kategorite">
+          </div>
+          <div className={TABLE.scroll}>
+          <table className={`${TABLE.table} min-w-[520px] text-body`} data-testid="raporti-kategorite">
             <thead>
-              <tr className="border-b-2 border-line text-left align-bottom text-meta text-ink-2">
-                <th className="py-2 pr-3 font-semibold">{t('report.category')}</th>
-                <th className="py-2 pr-3 text-right font-semibold">{t('report.categoryCases')}</th>
-                <th className="py-2 pr-3 text-right font-semibold">{t('report.categoryDays')}</th>
-                <th className="py-2 text-right font-semibold">{t('report.categoryOverdue')}</th>
+              <tr className="text-meta text-ink-2">
+                <th className="px-2 py-2 font-semibold">{t('report.category')}</th>
+                <th className="num px-2 py-2 font-semibold">{t('report.categoryCases')}</th>
+                <th className="num px-2 py-2 font-semibold">{t('report.categoryDays')}</th>
+                <th className="num px-2 py-2 font-semibold">{t('report.categoryOverdue')}</th>
               </tr>
             </thead>
             <tbody>
               {report.sipas_afatit.map((row) => (
-                <tr key={row.afati} className="border-b border-line" data-bucket={row.afati}>
-                  <td className="py-2 pr-3">{bucketLabel(t, row.afati)}</td>
-                  <td className="py-2 pr-3 text-right">{row.lende}</td>
-                  <td className="py-2 pr-3 text-right">{row.dite}</td>
-                  <td className="py-2 text-right">{row.jashte_afatit}</td>
+                <tr key={row.afati} data-bucket={row.afati}>
+                  <td className="px-2 py-2">{bucketLabel(t, row.afati)}</td>
+                  <td className="num px-2 py-2">{row.lende}</td>
+                  <td className="num px-2 py-2">{row.dite}</td>
+                  <td className="num px-2 py-2">{row.jashte_afatit}</td>
                 </tr>
               ))}
-              <tr className="font-bold" data-bucket="total">
-                <td className="py-2 pr-3">{t('report.total')}</td>
-                <td className="py-2 pr-3 text-right">{report.totali.te_shqyrtuara}</td>
-                <td className="py-2 pr-3 text-right">{report.totali.dite}</td>
-                <td className="py-2 text-right">{report.totali.jashte_afatit}</td>
+              <tr className="total" data-bucket="total">
+                <td className="px-2 py-2">{t('report.total')}</td>
+                <td className="num px-2 py-2">{report.totali.te_shqyrtuara}</td>
+                <td className="num px-2 py-2">{report.totali.dite}</td>
+                <td className="num px-2 py-2">{report.totali.jashte_afatit}</td>
               </tr>
             </tbody>
           </table>
+          </div>
           <div className="mt-8 grid gap-6 text-body text-ink sm:grid-cols-3" data-testid="raporti-nenshkrimi">
             {['signDate', 'signProtocol', 'signature'].map((key) => (
               <div key={key} className="flex flex-col gap-6">

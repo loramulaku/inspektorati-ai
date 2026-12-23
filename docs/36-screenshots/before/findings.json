@@ -1,0 +1,492 @@
+{
+ "admin--admin": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--admin-perdoruesit": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--admin-titujt": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--admin-kategorite": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--admin-audit": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--admin-baza-ligjore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--admin-llojet-inspektimit": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--admin-arsyet-devijimit": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--admin-llojet-mostrave": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--admin-masat": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--admin-shablloni-vendimit": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--evidenca": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--raporti": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--raportet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--llojet-parashtreses": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--vendimet-gjobe": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--report": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--decision": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--admin-perdoruesit--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--admin-audit--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "admin--evidenca--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": true,
+  "text": false
+ },
+ "drejtor--drejtor": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--drejtor-caktimi": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--drejtor-anuluara": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--drejtor-pushimet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--drejtor-pushimet-kalendari": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--drejtor-inspektore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--drejtor-inspektore-regjistro": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--drejtor-baza-ligjore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--harta-vendet-e-mesuara": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--case": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--pv": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--baza-ligjore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--njoftimet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--procesverbalet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--biseda": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--harta": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--evidenca": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--raporti": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--raportet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--report": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--llojet-parashtreses": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--vendimet-gjobe": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--decision": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--drejtor--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--drejtor-caktimi--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--drejtor-pushimet--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": true,
+  "text": false
+ },
+ "drejtor--drejtor-pushimet-kalendari--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--evidenca--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": true,
+  "text": false
+ },
+ "drejtor--raporti--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--raportet--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--report--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--biseda--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--harta--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--case--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "drejtor--decision--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--inspektor": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--inspektor-rastet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--inspektor-pushimet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--inspektor-raportet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--baza-ligjore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--njoftimet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--procesverbalet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--biseda": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--harta": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--vendimet-gjobe": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--inspektor--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--inspektor-rastet--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--inspektor-raportet--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ },
+ "inspektor--biseda--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false
+ }
+}

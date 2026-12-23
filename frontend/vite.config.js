@@ -5,8 +5,11 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  // the dev server answers this computer only, never the network (GHSA-p4f5-76q4-ffq7)
-  server: { host: 'localhost' },
+  // the dev server answers this computer only, never the network (GHSA-p4f5-76q4-ffq7).
+  // Always 5173 (STEP 36): if it is taken Vite stops with an error instead of moving to 5174, which the
+  // backend (CORS, the chat's WebSocket) would not know. start.bat frees it first. The Selenium tests
+  // pass their own --port.
+  server: { host: 'localhost', port: 5173, strictPort: true },
   preview: { host: 'localhost' },
   // the map's worker (STEP 32) is an ES module worker
   worker: { format: 'es' },

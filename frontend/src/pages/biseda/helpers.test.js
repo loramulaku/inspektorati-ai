@@ -3,7 +3,7 @@ import i18n from '../../i18n'
 import {
   applyMention, canChange, dayLabel, fileProblem, mentionAt, mentionChoices, mentionedIds, merge, pieces, rows,
 } from './helpers'
-import { socketUrl } from './useChatSocket'
+import { STOP_CODES, socketUrl } from './useChatSocket'
 
 const agim = { id: 2, emri: 'Agim', mbiemri: 'Berisha', role: 'inspektor' }
 const besa = { id: 3, emri: 'Besa', mbiemri: 'Krasniqi', role: 'inspektor' }
@@ -100,5 +100,20 @@ describe('attachments and the socket', () => {
   it('opens the socket on the API host, wss for https', () => {
     expect(socketUrl('http://localhost:8000', 'abc')).toBe('ws://localhost:8000/biseda/ws?token=abc')
     expect(socketUrl('https://api.example.org', 'x y')).toBe('wss://api.example.org/biseda/ws?token=x+y')
+  })
+})
+
+describe('the socket stops only when refused (STEP 36)', () => {
+  it('stops on "not in the group" and "not an allowed origin"; any other close reconnects', () => {
+    expect(STOP_CODES).toEqual([4403, 4408])
+    for (const code of [1000, 1001, 1006, 1011, 4401]) expect(STOP_CODES).not.toContain(code)
+  })
+  it('has the reconnecting, refused and failed-send texts in every language', async () => {
+    for (const lng of ['sq', 'en', 'sr']) {
+      const t = i18n.getFixedT(lng)
+      for (const key of ['chat.reconnecting', 'chat.refused', 'chat.retry']) expect(t(key)).not.toBe(key)
+      expect(t('chat.sendFailed', { reason: 'X' })).toContain('X')
+    }
+    expect(i18n.getFixedT('sq')('chat.reconnecting')).toBe('Po rilidhet…')
   })
 })

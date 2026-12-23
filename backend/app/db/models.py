@@ -131,6 +131,10 @@ class Pushim(Base):
     verejtje = mapped_column(Text)
     krijuar_nga = fk_column("perdoruesit.id", "SET NULL")
     created_at = created_at_column()
+    # a planned leave the director cancelled before it began (STEP 36, migration 0020): kept, counts nowhere
+    anuluar_me = mapped_column(DateTime)
+    anuluar_nga = fk_column("perdoruesit.id", "SET NULL")
+    arsyeja_anulimit = mapped_column(Text)
 
 
 class RefreshToken(Base):
@@ -715,7 +719,7 @@ class Njoftim(Base):
     kerkesa_id = fk_column("kerkesat.id", "CASCADE")
     lloji = mapped_column(
         Enum("caktim", "afat", "ndryshim_statusi", "aprovim", "ankese", "mesazh", "anulim", "raport", "biseda",
-             "vendim"),
+             "vendim", "pushim"),
         nullable=False,
     )
     teksti = mapped_column(String(255), nullable=False)
@@ -847,6 +851,18 @@ class BisedaLexuar(Base):
     perdoruesi_id = mapped_column(Integer, ForeignKey("perdoruesit.id", ondelete="CASCADE"), primary_key=True)
     mesazhi_fundit_id = mapped_column(Integer, nullable=False, server_default=text("0"))
     updated_at = updated_at_column()
+
+
+class DemoRresht(Base):
+    """A row made by scripts/seed_demo.py (STEP 36, migration 0021): `--remove` deletes exactly these."""
+
+    __tablename__ = "demo_te_dhena"
+    __table_args__ = (UniqueConstraint("tabela", "rresht_id"), TABLE_OPTIONS)
+
+    id = id_column()
+    tabela = mapped_column(String(64), nullable=False)
+    rresht_id = mapped_column(Integer, nullable=False)
+    created_at = created_at_column()
 
 
 class AuditLog(Base):

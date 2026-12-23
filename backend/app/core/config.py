@@ -61,13 +61,30 @@ COOKIE_SAMESITE = os.getenv("COOKIE_SAMESITE", "lax").strip().lower()  # "lax" o
 # Folder for files citizens upload with a kërkesë (never inside the code).
 UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", str(BACKEND_DIR / "uploads"))).resolve()
 
-# Frontend addresses allowed to call the API from the browser (CORS),
-# comma-separated. Vite uses 5173, or 5174 when 5173 is already taken.
-FRONTEND_ORIGINS = [
-    origin.strip()
-    for origin in os.getenv("FRONTEND_ORIGIN", "http://localhost:5173,http://localhost:5174").split(",")
-    if origin.strip()
-]
+# "development" (the default) or "production".
+APP_ENV = os.getenv("APP_ENV", "development").strip().lower()
+DEV = APP_ENV != "production"
+
+
+def allowed_origins(value: str, dev: bool) -> list[str]:
+    """The frontend addresses the browser may call the API from: CORS AND the chat's WebSocket (STEP 36).
+    From FRONTEND_ORIGIN, comma-separated. In development each localhost address also allows the same
+    port on 127.0.0.1 and the other way round (the same computer, typed either way)."""
+    origins = []
+    for origin in (o.strip().rstrip("/") for o in value.split(",")):
+        if not origin:
+            continue
+        twins = [origin]
+        if dev:
+            for a, b in (("//localhost", "//127.0.0.1"), ("//127.0.0.1", "//localhost")):
+                if a + ":" in origin or origin.endswith(a):
+                    twins.append(origin.replace(a, b, 1))
+        origins += [o for o in twins if o not in origins]
+    return origins
+
+
+# Vite runs on 5173 only (strictPort, STEP 36): it stops with an error instead of moving to 5174.
+FRONTEND_ORIGINS = allowed_origins(os.getenv("FRONTEND_ORIGIN", "http://localhost:5173"), DEV)
 
 # Legal deadlines (STEP 22): an open case is "near" its deadline at this many days left or fewer.
 AFAT_PARALAJMERIM_DITE = int(os.getenv("AFAT_PARALAJMERIM_DITE", "2"))

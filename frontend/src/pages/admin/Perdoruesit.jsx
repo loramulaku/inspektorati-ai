@@ -224,7 +224,7 @@ export default function Perdoruesit() {
       )}
 
       <div className={`${TABLE.frame} rounded-card border border-line bg-white`}>
-        <table className="w-full min-w-[860px] border-collapse text-left" data-testid="perdoruesit">
+        <table className={`${TABLE.table} min-w-[860px]`} data-testid="perdoruesit">
           <thead className={TABLE.head}>
             <tr className={TABLE.headRow}>
               <th className={TABLE.th}>{t('admin.name')}</th>
@@ -249,7 +249,7 @@ export default function Perdoruesit() {
               </tr>
             )}
             {shown.map((u) => (
-              <tr key={u.id} className="border-t border-line" data-email={u.email}>
+              <tr key={u.id} data-email={u.email}>
                 <td className={`${TABLE.td} whitespace-nowrap`}>
                   <div className="text-body font-semibold text-ink">
                     {u.emri} {u.mbiemri}
@@ -257,7 +257,7 @@ export default function Perdoruesit() {
                   </div>
                   <div className="text-caption text-ink-2">{t('admin.createdAt', { date: dateTime(u.created_at) })}</div>
                 </td>
-                <td className={`${TABLE.td} text-meta text-ink-2`}>{u.email}</td>
+                <td className={`${TABLE.td} whitespace-nowrap text-meta text-ink-2`}>{u.email}</td>
                 <td className={`${TABLE.td} text-center`}>
                   <Pill tone={ROLE_TONE[u.role]}>{t(`roles.${u.role}`)}</Pill>
                 </td>

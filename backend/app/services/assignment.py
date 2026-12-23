@@ -61,6 +61,7 @@ def on_leave_today(today=None):
         Pushim.data_fillimit <= today,
         Pushim.data_parashikuar_kthimit > today,
         Pushim.data_reale_kthimit.is_(None),
+        Pushim.anuluar_me.is_(None),
     )
 
 
@@ -215,6 +216,7 @@ def current_leave(db: Session, inspector_id, today=None):
         Pushim.data_fillimit <= today,
         Pushim.data_parashikuar_kthimit > today,
         Pushim.data_reale_kthimit.is_(None),
+        Pushim.anuluar_me.is_(None),
     ))
 
 
@@ -224,5 +226,6 @@ def overlapping_open_leave(db: Session, inspector_id, start, end):
     return db.scalar(select(Pushim).where(
         Pushim.inspektori_id == inspector_id,
         Pushim.data_reale_kthimit.is_(None),
+        Pushim.anuluar_me.is_(None),
         and_(Pushim.data_fillimit < end, Pushim.data_parashikuar_kthimit > start),
     ))

@@ -28,6 +28,7 @@ export default function Raporti() {
   const [report, setReport] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [refreshing, setRefreshing] = useState(false)
   const [viewing, setViewing] = useState(false)
   const [returning, setReturning] = useState(false)
   const [returnError, setReturnError] = useState('')
@@ -44,6 +45,13 @@ export default function Raporti() {
   }, [load])
 
   /** One request; the answer is the report as it is now. */
+  // "Rifresko" may word the rows with the AI: it says so while it works (STEP 36)
+  async function refresh() {
+    setRefreshing(true)
+    await run(() => api.post(`/raportet/${id}/rifresko`), t('reports.refreshed'))
+    setRefreshing(false)
+  }
+
   async function run(request, done) {
     setBusy(true)
     setError('')
@@ -128,9 +136,9 @@ export default function Raporti() {
             {t('reports.view')}
           </Button>
           {editable && (
-            <Button size="sm" variant="secondary" onClick={() => run(() => api.post(`/raportet/${id}/rifresko`), t('reports.refreshed'))} disabled={busy} data-testid="rifresko">
-              <RefreshCw size={15} aria-hidden="true" />
-              {t('reports.refresh')}
+            <Button size="sm" variant="secondary" onClick={refresh} disabled={busy} data-testid="rifresko">
+              <RefreshCw size={15} aria-hidden="true" className={refreshing ? 'animate-spin' : ''} />
+              {refreshing ? t('reports.refreshing') : t('reports.refresh')}
             </Button>
           )}
           {editable && !report.konsoliduar && (
@@ -257,29 +265,29 @@ function WeeklyTable({ report, editable, onSaveRow, onDelete }) {
   return (
     <Card className={TABLE.card}>
       <div className={TABLE.frame}>
-      <table className="w-full min-w-[980px] border-collapse text-left" data-testid="tabela-javore">
+      <table className={`${TABLE.table} min-w-[980px]`} data-testid="tabela-javore">
         <thead className={TABLE.head}>
           <tr className="bg-sidebar/5 text-caption font-semibold text-ink-2">
             {['nr', 'data', ...CELLS, 'emri_inspektorit'].map((column) => (
-              <th key={column} className="border-b border-line px-3 py-2.5 align-bottom" data-column={column}>
+              <th key={column} className="px-3 py-2.5 align-bottom" data-column={column}>
                 {t(`reports.columns.${column}`)}
               </th>
             ))}
-            {editable && <th className="border-b border-line px-2 py-2.5" aria-hidden="true" />}
+            {editable && <th className="px-2 py-2.5" aria-hidden="true" />}
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row.id} data-testid="rresht" data-id={row.id} data-nr={row.nr} data-manual={row.manual} className="align-top">
-              <td className="border-b border-line px-3 py-2 text-meta font-semibold text-ink">{row.nr}</td>
-              <td className="border-b border-line px-3 py-2 text-meta whitespace-nowrap text-ink" data-cell="data">
+              <td className="num px-3 py-2 text-meta font-semibold text-ink">{row.nr}</td>
+              <td className="date px-3 py-2 text-meta text-ink" data-cell="data">
                 {shortDate(row.data)}
                 {row.manual && <span className="block text-caption text-ink-2">{t('reports.manualRow')}</span>}
               </td>
               {CELLS.map((cell) => {
                 const mark = cellMark(row, cell)
                 return (
-                  <td key={cell} className="border-b border-line px-1.5 py-1.5" data-cell={cell} data-mark={mark}>
+                  <td key={cell} className="px-1.5 py-1.5" data-cell={cell} data-mark={mark}>
                     <EditableText
                       value={row[cell]}
                       editable={editable}
@@ -292,9 +300,9 @@ function WeeklyTable({ report, editable, onSaveRow, onDelete }) {
                   </td>
                 )
               })}
-              <td className="border-b border-line px-3 py-2 text-meta text-ink" data-cell="emri_inspektorit">{row.emri_inspektorit}</td>
+              <td className="px-3 py-2 text-meta text-ink" data-cell="emri_inspektorit">{row.emri_inspektorit}</td>
               {editable && (
-                <td className="border-b border-line px-1 py-2">
+                <td className="px-1 py-2">
                   {row.manual && (
                     <IconButton label={t('reports.deleteRow')} onClick={() => onDelete(row)} data-testid="fshij-rresht">
                       <Trash2 size={15} aria-hidden="true" />
@@ -384,35 +392,35 @@ function AddActivity({ report, busy, onAdd }) {
 function FiguresTable({ rows, headers, testid }) {
   const { t } = useTranslation()
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[640px] border-collapse text-left text-meta" data-testid={testid}>
+    <div className={TABLE.scroll}>
+      <table className={`${TABLE.table} min-w-[640px] text-meta`} data-testid={testid}>
         <thead>
           <tr className="bg-sidebar/5 text-caption font-semibold text-ink-2">
-            <th className="border-b border-line px-3 py-2" />
+            <th className="px-3 py-2" />
             {headers.map((header, index) => (
-              <th key={index} className="border-b border-line px-2 py-2 text-center">
+              <th key={index} className="num px-2 py-2">
                 {header}
               </th>
             ))}
-            <th className="border-b border-line px-2 py-2 text-center">{t('reports.total')}</th>
+            <th className="num px-2 py-2">{t('reports.total')}</th>
           </tr>
         </thead>
         <tbody>
           {figureGroups(rows).map((group) => [
             <tr key={group.code}>
-              <th colSpan={headers.length + 2} className="border-b border-line bg-page px-3 py-1.5 text-caption font-semibold text-ink">
+              <th colSpan={headers.length + 2} className="bg-page px-3 py-1.5 text-caption font-semibold text-ink">
                 {t(`reports.groups.${group.code}`)}
               </th>
             </tr>,
             ...group.rows.map((row) => (
               <tr key={row.kodi} data-kodi={row.kodi}>
-                <td className="border-b border-line px-3 py-1.5 text-ink">{figureLabel(t, row)}</td>
+                <td className="px-3 py-1.5 text-ink">{figureLabel(t, row)}</td>
                 {row.vlerat.map((value, index) => (
-                  <td key={index} className={`border-b border-line px-2 py-1.5 text-center ${value ? 'text-ink' : 'text-ink-3'}`}>
+                  <td key={index} className={`num px-2 py-1.5 ${value ? 'text-ink' : 'text-ink-3'}`}>
                     {value}
                   </td>
                 ))}
-                <td className="border-b border-line px-2 py-1.5 text-center font-semibold text-ink" data-testid="gjithsej">
+                <td className="num px-2 py-1.5 font-semibold text-ink" data-testid="gjithsej">
                   {row.gjithsej}
                 </td>
               </tr>

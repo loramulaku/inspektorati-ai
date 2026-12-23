@@ -31,3 +31,11 @@ export function pickList(available, proposed) {
   if (!proposed) return available
   return [...available.filter((i) => i.id === proposed.id), ...available.filter((i) => i.id !== proposed.id)]
 }
+
+/** A new leave (STEP 36): the form's date problem (an i18n key), or null: the start today or later,
+    the expected return after the start. ISO dates compare as strings. */
+export function leaveDatesProblem(form, today) {
+  if (form.data_fillimit && form.data_fillimit < today) return 'leave.startPast'
+  if (form.data_fillimit && form.data_parashikuar_kthimit && form.data_parashikuar_kthimit <= form.data_fillimit) return 'leave.returnAfterStart'
+  return null
+}

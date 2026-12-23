@@ -69,6 +69,12 @@ describe('auditDetails (STEP 27)', () => {
   it('spells out an unknown field instead of showing the code, and is empty when nothing was recorded', () => {
     expect(auditDetails(t, { fusha_e_re: 'x' })[0].label).toBe('Fusha e re')
     expect(auditDetails(t, null)).toEqual([])
+    // STEP 36: a report's kind is not a leave type; its status and a decision's have their own labels
+    expect(auditDetails(t, { lloji: 'vjetor' }, 'raport')[0].text).toBe('Raporti vjetor')
+    expect(auditDetails(t, { lloji: 'gjashtemujor', status: 'kthyer' }, 'raport').map((d) => d.text))
+      .toEqual(['Raporti gjashtëmujor', 'Kthyer për korrigjim'])
+    expect(auditDetails(t, { statusi: 'leshuar' }, 'vendim_gjobe')[0].text).toBe('Lëshuar')
+    expect(auditDetails(t, { lloji: 'vjetor' }, 'pushim')[0].text).toBe('Pushim vjetor')
   })
 
   it('has a label for every audit action the backend records, in every language', () => {

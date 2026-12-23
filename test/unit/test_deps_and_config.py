@@ -68,10 +68,32 @@ def test_utcnow_has_no_timezone_like_mysql_datetime():
 # --- FRONTEND_ORIGIN (CORS) parsing -------------------------------------------------
 
 def test_frontend_origins_is_a_trimmed_comma_separated_list(monkeypatch):
-    monkeypatch.setenv("FRONTEND_ORIGIN", " http://localhost:5173 , http://localhost:5174,, ")
+    monkeypatch.setenv("FRONTEND_ORIGIN", " http://localhost:5173 , https://inspektorati.example/,, ")
+    monkeypatch.setenv("APP_ENV", "production")
     try:
         reloaded = importlib.reload(config)
-        assert reloaded.FRONTEND_ORIGINS == ["http://localhost:5173", "http://localhost:5174"]
+        assert reloaded.FRONTEND_ORIGINS == ["http://localhost:5173", "https://inspektorati.example"]
+    finally:
+        monkeypatch.undo()
+        importlib.reload(config)
+
+
+def test_in_development_localhost_and_127_0_0_1_are_the_same_frontend(monkeypatch):
+    """STEP 36: the page may be opened as localhost or as 127.0.0.1 (same port): both may call the API and
+    open the chat's socket. In production the list is exactly .env's."""
+    assert config.allowed_origins("http://localhost:5173", True) == ["http://localhost:5173", "http://127.0.0.1:5173"]
+    assert config.allowed_origins("http://127.0.0.1:5173", True) == ["http://127.0.0.1:5173", "http://localhost:5173"]
+    assert config.allowed_origins("http://localhost:5173, http://127.0.0.1:5173", True) == [
+        "http://localhost:5173", "http://127.0.0.1:5173"]
+    assert config.allowed_origins("https://inspektorati.example", True) == ["https://inspektorati.example"]
+    assert config.allowed_origins("http://localhost:5173", False) == ["http://localhost:5173"]
+    monkeypatch.delenv("FRONTEND_ORIGIN", raising=False)
+    monkeypatch.delenv("APP_ENV", raising=False)
+    try:
+        with monkeypatch.context() as m:
+            m.setattr("dotenv.load_dotenv", lambda *a, **k: None)
+            reloaded = importlib.reload(config)
+            assert reloaded.FRONTEND_ORIGINS == ["http://localhost:5173", "http://127.0.0.1:5173"]  # never 5174
     finally:
         monkeypatch.undo()
         importlib.reload(config)

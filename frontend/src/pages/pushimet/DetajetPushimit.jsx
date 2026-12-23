@@ -1,6 +1,8 @@
-import { X } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { CalendarX2, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { api, errorMessage } from '../../api/client'
+import { Button, ReasonDialog } from '../../components/ui'
 import { shortDate } from '../caktimi/helpers'
 import { addDays, leaveStatus } from './calendar'
 import ReturnForm from './ReturnForm'
@@ -64,11 +66,56 @@ function CloseButton({ onClose }) {
   )
 }
 
-/** `canRecord`: the director, who may record the return of an open leave. */
-export function LeaveDrawer({ leave, today, canRecord, onReturned, onClose }) {
+/** "Anulo pushimin" (STEP 36): a planned leave, not started yet, with an optional reason. */
+function CancelLeave({ leave, onCancelled, asking, setAsking }) {
+  const { t } = useTranslation()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function confirm(reason) {
+    setBusy(true)
+    setError('')
+    try {
+      const { data } = await api.post(`/pushim/${leave.id}/anulo`, { arsyeja: reason || null })
+      setAsking(false)
+      await onCancelled(data)
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className="flex flex-col gap-2.5 rounded-card border border-line bg-sunken px-4 py-4" data-testid="anulo-seksioni">
+      <p className="text-meta text-ink-2">{t('leave.cancelHint')}</p>
+      <Button variant="destructive" size="sm" className="self-start" onClick={() => setAsking(true)} data-testid="anulo-pushimin">
+        <CalendarX2 size={15} aria-hidden="true" />
+        {t('leave.cancel')}
+      </Button>
+      {asking && (
+        <ReasonDialog
+          title={t('leave.cancelTitle')}
+          label={t('leave.cancelReason')}
+          hint={t('leave.cancelHint')}
+          confirmLabel={t('leave.cancel')}
+          required={false}
+          busy={busy}
+          error={error}
+          onConfirm={confirm}
+          onClose={() => !busy && setAsking(false)}
+        />
+      )}
+    </section>
+  )
+}
+
+/** `canRecord`: the director, who may record the return of an open leave or cancel a planned one. */
+export function LeaveDrawer({ leave, today, canRecord, onReturned, onCancelled, onClose }) {
   const { t } = useTranslation()
   const panel = useRef(null)
-  useEscape(onClose)
+  const [asking, setAsking] = useState(false) // the cancel dialog: Esc closes it, not the drawer
+  useEscape(asking ? () => setAsking(false) : onClose)
   useEffect(() => {
     panel.current?.focus()
   }, [leave.id])
@@ -124,7 +171,11 @@ export function LeaveDrawer({ leave, today, canRecord, onReturned, onClose }) {
           </Row>
         </dl>
 
-        {canRecord && !leave.data_reale_kthimit && (
+        {/* planned (starts after today): it can be cancelled, its return cannot be recorded yet */}
+        {canRecord && leave.data_fillimit > today && (
+          <CancelLeave leave={leave} onCancelled={onCancelled} asking={asking} setAsking={setAsking} />
+        )}
+        {canRecord && !leave.data_reale_kthimit && leave.data_fillimit <= today && (
           <section className="flex flex-col gap-3 rounded-card border border-line bg-sunken px-4 py-4">
             <h3 className="text-body font-bold text-ink">{t('leave.recordReturn')}</h3>
             <ReturnForm key={leave.id} leave={leave} onSaved={onReturned} />

@@ -219,6 +219,9 @@
     "leave_overlap": "Inspektor već ima otvoreno odsustvo u ovim datumima",
     "leave_already_returned": "Povratak sa ovog odsustva je već evidentiran",
     "return_before_start": "Datum povratka ne može biti pre početka odsustva",
+    "leave_start_past": "Odsustvo ne može početi datumom koji je prošao",
+    "leave_started": "Samo odsustvo koje još nije počelo može se otkazati",
+    "leave_already_cancelled": "Ovo odsustvo je već otkazano",
     "return_in_future": "Povratak se može evidentirati tek kada se dogodi (danas ili ranije)",
     "already_assigned_to_inspector": "Zahtev je već dodeljen ovom inspektoru",
     "kerkesa_already_closed": "Ovaj zahtev je već otkazan ili zatvoren",
@@ -430,7 +433,8 @@
     "raport_pranuar": "Prihvaćen je {{llojiEmri}} izveštaj ({{nga}} – {{deri}}).",
     "raport_kthyer": "Vraćen je na ispravku {{llojiEmri}} izveštaj ({{nga}} – {{deri}}).",
     "biseda_permendje": "{{emri}} vas je pomenuo/la u Timskom četu",
-    "vendim_gjobe_leshuar": "{{emri}} je izdao/la rešenje o kazni {{vendimi}} ({{shuma}} €) za predmet {{numri}}."
+    "vendim_gjobe_leshuar": "{{emri}} je izdao/la rešenje o kazni {{vendimi}} ({{shuma}} €) za predmet {{numri}}.",
+    "pushim_anuluar": "Vaše odsustvo {{fillimi}} – {{kthimi}} je otkazao direktor."
   },
   "pending": {
     "title": "Zahtevi za kategorizaciju",
@@ -622,7 +626,15 @@
     "actualReturn": "Datum povratka",
     "saveReturn": "Sačuvaj povratak",
     "returnSaved": "Povratak je evidentiran.",
-    "openCalendar": "Kalendar odsustava →"
+    "openCalendar": "Kalendar odsustava →",
+    "cancel": "Otkaži odsustvo",
+    "cancelTitle": "Otkazati planirano odsustvo?",
+    "cancelHint": "Odsustvo još nije počelo. Nakon otkazivanja inspektor se vraća u rotaciju i dobija obaveštenje.",
+    "cancelReason": "Razlog (neobavezno)",
+    "cancelled": "Odsustvo je otkazano.",
+    "startPast": "Datum početka ne može biti u prošlosti.",
+    "returnAfterStart": "Očekivani povratak mora biti posle datuma početka.",
+    "startHint": "Danas ili kasnije"
   },
   "calendar": {
     "title": "Kalendar odsustava",
@@ -798,6 +810,7 @@
     "rikaktim": "Ponovna dodela",
     "pushim_caktuar": "Odsustvo određeno",
     "pushim_kthim": "Povratak sa odsustva",
+    "pushim_anuluar": "Odsustvo otkazano",
     "anulim": "Otkazivanje",
     "anulim_kerkese": "Zahtev za otkazivanje",
     "anulim_refuzuar": "Otkazivanje odbijeno",
@@ -1605,6 +1618,9 @@
     "consolidated": "Objedinjeni izveštaj direkcije",
     "consolidatedHint": "Svi inspektori zajedno: brojke direkcije i svakog inspektora.",
     "generateConsolidated": "Generiši objedinjeni izveštaj",
+    "generating": "Generisanje…",
+    "refreshing": "Osvežavanje…",
+    "generatingHint": "Izveštaj se priprema (tekst uz AI) — može potrajati do jednog minuta.",
     "openConsolidated": "Otvori objedinjeni izveštaj",
     "sentAt": "Poslat",
     "noInspectors": "Nema aktivnih inspektora."
@@ -1655,6 +1671,10 @@
     "noResults": "Nijedna poruka se ne poklapa.",
     "live": "Povezano u realnom vremenu",
     "polling": "Bez veze u realnom vremenu — osvežava se na 5 sekundi",
+    "reconnecting": "Ponovno povezivanje…",
+    "refused": "Veza u realnom vremenu nije dozvoljena sa ove adrese — poruke se osvežavaju na 5 sekundi",
+    "sendFailed": "Poruka nije poslata: {{reason}}",
+    "retry": "Pokušaj ponovo",
     "loadingOlder": "Skrolujte gore za ranije poruke",
     "empty": "Još nema poruka",
     "emptyHint": "Napišite prvu poruku direkciji.",

@@ -219,6 +219,9 @@
     "leave_overlap": "The inspector already has an open leave on these dates",
     "leave_already_returned": "The return from this leave has already been recorded",
     "return_before_start": "The return date cannot be before the start of the leave",
+    "leave_start_past": "A leave cannot start on a date that has passed",
+    "leave_started": "Only a leave that has not started yet can be cancelled",
+    "leave_already_cancelled": "This leave has already been cancelled",
     "return_in_future": "A return can only be recorded once it has happened (today or earlier)",
     "already_assigned_to_inspector": "The request is already assigned to this inspector",
     "kerkesa_already_closed": "This request is already cancelled or closed",
@@ -430,7 +433,8 @@
     "raport_pranuar": "The {{llojiEmri}} report ({{nga}} – {{deri}}) was accepted.",
     "raport_kthyer": "The {{llojiEmri}} report ({{nga}} – {{deri}}) was returned for correction.",
     "biseda_permendje": "{{emri}} mentioned you in the Team chat",
-    "vendim_gjobe_leshuar": "{{emri}} issued the fine decision {{vendimi}} ({{shuma}} €) for case {{numri}}."
+    "vendim_gjobe_leshuar": "{{emri}} issued the fine decision {{vendimi}} ({{shuma}} €) for case {{numri}}.",
+    "pushim_anuluar": "Your leave {{fillimi}} – {{kthimi}} was cancelled by the director."
   },
   "pending": {
     "title": "Requests to categorize",
@@ -620,7 +624,15 @@
     "actualReturn": "Return date",
     "saveReturn": "Save return",
     "returnSaved": "The return was recorded.",
-    "openCalendar": "Leave calendar →"
+    "openCalendar": "Leave calendar →",
+    "cancel": "Cancel the leave",
+    "cancelTitle": "Cancel the planned leave?",
+    "cancelHint": "The leave has not started yet. Once cancelled the inspector is back in the rotation and is notified.",
+    "cancelReason": "Reason (optional)",
+    "cancelled": "The leave was cancelled.",
+    "startPast": "The start date cannot be in the past.",
+    "returnAfterStart": "The expected return must be after the start date.",
+    "startHint": "Today or later"
   },
   "calendar": {
     "title": "Leave calendar",
@@ -793,6 +805,7 @@
     "rikaktim": "Reassignment",
     "pushim_caktuar": "Leave set",
     "pushim_kthim": "Return from leave",
+    "pushim_anuluar": "Leave cancelled",
     "anulim": "Cancellation",
     "anulim_kerkese": "Cancellation request",
     "anulim_refuzuar": "Cancellation refused",
@@ -1594,6 +1607,9 @@
     "consolidated": "The directorate's consolidated report",
     "consolidatedHint": "All inspectors together: the directorate's figures and each inspector's.",
     "generateConsolidated": "Generate the consolidated report",
+    "generating": "Generating…",
+    "refreshing": "Refreshing…",
+    "generatingHint": "The report is being prepared (AI wording) — this can take up to a minute.",
     "openConsolidated": "Open the consolidated report",
     "sentAt": "Sent",
     "noInspectors": "No active inspectors."
@@ -1644,6 +1660,10 @@
     "noResults": "No message matches.",
     "live": "Connected in real time",
     "polling": "No real-time connection — refreshing every 5 seconds",
+    "reconnecting": "Reconnecting…",
+    "refused": "The real-time connection is not allowed from this address — messages refresh every 5 seconds",
+    "sendFailed": "The message was not sent: {{reason}}",
+    "retry": "Try again",
     "loadingOlder": "Scroll up for earlier messages",
     "empty": "No messages yet",
     "emptyHint": "Write the first message to the directorate.",

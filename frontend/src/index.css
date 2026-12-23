@@ -94,6 +94,58 @@
   }
 }
 
+/* STEP 36: every data table of the app (class "data-table", see components/table.js). The separate
+   border model keeps the row lines under a sticky header; a row's own background (a utility class on
+   the <tr>) still wins over the zebra, a cell's over both. */
+@layer components {
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+  .data-table > thead > tr > th {
+    background-color: var(--color-sunken);
+    border-bottom: 1px solid var(--color-line-strong);
+    color: var(--color-ink-2);
+    white-space: nowrap;
+    vertical-align: bottom;
+  }
+  .data-table > tbody > tr > td,
+  .data-table > tbody > tr > th {
+    border-bottom: 1px solid var(--color-line);
+    vertical-align: top;
+    overflow-wrap: break-word;
+  }
+  .data-table > tbody > tr:last-child > td,
+  .data-table > tbody > tr:last-child > th {
+    border-bottom: 0;
+  }
+  .data-table > tbody > tr:nth-child(even) {
+    background-color: var(--color-sunken);
+  }
+  .data-table > tbody > tr:hover {
+    background-color: #f0f8f7;
+  }
+  /* numbers right, dates (and times) on one line; long free text may break anywhere */
+  .data-table .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+  .data-table .date {
+    white-space: nowrap;
+  }
+  .data-table .wrap {
+    overflow-wrap: anywhere;
+  }
+  /* a total row: a stronger line above it */
+  .data-table > tbody > tr.total > td {
+    border-top: 1px solid var(--color-line-strong);
+    font-weight: 700;
+  }
+}
+
 /* "Harta e ankesave" (STEP 32): the hover card and the cluster markers of the map */
 .harta-tooltip {
   z-index: 30;

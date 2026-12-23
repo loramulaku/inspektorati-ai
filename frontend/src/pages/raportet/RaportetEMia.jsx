@@ -112,9 +112,14 @@ export default function RaportetEMia() {
           </Field>
           <PeriodPicker kind={kind} value={picked} onChange={setPicked} today={today} />
           <Button onClick={() => generate(kind, periodDay(kind, picked))} disabled={busy} data-testid="gjenero-periudhe">
-            {t('reports.generateButton')}
+            {busy ? t('reports.generating') : t('reports.generateButton')}
           </Button>
         </div>
+        {busy && (
+          <p role="status" className="mt-2 text-caption text-ink-2" data-testid="duke-gjeneruar">
+            {t('reports.generatingHint')}
+          </p>
+        )}
       </Card>
 
       <Card data-testid="raportet-e-mia">

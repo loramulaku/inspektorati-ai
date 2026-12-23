@@ -12,7 +12,7 @@ from sqlalchemy import select
 
 from app.db.models import AuditLog, Kerkese, Njoftim, Perdorues, Pushim
 from app.db.session import SessionLocal
-from leave_calendar import badge_text, field, month_of, open_calendar, open_leave, record_return
+from leave_calendar import add_leave, badge_text, field, month_of, open_calendar, open_leave, record_return
 from test_kerkesa_ui import accept_declaration, fill_valid, open_form, submit
 
 TODAY = date.today()
@@ -297,9 +297,11 @@ def test_qa_6_leave_rules_and_the_rotation(app, api, seed_users):
         set_date(app, "#p-kthimi", end.isoformat())
         app.click_text("Ruaj pushimin", "button")
 
-    # rule: expected return ≥ start
+    # rules (STEP 36): the start is today or later, the expected return after the start
     set_leave(TODAY, TODAY - timedelta(days=1))
-    app.wait_text("Data e kthimit nuk mund të jetë para datës së fillimit")
+    app.wait_text("Data e parashikuar e kthimit duhet të jetë pas datës së fillimit.")
+    set_leave(TODAY - timedelta(days=2), TODAY + timedelta(days=1))
+    app.wait_text("Data e fillimit nuk mund të jetë në të kaluarën.")
     # a valid leave from today
     set_leave(TODAY, TODAY + timedelta(days=3))
     app.wait_text("Pushimi për Pushuesi Selenium u ruajt.")
@@ -334,10 +336,7 @@ def test_qa_6_leave_rules_and_the_rotation(app, api, seed_users):
         By.CSS_SELECTOR, f"[data-testid=inspektoret] li[data-id='{resting['id']}']").text)
 
     # a late return: ⚠ with the director's note
-    set_leave(TODAY - timedelta(days=8), TODAY - timedelta(days=3))
-    app.wait_text("Pushimi për Pushuesi Selenium u ruajt.")
-    with SessionLocal() as db:
-        late_id = db.scalar(select(Pushim.id).where(Pushim.inspektori_id == resting["id"], Pushim.ne_kohe.is_(None)))
+    late_id = add_leave(resting["id"], TODAY - timedelta(days=8), TODAY - timedelta(days=3))  # past: not by the form
     open_calendar(app, month_of(TODAY - timedelta(days=4)), resting["id"])
     drawer = open_leave(app, late_id)
     record_return(app, note="Pa njoftuar paraprakisht")

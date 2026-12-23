@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
-import { Alert, EmptyState, IconButton, Loading, useConfirm } from '../../components/ui'
+import { Alert, Button, EmptyState, IconButton, Loading, useConfirm } from '../../components/ui'
 import { dayLabel, fileProblem, mentionedIds, merge, rows } from './helpers'
 import { Composer, Members, Message, PinnedBar, SearchPanel } from './parts'
 import { setUnread } from './unread'
@@ -29,6 +29,8 @@ export default function Biseda() {
   const [pinned, setPinned] = useState([])
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('') // a failed send: shown with "Provo përsëri" (STEP 36)
+  const resend = useRef(null) // the composer's send, with its text and file kept
   const [showSearch, setShowSearch] = useState(false)
   const [showMembers, setShowMembers] = useState(false)
   const [highlight, setHighlight] = useState(null)
@@ -76,7 +78,7 @@ export default function Biseda() {
     if (incoming.some((m) => m.ngulur || m.fshire) || pinned.some((p) => incoming.some((m) => m.id === p.id))) loadPinned()
   }, [loadPinned, pinned])
 
-  const connected = useChatSocket((event) => {
+  const link = useChatSocket((event) => {
     if (event.lloji === 'prania') {
       setGroup((g) => g && { ...g, anetaret: g.anetaret.map((m) => (m.id === event.perdoruesi_id ? { ...m, online: event.online } : m)) })
       return
@@ -86,6 +88,7 @@ export default function Biseda() {
       receive([event.mesazhi])
     }
   })
+  const connected = link === 'live'
 
   // polling while the socket is down
   useEffect(() => {
@@ -214,14 +217,16 @@ export default function Biseda() {
     if (file) form.append('skedari', file)
     setSending(true)
     setError('')
+    setSendError('')
     try {
       const { data } = await api.post('/biseda/mesazhet', form)
       stickToBottom.current = true
       receive([data])
       return true
     } catch (err) {
+      // never silent: the reason, and "Provo përsëri" sends the same text and file again (the composer keeps them)
       const code = err.response?.data?.code
-      setError(code === 'chat_file_too_big' ? t('chat.fileTooBig', { mb: group?.max_mb ?? 10 }) : errorMessage(err))
+      setSendError(code === 'chat_file_too_big' ? t('chat.fileTooBig', { mb: group?.max_mb ?? 10 }) : errorMessage(err))
       return false
     } finally {
       setSending(false)
@@ -268,6 +273,16 @@ export default function Biseda() {
     <AppShell title={t('chat.title')} subtitle={group ? t('chat.subtitle', { group: group.emri, count: members.length }) : undefined} section="nav.chat" fill>
       {confirmDialog}
       {error && <Alert onClose={() => setError('')}>{error}</Alert>}
+      {sendError && (
+        <div className="flex flex-wrap items-center gap-2" data-testid="send-error">
+          <div className="min-w-0 flex-1">
+            <Alert onClose={() => setSendError('')}>{t('chat.sendFailed', { reason: sendError })}</Alert>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => resend.current?.()} disabled={sending} data-testid="send-retry">
+            {t('chat.retry')}
+          </Button>
+        </div>
+      )}
       <div className="flex min-h-0 flex-1 overflow-hidden rounded-card border border-line bg-white shadow-card" data-testid="chat">
         <section className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2 sm:px-4">
@@ -275,10 +290,21 @@ export default function Biseda() {
             <span className="truncate text-card-title font-bold text-ink">{group?.emri ?? t('chat.title')}</span>
             <span
               className={`ml-1 h-2 w-2 shrink-0 rounded-full ${connected ? 'bg-success' : 'bg-warning'}`}
-              title={connected ? t('chat.live') : t('chat.polling')}
+              title={connected ? t('chat.live') : link === 'refused' ? t('chat.refused') : t('chat.polling')}
               data-testid="connection"
               data-live={connected}
+              data-state={link}
             />
+            {link === 'reconnecting' && (
+              <span role="status" className="shrink-0 text-caption font-semibold text-warning" title={t('chat.polling')} data-testid="reconnecting">
+                {t('chat.reconnecting')}
+              </span>
+            )}
+            {link === 'refused' && (
+              <span role="status" className="min-w-0 truncate text-caption font-semibold text-warning" title={t('chat.refused')} data-testid="refused">
+                {t('chat.refused')}
+              </span>
+            )}
             <span className="flex-1" />
             <IconButton label={t('chat.search')} onClick={() => setShowSearch((v) => !v)} data-testid="open-search">
               <Search size={17} />
@@ -332,7 +358,7 @@ export default function Biseda() {
               )
             })}
           </div>
-          <Composer members={members} me={me} maxMb={group?.max_mb ?? 10} onSend={send} sending={sending} />
+          <Composer members={members} me={me} maxMb={group?.max_mb ?? 10} onSend={send} sending={sending} resendRef={resend} />
         </section>
         <aside className="hidden w-[260px] shrink-0 border-l border-line lg:block">
           <Members members={members} />

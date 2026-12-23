@@ -195,7 +195,7 @@ export function CancelledTable({ rows }) {
   if (rows.length === 0) return <EmptyState title={t('cancelled.empty')} hint={t('cancelled.emptyHint')} />
   return (
     <div className={TABLE.frame}>
-      <table className="w-full min-w-[760px] border-collapse text-left" data-testid="te-anuluarat">
+      <table className={`${TABLE.table} min-w-[760px]`} data-testid="te-anuluarat">
         <thead className={TABLE.head}>
           <tr className={TABLE.headRow}>
             <th className={TABLE.th}>{t('cancellation.case')}</th>
@@ -207,12 +207,12 @@ export function CancelledTable({ rows }) {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.id} className="border-t border-line align-top" data-id={r.id}>
+            <tr key={r.id} className="align-top" data-id={r.id}>
               <td className={`${TABLE.td} text-body font-semibold text-ink`}>{r.numri_gjurmimit}</td>
               <td className={`${TABLE.td} text-meta text-ink-2`}>{r.inspektori ? fullName(r.inspektori) : '—'}</td>
-              <td className={`${TABLE.td} text-meta text-ink`}>{r.anulimi?.arsyeja}</td>
+              <td className={`${TABLE.td} wrap text-meta text-ink`}>{r.anulimi?.arsyeja}</td>
               <td className={`${TABLE.td} text-meta text-ink-2`}>{r.anulimi?.nga ? fullName(r.anulimi.nga) : '—'}</td>
-              <td className={`${TABLE.td} text-meta text-ink-2`}>{dateTime(r.anulimi?.at)}</td>
+              <td className={`${TABLE.td} date text-meta text-ink-2`}>{dateTime(r.anulimi?.at)}</td>
             </tr>
           ))}
         </tbody>

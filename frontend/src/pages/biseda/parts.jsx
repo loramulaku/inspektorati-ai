@@ -179,7 +179,7 @@ export function Message({ message, me, members, isDirector, highlighted, onEdit,
   )
 }
 
-export function Composer({ members, me, maxMb, onSend, sending }) {
+export function Composer({ members, me, maxMb, onSend, sending, resendRef }) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
   const [file, setFile] = useState(null)
@@ -218,6 +218,11 @@ export function Composer({ members, me, maxMb, onSend, sending }) {
       if (picker.current) picker.current.value = ''
     }
   }
+
+  // "Provo përsëri" above the chat sends what is still here (a failed send keeps the text and the file)
+  useEffect(() => {
+    if (resendRef) resendRef.current = send
+  })
 
   function onKeyDown(event) {
     if (choices.length > 0) {

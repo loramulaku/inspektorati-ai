@@ -617,7 +617,7 @@ def missing_weeks(db: Session, inspector, start, end, today=None):
     mondays = periudha.mondays(start, end)
     reports = {r.periudha_nga: r for r in db.scalars(select(Raport).where(
         Raport.inspektori_id == inspector.id, Raport.lloji == "javor", Raport.periudha_nga.in_(mondays)))}
-    leaves = db.scalars(select(Pushim).where(Pushim.inspektori_id == inspector.id)).all()
+    leaves = db.scalars(select(Pushim).where(Pushim.inspektori_id == inspector.id, Pushim.anuluar_me.is_(None))).all()
     created = inspector.created_at.date() if inspector.created_at else start
     result = []
     for monday in mondays:

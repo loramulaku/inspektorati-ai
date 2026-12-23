@@ -101,9 +101,16 @@ export default function RaportetDrejtori() {
                 {t('reports.openConsolidated')}
               </Button>
             ) : (
-              <Button onClick={consolidated} disabled={busy} data-testid="gjenero-konsoliduar">
-                {t('reports.generateConsolidated')}
-              </Button>
+              <span className="flex flex-col items-end gap-1">
+                <Button onClick={consolidated} disabled={busy} data-testid="gjenero-konsoliduar">
+                  {busy ? t('reports.generating') : t('reports.generateConsolidated')}
+                </Button>
+                {busy && (
+                  <span role="status" className="text-caption text-ink-2" data-testid="duke-gjeneruar">
+                    {t('reports.generatingHint')}
+                  </span>
+                )}
+              </span>
             )}
           </div>
         </Card>

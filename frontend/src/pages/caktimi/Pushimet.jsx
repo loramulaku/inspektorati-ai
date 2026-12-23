@@ -1,21 +1,21 @@
 import { CalendarDays } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import { Alert, Button, Card, Field, Input, Pill, Select, Textarea } from '../../components/ui'
-import { LEAVE_TYPES, fullName, inspectorState, shortDate } from './helpers'
+import { LEAVE_TYPES, fullName, inspectorState, leaveDatesProblem, shortDate, todayIso } from './helpers'
 import { useToast } from '../../components/Toast'
-import { parseMonth } from '../pushimet/calendar'
+import { addDays, parseMonth } from '../pushimet/calendar'
 
 /* "Pushimet" (director): set an inspector's leave. STEP 29: the leaves themselves, and recording a
-   return, are in "Kalendari i pushimeve"; a click on a day there opens this form with ?fillimi=.
-   On leave = not proposed and not pickable; back = available again at once. */
+   return, are in "Kalendari i pushimeve" (a day there is not clickable, STEP 36).
+   On leave = not proposed and not pickable; back = available again at once.
+   STEP 36: past days are disabled in the pickers: the start is today or later, the expected return
+   after the start (the server refuses them too). */
 
 export const CALENDAR_PATH = '/drejtor/pushimet/kalendari'
 const EMPTY = { inspektori_id: '', lloji: 'vjetor', data_fillimit: '', data_parashikuar_kthimit: '', verejtje: '' }
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/
 
 export function StatePill({ inspector }) {
   const { t } = useTranslation()
@@ -29,15 +29,14 @@ export function StatePill({ inspector }) {
 
 export default function Pushimet() {
   const { t } = useTranslation()
-  const [params] = useSearchParams()
-  const presetStart = ISO_DAY.test(params.get('fillimi') ?? '') ? params.get('fillimi') : ''
   const [inspectors, setInspectors] = useState([])
-  const [form, setForm] = useState({ ...EMPTY, data_fillimit: presetStart })
+  const [form, setForm] = useState(EMPTY)
+  const today = todayIso()
   const [error, setError] = useState('')
   const toast = useToast()
   const [saving, setSaving] = useState(false)
   const [loading, setLoading] = useState(true)
-  const firstField = useRef(null)
+
 
   const load = useCallback(
     () =>
@@ -53,11 +52,6 @@ export default function Pushimet() {
     load()
   }, [load])
 
-  // opened from an empty day of the calendar: the start date is filled in, the form has the focus
-  useEffect(() => {
-    if (presetStart) firstField.current?.focus()
-  }, [presetStart])
-
   const update = (field) => (event) => setForm((current) => ({ ...current, [field]: event.target.value }))
 
   async function saveLeave(event) {
@@ -65,6 +59,11 @@ export default function Pushimet() {
     setError('')
     if (!form.inspektori_id || !form.data_fillimit || !form.data_parashikuar_kthimit) {
       setError(t('leave.missing'))
+      return
+    }
+    const problem = leaveDatesProblem(form, todayIso())
+    if (problem) {
+      setError(t(problem))
       return
     }
     setSaving(true)
@@ -124,7 +123,7 @@ export default function Pushimet() {
           <h2 className="text-card-title font-bold text-ink">{t('leave.setLeave')}</h2>
           <form onSubmit={saveLeave} className="flex flex-col gap-3.5" noValidate>
             <Field label={t('leave.inspector')} htmlFor="p-inspektori">
-              <Select id="p-inspektori" ref={firstField} value={form.inspektori_id} onChange={update('inspektori_id')}>
+              <Select id="p-inspektori" value={form.inspektori_id} onChange={update('inspektori_id')}>
                 <option value="">{t('leave.chooseInspector')}</option>
                 {inspectors.filter((i) => i.aktiv).map((i) => (
                   <option key={i.id} value={i.id}>
@@ -144,10 +143,24 @@ export default function Pushimet() {
             </Field>
             <div className="grid gap-3.5 sm:grid-cols-2">
               <Field label={t('leave.start')} htmlFor="p-fillimi">
-                <Input id="p-fillimi" type="date" value={form.data_fillimit} onChange={update('data_fillimit')} />
+                <Input
+                  id="p-fillimi"
+                  type="date"
+                  value={form.data_fillimit}
+                  min={today}
+                  invalid={form.data_fillimit !== '' && form.data_fillimit < today}
+                  onChange={update('data_fillimit')}
+                />
               </Field>
               <Field label={t('leave.expectedReturn')} htmlFor="p-kthimi">
-                <Input id="p-kthimi" type="date" value={form.data_parashikuar_kthimit} onChange={update('data_parashikuar_kthimit')} />
+                <Input
+                  id="p-kthimi"
+                  type="date"
+                  value={form.data_parashikuar_kthimit}
+                  min={addDays(form.data_fillimit && form.data_fillimit > today ? form.data_fillimit : today, 1)}
+                  invalid={leaveDatesProblem(form, today) === 'leave.returnAfterStart'}
+                  onChange={update('data_parashikuar_kthimit')}
+                />
               </Field>
             </div>
             <Field label={t('leave.note')} optional htmlFor="p-verejtje">

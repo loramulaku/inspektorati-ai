@@ -219,6 +219,9 @@
     "leave_overlap": "Inspektori ka tashmë një pushim të hapur në këto data",
     "leave_already_returned": "Kthimi nga ky pushim është regjistruar tashmë",
     "return_before_start": "Data e kthimit nuk mund të jetë para fillimit të pushimit",
+    "leave_start_past": "Pushimi nuk mund të fillojë në një datë që ka kaluar",
+    "leave_started": "Vetëm një pushim që nuk ka filluar ende mund të anulohet",
+    "leave_already_cancelled": "Ky pushim është anuluar tashmë",
     "return_in_future": "Kthimi mund të regjistrohet vetëm pasi të ketë ndodhur (sot ose më herët)",
     "already_assigned_to_inspector": "Kërkesa i është caktuar tashmë këtij inspektori",
     "kerkesa_already_closed": "Kjo kërkesë është tashmë e anuluar ose e mbyllur",
@@ -430,7 +433,8 @@
     "raport_pranuar": "Raporti {{llojiEmri}} ({{nga}} – {{deri}}) u pranua.",
     "raport_kthyer": "Raporti {{llojiEmri}} ({{nga}} – {{deri}}) u kthye për korrigjim.",
     "biseda_permendje": "{{emri}} ju përmendi në Bisedën e ekipit",
-    "vendim_gjobe_leshuar": "{{emri}} lëshoi vendimin për gjobë {{vendimi}} ({{shuma}} €) për lëndën {{numri}}."
+    "vendim_gjobe_leshuar": "{{emri}} lëshoi vendimin për gjobë {{vendimi}} ({{shuma}} €) për lëndën {{numri}}.",
+    "pushim_anuluar": "Pushimi juaj {{fillimi}} – {{kthimi}} u anulua nga drejtori."
   },
   "pending": {
     "title": "Kërkesa për kategorizim",
@@ -620,7 +624,15 @@
     "actualReturn": "Data e kthimit",
     "saveReturn": "Ruaj kthimin",
     "returnSaved": "Kthimi u regjistrua.",
-    "openCalendar": "Kalendari i pushimeve →"
+    "openCalendar": "Kalendari i pushimeve →",
+    "cancel": "Anulo pushimin",
+    "cancelTitle": "Anulo pushimin e planifikuar?",
+    "cancelHint": "Pushimi nuk ka filluar ende. Pas anulimit inspektori kthehet në rotacion dhe njoftohet.",
+    "cancelReason": "Arsyeja (opsionale)",
+    "cancelled": "Pushimi u anulua.",
+    "startPast": "Data e fillimit nuk mund të jetë në të kaluarën.",
+    "returnAfterStart": "Data e parashikuar e kthimit duhet të jetë pas datës së fillimit.",
+    "startHint": "Sot ose më vonë"
   },
   "calendar": {
     "title": "Kalendari i pushimeve",
@@ -793,6 +805,7 @@
     "rikaktim": "Ricaktim",
     "pushim_caktuar": "Pushim i caktuar",
     "pushim_kthim": "Kthim nga pushimi",
+    "pushim_anuluar": "Pushim i anuluar",
     "anulim": "Anulim",
     "anulim_kerkese": "Kërkesë për anulim",
     "anulim_refuzuar": "Anulim i refuzuar",
@@ -1591,6 +1604,9 @@
     "consolidated": "Raporti i konsoliduar i drejtorisë",
     "consolidatedHint": "I gjithë inspektorët bashkë: numrat e drejtorisë dhe të secilit inspektor.",
     "generateConsolidated": "Gjenero raportin e konsoliduar",
+    "generating": "Duke gjeneruar…",
+    "refreshing": "Duke rifreskuar…",
+    "generatingHint": "Raporti po përgatitet (teksti me AI) — mund të zgjasë deri në një minutë.",
     "openConsolidated": "Hap raportin e konsoliduar",
     "sentAt": "Dërguar",
     "noInspectors": "Asnjë inspektor aktiv."
@@ -1641,6 +1657,10 @@
     "noResults": "Asnjë mesazh nuk përputhet.",
     "live": "Lidhur në kohë reale",
     "polling": "Pa lidhje në kohë reale — rifreskohet çdo 5 sekonda",
+    "reconnecting": "Po rilidhet…",
+    "refused": "Lidhja në kohë reale nuk lejohet nga kjo adresë — mesazhet rifreskohen çdo 5 sekonda",
+    "sendFailed": "Mesazhi nuk u dërgua: {{reason}}",
+    "retry": "Provo përsëri",
     "loadingOlder": "Lëvizni lart për mesazhet e mëparshme",
     "empty": "Ende asnjë mesazh",
     "emptyHint": "Shkruani mesazhin e parë për drejtorinë.",

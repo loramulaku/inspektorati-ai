@@ -93,7 +93,7 @@ export default function Audit() {
         {data?.rreshtat.length === 0 && <EmptyState title={t('audit.empty')} hint={t('audit.emptyHint')} />}
         {data?.rreshtat.length > 0 && (
           <div className={TABLE.frame}>
-            <table className="w-full min-w-[900px] border-collapse text-left" data-testid="audit">
+            <table className={`${TABLE.table} min-w-[900px]`} data-testid="audit">
               <thead className={TABLE.head}>
                 <tr className={TABLE.headRow}>
                   <th className={TABLE.th}>{t('audit.when')}</th>
@@ -106,20 +106,20 @@ export default function Audit() {
               </thead>
               <tbody>
                 {data.rreshtat.map((row) => (
-                  <tr key={row.id} className="border-t border-line align-top" data-veprimi={row.veprimi}>
-                    <td className={`${TABLE.td} text-meta whitespace-nowrap text-ink-2`}>{dateTime(row.created_at)}</td>
+                  <tr key={row.id} className="align-top" data-veprimi={row.veprimi}>
+                    <td className={`${TABLE.td} date text-meta text-ink-2`}>{dateTime(row.created_at)}</td>
                     <td className={`${TABLE.td} text-meta text-ink`}>
                       {row.perdoruesi ? fullName(row.perdoruesi) : <Pill tone="teal">{t('audit.system')}</Pill>}
                     </td>
                     <td className={`${TABLE.td} text-meta font-semibold text-ink`}>{actionLabel(row.veprimi)}</td>
                     <td className={`${TABLE.td} text-meta text-ink-2`}>{entityLabel(row.entiteti)}</td>
                     <td className={`${TABLE.td} text-meta text-ink-2`}>{row.numri_gjurmimit ?? '—'}</td>
-                    <td className={`${TABLE.td} text-caption text-ink-2`} data-testid="detajet">
-                      {auditDetails(t, row.vlera_re).length === 0
+                    <td className={`${TABLE.td} wrap text-caption text-ink-2`} data-testid="detajet">
+                      {auditDetails(t, row.vlera_re, row.entiteti).length === 0
                         ? '—'
                         : (
                           <dl className="grid gap-0.5">
-                            {auditDetails(t, row.vlera_re).map((item) => (
+                            {auditDetails(t, row.vlera_re, row.entiteti).map((item) => (
                               <div key={item.key} className="break-words">
                                 {item.label && <dt className="inline font-semibold text-ink">{item.label}: </dt>}
                                 <dd className="inline">{item.text}</dd>

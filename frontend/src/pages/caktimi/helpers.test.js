@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fullName, inspectorState, pickList, shortDate, todayIso } from './helpers'
+import { fullName, inspectorState, leaveDatesProblem, pickList, shortDate, todayIso } from './helpers'
 
 const person = (id, extra = {}) => ({ id, emri: `E${id}`, mbiemri: `M${id}`, aktiv: true, pushimi: null, ...extra })
 
@@ -34,5 +34,23 @@ describe('pickList', () => {
     const available = [person(1), person(2), person(3)]
     expect(pickList(available, person(2)).map((i) => i.id)).toEqual([2, 1, 3])
     expect(pickList(available, null).map((i) => i.id)).toEqual([1, 2, 3])
+  })
+})
+
+describe('leaveDatesProblem (STEP 36)', () => {
+  const today = '2026-12-23'
+  const form = (start, back) => ({ data_fillimit: start, data_parashikuar_kthimit: back })
+  it('refuses a leave that starts in the past', () => {
+    expect(leaveDatesProblem(form('2026-12-22', '2026-12-30'), today)).toBe('leave.startPast')
+  })
+  it('wants the return after the start (the return day is the first day back)', () => {
+    expect(leaveDatesProblem(form('2026-12-23', '2026-12-23'), today)).toBe('leave.returnAfterStart')
+    expect(leaveDatesProblem(form('2026-12-28', '2026-12-24'), today)).toBe('leave.returnAfterStart')
+  })
+  it('accepts today or later with a later return, and says nothing while a field is empty', () => {
+    expect(leaveDatesProblem(form('2026-12-23', '2026-12-24'), today)).toBeNull()
+    expect(leaveDatesProblem(form('2027-01-04', '2027-01-15'), today)).toBeNull()
+    expect(leaveDatesProblem(form('', ''), today)).toBeNull()
+    expect(leaveDatesProblem(form('2026-12-24', ''), today)).toBeNull()
   })
 })

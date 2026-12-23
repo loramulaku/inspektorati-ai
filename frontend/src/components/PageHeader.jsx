@@ -77,11 +77,13 @@ export function HeaderTrail({ parent, crumbs, tone }) {
   )
 }
 
-/** The top of a page: its title, one line on what it is for, and optional actions on the right. */
+/** The top of a page: its title, one line on what it is for, and optional actions on the right.
+    The title keeps at least 16rem: on a phone the actions move under it instead of squeezing it into a
+    column one word wide (STEP 36). */
 export default function PageHeader({ title, subtitle, actions }) {
   return (
     <div className="flex flex-wrap items-end gap-x-3 gap-y-2" data-testid="page-header">
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+      <div className="flex min-w-0 flex-[1_1_16rem] flex-col gap-0.5">
         <h1 className="text-page-title font-bold text-ink">{title}</h1>
         {subtitle && <p className="text-meta text-ink-2">{subtitle}</p>}
       </div>

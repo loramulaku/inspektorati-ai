@@ -92,7 +92,7 @@ export default function VendetEMesuara() {
       {items && items.length > 0 && (
         <Card className={TABLE.card}>
           <div className={TABLE.frame}>
-          <table className="w-full min-w-[760px] border-collapse text-left" data-testid="learned-list">
+          <table className={`${TABLE.table} min-w-[760px]`} data-testid="learned-list">
             <thead className={TABLE.head}>
               <tr className={TABLE.headRow}>
                 <th className={TABLE.th}>{t('map.learned.phrase')}</th>
@@ -107,7 +107,7 @@ export default function VendetEMesuara() {
               {items.map((item) => {
                 const open = editing?.id === item.id
                 return (
-                  <tr key={item.id} className="border-t border-line" data-testid="learned-row">
+                  <tr key={item.id} data-testid="learned-row">
                     <td className={cell}>
                       {open ? (
                         <Input
@@ -142,7 +142,7 @@ export default function VendetEMesuara() {
                       <span className="text-ink">{item.krijuar_nga ?? '—'}</span>
                       {item.ndryshuar_nga && <span className="block text-caption text-ink-2">{t('map.learned.changedBy', { name: item.ndryshuar_nga })}</span>}
                     </td>
-                    <td className={`${cell} whitespace-nowrap text-ink-2`}>{dateTime(item.updated_at ?? item.created_at)}</td>
+                    <td className={`${cell} date text-ink-2`}>{dateTime(item.updated_at ?? item.created_at)}</td>
                     <td className={cell}>
                       {item.kerkesa_id && item.numri ? (
                         <Link to={`/kerkesat/${item.kerkesa_id}/kategorizim`} className="font-semibold text-primary hover:underline">#{item.numri}</Link>

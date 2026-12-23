@@ -4,7 +4,10 @@ import { API_URL, refreshAccessToken, tokens } from '../../api/client'
 /* The chat's real-time link (STEP 31): a WebSocket to /biseda/ws. If it drops it reconnects (1 s,
    2 s, … up to 30 s); while it is down the page polls (`connected` is false). Close 4401 = the
    access token expired: refreshed, then connected again. Close 4403 = no longer in the group:
-   it stops (the page's next request ends the session). */
+   it stops (the page's next request ends the session). Close 4408 = the page's address is not an
+   allowed origin (STEP 36): it stops too.
+   Returns the state: 'connecting' (the first attempt), 'live', 'reconnecting' (it dropped or could
+   not connect, and tries again; the page shows "Po rilidhet…") or 'refused' (4403 / 4408). */
 
 const PING_MS = 25000
 const MAX_DELAY_MS = 30000
@@ -16,8 +19,10 @@ export function socketUrl(base, token) {
   return url.toString()
 }
 
+export const STOP_CODES = [4403, 4408]
+
 export default function useChatSocket(onEvent) {
-  const [connected, setConnected] = useState(false)
+  const [state, setState] = useState('connecting')
   const handler = useRef(onEvent)
   useEffect(() => {
     handler.current = onEvent
@@ -37,7 +42,7 @@ export default function useChatSocket(onEvent) {
       socket = new WebSocket(socketUrl(API_URL, token))
       socket.onopen = () => {
         attempt = 0
-        setConnected(true)
+        setState('live')
         ping = setInterval(() => socket?.readyState === WebSocket.OPEN && socket.send('ping'), PING_MS)
       }
       socket.onmessage = (message) => {
@@ -49,8 +54,12 @@ export default function useChatSocket(onEvent) {
       }
       socket.onclose = (event) => {
         clearInterval(ping)
-        setConnected(false)
-        if (stopped || event.code === 4403) return
+        if (stopped) return
+        if (STOP_CODES.includes(event.code)) {
+          setState('refused')
+          return
+        }
+        setState('reconnecting')
         if (event.code === 4401) {
           // the token this socket used: if the page already renewed it, no second refresh is sent
           refreshAccessToken(token).then(connect, () => {}) // a failed refresh ends the session elsewhere
@@ -71,5 +80,5 @@ export default function useChatSocket(onEvent) {
     }
   }, [])
 
-  return connected
+  return state
 }
