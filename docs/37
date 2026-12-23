@@ -1,0 +1,260 @@
+STEP 37 — full system audit, the UI redesigns (fine decision, chat, sticky elements, blue tables),
+performance, AI, data and security
+
+=========================================================================
+PHASE 0 — SAFETY AND INVENTORY
+=========================================================================
+Backup: backend/backups/inspektorati_2026-12-24_0053_0021.sql (mysqldump, 1.97 MB, revision 0021),
+verified by restoring it into a temporary schema: 39 tables, 12 428 rows, every count identical; the
+temporary schema was dropped.
+
+The inventory below is generated from the code (frontend/src/App.jsx, test_role_matrix.EXPECTED — the
+reviewed access table of every API route —, the SQLAlchemy models) and the real database. It is the
+checklist of this step: each row ends PASS (checked, no bug) or FIXED (a bug was found and fixed), with
+the test that proves it.
+
+PAGES (44)
+| Page | Component | Roles | Status | Proof |
+|---|---|---|---|---|
+| / | Landing | public | PAGE_/ | |
+| /kerkese | KerkesaForm | public | PAGE_/kerkese | |
+| /kerkese/konfirmim/:numri | Konfirmim | public | PAGE_/kerkese/konfirmim/:numri | |
+| /gjurmo | Gjurmo | public | PAGE_/gjurmo | |
+| /gjurmo/:numri | Gjurmo | public | PAGE_/gjurmo/:numri | |
+| /kycu | Login | public | PAGE_/kycu | |
+| /inspektor | Dashboard | inspektor | PAGE_/inspektor | |
+| /inspektor/rastet | RastetEMiaPage | inspektor | PAGE_/inspektor/rastet | |
+| /inspektor/pushimet | Kalendari | inspektor | PAGE_/inspektor/pushimet | |
+| /inspektor/raportet | RaportetEMia | inspektor | PAGE_/inspektor/raportet | |
+| /drejtor | Dashboard | drejtor | PAGE_/drejtor | |
+| /drejtor/caktimi | Caktimi | drejtor | PAGE_/drejtor/caktimi | |
+| /drejtor/anuluara | Anuluara | drejtor | PAGE_/drejtor/anuluara | |
+| /drejtor/pushimet | Pushimet | drejtor | PAGE_/drejtor/pushimet | |
+| /drejtor/pushimet/kalendari | Kalendari | drejtor | PAGE_/drejtor/pushimet/kalendari | |
+| /drejtor/inspektore | Inspektoret | drejtor | PAGE_/drejtor/inspektore | |
+| /drejtor/inspektore/regjistro | Navigate | drejtor | PAGE_/drejtor/inspektore/regjistro | |
+| /drejtor/baza-ligjore | BazatLigjore | drejtor | PAGE_/drejtor/baza-ligjore | |
+| /harta/vendet-e-mesuara | VendetEMesuara | drejtor | PAGE_/harta/vendet-e-mesuara | |
+| /kerkesat/:id/kategorizim | Kategorizimi | inspektor, drejtor | PAGE_/kerkesat/:id/kategorizim | |
+| /baza-ligjore | BazaLigjore | inspektor, drejtor | PAGE_/baza-ligjore | |
+| /njoftimet | NjoftimetPage | inspektor, drejtor | PAGE_/njoftimet | |
+| /procesverbalet | Procesverbalet | inspektor, drejtor | PAGE_/procesverbalet | |
+| /procesverbal/:id | Procesverbali | inspektor, drejtor | PAGE_/procesverbal/:id | |
+| /biseda | Biseda | inspektor, drejtor | PAGE_/biseda | |
+| /harta | HartaAnkesave | inspektor, drejtor | PAGE_/harta | |
+| /evidenca | Evidenca | drejtor, admin | PAGE_/evidenca | |
+| /raporti | Raporti | drejtor, admin | PAGE_/raporti | |
+| /raportet | RaportetDrejtori | drejtor, admin | PAGE_/raportet | |
+| /llojet-parashtreses | LlojetParashtreses | drejtor, admin | PAGE_/llojet-parashtreses | |
+| /raportet/:id | RaportiPunes | inspektor, drejtor, admin | PAGE_/raportet/:id | |
+| /vendimet-gjobe | VendimetGjobe | inspektor, drejtor, admin | PAGE_/vendimet-gjobe | |
+| /vendim-gjobe/:id | VendimGjobe | inspektor, drejtor, admin | PAGE_/vendim-gjobe/:id | |
+| /admin | Overview | admin | PAGE_/admin | |
+| /admin/perdoruesit | Perdoruesit | admin | PAGE_/admin/perdoruesit | |
+| /admin/titujt | Titujt | admin | PAGE_/admin/titujt | |
+| /admin/kategorite | Kategorite | admin | PAGE_/admin/kategorite | |
+| /admin/audit | Audit | admin | PAGE_/admin/audit | |
+| /admin/baza-ligjore | BazatLigjore | admin | PAGE_/admin/baza-ligjore | |
+| /admin/llojet-inspektimit | LlojetInspektimit | admin | PAGE_/admin/llojet-inspektimit | |
+| /admin/arsyet-devijimit | ListaEmrave | admin | PAGE_/admin/arsyet-devijimit | |
+| /admin/llojet-mostrave | ListaEmrave | admin | PAGE_/admin/llojet-mostrave | |
+| /admin/masat | Masat | admin | PAGE_/admin/masat | |
+| /admin/shablloni-vendimit | ShablloniVendimit | admin | PAGE_/admin/shablloni-vendimit | |
+
+ENDPOINTS (152) — access: not logged in / inspektor / drejtor / admin (A = let in)
+| Endpoint | Access | Tests that call it | Status |
+|---|---|---|---|
+| GET /admin/ai-perdorimi | 401 403 403 A | test_ai_gateway | ENDPOINT |
+| GET /admin/arsyet-devijimit | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
+| POST /admin/arsyet-devijimit | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
+| DELETE /admin/arsyet-devijimit/{entry_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
+| PATCH /admin/arsyet-devijimit/{entry_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
+| GET /admin/audit | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_qa_step27 … | ENDPOINT |
+| GET /admin/kategorite | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_step36_ui | ENDPOINT |
+| POST /admin/kategorite | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_step36_ui | ENDPOINT |
+| DELETE /admin/kategorite/{kategori_id} | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_step36_ui | ENDPOINT |
+| PATCH /admin/kategorite/{kategori_id} | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_step36_ui | ENDPOINT |
+| GET /admin/llojet-inspektimit | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
+| POST /admin/llojet-inspektimit | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
+| DELETE /admin/llojet-inspektimit/{type_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
+| PATCH /admin/llojet-inspektimit/{type_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
+| GET /admin/llojet-mostrave | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
+| POST /admin/llojet-mostrave | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
+| DELETE /admin/llojet-mostrave/{entry_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
+| PATCH /admin/llojet-mostrave/{entry_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
+| GET /admin/masat | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
+| PATCH /admin/masat/{masa_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
+| GET /admin/nenkategorite | 401 403 403 A | test_admin | ENDPOINT |
+| POST /admin/nenkategorite | 401 403 403 A | test_admin | ENDPOINT |
+| DELETE /admin/nenkategorite/{kategori_id} | 401 403 403 A | test_admin | ENDPOINT |
+| PATCH /admin/nenkategorite/{kategori_id} | 401 403 403 A | test_admin | ENDPOINT |
+| GET /admin/paneli | 401 403 403 A | test_roles | ENDPOINT |
+| GET /admin/perdorues | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_auth_tokens_ui … | ENDPOINT |
+| POST /admin/perdorues | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_auth_tokens_ui … | ENDPOINT |
+| DELETE /admin/perdorues/{user_id} | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_auth_tokens_ui … | ENDPOINT |
+| PATCH /admin/perdorues/{user_id} | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_auth_tokens_ui … | ENDPOINT |
+| GET /admin/statistika | 401 403 403 A | test_admin, test_ui | ENDPOINT |
+| GET /admin/tituj | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | ENDPOINT |
+| POST /admin/tituj | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | ENDPOINT |
+| DELETE /admin/tituj/{title_id} | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | ENDPOINT |
+| PATCH /admin/tituj/{title_id} | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | ENDPOINT |
+| GET /admin/users | 401 403 403 A | test_admin_users, test_biseda | ENDPOINT |
+| POST /admin/users | 401 403 403 A | test_admin_users, test_biseda | ENDPOINT |
+| PATCH /admin/users/{user_id} | 401 403 403 A | test_admin_users, test_biseda | ENDPOINT |
+| POST /admin/users/{user_id}/deactivate | 401 403 403 A | test_admin_users, test_biseda | ENDPOINT |
+| GET /afatet/paralajmerime | 401 403 A A | test_evidenca, test_vendim_gjobe | ENDPOINT |
+| GET /attachments/{attachment_id}/download | 401 A A A | test_bazat, test_biseda, test_kerkesa, test_procesverbal_konfigurimi … | ENDPOINT |
+| POST /auth/login | A A A A | test_admin, test_admin_users, test_auth, test_evidenca … | ENDPOINT |
+| POST /auth/logout | A A A A | test_auth | ENDPOINT |
+| GET /auth/me | 401 A A A | test_admin_users, test_auth, test_pushimet_kalendari_ui | ENDPOINT |
+| POST /auth/refresh | 401 401 401 401 | test_admin_users, test_auth, test_auth_refresh_ui | ENDPOINT |
+| GET /auth/sektoret | A A A A | test_auth | ENDPOINT |
+| GET /baza-ligjore | 401 A A A | test_bazat, test_ligji_ui, test_nenet_ui, test_offline_ui … | ENDPOINT |
+| POST /baza-ligjore | 401 403 A A | test_bazat, test_ligji_ui, test_nenet_ui, test_offline_ui … | ENDPOINT |
+| DELETE /baza-ligjore/{baza_id} | 401 403 A A | test_bazat, test_ligji_ui, test_nenet_ui, test_offline_ui … | ENDPOINT |
+| PATCH /baza-ligjore/{baza_id} | 401 403 A A | test_bazat, test_ligji_ui, test_nenet_ui, test_offline_ui … | ENDPOINT |
+| POST /drejtor/inspektore | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_procesverbal … | ENDPOINT |
+| GET /drejtor/paneli | 401 403 A 403 | test_roles | ENDPOINT |
+| GET /evidenca | 401 403 A A | test_evidenca, test_evidenca_ui, test_lloji_parashtreses, test_qa_cross_flows … | ENDPOINT |
+| GET /evidenca/eksport.pdf | 401 403 A A | test_evidenca | ENDPOINT |
+| GET /evidenca/eksport.xlsx | 401 403 A A | test_evidenca | ENDPOINT |
+| GET /evidenca/zyrtaret | 401 403 A A | test_evidenca | ENDPOINT |
+| PATCH /evidenca/{burimi}/{case_id} | 401 403 A A | test_evidenca, test_evidenca_ui, test_lloji_parashtreses, test_qa_cross_flows … | ENDPOINT |
+| GET /harta/pa-vendndodhje | 401 403 A 403 | test_harta, test_harta_load_ui, test_vendndodhja_ai | ENDPOINT |
+| GET /harta/rastet | 401 A A 403 | test_harta, test_harta_load_ui, test_harta_ui, test_vendim_gjobe … | ENDPOINT |
+| PUT /harta/rastet/{kerkesa_id}/vendndodhja | 401 A A 403 | test_harta, test_harta_load_ui, test_harta_ui, test_vendim_gjobe … | ENDPOINT |
+| GET /harta/vendet | A A A A | test_harta, test_harta_load_ui, test_step36_ui, test_vendndodhja_ai … | ENDPOINT |
+| GET /harta/vendet-e-mesuara | 401 403 A 403 | test_step36_ui, test_vendndodhja_ai, test_vendndodhja_ui | ENDPOINT |
+| PATCH /harta/vendet-e-mesuara/{alias_id} | 401 403 A 403 | test_step36_ui, test_vendndodhja_ai, test_vendndodhja_ui | ENDPOINT |
+| DELETE /harta/vendet-e-mesuara/{alias_id} | 401 403 A 403 | test_step36_ui, test_vendndodhja_ai, test_vendndodhja_ui | ENDPOINT |
+| GET /inspektor/paneli | 401 A 403 403 | test_roles | ENDPOINT |
+| GET /inspektore | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_procesverbal … | ENDPOINT |
+| POST /inspektore/{inspektori_id}/pushim | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_procesverbal … | ENDPOINT |
+| GET /kategorite | 401 A A 403 | test_admin, test_admin_ui, test_kategorizim, test_live_journey … | ENDPOINT |
+| GET /kerkesa | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| POST /kerkesa | A A A A | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| GET /kerkesa/anuluara | 401 A A A | test_anulimi | ENDPOINT |
+| GET /kerkesa/gjurmo/{numri} | A A A A | test_anulimi, test_kerkesa | ENDPOINT |
+| GET /kerkesa/per-caktim | 401 403 A 403 | test_ai_gateway, test_anulimi, test_caktimi, test_caktimi_ui … | ENDPOINT |
+| GET /kerkesa/te-caktuara | 401 403 A 403 | test_anulimi, test_ekipi | ENDPOINT |
+| GET /kerkesa/te-miat | 401 A 403 403 | test_anulimi, test_ekipi, test_procesverbal | ENDPOINT |
+| GET /kerkesa/{kerkesa_id} | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| POST /kerkesa/{kerkesa_id}/analyze | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| POST /kerkesa/{kerkesa_id}/anulo | 401 403 A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| POST /kerkesa/{kerkesa_id}/cakto | 401 403 A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| GET /kerkesa/{kerkesa_id}/ekipi | 401 403 A A | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| POST /kerkesa/{kerkesa_id}/ekipi | 401 403 A A | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| DELETE /kerkesa/{kerkesa_id}/ekipi/{inspektori_id} | 401 403 A A | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| PATCH /kerkesa/{kerkesa_id}/kategorizim | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| POST /kerkesa/{kerkesa_id}/kerko-anulim | 401 A 403 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| GET /kerkesa/{kerkesa_id}/nenet | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| POST /kerkesa/{kerkesa_id}/nenet/{nr} | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| DELETE /kerkesa/{kerkesa_id}/nenet/{nr} | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| GET /kerkesa/{kerkesa_id}/lloji | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| PUT /kerkesa/{kerkesa_id}/lloji | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| POST /kerkesa/{kerkesa_id}/procesverbal | 401 A 403 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| POST /kerkesa/{kerkesa_id}/refuzo-anulim | 401 403 A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
+| POST /ligji/kerko | 401 A A 403 | test_ligji, test_live_journey | ENDPOINT |
+| GET /llojet-parashtreses | 401 403 A A | test_evidenca_ui, test_llojet, test_qa_step19, test_qa_step26 … | ENDPOINT |
+| POST /llojet-parashtreses | 401 403 403 A | test_evidenca_ui, test_llojet, test_qa_step19, test_qa_step26 … | ENDPOINT |
+| DELETE /llojet-parashtreses/{lloji_id} | 401 403 403 A | test_evidenca_ui, test_llojet, test_qa_step19, test_qa_step26 … | ENDPOINT |
+| PATCH /llojet-parashtreses/{lloji_id} | 401 403 403 A | test_evidenca_ui, test_llojet, test_qa_step19, test_qa_step26 … | ENDPOINT |
+| GET /njoftimet | 401 A A 403 | test_biseda, test_biseda_ui, test_caktimi, test_evidenca … | ENDPOINT |
+| GET /procesverbal/{procesverbal_id} | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
+| PATCH /procesverbal/{procesverbal_id} | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
+| GET /procesverbal/{procesverbal_id}/opsionet | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
+| GET /procesverbal/{procesverbal_id}/pdf | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
+| POST /procesverbal/{procesverbal_id}/perfundo | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
+| POST /procesverbal/{procesverbal_id}/rihap | 401 403 A 403 | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
+| GET /procesverbalet | 401 A A A | test_procesverbal, test_procesverbal_ui, test_qa_step19, test_qa_step20 … | ENDPOINT |
+| POST /pushim/{pushim_id}/anulo | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_pushimet_kalendari_ui … | ENDPOINT |
+| PATCH /pushim/{pushim_id}/kthim | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_pushimet_kalendari_ui … | ENDPOINT |
+| GET /pushimet | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_pushimet_kalendari_ui … | ENDPOINT |
+| GET /pushimet/te-mia | 401 A 403 403 | test_caktimi, test_pushimet_kalendari_ui | ENDPOINT |
+| GET /raporti | 401 403 A A | test_evidenca, test_evidenca_ui, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
+| GET /raporti/eksport.pdf | 401 403 A A | test_evidenca | ENDPOINT |
+| GET /raporti/eksport.xlsx | 401 403 A A | test_evidenca | ENDPOINT |
+| GET /raportet | 401 403 A A | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
+| POST /raportet | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
+| POST /raportet/drejtoria | 401 403 A 403 | test_raportet, test_step36_ui | ENDPOINT |
+| GET /raportet/statusi | 401 A 403 403 | test_raportet | ENDPOINT |
+| GET /raportet/te-mia | 401 A 403 403 | test_raportet | ENDPOINT |
+| GET /raportet/{raport_id} | 401 A A A | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
+| PATCH /raportet/{raport_id} | 401 A A 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
+| POST /raportet/{raport_id}/dergo | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
+| POST /raportet/{raport_id}/kthe | 401 403 A 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
+| GET /raportet/{raport_id}/pdf | 401 A A A | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
+| POST /raportet/{raport_id}/prano | 401 403 A 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
+| POST /raportet/{raport_id}/rifresko | 401 A A 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
+| POST /raportet/{raport_id}/rreshtat | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
+| DELETE /raportet/{raport_id}/rreshtat/{row_id} | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
+| PATCH /raportet/{raport_id}/rreshtat/{row_id} | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
+| GET /tituj | 401 403 A A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | ENDPOINT |
+| GET /biseda/anetaret | 401 A A 403 | test_biseda | ENDPOINT |
+| GET /biseda/kerko | 401 A A 403 | test_biseda | ENDPOINT |
+| POST /biseda/lexuar | 401 A A 403 | test_biseda, test_biseda_ui | ENDPOINT |
+| GET /biseda/mesazhet | 401 A A 403 | test_biseda, test_biseda_ui, test_step36_ui | ENDPOINT |
+| POST /biseda/mesazhet | 401 A A 403 | test_biseda, test_biseda_ui, test_step36_ui | ENDPOINT |
+| DELETE /biseda/mesazhet/{mesazh_id} | 401 A A 403 | test_biseda, test_biseda_ui, test_step36_ui | ENDPOINT |
+| PATCH /biseda/mesazhet/{mesazh_id} | 401 A A 403 | test_biseda, test_biseda_ui, test_step36_ui | ENDPOINT |
+| DELETE /biseda/mesazhet/{mesazh_id}/ngulur | 401 403 A 403 | test_biseda, test_biseda_ui, test_step36_ui | ENDPOINT |
+| POST /biseda/mesazhet/{mesazh_id}/ngulur | 401 403 A 403 | test_biseda, test_biseda_ui, test_step36_ui | ENDPOINT |
+| GET /biseda/ngulura | 401 A A 403 | test_biseda | ENDPOINT |
+| GET /biseda/statusi | 401 A A 403 | test_biseda | ENDPOINT |
+| GET /biseda/te-reja | 401 A A 403 | test_biseda | ENDPOINT |
+| GET /procesverbal/{procesverbal_id}/vendim-gjobe | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
+| POST /procesverbal/{procesverbal_id}/vendim-gjobe | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
+| GET /vendim-gjobe/{vendim_id} | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
+| PATCH /vendim-gjobe/{vendim_id} | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
+| POST /vendim-gjobe/{vendim_id}/anulo | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
+| POST /vendim-gjobe/{vendim_id}/arsyetimi | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
+| POST /vendim-gjobe/{vendim_id}/dorezimi | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
+| POST /vendim-gjobe/{vendim_id}/lesho | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
+| POST /vendim-gjobe/{vendim_id}/numri | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
+| POST /vendim-gjobe/{vendim_id}/pagesa | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
+| GET /vendimet-gjobe | 401 A A A | test_qa_step19, test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_ui | ENDPOINT |
+| GET /shablloni-vendimit | 401 A A A | test_qa_step19, test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_ui | ENDPOINT |
+| GET /admin/shablloni-vendimit | 401 403 403 A | test_qa_step19, test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_ui | ENDPOINT |
+| PUT /admin/shablloni-vendimit | 401 403 403 A | test_qa_step19, test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_ui | ENDPOINT |
+
+TABLES (38) — rows in the real database: all / of them demo
+| Table | Rows | Demo | Status |
+|---|---|---|---|
+| ai_cache | 6 | 0 | TABLE |
+| ai_kuota_ditore | 1 | 0 | TABLE |
+| ankesat | 2 | 2 | TABLE |
+| arsyet_devijimit | 4 | 0 | TABLE |
+| attachments | 176 | 173 | TABLE |
+| audit_log | 2526 | 2434 | TABLE |
+| bazat_ligjore | 3 | 2 | TABLE |
+| biseda_lexuar | 9 | 9 | TABLE |
+| biseda_mesazhet | 49 | 49 | TABLE |
+| demo_te_dhena | 5779 | 0 | TABLE |
+| dokumentet_ligjore | 3 | 0 | TABLE |
+| kategorite | 14 | 0 | TABLE |
+| kerkesa_ai | 228 | 220 | TABLE |
+| kerkesa_inspektoret | 285 | 278 | TABLE |
+| kerkesa_nenet | 121 | 118 | TABLE |
+| kerkesat | 228 | 220 | TABLE |
+| llojet_inspektimit | 8 | 2 | TABLE |
+| llojet_mostrave | 6 | 0 | TABLE |
+| llojet_parashtreses | 8 | 0 | TABLE |
+| lokacionet | 228 | 220 | TABLE |
+| masat_shkallezimi | 4 | 0 | TABLE |
+| nenet_ligjore | 15 | 0 | TABLE |
+| njoftimet | 1024 | 978 | TABLE |
+| perdoruesit | 13 | 8 | TABLE |
+| procesverbal_bazat | 346 | 0 | TABLE |
+| procesverbal_inspektoret | 233 | 229 | TABLE |
+| procesverbal_mostrat | 172 | 0 | TABLE |
+| procesverbalet | 174 | 172 | TABLE |
+| pushimet | 13 | 10 | TABLE |
+| raport_rreshtat | 200 | 200 | TABLE |
+| raportet | 407 | 407 | TABLE |
+| refresh_tokens | 92 | 0 | TABLE |
+| shabllonet_vendimit | 1 | 0 | TABLE |
+| subjektet | 0 | 0 | TABLE |
+| titujt_pozites | 3 | 2 | TABLE |
+| vendet_e_mesuara | 5 | 5 | TABLE |
+| vendimet | 20 | 20 | TABLE |
+| vendimet_gjobe | 21 | 21 | TABLE |
