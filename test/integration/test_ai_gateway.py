@@ -191,6 +191,30 @@ def test_pending_complaints_are_analyzed_after_the_reset(client, db, model, dire
     assert kategorizim.pending_count(db) == 0
 
 
+def test_a_demo_complaint_waiting_never_spends_the_quota(client, db, model, monkeypatch):
+    """STEP 37: the demo data shows a complaint waiting for the AI; after the reset the job sent every such
+    demo complaint to Gemini (6 real requests of the free day on 2026-12-23). A demo one now just waits."""
+    from app.db.models import DemoRresht
+
+    model.errors.append(PER_DAY_429)
+    demo = submit(client, db, "Kontejneri pranë shkollës nuk është zbrazur prej një jave.")
+    db.add(DemoRresht(tabela="kerkesat", rresht_id=demo.id))
+    db.commit()
+    assert kategorizim.pending_count(db) == 0
+    reset = gateway.next_reset()
+    monkeypatch.setattr(gateway, "now_utc", lambda: reset.replace(minute=1))
+    calls_before = len(model.calls)
+    assert kategorizim.reanalyze_pending(db) == 0
+    assert len(model.calls) == calls_before  # no request
+    row = db.scalar(select(KerkeseAI).where(KerkeseAI.kerkesa_id == demo.id))
+    assert row.ne_pritje is True  # the demo still shows it waiting
+    # a real one waiting next to it is analyzed as before
+    model.errors.append(PER_DAY_429)
+    monkeypatch.setattr(gateway, "now_utc", lambda: reset.replace(minute=2))
+    real = submit(client, db, "Ndriçimi publik në rrugën kryesore nuk punon.")
+    assert kategorizim.pending_count(db) == 1
+
+
 def test_a_case_categorized_by_hand_meanwhile_just_stops_waiting(client, db, model, inspector, monkeypatch):
     model.errors.append(PER_DAY_429)
     kerkese = submit(client, db, "Reklamë e vendosur pa leje mbi trotuar.")

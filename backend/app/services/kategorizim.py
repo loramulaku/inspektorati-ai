@@ -184,12 +184,21 @@ def _analyze(db: Session, kerkese, user=None, manual=False, deferred=False):
     return not pending
 
 
+def _waiting():
+    """The complaints that wait for the budget, the demo data's excluded (STEP 37: the demo shows the waiting
+    state, but its complaints never spend the free daily quota — before, the job sent them all after the reset)."""
+    from app.db.models import DemoRresht
+
+    demo = select(DemoRresht.rresht_id).where(DemoRresht.tabela == "kerkesat")
+    return [KerkeseAI.ne_pritje.is_(True), KerkeseAI.kerkesa_id.not_in(demo)]
+
+
 def reanalyze_pending(db: Session):
     """After the reset: analyze the complaints that waited for the budget, oldest first, while the
     gateway sends requests. A case staff categorized by hand, or a cancelled one, just stops waiting.
     Returns how many were analyzed."""
     done = 0
-    rows = db.scalars(select(KerkeseAI).where(KerkeseAI.ne_pritje.is_(True)).order_by(KerkeseAI.id)).all()
+    rows = db.scalars(select(KerkeseAI).where(*_waiting()).order_by(KerkeseAI.id)).all()
     for row in rows:
         kerkese = db.get(Kerkese, row.kerkesa_id)
         if kerkese is not None:
@@ -207,7 +216,7 @@ def reanalyze_pending(db: Session):
 def pending_count(db: Session):
     from sqlalchemy import func
 
-    return db.scalar(select(func.count()).select_from(KerkeseAI).where(KerkeseAI.ne_pritje.is_(True))) or 0
+    return db.scalar(select(func.count()).select_from(KerkeseAI).where(*_waiting())) or 0
 
 
 async def reanalysis_loop(every_seconds=600):
