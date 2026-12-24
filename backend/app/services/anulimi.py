@@ -10,6 +10,7 @@ leaves every active list. The citizen sees it as closed; the reason is internal.
 Every step is audited (eshte_ai=false) and the other side is notified.
 """
 
+from collections import defaultdict
 from datetime import datetime
 
 from fastapi import status
@@ -17,7 +18,10 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
-from app.db.models import AuditLog, Perdorues, Procesverbal
+from app.db.models import (
+    AuditLog, Kategori, KerkesaInspektor, KerkeseAI, KerkeseNen, Lokacion, MaseShkallezimi, Perdorues, Procesverbal,
+    VendimGjobe,
+)
 from app.schemas.kategorizim import AnetarEkipi, Anulimi, AnulimKerkuar, PersonRef
 from app.services import ekipi
 from app.services.assignment import notify
@@ -50,22 +54,61 @@ def _person(db, user_id):
     return PersonRef(id=user.id, emri=user.emri, mbiemri=user.mbiemri) if user else None
 
 
-def _fine_state(db, procesverbal):
+def _fine_state(db, procesverbal, batch=None):
     from app.services import vendim_gjobe  # STEP 35
 
-    return vendim_gjobe.button_state(db, procesverbal) if procesverbal else None
+    return vendim_gjobe.button_state(db, procesverbal, batch) if procesverbal else None
 
 
-def case_fields(db, kerkese):
-    """Who has the case, and its cancellation request / cancellation (for the staff screens)."""
-    procesverbal = db.scalar(select(Procesverbal).where(Procesverbal.kerkesa_id == kerkese.id))
+class CaseBatch:
+    """Everything the case lists show about many cases, in a fixed number of queries (STEP 37: the lists made
+    five or six queries per case — 333 for the director's 55 assigned cases). The rows looked up with db.get
+    (people, places, categories, measures) are loaded into the session and kept referenced here, so those
+    lookups no longer reach the database."""
+
+    def __init__(self, db, kerkesat):
+        self.kerkesat = list(kerkesat)
+        ids = [k.id for k in self.kerkesat]
+        self.procesverbals, self.team, self.ai, self.decisions, self.confirmed, self._keep = {}, defaultdict(list), {}, {}, set(), []
+        if not ids:
+            return
+        self.procesverbals = {pv.kerkesa_id: pv for pv in db.scalars(select(Procesverbal).where(Procesverbal.kerkesa_id.in_(ids)))}
+        for row in db.scalars(select(KerkesaInspektor).where(KerkesaInspektor.kerkesa_id.in_(ids))):
+            self.team[row.kerkesa_id].append(row)
+        self.ai = {row.kerkesa_id: row for row in db.scalars(select(KerkeseAI).where(KerkeseAI.kerkesa_id.in_(ids)))}
+        self.confirmed = set(db.scalars(select(KerkeseNen.kerkesa_id).where(KerkeseNen.kerkesa_id.in_(ids)).distinct()))
+        pv_ids = [pv.id for pv in self.procesverbals.values()]
+        if pv_ids:
+            self.decisions = {d.procesverbal_aktiv: d for d in
+                              db.scalars(select(VendimGjobe).where(VendimGjobe.procesverbal_aktiv.in_(pv_ids)))}
+        people = {k.inspektori_id for k in self.kerkesat} | {k.anulim_kerkuar_nga for k in self.kerkesat}
+        people |= {k.anuluar_nga for k in self.kerkesat} | {r.inspektori_id for rows in self.team.values() for r in rows}
+        for model, wanted in ((Perdorues, people), (Lokacion, {k.lokacion_id for k in self.kerkesat}),
+                              (Kategori, {k.kategori_id for k in self.kerkesat}),
+                              (MaseShkallezimi, {pv.masa_id for pv in self.procesverbals.values()})):
+            wanted.discard(None)
+            if wanted:
+                self._keep += db.scalars(select(model).where(model.id.in_(wanted))).all()
+
+    def has_articles(self, kerkesa_id):
+        return kerkesa_id in self.confirmed
+
+
+def case_fields(db, kerkese, batch=None):
+    """Who has the case, and its cancellation request / cancellation (for the staff screens). With a CaseBatch
+    (a list of cases) nothing is asked case by case."""
+    if batch is not None:
+        procesverbal = batch.procesverbals.get(kerkese.id)
+    else:
+        procesverbal = db.scalar(select(Procesverbal).where(Procesverbal.kerkesa_id == kerkese.id))
+    team = ekipi.members(db, kerkese, rows=batch.team.get(kerkese.id, []) if batch is not None else None)
     return dict(
         inspektori=_person(db, kerkese.inspektori_id),
         ekipi=[AnetarEkipi(id=u.id, emri=u.emri, mbiemri=u.mbiemri, kryesor=kryesor, nr_karteles=u.nr_karteles)
-               for u, kryesor in ekipi.members(db, kerkese)],
+               for u, kryesor in team],
         procesverbal_id=procesverbal.id if procesverbal else None,
         procesverbal_status=procesverbal.status if procesverbal else None,
-        vendim_gjobe=_fine_state(db, procesverbal),
+        vendim_gjobe=_fine_state(db, procesverbal, batch),
         caktuar_at=kerkese.caktuar_at,
         anulim_kerkuar=AnulimKerkuar(
             nga=_person(db, kerkese.anulim_kerkuar_nga), arsyeja=kerkese.anulim_kerkuar_arsyeja,

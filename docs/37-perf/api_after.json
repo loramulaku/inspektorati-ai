@@ -1,0 +1,650 @@
+{
+  "GET /admin/ai-perdorimi": {
+    "role": "admin",
+    "p50": 6.2,
+    "p95": 7.6,
+    "max": 8.9,
+    "queries": 3,
+    "status": 200,
+    "bytes": 325
+  },
+  "GET /admin/arsyet-devijimit": {
+    "role": "admin",
+    "p50": 7.2,
+    "p95": 13.3,
+    "max": 13.8,
+    "queries": 6,
+    "status": 200,
+    "bytes": 295
+  },
+  "GET /admin/audit": {
+    "role": "admin",
+    "p50": 12.9,
+    "p95": 20.3,
+    "max": 24.1,
+    "queries": 9,
+    "status": 200,
+    "bytes": 10142
+  },
+  "GET /admin/kategorite": {
+    "role": "admin",
+    "p50": 9.1,
+    "p95": 16.4,
+    "max": 21.1,
+    "queries": 8,
+    "status": 200,
+    "bytes": 2402
+  },
+  "GET /admin/llojet-inspektimit": {
+    "role": "admin",
+    "p50": 8.9,
+    "p95": 21.6,
+    "max": 32.4,
+    "queries": 10,
+    "status": 200,
+    "bytes": 1628
+  },
+  "GET /admin/llojet-mostrave": {
+    "role": "admin",
+    "p50": 7.9,
+    "p95": 8.4,
+    "max": 9.1,
+    "queries": 8,
+    "status": 200,
+    "bytes": 395
+  },
+  "GET /admin/masat": {
+    "role": "admin",
+    "p50": 5.2,
+    "p95": 11.4,
+    "max": 12.5,
+    "queries": 2,
+    "status": 200,
+    "bytes": 570
+  },
+  "GET /admin/nenkategorite": {
+    "role": "admin",
+    "p50": 8.9,
+    "p95": 16.3,
+    "max": 24.8,
+    "queries": 8,
+    "status": 200,
+    "bytes": 2218
+  },
+  "GET /admin/paneli": {
+    "role": "admin",
+    "p50": 4.1,
+    "p95": 5.3,
+    "max": 6.7,
+    "queries": 1,
+    "status": 200,
+    "bytes": 92
+  },
+  "GET /admin/perdorues": {
+    "role": "admin",
+    "p50": 10.5,
+    "p95": 12.4,
+    "max": 17.6,
+    "queries": 13,
+    "status": 200,
+    "bytes": 3614
+  },
+  "GET /admin/statistika": {
+    "role": "admin",
+    "p50": 9.7,
+    "p95": 26.6,
+    "max": 30.6,
+    "queries": 8,
+    "status": 200,
+    "bytes": 2152
+  },
+  "GET /admin/tituj": {
+    "role": "admin",
+    "p50": 4.9,
+    "p95": 5.3,
+    "max": 5.7,
+    "queries": 2,
+    "status": 200,
+    "bytes": 498
+  },
+  "GET /admin/users": {
+    "role": "admin",
+    "p50": 4.9,
+    "p95": 5.6,
+    "max": 5.6,
+    "queries": 2,
+    "status": 200,
+    "bytes": 3091
+  },
+  "GET /afatet/paralajmerime": {
+    "role": "drejtor",
+    "p50": 9.4,
+    "p95": 10.6,
+    "max": 36.0,
+    "queries": 4,
+    "status": 200,
+    "bytes": 8590
+  },
+  "GET /attachments/{attachment_id}/download": {
+    "role": "drejtor",
+    "p50": 7.1,
+    "p95": 7.8,
+    "max": 8.0,
+    "queries": 4,
+    "status": 200,
+    "bytes": 19523
+  },
+  "GET /auth/me": {
+    "role": "drejtor",
+    "p50": 4.0,
+    "p95": 4.3,
+    "max": 4.8,
+    "queries": 1,
+    "status": 200,
+    "bytes": 215
+  },
+  "GET /auth/sektoret": {
+    "role": "drejtor",
+    "p50": 3.7,
+    "p95": 4.1,
+    "max": 4.1,
+    "queries": 1,
+    "status": 200,
+    "bytes": 38
+  },
+  "GET /baza-ligjore": {
+    "role": "drejtor",
+    "p50": 9.5,
+    "p95": 11.8,
+    "max": 13.9,
+    "queries": 10,
+    "status": 200,
+    "bytes": 1087
+  },
+  "GET /drejtor/paneli": {
+    "role": "drejtor",
+    "p50": 4.4,
+    "p95": 5.4,
+    "max": 16.5,
+    "queries": 1,
+    "status": 200,
+    "bytes": 86
+  },
+  "GET /evidenca": {
+    "role": "drejtor",
+    "p50": 22.8,
+    "p95": 25.1,
+    "max": 26.6,
+    "queries": 10,
+    "status": 200,
+    "bytes": 155714
+  },
+  "GET /evidenca/eksport.pdf": {
+    "role": "drejtor",
+    "p50": 140.8,
+    "p95": 143.4,
+    "max": 202.6,
+    "queries": 10,
+    "status": 200,
+    "bytes": 119576
+  },
+  "GET /evidenca/eksport.xlsx": {
+    "role": "drejtor",
+    "p50": 126.0,
+    "p95": 168.8,
+    "max": 186.8,
+    "queries": 10,
+    "status": 200,
+    "bytes": 22736
+  },
+  "GET /evidenca/zyrtaret": {
+    "role": "drejtor",
+    "p50": 4.8,
+    "p95": 4.9,
+    "max": 5.2,
+    "queries": 2,
+    "status": 200,
+    "bytes": 119
+  },
+  "GET /harta/pa-vendndodhje": {
+    "role": "drejtor",
+    "p50": 6.9,
+    "p95": 7.9,
+    "max": 8.2,
+    "queries": 3,
+    "status": 200,
+    "bytes": 3983
+  },
+  "GET /harta/rastet": {
+    "role": "drejtor",
+    "p50": 13.0,
+    "p95": 22.3,
+    "max": 23.5,
+    "queries": 5,
+    "status": 200,
+    "bytes": 48704
+  },
+  "GET /harta/vendet": {
+    "role": "drejtor",
+    "p50": 4.0,
+    "p95": 4.3,
+    "max": 4.8,
+    "queries": 0,
+    "status": 200,
+    "bytes": 718831
+  },
+  "GET /harta/vendet-e-mesuara": {
+    "role": "drejtor",
+    "p50": 5.8,
+    "p95": 6.5,
+    "max": 6.7,
+    "queries": 4,
+    "status": 200,
+    "bytes": 1329
+  },
+  "GET /inspektor/paneli": {
+    "role": "inspektor",
+    "p50": 3.8,
+    "p95": 3.8,
+    "max": 3.9,
+    "queries": 1,
+    "status": 200,
+    "bytes": 91
+  },
+  "GET /inspektore": {
+    "role": "drejtor",
+    "p50": 14.5,
+    "p95": 15.2,
+    "max": 16.5,
+    "queries": 16,
+    "status": 200,
+    "bytes": 2695
+  },
+  "GET /kategorite": {
+    "role": "drejtor",
+    "p50": 6.4,
+    "p95": 12.8,
+    "max": 14.9,
+    "queries": 4,
+    "status": 200,
+    "bytes": 1741
+  },
+  "GET /kerkesa": {
+    "role": "drejtor",
+    "p50": 11.1,
+    "p95": 16.7,
+    "max": 26.6,
+    "queries": 8,
+    "status": 200,
+    "bytes": 3384
+  },
+  "GET /kerkesa/anuluara": {
+    "role": "drejtor",
+    "p50": 12.2,
+    "p95": 27.4,
+    "max": 29.8,
+    "queries": 9,
+    "status": 200,
+    "bytes": 9514
+  },
+  "GET /kerkesa/gjurmo/{numri}": {
+    "role": "drejtor",
+    "p50": 3.8,
+    "p95": 4.7,
+    "max": 5.7,
+    "queries": 1,
+    "status": 200,
+    "bytes": 455
+  },
+  "GET /kerkesa/per-caktim": {
+    "role": "drejtor",
+    "p50": 13.1,
+    "p95": 15.2,
+    "max": 16.1,
+    "queries": 12,
+    "status": 200,
+    "bytes": 8120
+  },
+  "GET /kerkesa/te-caktuara": {
+    "role": "drejtor",
+    "p50": 15.9,
+    "p95": 20.5,
+    "max": 91.3,
+    "queries": 11,
+    "status": 200,
+    "bytes": 31876
+  },
+  "GET /kerkesa/te-miat": {
+    "role": "inspektor",
+    "p50": 15.5,
+    "p95": 19.0,
+    "max": 33.4,
+    "queries": 11,
+    "status": 200,
+    "bytes": 16723
+  },
+  "GET /kerkesa/{kerkesa_id}": {
+    "role": "drejtor",
+    "p50": 14.4,
+    "p95": 22.1,
+    "max": 38.7,
+    "queries": 17,
+    "status": 200,
+    "bytes": 1680
+  },
+  "GET /kerkesa/{kerkesa_id}/ekipi": {
+    "role": "drejtor",
+    "p50": 7.9,
+    "p95": 8.5,
+    "max": 8.6,
+    "queries": 6,
+    "status": 200,
+    "bytes": 442
+  },
+  "GET /kerkesa/{kerkesa_id}/nenet": {
+    "role": "drejtor",
+    "p50": 113.3,
+    "p95": 136.5,
+    "max": 199.7,
+    "queries": 10,
+    "status": 200,
+    "bytes": 10917
+  },
+  "GET /kerkesa/{kerkesa_id}/lloji": {
+    "role": "drejtor",
+    "p50": 9.4,
+    "p95": 11.9,
+    "max": 13.7,
+    "queries": 7,
+    "status": 200,
+    "bytes": 4895
+  },
+  "GET /llojet-parashtreses": {
+    "role": "drejtor",
+    "p50": 13.4,
+    "p95": 17.7,
+    "max": 22.7,
+    "queries": 18,
+    "status": 200,
+    "bytes": 3504
+  },
+  "GET /njoftimet": {
+    "role": "drejtor",
+    "p50": 9.8,
+    "p95": 10.7,
+    "max": 12.1,
+    "queries": 8,
+    "status": 200,
+    "bytes": 6884
+  },
+  "GET /procesverbal/{procesverbal_id}": {
+    "role": "drejtor",
+    "p50": 14.2,
+    "p95": 19.2,
+    "max": 27.9,
+    "queries": 17,
+    "status": 200,
+    "bytes": 3171
+  },
+  "GET /procesverbal/{procesverbal_id}/opsionet": {
+    "role": "drejtor",
+    "p50": 12.9,
+    "p95": 19.8,
+    "max": 21.8,
+    "queries": 14,
+    "status": 200,
+    "bytes": 4340
+  },
+  "GET /procesverbal/{procesverbal_id}/pdf": {
+    "role": "drejtor",
+    "p50": 8.1,
+    "p95": 9.0,
+    "max": 31.5,
+    "queries": 3,
+    "status": 200,
+    "bytes": 77189
+  },
+  "GET /procesverbalet": {
+    "role": "drejtor",
+    "p50": 14.8,
+    "p95": 21.3,
+    "max": 28.3,
+    "queries": 4,
+    "status": 200,
+    "bytes": 48274
+  },
+  "GET /pushimet": {
+    "role": "drejtor",
+    "p50": 11.1,
+    "p95": 11.9,
+    "max": 12.1,
+    "queries": 14,
+    "status": 200,
+    "bytes": 3865
+  },
+  "GET /pushimet/te-mia": {
+    "role": "inspektor",
+    "p50": 5.8,
+    "p95": 6.4,
+    "max": 6.8,
+    "queries": 3,
+    "status": 200,
+    "bytes": 318
+  },
+  "GET /raporti": {
+    "role": "drejtor",
+    "p50": 15.4,
+    "p95": 26.5,
+    "max": 29.8,
+    "queries": 10,
+    "status": 200,
+    "bytes": 497
+  },
+  "GET /raporti/eksport.pdf": {
+    "role": "drejtor",
+    "p50": 25.6,
+    "p95": 27.5,
+    "max": 27.5,
+    "queries": 10,
+    "status": 200,
+    "bytes": 74597
+  },
+  "GET /raporti/eksport.xlsx": {
+    "role": "drejtor",
+    "p50": 25.2,
+    "p95": 31.9,
+    "max": 38.6,
+    "queries": 10,
+    "status": 200,
+    "bytes": 5492
+  },
+  "GET /raportet": {
+    "role": "drejtor",
+    "p50": 7.1,
+    "p95": 7.7,
+    "max": 7.7,
+    "queries": 3,
+    "status": 200,
+    "bytes": 1200
+  },
+  "GET /raportet/statusi": {
+    "role": "inspektor",
+    "p50": 8.4,
+    "p95": 9.0,
+    "max": 9.8,
+    "queries": 6,
+    "status": 200,
+    "bytes": 471
+  },
+  "GET /raportet/te-mia": {
+    "role": "inspektor",
+    "p50": 7.3,
+    "p95": 9.5,
+    "max": 23.0,
+    "queries": 2,
+    "status": 200,
+    "bytes": 7323
+  },
+  "GET /raportet/{raport_id}": {
+    "role": "drejtor",
+    "p50": 10.5,
+    "p95": 10.9,
+    "max": 11.2,
+    "queries": 6,
+    "status": 200,
+    "bytes": 19730
+  },
+  "GET /raportet/{raport_id}/pdf": {
+    "role": "drejtor",
+    "p50": 68.9,
+    "p95": 71.7,
+    "max": 73.1,
+    "queries": 4,
+    "status": 200,
+    "bytes": 71322
+  },
+  "GET /tituj": {
+    "role": "drejtor",
+    "p50": 5.3,
+    "p95": 5.6,
+    "max": 6.1,
+    "queries": 2,
+    "status": 200,
+    "bytes": 498
+  },
+  "GET /biseda/anetaret": {
+    "role": "drejtor",
+    "p50": 6.6,
+    "p95": 7.1,
+    "max": 8.0,
+    "queries": 3,
+    "status": 200,
+    "bytes": 1239
+  },
+  "GET /biseda/kerko": {
+    "role": "drejtor",
+    "p50": 5.2,
+    "p95": 6.6,
+    "max": 7.1,
+    "queries": 1,
+    "status": 200,
+    "bytes": 2
+  },
+  "GET /biseda/mesazhet": {
+    "role": "drejtor",
+    "p50": 10.1,
+    "p95": 30.8,
+    "max": 30.9,
+    "queries": 6,
+    "status": 200,
+    "bytes": 11585
+  },
+  "GET /biseda/ngulura": {
+    "role": "drejtor",
+    "p50": 6.5,
+    "p95": 6.9,
+    "max": 7.5,
+    "queries": 4,
+    "status": 200,
+    "bytes": 517
+  },
+  "GET /biseda/statusi": {
+    "role": "drejtor",
+    "p50": 5.9,
+    "p95": 6.1,
+    "max": 6.2,
+    "queries": 3,
+    "status": 200,
+    "bytes": 15
+  },
+  "GET /biseda/te-reja": {
+    "role": "drejtor",
+    "p50": 10.7,
+    "p95": 13.4,
+    "max": 20.4,
+    "queries": 7,
+    "status": 200,
+    "bytes": 18614
+  },
+  "GET /procesverbal/{procesverbal_id}/vendim-gjobe": {
+    "role": "drejtor",
+    "p50": 7.3,
+    "p95": 7.5,
+    "max": 7.6,
+    "queries": 5,
+    "status": 200,
+    "bytes": 64
+  },
+  "GET /vendim-gjobe/{vendim_id}": {
+    "role": "drejtor",
+    "p50": 10.0,
+    "p95": 10.3,
+    "max": 11.2,
+    "queries": 9,
+    "status": 200,
+    "bytes": 6338
+  },
+  "GET /vendim-gjobe/{vendim_id}/pdf": {
+    "role": "drejtor",
+    "p50": 45.9,
+    "p95": 47.4,
+    "max": 48.4,
+    "queries": 9,
+    "status": 200,
+    "bytes": 249065
+  },
+  "GET /vendimet-gjobe": {
+    "role": "drejtor",
+    "p50": 10.3,
+    "p95": 27.9,
+    "max": 41.2,
+    "queries": 4,
+    "status": 200,
+    "bytes": 8515
+  },
+  "GET /shablloni-vendimit": {
+    "role": "drejtor",
+    "p50": 5.8,
+    "p95": 6.3,
+    "max": 17.9,
+    "queries": 2,
+    "status": 200,
+    "bytes": 914
+  },
+  "GET /admin/shablloni-vendimit": {
+    "role": "admin",
+    "p50": 6.4,
+    "p95": 6.9,
+    "max": 7.3,
+    "queries": 3,
+    "status": 200,
+    "bytes": 1903
+  },
+  "POST /kerkesa": {
+    "write": true,
+    "p50": 28.7,
+    "p95": 49.6,
+    "max": 73.4,
+    "queries": 9,
+    "status": 201,
+    "bytes": 91
+  },
+  "POST /biseda/mesazhet": {
+    "write": true,
+    "p50": 14.7,
+    "p95": 18.7,
+    "max": 21.8,
+    "queries": 6,
+    "status": 201,
+    "bytes": 327
+  },
+  "PATCH /vendim-gjobe/{vendim_id}": {
+    "write": true,
+    "p50": 13.9,
+    "p95": 16.0,
+    "max": 31.8,
+    "queries": 14,
+    "status": 200,
+    "bytes": 6208
+  }
+}

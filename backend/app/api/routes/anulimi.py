@@ -35,10 +35,10 @@ def _get(db, kerkesa_id):
     return kerkese
 
 
-def rast(db, kerkese):
+def rast(db, kerkese, batch=None):
     kategori = db.get(Kategori, kerkese.kategori_id) if kerkese.kategori_id else None
     lokacion = db.get(Lokacion, kerkese.lokacion_id) if kerkese.lokacion_id else None
-    ai = db.scalar(select(KerkeseAI).where(KerkeseAI.kerkesa_id == kerkese.id))
+    ai = batch.ai.get(kerkese.id) if batch is not None else db.scalar(select(KerkeseAI).where(KerkeseAI.kerkesa_id == kerkese.id))
     return RastItem(
         id=kerkese.id,
         numri_gjurmimit=kerkese.numri_gjurmimit,
@@ -50,8 +50,14 @@ def rast(db, kerkese):
         lokacioni=lokacion.pershkrimi if lokacion else None,
         teksti=kerkese.teksti_origjinal[:280],
         permbledhja=ai.permbledhja if ai else None,
-        **anulimi.case_fields(db, kerkese),
+        **anulimi.case_fields(db, kerkese, batch),
     )
+
+
+def rasts(db, rows):
+    """A list of cases: everything loaded in a fixed number of queries (anulimi.CaseBatch)."""
+    batch = anulimi.CaseBatch(db, rows)
+    return [rast(db, k, batch) for k in batch.kerkesat]
 
 
 @router.post("/kerkesa/{kerkesa_id}/anulo", response_model=RastItem)
@@ -75,7 +81,7 @@ def anuluara(db: Session = Depends(get_db), user: Perdorues = Depends(require_ro
     query = select(Kerkese).where(Kerkese.status == "anuluar")
     if user.role == "inspektor":
         query = query.where(Kerkese.inspektori_id == user.id)
-    return [rast(db, k) for k in db.scalars(query.order_by(Kerkese.anuluar_at.desc(), Kerkese.id.desc()))]
+    return rasts(db, db.scalars(query.order_by(Kerkese.anuluar_at.desc(), Kerkese.id.desc())))
 
 
 @router.get("/kerkesa/te-caktuara", response_model=list[RastItem])
@@ -83,7 +89,7 @@ def te_caktuara(db: Session = Depends(get_db), user: Perdorues = Depends(directo
     """Assigned cases (pending cancellation requests first, then newest assignment)."""
     rows = db.scalars(select(Kerkese).where(Kerkese.status == "caktuar")
                       .order_by(Kerkese.anulim_kerkuar_at.is_(None), Kerkese.caktuar_at.desc(), Kerkese.id.desc()))
-    return [rast(db, k) for k in rows]
+    return rasts(db, rows)
 
 
 @router.get("/kerkesa/te-miat", response_model=list[RastItem])
@@ -92,4 +98,4 @@ def te_miat(db: Session = Depends(get_db), user: Perdorues = Depends(inspector))
     mine = or_(Kerkese.inspektori_id == user.id, Kerkese.id.in_(ekipi.member_case_ids(user.id)))
     rows = db.scalars(select(Kerkese).where(mine, Kerkese.status.not_in(CLOSED))
                       .order_by(Kerkese.caktuar_at.desc(), Kerkese.id.desc()))
-    return [rast(db, k) for k in rows]
+    return rasts(db, rows)

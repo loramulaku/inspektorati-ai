@@ -1,0 +1,102 @@
+{
+ "qytetar /": {
+  "p50": 24,
+  "p95": 27,
+  "max": 27
+ },
+ "qytetar /kerkese": {
+  "p50": 29,
+  "p95": 51,
+  "max": 51
+ },
+ "qytetar /gjurmo/VU-{id}0{id}6-000{id}": {
+  "p50": 26,
+  "p95": 41,
+  "max": 41
+ },
+ "inspektor /inspektor": {
+  "p50": 56,
+  "p95": 73,
+  "max": 73
+ },
+ "inspektor /inspektor/rastet": {
+  "p50": 55,
+  "p95": 96,
+  "max": 96
+ },
+ "inspektor /kerkesat/{id}/kategorizim": {
+  "p50": 742,
+  "p95": 814,
+  "max": 814
+ },
+ "inspektor /biseda": {
+  "p50": 56,
+  "p95": 87,
+  "max": 87
+ },
+ "inspektor /harta": {
+  "p50": 784,
+  "p95": 860,
+  "max": 860
+ },
+ "inspektor /procesverbal/{id}": {
+  "p50": 52,
+  "p95": 103,
+  "max": 103
+ },
+ "inspektor /vendim-gjobe/{id}": {
+  "p50": 48,
+  "p95": 92,
+  "max": 92
+ },
+ "inspektor /vendimet-gjobe": {
+  "p50": 53,
+  "p95": 55,
+  "max": 55
+ },
+ "drejtor /drejtor": {
+  "p50": 53,
+  "p95": 58,
+  "max": 58
+ },
+ "drejtor /drejtor/caktimi": {
+  "p50": 33,
+  "p95": 65,
+  "max": 65
+ },
+ "drejtor /drejtor/pushimet/kalendari": {
+  "p50": 54,
+  "p95": 95,
+  "max": 95
+ },
+ "drejtor /evidenca": {
+  "p50": 51,
+  "p95": 66,
+  "max": 66
+ },
+ "drejtor /raportet": {
+  "p50": 49,
+  "p95": 76,
+  "max": 76
+ },
+ "drejtor /raportet/{id}": {
+  "p50": 51,
+  "p95": 68,
+  "max": 68
+ },
+ "admin /admin": {
+  "p50": 30,
+  "p95": 40,
+  "max": 40
+ },
+ "admin /admin/perdoruesit": {
+  "p50": 31,
+  "p95": 38,
+  "max": 38
+ },
+ "admin /admin/audit": {
+  "p50": 53,
+  "p95": 80,
+  "max": 80
+ }
+}

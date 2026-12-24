@@ -29,7 +29,7 @@ from app.schemas.caktimi import (
 )
 from app.schemas.users import UserOut
 from app.schemas.kategorizim import AnetarEkipi
-from app.services import assignment, ekipi
+from app.services import anulimi, assignment, ekipi
 from app.services.kategorizim import low_confidence
 from app.services.users import create_user
 
@@ -44,10 +44,10 @@ def _short(user):
     return InspektorShort(id=user.id, emri=user.emri, mbiemri=user.mbiemri)
 
 
-def _queue_item(db, kerkese):
+def _queue_item(db, kerkese, batch):
     kategori = db.get(Kategori, kerkese.kategori_id) if kerkese.kategori_id else None
     lokacion = db.get(Lokacion, kerkese.lokacion_id) if kerkese.lokacion_id else None
-    ai = db.scalar(select(KerkeseAI).where(KerkeseAI.kerkesa_id == kerkese.id))
+    ai = batch.ai.get(kerkese.id)
     return QueueItem(
         id=kerkese.id,
         numri_gjurmimit=kerkese.numri_gjurmimit,
@@ -69,10 +69,11 @@ def per_caktim(db: Session = Depends(get_db), user: Perdorues = Depends(director
     """The director's queue, with the proposed inspector and who may be picked."""
     sector_id = assignment.complaint_sector_id(db, None)
     proposed = assignment.propose(db, sector_id)
+    queue = anulimi.CaseBatch(db, assignment.queue(db))  # STEP 37: the queue in a fixed number of queries
     return QueueOut(
         propozuar=_short(proposed) if proposed else None,
         te_lire=[_short(i) for i in assignment.available_inspectors(db, sector_id)],
-        kerkesat=[_queue_item(db, k) for k in assignment.queue(db)],
+        kerkesat=[_queue_item(db, k, queue) for k in queue.kerkesat],
     )
 
 

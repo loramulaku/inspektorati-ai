@@ -30,16 +30,17 @@ def _rows(db, kerkese):
     return db.scalars(select(KerkesaInspektor).where(KerkesaInspektor.kerkesa_id == kerkese.id)).all()
 
 
-def members(db: Session, kerkese):
+def members(db: Session, kerkese, rows=None):
     """[(user, kryesor)] of the active team, the primary first. A case assigned before
-    teams existed (no row yet) still has its primary from kerkesat.inspektori_id."""
+    teams existed (no row yet) still has its primary from kerkesat.inspektori_id.
+    rows: the case's team rows when already loaded (a list of cases, anulimi.CaseBatch)."""
     result, seen = [], set()
     if kerkese.inspektori_id:
         primary = db.get(Perdorues, kerkese.inspektori_id)
         if primary is not None:
             result.append((primary, True))
             seen.add(primary.id)
-    rows = [r for r in _rows(db, kerkese) if r.aktiv and r.inspektori_id not in seen]
+    rows = [r for r in (_rows(db, kerkese) if rows is None else rows) if r.aktiv and r.inspektori_id not in seen]
     for row in sorted(rows, key=lambda r: (r.caktuar_at or datetime.min, r.id)):
         user = db.get(Perdorues, row.inspektori_id)
         if user is not None:

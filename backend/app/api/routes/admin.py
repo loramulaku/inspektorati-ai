@@ -148,19 +148,22 @@ def delete(user_id: int, db: Session = Depends(get_db), me: Perdorues = Depends(
 
 # --- categories (sectors) and subcategories ------------------------------------------------------------
 
-def _usage(db, kategori):
+def _usage(db, kategori, usage=None):
+    if usage is not None:  # a list: every category's count at once (service.reference_totals)
+        return usage.get(kategori.id, 0)
     return sum(service.references(db, "kategorite", kategori.id).values())
 
 
-def _sub_out(db, kategori):
+def _sub_out(db, kategori, usage=None):
     return NenkategoriOut(id=kategori.id, emri=kategori.emri, pershkrimi=kategori.pershkrimi,
                           parent_id=kategori.parent_id, mbrojtur=kategori.emri in service.PROTECTED_CATEGORIES,
-                          ne_perdorim=_usage(db, kategori))
+                          ne_perdorim=_usage(db, kategori, usage))
 
 
-def _sector_out(db, kategori):
-    children = db.scalars(select(Kategori).where(Kategori.parent_id == kategori.id).order_by(Kategori.id)).all()
-    return KategoriOut(**_sub_out(db, kategori).model_dump(), nenkategorite=[_sub_out(db, c) for c in children])
+def _sector_out(db, kategori, usage=None, children=None):
+    if children is None:
+        children = db.scalars(select(Kategori).where(Kategori.parent_id == kategori.id).order_by(Kategori.id)).all()
+    return KategoriOut(**_sub_out(db, kategori, usage).model_dump(), nenkategorite=[_sub_out(db, c, usage) for c in children])
 
 
 def _get_category(db, kategori_id, sector):
@@ -218,8 +221,13 @@ def _delete(db, kategori):
 
 @router.get("/kategorite", response_model=list[KategoriOut])
 def list_categories(db: Session = Depends(get_db), user: Perdorues = Depends(admin)):
-    sectors = db.scalars(select(Kategori).where(Kategori.parent_id.is_(None)).order_by(Kategori.id))
-    return [_sector_out(db, s) for s in sectors]
+    every = db.scalars(select(Kategori).order_by(Kategori.id)).all()
+    usage = service.reference_totals(db, "kategorite")
+    children = {}
+    for kategori in every:
+        if kategori.parent_id is not None:
+            children.setdefault(kategori.parent_id, []).append(kategori)
+    return [_sector_out(db, s, usage, children.get(s.id, [])) for s in every if s.parent_id is None]
 
 
 @router.post("/kategorite", response_model=KategoriOut, status_code=status.HTTP_201_CREATED)
@@ -251,7 +259,8 @@ def list_subcategories(kategori_id: int | None = None, db: Session = Depends(get
     query = select(Kategori).where(Kategori.parent_id.is_not(None))
     if kategori_id:
         query = query.where(Kategori.parent_id == kategori_id)
-    return [_sub_out(db, k) for k in db.scalars(query.order_by(Kategori.parent_id, Kategori.id))]
+    usage = service.reference_totals(db, "kategorite")
+    return [_sub_out(db, k, usage) for k in db.scalars(query.order_by(Kategori.parent_id, Kategori.id))]
 
 
 @router.post("/nenkategorite", response_model=NenkategoriOut, status_code=status.HTTP_201_CREATED)

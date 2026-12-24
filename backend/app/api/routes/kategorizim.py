@@ -23,7 +23,7 @@ from app.schemas.kategorizim import (
 )
 from app.services import ekipi, harta
 from app.services import kategorizim as service
-from app.services.anulimi import case_fields
+from app.services.anulimi import CaseBatch, case_fields
 
 router = APIRouter(tags=["kategorizimi"])
 staff = require_role("inspektor", "drejtor")
@@ -129,7 +129,8 @@ def list_kerkesat(
     rows = db.scalars(
         select(Kerkese).where(Kerkese.status.in_(statuses)).order_by(Kerkese.created_at.desc(), Kerkese.id.desc()).limit(50)
     ).all()
-    return [KerkesaListItem(**_list_item(db, k)) for k in rows]
+    loaded = CaseBatch(db, rows)  # keeps the places and categories in the session: no query per row
+    return [KerkesaListItem(**_list_item(db, k)) for k in loaded.kerkesat]
 
 
 @router.get("/kerkesa/{kerkesa_id}", response_model=KerkesaDetail)

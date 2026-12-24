@@ -1151,6 +1151,24 @@ class Seeder:
                         setattr(row, column.key, new)
         db.commit()
 
+    def minutes_pdfs(self):
+        """Each confirmed procesverbal gets its PDF, as confirming one in the app makes it ("Shiko PDF"): the
+        app's own builder, after the renumbering (the PDF prints the serial and the protocol number), into
+        the demo folder, so --remove deletes the files with the rows (STEP 37: the demo procesverbale had no
+        PDF, the button never showed)."""
+        db = self.db
+        db.flush()
+        demo = select(DemoRresht.rresht_id).where(DemoRresht.tabela == Procesverbal.__tablename__)
+        folder = self.files / "procesverbal"
+        folder.mkdir(parents=True, exist_ok=True)
+        for pv in db.scalars(select(Procesverbal).where(Procesverbal.id.in_(demo), Procesverbal.status == "perfunduar")
+                             .order_by(Procesverbal.id)):
+            name = f"{pv.numri_serik}.pdf"
+            (folder / name).write_bytes(pv_service.build_pdf(pv_service.pdf_data(db, pv)))
+            db.add(Attachment(lloji="dokument", path=f"{DEMO_DIR}/procesverbal/{name}", kerkesa_id=pv.kerkesa_id,
+                              procesverbal_id=pv.id, uploaded_by=pv.perfunduar_nga, created_at=pv.perfunduar_at))
+        db.flush()
+
     def run(self):
         self.staff()
         self.places()
@@ -1158,6 +1176,7 @@ class Seeder:
         self.db.commit()
         self.decisions()
         self.renumber()
+        self.minutes_pdfs()
         self.leaves()
         self.reports()
         self.chat()

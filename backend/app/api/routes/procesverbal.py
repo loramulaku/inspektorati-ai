@@ -31,6 +31,7 @@ from app.db.models import (
     MaseShkallezimi,
     Perdorues,
     Procesverbal,
+    ProcesverbalInspektor,
 )
 from app.db.session import get_db
 from app.schemas.kategorizim import PersonRef
@@ -113,17 +114,21 @@ def list_all(statusi: Literal["draft", "perfunduar"] | None = Query(None, alias=
     query = service.visible_query(user)
     if statusi:
         query = query.where(Procesverbal.status == statusi)
-    rows = db.scalars(query.order_by(Procesverbal.updated_at.desc(), Procesverbal.id.desc())).unique()
-    result = []
-    for pv in rows:
-        kerkese = db.get(Kerkese, pv.kerkesa_id)
-        result.append(ProcesverbalListItem(
-            id=pv.id, kerkesa_id=pv.kerkesa_id, numri_gjurmimit=kerkese.numri_gjurmimit, numri_serik=pv.numri_serik,
-            status=pv.status, subjekti=pv.subjekti, data_fillimit=pv.data_fillimit,
-            inspektoret=[r.emri_plote for r in service.inspectors_of(db, pv)],
-            updated_at=pv.updated_at, perfunduar_at=pv.perfunduar_at,
-        ))
-    return result
+    rows = db.scalars(query.order_by(Procesverbal.updated_at.desc(), Procesverbal.id.desc())).unique().all()
+    # the case numbers and the teams of every row in two queries (STEP 37: two per row before, 350 for 174)
+    ids = [pv.id for pv in rows]
+    numbers = dict(db.execute(select(Kerkese.id, Kerkese.numri_gjurmimit)
+                              .where(Kerkese.id.in_({pv.kerkesa_id for pv in rows}))).all()) if rows else {}
+    teams = {}
+    if ids:
+        for member in db.scalars(select(ProcesverbalInspektor).where(ProcesverbalInspektor.procesverbal_id.in_(ids))
+                                 .order_by(ProcesverbalInspektor.renditja, ProcesverbalInspektor.id)):
+            teams.setdefault(member.procesverbal_id, []).append(member.emri_plote)
+    return [ProcesverbalListItem(
+        id=pv.id, kerkesa_id=pv.kerkesa_id, numri_gjurmimit=numbers[pv.kerkesa_id], numri_serik=pv.numri_serik,
+        status=pv.status, subjekti=pv.subjekti, data_fillimit=pv.data_fillimit, inspektoret=teams.get(pv.id, []),
+        updated_at=pv.updated_at, perfunduar_at=pv.perfunduar_at,
+    ) for pv in rows]
 
 
 @router.get("/procesverbal/{procesverbal_id}", response_model=ProcesverbalOut)

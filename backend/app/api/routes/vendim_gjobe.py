@@ -22,6 +22,7 @@
 import re
 
 from fastapi import APIRouter, Depends, Response, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_role
@@ -181,7 +182,14 @@ def annul(vendim_id: int, data: AnulimiIn, db: Session = Depends(get_db), user: 
 
 @router.get("/vendimet-gjobe")
 def list_all(db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
-    return [list_item(db, d) for d in service.lists_visible(db, user)]
+    decisions = service.lists_visible(db, user)
+    # their procesverbals and cases in two queries, kept referenced: list_item's db.get asks nothing (STEP 37)
+    loaded = [db.scalars(select(model).where(model.id.in_(ids))).all()
+              for model, ids in ((Procesverbal, {d.procesverbal_id for d in decisions}),
+                                 (Kerkese, {d.kerkesa_id for d in decisions})) if ids]
+    rows = [list_item(db, d) for d in decisions]
+    del loaded
+    return rows
 
 
 def template_out(db):

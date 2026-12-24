@@ -156,17 +156,23 @@ def active_of(db: Session, pv_id):
     return db.scalar(select(VendimGjobe).where(VendimGjobe.procesverbal_aktiv == pv_id))
 
 
-def button_state(db: Session, pv):
+def button_state(db: Session, pv, batch=None):
     """{"vendim_id", "statusi", "numri", "mungon": ["procesverbali" | "masa" | "neni"]} — mungon empty =
-    "Gjenero vendim për gjobë" is enabled (or the existing decision opens)."""
-    decision = active_of(db, pv.id) if pv else None
+    "Gjenero vendim për gjobë" is enabled (or the existing decision opens). batch: a list's preloaded rows
+    (anulimi.CaseBatch), so nothing is asked per case."""
+    if batch is not None and pv is not None:
+        decision = batch.decisions.get(pv.id)
+    else:
+        decision = active_of(db, pv.id) if pv else None
     missing = []
     if pv is None or pv.status != "perfunduar":
         missing.append("procesverbali")
     masa = db.get(MaseShkallezimi, pv.masa_id) if pv is not None and pv.masa_id else None
     if not is_fine(masa):
         missing.append("masa")
-    if pv is None or not nenet.confirmed_of(db, pv.kerkesa_id):
+    has_articles = batch.has_articles(pv.kerkesa_id) if batch is not None and pv is not None else (
+        pv is not None and bool(nenet.confirmed_of(db, pv.kerkesa_id)))
+    if not has_articles:
         missing.append("neni")
     return {"vendim_id": decision.id if decision else None, "statusi": decision.statusi if decision else None,
             "numri": decision.numri if decision else None, "mungon": missing}

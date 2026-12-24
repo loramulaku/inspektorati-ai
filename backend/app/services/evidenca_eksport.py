@@ -13,6 +13,7 @@ from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from app.services.afatet import OTHER_BUCKET
@@ -104,10 +105,11 @@ def _styles():
             ParagraphStyle("b", fontName=regular, fontSize=9.5, leading=12), regular, bold)
 
 
-def _table(rows, widths, font, bold, header_rows=1, size=8):
+def _table(rows, widths, font, bold, header_rows=1, size=8, leading=None):
     table = Table(rows, colWidths=widths, repeatRows=header_rows)
     table.setStyle(TableStyle([
         ("FONTNAME", (0, 0), (-1, -1), font), ("FONTSIZE", (0, 0), (-1, -1), size),
+        ("LEADING", (0, 0), (-1, -1), leading or 1.2 * size),
         ("FONTNAME", (0, 0), (-1, header_rows - 1), bold),
         ("BACKGROUND", (0, 0), (-1, header_rows - 1), colors.HexColor("#E8EEF2")),
         ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#8A99A6")),
@@ -122,12 +124,23 @@ def register_pdf(data, nga=None, deri=None):
     doc = SimpleDocTemplate(out, pagesize=landscape(A4), leftMargin=10 * mm, rightMargin=10 * mm,
                             topMargin=12 * mm, bottomMargin=12 * mm, title="Evidenca e lëndëve")
     head = [Paragraph(escape(h), cell) for h in REGISTER_HEADERS]
-    rows = [head] + [[Paragraph(escape(str(v)), cell) for v in register_cells(r, i)]
-                     for i, r in enumerate(data["rreshtat"], 1)]
     widths = [w * mm for w in (9, 22, 28, 60, 13, 30, 20, 20, 16, 14, 26, 19)]
+    # a value that fits on one line is drawn as plain text (the same font, size and leading): wrapping a
+    # Paragraph per cell was most of the export's time (STEP 37: 500 rows 620 ms → see docs/37)
+    room = [w - 12 for w in widths]  # Table's default padding is 6 pt on each side
+
+    def fitted(value, column):
+        text = str(value)
+        if "\n" not in text and stringWidth(text, font, cell.fontSize) <= room[column]:
+            return text
+        return Paragraph(escape(text), cell)
+
+    rows = [head] + [[fitted(v, c) for c, v in enumerate(register_cells(r, i))]
+                     for i, r in enumerate(data["rreshtat"], 1)]
     summary = data["permbledhje"]
     story = [Paragraph("Evidenca e lëndëve", title), Paragraph(escape(_period(nga, deri)), sub),
-             _table(rows, widths, font, bold), Spacer(1, 6 * mm), Paragraph("Përmbledhje", body)]
+             _table(rows, widths, font, bold, size=cell.fontSize, leading=cell.leading), Spacer(1, 6 * mm),
+             Paragraph("Përmbledhje", body)]
     story.append(_table([["Treguesi", "Numri"]] + [[k, str(v)] for k, v in summary_lines(summary)], [70 * mm, 25 * mm],
                         font, bold, size=8.5))
     story.append(Spacer(1, 4 * mm))

@@ -86,6 +86,15 @@ def test_the_demo_data_fills_every_part_and_is_removed_exactly(tmp_path, client,
     assert scalar("SELECT COUNT(*) FROM kerkesa_ai WHERE ne_pritje") > 0  # waiting for the AI
     assert scalar("SELECT COUNT(*) FROM kerkesa_inspektoret GROUP BY kerkesa_id ORDER BY COUNT(*) DESC LIMIT 1") >= 2
     assert {r[0] for r in rows("SELECT DISTINCT status FROM procesverbalet")} == {"draft", "perfunduar"}
+    # every confirmed procesverbal has its PDF ("Shiko PDF"), the app's own, printing its renumbered serial
+    pdfs = rows("SELECT p.numri_serik, a.path FROM procesverbalet p LEFT JOIN attachments a ON a.procesverbal_id = p.id "
+                "WHERE p.status = 'perfunduar'")
+    assert pdfs and all(path for _, path in pdfs)
+    from pypdf import PdfReader
+    for serial, path in pdfs[:3]:
+        file = tmp_path / "uploads" / path
+        assert file.read_bytes().startswith(b"%PDF")
+        assert serial in "".join(page.extract_text() for page in PdfReader(file).pages)
     # the AI's results are written, no Gemini call was made (no quota used, nothing cached)
     assert scalar("SELECT COUNT(*) FROM ai_kuota_ditore") == 0 and scalar("SELECT COUNT(*) FROM ai_cache") == 0
     assert scalar("SELECT COUNT(*) FROM kerkesa_ai WHERE permbledhja IS NOT NULL AND lloji_propozuar_id IS NOT NULL") > 150
