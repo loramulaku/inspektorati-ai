@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api/client'
@@ -7,6 +7,7 @@ import { useAuth } from '../auth/useAuth'
 import AuthLayout from '../components/AuthLayout'
 import BrandName from '../components/BrandName'
 import { Stema } from '../components/ui'
+import { preloadStaff } from '../lazyPage'
 
 const INPUT =
   'h-12 w-full rounded-[10px] border border-[#263248] bg-[#0b1220] px-4 text-[15px] text-slate-100 outline-none ' +
@@ -32,6 +33,11 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+
+  // the staff pages load while the user types: the panel opens without a wait (lazyPage.js)
+  useEffect(() => {
+    preloadStaff()
+  }, [])
 
   if (user && !submitting) {
     return <Navigate to={ROLE_HOME[user.role]} replace />

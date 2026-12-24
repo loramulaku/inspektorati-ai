@@ -1,56 +1,62 @@
-import { lazy } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext'
 import ProtectedRoute from './auth/ProtectedRoute'
 import LazyPart from './components/LazyPart'
 import { ToastProvider } from './components/Toast'
-import Audit from './pages/admin/Audit'
-import Kategorite from './pages/admin/Kategorite'
-import Overview from './pages/admin/Overview'
-import Perdoruesit from './pages/admin/Perdoruesit'
-import Titujt from './pages/admin/Titujt'
-import BazatLigjore from './pages/bazat/BazatLigjore'
-import Biseda from './pages/biseda/Biseda'
-import ListaEmrave from './pages/konfigurimi/ListaEmrave'
-import LlojetInspektimit from './pages/konfigurimi/LlojetInspektimit'
-import Masat from './pages/konfigurimi/Masat'
-import Dashboard from './pages/Dashboard'
-import Anuluara from './pages/caktimi/Anuluara'
-import Caktimi from './pages/caktimi/Caktimi'
-import Pushimet from './pages/caktimi/Pushimet'
-import Kalendari from './pages/pushimet/Kalendari'
-import Inspektoret from './pages/caktimi/Inspektoret'
-import Evidenca from './pages/evidenca/Evidenca'
-import Kategorizimi from './pages/kategorizim/Kategorizimi'
-import BazaLigjore from './pages/ligji/BazaLigjore'
-import LlojetParashtreses from './pages/llojet/LlojetParashtreses'
 import Gjurmo from './pages/kerkese/Gjurmo'
 import KerkesaForm from './pages/kerkese/KerkesaForm'
 import Konfirmim from './pages/kerkese/Konfirmim'
 import Landing from './pages/Landing'
 import Login from './pages/Login'
-import { NjoftimetPage, RastetEMiaPage } from './pages/MyPages'
-import Procesverbali from './pages/procesverbal/Procesverbali'
-import Procesverbalet from './pages/procesverbal/Procesverbalet'
-import ShablloniVendimit from './pages/vendim/ShablloniVendimit'
-import VendimGjobe from './pages/vendim/VendimGjobe'
-import VendimetGjobe from './pages/vendim/VendimetGjobe'
-import Raporti from './pages/raporti/Raporti'
-import RaportiPunes from './pages/raportet/Raporti'
-import RaportetDrejtori from './pages/raportet/RaportetDrejtori'
-import RaportetEMia from './pages/raportet/RaportetEMia'
+import { lazyPage } from './lazyPage'
 import { Loading } from './components/ui'
 
+// STEP 37: the staff pages are one chunk of their own (pages/staff.js): a citizen opening the form no longer
+// downloads the whole staff app (the first bundle was 965 kB). lazyPage: no Suspense wait.
+const staffPage = (name) => lazyPage(() => import('./pages/staff'), { pick: name })
+const Audit = staffPage('Audit')
+const Kategorite = staffPage('Kategorite')
+const Overview = staffPage('Overview')
+const Perdoruesit = staffPage('Perdoruesit')
+const Titujt = staffPage('Titujt')
+const BazatLigjore = staffPage('BazatLigjore')
+const Biseda = staffPage('Biseda')
+const ListaEmrave = staffPage('ListaEmrave')
+const LlojetInspektimit = staffPage('LlojetInspektimit')
+const Masat = staffPage('Masat')
+const Dashboard = staffPage('Dashboard')
+const Anuluara = staffPage('Anuluara')
+const Caktimi = staffPage('Caktimi')
+const Pushimet = staffPage('Pushimet')
+const Kalendari = staffPage('Kalendari')
+const Inspektoret = staffPage('Inspektoret')
+const Evidenca = staffPage('Evidenca')
+const Kategorizimi = staffPage('Kategorizimi')
+const BazaLigjore = staffPage('BazaLigjore')
+const LlojetParashtreses = staffPage('LlojetParashtreses')
+const NjoftimetPage = staffPage('NjoftimetPage')
+const RastetEMiaPage = staffPage('RastetEMiaPage')
+const Procesverbali = staffPage('Procesverbali')
+const Procesverbalet = staffPage('Procesverbalet')
+const ShablloniVendimit = staffPage('ShablloniVendimit')
+const VendimGjobe = staffPage('VendimGjobe')
+const VendimetGjobe = staffPage('VendimetGjobe')
+const Raporti = staffPage('Raporti')
+const RaportiPunes = staffPage('RaportiPunes')
+const RaportetDrejtori = staffPage('RaportetDrejtori')
+const RaportetEMia = staffPage('RaportetEMia')
+
 // the map page carries MapLibre: loaded only when opened (STEP 32)
-const HartaAnkesave = lazy(() => import('./pages/harta/HartaAnkesave'))
+const HartaAnkesave = lazyPage(() => import('./pages/harta/HartaAnkesave'), { heavy: /^\/harta\/?$/ })
 // the director's learned places (STEP 33): its place picker carries MapLibre too
-const VendetEMesuara = lazy(() => import('./pages/harta/VendetEMesuara'))
+const VendetEMesuara = lazyPage(() => import('./pages/harta/VendetEMesuara'), { heavy: /^\/harta\/vendet-e-mesuara/ })
 
 function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <ToastProvider>
+          <LazyPart fallback={<Loading className="m-auto mt-24" />}>
           <Routes>
             {/* public (citizens have no account) */}
             <Route path="/" element={<Landing />} />
@@ -114,6 +120,7 @@ function App() {
 
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
+          </LazyPart>
         </ToastProvider>
       </BrowserRouter>
     </AuthProvider>
