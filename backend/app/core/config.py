@@ -18,7 +18,9 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.6-flash")
 # false = never call Gemini automatically (e.g. in tests); staff can still run it by hand
 AI_ENABLED = os.getenv("AI_ENABLED", "true").strip().lower() in ("1", "true", "yes", "on")
-AI_TIMEOUT_SECONDS = int(os.getenv("AI_TIMEOUT_SECONDS", "30"))
+# STEP 37: 60, not 30: the free tier's answers take 13–25 s and at times more; at 30 s a slow answer was cut
+# off and asked again, and each abandoned request still counted against the free day (3 of 5 on 2026-12-24).
+AI_TIMEOUT_SECONDS = int(os.getenv("AI_TIMEOUT_SECONDS", "60"))
 
 # RAG: local embedding model + local Chroma index (no Gemini, works offline)
 EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")

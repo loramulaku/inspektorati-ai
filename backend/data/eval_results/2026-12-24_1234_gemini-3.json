@@ -1,0 +1,432 @@
+{
+  "data": "2026-12-24T12:34:47",
+  "perditesuar": "2026-12-24T12:37:26",
+  "modeli": "gemini-3.6-flash",
+  "shembuj": 26,
+  "te_pergjigjur": 10,
+  "sakte": 10,
+  "saktesia": 1.0,
+  "mbulimi": 0.385,
+  "pa_pergjigje": [
+    {
+      "id": 2,
+      "gabimi": "DeadlineExceeded: 504 Deadline expired before operation could complete."
+    },
+    {
+      "id": 7,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 8,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 9,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 11,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 12,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 14,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 15,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 17,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 18,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 19,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 20,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 21,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 23,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 24,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "id": 26,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    }
+  ],
+  "besueshmeria_mesatare_sakte": 0.935,
+  "besueshmeria_mesatare_gabim": null,
+  "kohe_mesatare_sekonda": 6.91,
+  "sipas_kategorise": {
+    "Ujë & Kanalizim": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Mbeturina & Pastërti": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Rrugë & Trotuar / Gërmime": {
+      "sakte": 2,
+      "te_pergjigjur": 2
+    },
+    "Kafshë & Qarkullim": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Transport publik": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Reklama & Dekor": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Ndriçim publik": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Të tjera": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    }
+  },
+  "ngaterrimet": [],
+  "urgjencat": {
+    "e_larte": 3,
+    "mesme": 7
+  },
+  "rezultatet": [
+    {
+      "nga_cache": true,
+      "id": 1,
+      "nr_burimi": 15,
+      "e_sakte": "Ujë & Kanalizim",
+      "parashikimi": "Ujë & Kanalizim",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 2,
+      "nr_burimi": 34,
+      "e_sakte": "Ujë & Kanalizim",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 63.1,
+      "gabimi": "DeadlineExceeded: 504 Deadline expired before operation could complete."
+    },
+    {
+      "nga_cache": false,
+      "id": 3,
+      "nr_burimi": 253,
+      "e_sakte": "Mbeturina & Pastërti",
+      "parashikimi": "Mbeturina & Pastërti",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 18.5,
+      "gabimi": null
+    },
+    {
+      "nga_cache": true,
+      "id": 4,
+      "nr_burimi": 248,
+      "e_sakte": "Mbeturina & Pastërti",
+      "parashikimi": "Mbeturina & Pastërti",
+      "sakte": true,
+      "besueshmeria": 0.9,
+      "urgjenca": "mesme",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 5,
+      "nr_burimi": 22,
+      "e_sakte": "Rrugë & Trotuar / Gërmime",
+      "parashikimi": "Rrugë & Trotuar / Gërmime",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 50.5,
+      "gabimi": null
+    },
+    {
+      "nga_cache": true,
+      "id": 6,
+      "nr_burimi": 55,
+      "e_sakte": "Rrugë & Trotuar / Gërmime",
+      "parashikimi": "Rrugë & Trotuar / Gërmime",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 0.1,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 7,
+      "nr_burimi": 79,
+      "e_sakte": "Gjelbërim & Parqe",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": false,
+      "id": 8,
+      "nr_burimi": 88,
+      "e_sakte": "Gjelbërim & Parqe",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": false,
+      "id": 9,
+      "nr_burimi": 168,
+      "e_sakte": "Kafshë & Qarkullim",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": true,
+      "id": 10,
+      "nr_burimi": 320,
+      "e_sakte": "Kafshë & Qarkullim",
+      "parashikimi": "Kafshë & Qarkullim",
+      "sakte": true,
+      "besueshmeria": 0.9,
+      "urgjenca": "mesme",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 11,
+      "nr_burimi": 311,
+      "e_sakte": "Parkim",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": false,
+      "id": 12,
+      "nr_burimi": 62,
+      "e_sakte": "Parkim",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": true,
+      "id": 13,
+      "nr_burimi": 228,
+      "e_sakte": "Transport publik",
+      "parashikimi": "Transport publik",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 14,
+      "nr_burimi": null,
+      "e_sakte": "Transport publik",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": false,
+      "id": 15,
+      "nr_burimi": 125,
+      "e_sakte": "Reklama & Dekor",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": true,
+      "id": 16,
+      "nr_burimi": 132,
+      "e_sakte": "Reklama & Dekor",
+      "parashikimi": "Reklama & Dekor",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 17,
+      "nr_burimi": null,
+      "e_sakte": "Varreza",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": false,
+      "id": 18,
+      "nr_burimi": null,
+      "e_sakte": "Varreza",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": false,
+      "id": 19,
+      "nr_burimi": 338,
+      "e_sakte": "Ngrohje qendrore",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": false,
+      "id": 20,
+      "nr_burimi": 340,
+      "e_sakte": "Ngrohje qendrore",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": false,
+      "id": 21,
+      "nr_burimi": 120,
+      "e_sakte": "Ndriçim publik",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": true,
+      "id": 22,
+      "nr_burimi": 122,
+      "e_sakte": "Ndriçim publik",
+      "parashikimi": "Ndriçim publik",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 23,
+      "nr_burimi": 282,
+      "e_sakte": "Tregje",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": false,
+      "id": 24,
+      "nr_burimi": 288,
+      "e_sakte": "Tregje",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    },
+    {
+      "nga_cache": true,
+      "id": 25,
+      "nr_burimi": 166,
+      "e_sakte": "Të tjera",
+      "parashikimi": "Të tjera",
+      "sakte": true,
+      "besueshmeria": 0.9,
+      "urgjenca": "mesme",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": false,
+      "id": 26,
+      "nr_burimi": 4,
+      "e_sakte": "Të tjera",
+      "parashikimi": null,
+      "sakte": false,
+      "besueshmeria": null,
+      "urgjenca": null,
+      "sekonda": 0.0,
+      "gabimi": "BudgetReached: limiti ditor 14/14 — vazhdon nesër me --resume"
+    }
+  ]
+}

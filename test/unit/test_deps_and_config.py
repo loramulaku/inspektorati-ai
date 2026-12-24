@@ -97,3 +97,15 @@ def test_in_development_localhost_and_127_0_0_1_are_the_same_frontend(monkeypatc
     finally:
         monkeypatch.undo()
         importlib.reload(config)
+
+
+def test_a_slow_free_tier_answer_is_waited_for_not_asked_twice():
+    """STEP 37: at 30 s a slow Gemini answer (they take 13–25 s, at times more) was cut off and asked again,
+    and the abandoned request still counted against the free day. The default and the example are 60 s."""
+    import re
+    from pathlib import Path
+
+    backend = Path(config.__file__).resolve().parents[2]
+    default = re.search(r'getenv\("AI_TIMEOUT_SECONDS", "(\d+)"\)', (backend / "app/core/config.py").read_text(encoding="utf-8"))
+    example = re.search(r"^AI_TIMEOUT_SECONDS=(\d+)", (backend / ".env.example").read_text(encoding="utf-8"), re.M)
+    assert int(default.group(1)) >= 60 and int(example.group(1)) >= 60

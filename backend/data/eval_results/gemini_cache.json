@@ -564,5 +564,47 @@
    "numri": null,
    "pika_referimit": "terreni sportiv i mbyllur"
   }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:e1f9dfc2ac9f6ba1": {
+  "kategoria_propozuar": "Mbeturina & Pastërti",
+  "lokacioni_nxjerre": "lagjen tonë",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Emri i rrugës"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosvendosja e numrit të mjaftueshëm të kontejnerëve dhe akumulimi i mbeturinave jashtë tyre.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": null
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:798afb20d796e763": {
+  "kategoria_propozuar": "Rrugë & Trotuar / Gërmime",
+  "lokacioni_nxjerre": "trotuarin para shtëpisë sonë",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Identiteti i kryesit të punimeve"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Dëmtimi i trotuarit me gërmime pa lejen e organit kompetent dhe lënia e gropës së pambuluar.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": null
+  }
  }
 }
