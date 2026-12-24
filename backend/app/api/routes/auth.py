@@ -24,7 +24,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user
-from app.core import config
+from app.core import config, limits
 from app.core.errors import ApiError
 from app.core.security import (
     REFRESH,
@@ -94,11 +94,14 @@ def _session_expired(db=None):
 # --- endpoints ----------------------------------------------------------------------------------------
 
 @router.post("/login", response_model=LoginOut)
-def login(data: LoginIn, response: Response, db: Session = Depends(get_db)):
+def login(data: LoginIn, request: Request, response: Response, db: Session = Depends(get_db)):
+    limits.check_login(request, data.email)  # 429 after too many wrong passwords (STEP 37)
     user = db.scalar(select(Perdorues).where(Perdorues.email == data.email))
     password_ok = verify_password(data.password, user.password_hash if user else _DUMMY_HASH)
     if user is None or not password_ok:
+        limits.login_failed(request, data.email)
         raise ApiError(status.HTTP_401_UNAUTHORIZED, "wrong_credentials", WRONG_CREDENTIALS)
+    limits.login_succeeded(request, data.email)
     if not user.aktiv:
         raise ApiError(status.HTTP_403_FORBIDDEN, "account_disabled", ACCOUNT_DISABLED)
 

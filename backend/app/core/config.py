@@ -116,3 +116,9 @@ AI_RIANALIZA_AKTIVE = os.getenv("AI_RIANALIZA_AKTIVE", "true").strip().lower() i
 
 # The team chat (STEP 31): the largest file (jpg / png / pdf) in MB
 BISEDA_MAX_MB = float(os.getenv("BISEDA_MAX_MB", "10"))
+
+# Rate limits (STEP 37, app/core/limits.py): wrong passwords per account + address and per address in 15
+# minutes; complaints of the public form per address in an hour.
+KUFIRI_KYCJE = int(os.getenv("KUFIRI_KYCJE", "5"))
+KUFIRI_KYCJE_IP = int(os.getenv("KUFIRI_KYCJE_IP", "20"))
+KUFIRI_KERKESA_ORE = int(os.getenv("KUFIRI_KERKESA_ORE", "20"))

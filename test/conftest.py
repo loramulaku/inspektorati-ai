@@ -41,6 +41,11 @@ os.environ["AI_RIANALIZA_AKTIVE"] = "false"
 os.environ["GEMINI_LIMITI_MINUTE"] = "1000"
 # The test servers load the embedding model on the first search (test/e2e warms it up itself).
 os.environ["RAG_WARMUP"] = "false"
+# the suites log in and file complaints far more often than a person could: the rate limits (STEP 37) are
+# tested on their own (test_rate_limits) with small limits
+os.environ["KUFIRI_KYCJE"] = "100000"
+os.environ["KUFIRI_KYCJE_IP"] = "100000"
+os.environ["KUFIRI_KERKESA_ORE"] = "100000"
 # The RAG tests build their own small index here, never in backend/data/chroma.
 # It is kept between runs (see rag_index): embedding is slow on CPU.
 os.environ["CHROMA_DIR"] = os.path.join(tempfile.gettempdir(), "inspektorati-test-chroma")

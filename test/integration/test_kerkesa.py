@@ -222,8 +222,10 @@ def test_files_are_removed_if_saving_fails(client, db, monkeypatch):
     monkeypatch.setattr(service.Session, "commit", broken_commit, raising=False)
     folder = config.UPLOAD_DIR / "kerkesat"
     before = set(folder.rglob("*")) if folder.exists() else set()
-    with pytest.raises(RuntimeError):
-        submit(client, files=[("leja.pdf", PDF, "application/pdf")])
+    response = submit(client, files=[("leja.pdf", PDF, "application/pdf")])
+    # STEP 37: the unexpected error is answered as a plain 500 (no trace), and the files are still removed
+    assert response.status_code == 500 and response.json()["code"] == "server_error"
+    assert "database down" not in response.text
     monkeypatch.undo()
     after = set(folder.rglob("*")) if folder.exists() else set()
     assert after == before

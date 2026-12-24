@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.ai import rag
 from app.api.routes import (
@@ -18,7 +19,7 @@ from app.api.routes import (
     konfigurimi, ligji, lloji, llojet, procesverbal, pushimet, raportet, roles, tituj, vendim_gjobe,
 )
 from app.core import config
-from app.core.errors import ApiError, api_error_handler
+from app.core.errors import ApiError, api_error_handler, unexpected_errors
 from app.services import afatet
 from app.services import kategorizim as categorization
 from app.services import raportet as reports
@@ -47,6 +48,8 @@ async def lifespan(app):
 app = FastAPI(title="inspektorati-ai", lifespan=lifespan)
 app.add_exception_handler(ApiError, api_error_handler)  # adds a translatable "code"
 
+# added BEFORE the CORS middleware, so it runs inside it: an unexpected error still carries the CORS headers
+app.add_middleware(BaseHTTPMiddleware, dispatch=unexpected_errors)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=config.FRONTEND_ORIGINS,  # explicit origins (never "*" with credentials)
