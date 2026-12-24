@@ -134,6 +134,14 @@ describe('grouped by sender, typing (STEP 37)', () => {
     expect(unread.filter((r) => r.kind === 'message').map((r) => r.first)).toEqual([true, true])
   })
 
+  it('gives every row its own key, even when a date runs back (STEP 37)', () => {
+    const list = [message(1, agim, '2026-12-17T09:00:00'), message(2, besa, '2026-12-23T17:12:00'),
+      message(3, drita, '2026-12-17T08:05:00')]
+    const keys = rows(list, null, agim.id).map((r) => r.key)
+    expect(new Set(keys).size).toBe(keys.length)
+    expect(keys).toEqual(['day-1', 'm-1', 'day-2', 'm-2', 'day-3', 'm-3'])
+  })
+
   it('says who is typing', () => {
     const t = i18n.getFixedT('sq')
     expect(typingText(t, [])).toBe('')

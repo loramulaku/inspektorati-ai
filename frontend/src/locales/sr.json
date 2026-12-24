@@ -1670,6 +1670,7 @@
     "send": "Pošalji",
     "hint": "Enter šalje · Shift+Enter novi red · poruka se može izmeniti ili obrisati u roku od 5 minuta",
     "members": "Članovi ({{count}})",
+    "messagesLabel": "Poruke razgovora",
     "announcements": "Obaveštenja",
     "showLess": "Manje",
     "showAll": "Sve ({{count}})",

@@ -69,7 +69,8 @@ export function rows(messages, readUpTo, myId) {
   for (const message of messages) {
     const day = dayKey(message.created_at)
     if (day !== lastDay) {
-      result.push({ kind: 'day', key: `day-${day}`, date: message.created_at })
+      // the key is the day's first message: a day can show twice if a date ever runs back (STEP 37)
+      result.push({ kind: 'day', key: `day-${message.id}`, date: message.created_at })
       lastDay = day
       previous = null
     }

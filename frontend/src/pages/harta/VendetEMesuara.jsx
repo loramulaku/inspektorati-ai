@@ -6,7 +6,7 @@ import { api } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import LazyPart from '../../components/LazyPart'
 import { TABLE } from '../../components/table'
-import { Alert, Button, Card, EmptyState, Input, Loading, useConfirm } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Input, Loading, TableFrame, useConfirm } from '../../components/ui'
 import { useToast } from '../../components/Toast'
 import { dateTime } from '../../utils/date'
 
@@ -91,7 +91,7 @@ export default function VendetEMesuara() {
       )}
       {items && items.length > 0 && (
         <Card className={TABLE.card}>
-          <div className={TABLE.frame}>
+          <TableFrame label={t('map.learned.title')}>
           <table className={`${TABLE.table} min-w-[760px]`} data-testid="learned-list">
             <thead className={TABLE.head}>
               <tr className={TABLE.headRow}>
@@ -172,7 +172,7 @@ export default function VendetEMesuara() {
               })}
             </tbody>
           </table>
-          </div>
+          </TableFrame>
         </Card>
       )}
       {picking && editing && (

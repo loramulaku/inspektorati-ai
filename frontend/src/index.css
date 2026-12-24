@@ -87,6 +87,13 @@
     min-height: 100%;
   }
 
+  /* STEP 37: the header (56 px) and a page's sticky bar (tabs, the procesverbal's and the report's action
+     bars, down to 125 px from the top) stay on top: whatever the browser scrolls to — the next field on Tab, a "jump to"
+     link, a scrolled-into-view button — stops below them, never hidden under them */
+  html {
+    scroll-padding-top: 8.5rem;
+  }
+
   body {
     margin: 0;
     background: var(--color-page);
@@ -305,4 +312,10 @@
 :root[data-theme='dark'] .bg-primary,
 :root[data-theme='dark'] .bg-primary-hover {
   color: #042f2e;
+}
+
+/* the same for the other solid fills that turn light in dark mode: the unread badge, the danger button, the
+   step markers, the tooltips (white on them was 1.2–2.9:1; a dot without text is unchanged) */
+:root[data-theme='dark'] :is(.bg-danger, .bg-success, .bg-warning, .bg-ink, .bg-ink-2) {
+  color: #0b1220;
 }

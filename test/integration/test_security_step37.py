@@ -7,7 +7,9 @@
 - The login with an injected e-mail is just a wrong login.
 - Stored XSS: a complaint full of HTML comes back unchanged inside JSON (application/json, never HTML), and
   the frontend never puts text into innerHTML / dangerouslySetInnerHTML (a static scan of frontend/src).
-- Uploads: an 11 MB file and a renamed executable are refused on the public form.
+- Uploads: an 11 MB file and a renamed executable are refused on the public form; a file name with "../" is
+  never used as a path (stored under a random name inside UPLOAD_DIR), and a stored path tampered to point
+  outside UPLOAD_DIR is never served.
 - CORS: an unknown origin gets no Access-Control-Allow-Origin.
 """
 
@@ -96,6 +98,35 @@ def test_an_oversized_file_and_a_renamed_program_are_refused(client):
     program = submit(client, files=[("foto.jpg", b"MZ\x90\x00" + b"\x00" * 200, "image/jpeg")])
     assert program.status_code == 422, program.text[:300]
     assert VALID["emri"] not in big.text + program.text  # the refusal does not echo the citizen's data
+
+
+def test_a_file_name_never_becomes_a_path(client, db, make_user, login):
+    from io import BytesIO
+
+    from PIL import Image
+    from sqlalchemy import select
+
+    from app.core import config
+    from app.db.models import Attachment, Kerkese
+
+    image = BytesIO()
+    Image.new("RGB", (8, 8), (200, 30, 30)).save(image, "JPEG")
+    response = submit(client, files=[("../../../../evil.jpg", image.getvalue(), "image/jpeg")])
+    assert response.status_code == 201, response.text[:300]
+    db.commit()
+    stored = db.scalar(select(Attachment).order_by(Attachment.id.desc()))
+    assert ".." not in stored.path and "evil" not in stored.path
+    assert (config.UPLOAD_DIR / stored.path).resolve().is_relative_to(config.UPLOAD_DIR.resolve())
+
+    # a stored path pointing outside UPLOAD_DIR (tampered in the database) is never served
+    director = make_user("drejtor")
+    headers = {"Authorization": f"Bearer {login(director.email)['access_token']}"}
+    stored.path = "../../../../Windows/win.ini"
+    db.commit()
+    kerkesa_id = db.scalar(select(Kerkese.id).order_by(Kerkese.id.desc()))
+    assert stored.kerkesa_id == kerkesa_id
+    answer = client.get(f"/attachments/{stored.id}/download", headers=headers)
+    assert answer.status_code == 404, answer.text[:200]
 
 
 def test_an_unknown_origin_is_not_allowed(client):

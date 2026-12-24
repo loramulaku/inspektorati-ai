@@ -215,12 +215,17 @@ def test_outside_the_team_nobody_confirms(app, api, seed_users):
     kerkesa_id = assigned_case(api, seed_users, api.create_user("inspektor", emri="Ekipi"))
     outsider = api.create_user("inspektor", emri="Jashte")
     login(app, outsider, "/inspektor")
-    open_articles(app, kerkesa_id)
-    assert "Vetëm inspektorët e ekipit të kërkesës ose drejtori i konfirmojnë nenet." in app.find(CASE).text
-    assert none(app, CONFIRM) and none(app, REMOVE)
-    nr = open_nr(app)
+    # STEP 37: an assigned case is not opened by an inspector outside it at all — the request page and the
+    # articles page with the case both say so, nothing of the case is shown
+    app.open(f"/kerkesat/{kerkesa_id}/kategorizim")
+    app.wait_text("Ky rast nuk është i juaji: e hapin vetëm drejtori dhe inspektorët që punojnë në të.")
+    assert none(app, "[data-testid=gjej-nenin]")
+    app.open(f"/baza-ligjore?kerkesa={kerkesa_id}")
+    app.wait_text("Ky rast nuk është i juaji: e hapin vetëm drejtori dhe inspektorët që punojnë në të.")
+    assert none(app, CONFIRM) and none(app, REMOVE) and none(app, CASE)
+    nr = 241  # any article of the catalog
     status, body = api._call("POST", f"/kerkesa/{kerkesa_id}/nenet/{nr}", token=api.token(outsider))
-    assert (status, body["code"]) == (403, "nenet_not_in_team")
+    assert (status, body["code"]) == (403, "case_forbidden")
     # a citizen has no account: the same call without a login
     assert api._call("POST", f"/kerkesa/{kerkesa_id}/nenet/{nr}")[0] == 401
     assert confirmed_rows(kerkesa_id) == []

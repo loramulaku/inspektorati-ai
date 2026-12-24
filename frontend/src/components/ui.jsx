@@ -1,6 +1,7 @@
 import { Children, cloneElement, isValidElement, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
+import { TABLE } from './table'
 
 /* Small building blocks that follow the design specification (section 6). */
 
@@ -162,6 +163,23 @@ export function IconButton({ label, className = '', align = 'center', children, 
 }
 
 /** An empty list (STEP 27): what is missing + what to do, and an optional action. */
+/** The scrolling frame of a data table (TABLE.frame, sticky header): a named region the keyboard can reach,
+    so a table without buttons can still be scrolled with the arrow keys (STEP 37, axe
+    scrollable-region-focusable). `label`: what the table is, e.g. the page title. */
+export function TableFrame({ label, className = '', children, ...props }) {
+  return (
+    <div
+      role="region"
+      tabIndex={0}
+      aria-label={label}
+      className={`${TABLE.frame} focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${className}`}
+      {...props}
+    >
+      {children}
+    </div>
+  )
+}
+
 export function EmptyState({ icon: Icon, title, hint, action, testid }) {
   return (
     <div className="flex flex-col items-center gap-1.5 rounded-item border border-dashed border-line-strong bg-sunken px-5 py-5 text-center" data-testid={testid ?? 'empty-state'}>

@@ -95,6 +95,10 @@ def test_the_demo_data_fills_every_part_and_is_removed_exactly(tmp_path, client,
         file = tmp_path / "uploads" / path
         assert file.read_bytes().startswith(b"%PDF")
         assert serial in "".join(page.extract_text() for page in PdfReader(file).pages)
+    # the chat is read in id order: its dates never go back (else a day shows twice), the pinned one included
+    chat = rows("SELECT id, created_at, ngulur_at IS NOT NULL, attachment_id IS NOT NULL FROM biseda_mesazhet ORDER BY id")
+    assert len(chat) == 48 and sum(r[2] for r in chat) == 1 and sum(r[3] for r in chat) == 1
+    assert all(a[1] <= b[1] for a, b in zip(chat, chat[1:]))
     # the AI's results are written, no Gemini call was made (no quota used, nothing cached)
     assert scalar("SELECT COUNT(*) FROM ai_kuota_ditore") == 0 and scalar("SELECT COUNT(*) FROM ai_cache") == 0
     assert scalar("SELECT COUNT(*) FROM kerkesa_ai WHERE permbledhja IS NOT NULL AND lloji_propozuar_id IS NOT NULL") > 150

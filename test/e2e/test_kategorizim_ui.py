@@ -10,7 +10,7 @@ import uuid
 from selenium.webdriver.common.by import By
 from sqlalchemy import select
 
-from app.db.models import AuditLog, Kategori, Kerkese
+from app.db.models import AuditLog, Kategori, Kerkese, Perdorues
 from app.db.session import SessionLocal
 
 PROPOSED = "Rrugë & Trotuar / Gërmime"
@@ -157,7 +157,9 @@ def test_after_assignment_and_reload_the_screen_is_read_only(app, api, seed_user
     analyze(app)
     app.click_text("Ruaj kategorizimin", "button")
     app.wait_text("Kategorizimi u ruajt.")
-    api.assign(kerkesa_id, seed_users)  # the director assigns it to an inspector
+    with SessionLocal() as db:  # the director assigns it to this inspector (STEP 37: anyone else may not open it)
+        me = db.scalar(select(Perdorues.id).where(Perdorues.email == seed_users["inspektor"]["email"]))
+    api.assign(kerkesa_id, seed_users, inspector_id=me)
 
     app.driver.refresh()
     app.wait_text("Kjo kërkesë i është caktuar një inspektori dhe ka kaluar në fazën tjetër.")
@@ -167,6 +169,24 @@ def test_after_assignment_and_reload_the_screen_is_read_only(app, api, seed_user
     assert len(choices) == 13 + 3 + 4  # subcategories, urgencies, escalation steps
     assert all(not c.is_enabled() for c in choices)
     assert radio(app, "Nënkategoria", PROPOSED).get_attribute("aria-checked") == "true"
+
+
+def test_assigned_to_another_inspector_the_case_closes_to_this_one(app, api, seed_users):
+    """STEP 37: an unassigned complaint is open to every inspector (whoever takes it categorises it); once the
+    director gives it to someone else, this inspector no longer opens it — not its complainant's details,
+    not its articles."""
+    text = unique_text()
+    kerkesa_id = api.create_kerkesa(text)
+    open_screen(app, seed_users, kerkesa_id)
+    tag = text.split("(rasti ")[1][:6]
+    app.wait_text(tag)  # open while unassigned
+    other = api.create_user("inspektor", emri="Tjetri")
+    api.assign(kerkesa_id, seed_users, inspector_id=other["id"])
+    app.driver.refresh()
+    app.wait_text("Ky rast nuk është i juaji: e hapin vetëm drejtori dhe inspektorët që punojnë në të.")
+    assert tag not in app.text()  # nothing of the complaint is shown
+    app.open(f"/baza-ligjore?kerkesa={kerkesa_id}")
+    app.wait_text("Ky rast nuk është i juaji: e hapin vetëm drejtori dhe inspektorët që punojnë në të.")
 
 
 def test_dashboard_says_when_nothing_waits(app, seed_users):

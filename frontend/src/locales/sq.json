@@ -1656,6 +1656,7 @@
     "send": "Dërgo",
     "hint": "Enter dërgon · Shift+Enter rresht i ri · mesazhi mund të ndryshohet ose fshihet brenda 5 minutave",
     "members": "Anëtarët ({{count}})",
+    "messagesLabel": "Mesazhet e bisedës",
     "announcements": "Njoftime",
     "showLess": "Më pak",
     "showAll": "Të gjitha ({{count}})",

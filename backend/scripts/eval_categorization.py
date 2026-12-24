@@ -161,6 +161,8 @@ def main():
     parser = argparse.ArgumentParser(description="Evaluate the AI categorization")
     parser.add_argument("--model", default=None, help=f"Gemini model (default {config.GEMINI_MODEL})")
     parser.add_argument("--limit", type=int, default=None, help="only the first N examples")
+    parser.add_argument("--ids", default=None,
+                        help="only these examples, e.g. 1,4,6 (a stratified sample when the quota is short)")
     parser.add_argument("--delay", type=float, default=13.0, help="seconds between calls (free tier: 5 per minute)")
     parser.add_argument("--resume", type=Path, default=None, help="a saved .json result: repeat only the unanswered")
     parser.add_argument("--max-calls", type=int, default=None,
@@ -170,6 +172,9 @@ def main():
     gemini_cache.set_daily_budget(args.max_calls)
 
     examples = json.loads(DATASET.read_text(encoding="utf-8"))[: args.limit]
+    if args.ids:
+        wanted = {int(part) for part in args.ids.split(",") if part.strip()}
+        examples = [e for e in examples if e["id"] in wanted]
     previous, started_at = None, datetime.now().isoformat(timespec="seconds")
     if args.resume:
         saved = json.loads(args.resume.read_text(encoding="utf-8"))

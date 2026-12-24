@@ -13,6 +13,7 @@ import pytest
 
 from conftest import FRONTEND_DIR, App, _new_driver
 from test_step37_console import MONDAY, pages, settle
+from test_step37_layout_ui import post_message
 from test_vendim_gjobe_ui import confirmed_procesverbal
 
 AXE = (FRONTEND_DIR / "node_modules" / "axe-core" / "axe.min.js")
@@ -53,6 +54,11 @@ def test_no_page_has_a_serious_accessibility_problem_and_the_keyboard_works(driv
     status, body = api._call("GET", f"/kerkesa/{kerkesa_id}", token=token)
     ids = {"kerkesa": kerkesa_id, "pv": pv_id, "vendim": vendim["id"], "raport": report["raport"]["id"],
            "numri": body["numri_gjurmimit"]}
+    # unread chat messages: the sidebar's red badge shows on every page (dark mode: white on the light red
+    # was 2.9:1) and the message list scrolls (it must take the keyboard) — found by the full run
+    colleague = api.token(api.create_user("inspektor", emri="Drita"))
+    for n in range(30):
+        post_message(colleague, f"Njoftim për ekipin nr. {n}")
     app = App(driver37, servers["web"])
     accounts = {"inspektor": inspector, "drejtor": seed_users["drejtor"], "admin": seed_users["admin"]}
     found, keyboard = {}, {}

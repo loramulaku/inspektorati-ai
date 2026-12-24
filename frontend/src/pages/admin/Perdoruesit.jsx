@@ -6,7 +6,7 @@ import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
 import { Search } from 'lucide-react'
 import { TABLE } from '../../components/table'
-import { Alert, Button, Card, EmptyState, Field, Input, Pill, Select, useConfirm } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, Input, Pill, Select, TableFrame, useConfirm } from '../../components/ui'
 import { dateTime } from '../../utils/date'
 import { useToast } from '../../components/Toast'
 import { matchUsers, userFieldError } from './helpers'
@@ -223,7 +223,7 @@ export default function Perdoruesit() {
         />
       )}
 
-      <div className={`${TABLE.frame} table-card rounded-card border border-table-edge bg-surface`}>
+      <TableFrame label={t('admin.title')} className="table-card rounded-card border border-table-edge bg-surface">
         <table className={`${TABLE.table} min-w-[860px]`} data-testid="perdoruesit">
           <thead className={TABLE.head}>
             <tr className={TABLE.headRow}>
@@ -286,7 +286,7 @@ export default function Perdoruesit() {
             ))}
           </tbody>
         </table>
-      </div>
+      </TableFrame>
       {confirmDialog}
     </AppShell>
   )

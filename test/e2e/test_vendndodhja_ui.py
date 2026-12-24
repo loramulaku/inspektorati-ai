@@ -203,9 +203,9 @@ def test_the_primary_inspector_corrects_and_another_inspector_cannot(app, api, s
     update_case(other_id, inspektori_id=other_inspector(), status="caktuar")
     try:
         app.login(inspector["email"], inspector["password"], expect_path="/inspektor")
-        app.open(f"/kerkesat/{other_id}/kategorizim")
-        app.find("[data-testid=mini-map-source]")
-        assert not app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=mini-map-correct]")
+        app.open(f"/kerkesat/{other_id}/kategorizim")  # another inspector's case: STEP 37, not opened at all
+        app.wait_text("Ky rast nuk është i juaji: e hapin vetëm drejtori dhe inspektorët që punojnë në të.")
+        assert not app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=mini-map-source], [data-testid=mini-map-correct]")
 
         app.open(f"/kerkesat/{own_id}/kategorizim")
         app.find("[data-testid=mini-map-correct]").click()

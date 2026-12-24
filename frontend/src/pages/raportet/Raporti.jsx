@@ -7,7 +7,7 @@ import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
 import { useToast } from '../../components/Toast'
 import { TABLE } from '../../components/table'
-import { Alert, Button, Card, EmptyState, Field, IconButton, Input, Loading, Pill, ReasonDialog, Select, Textarea, useConfirm } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, IconButton, Input, Loading, Pill, ReasonDialog, Select, TableFrame, Textarea, useConfirm } from '../../components/ui'
 import { statusTone } from '../../labels'
 import { panelPath } from '../../nav/back'
 import { dateTime } from '../../utils/date'
@@ -265,7 +265,7 @@ function WeeklyTable({ report, editable, onSaveRow, onDelete }) {
   }
   return (
     <Card className={TABLE.card}>
-      <div className={TABLE.frame}>
+      <TableFrame label={t(`reports.kind.${report.lloji}`)}>
       <table className={`${TABLE.table} min-w-[980px]`} data-testid="tabela-javore">
         <thead className={TABLE.head}>
           <tr className="bg-sidebar/5 text-caption font-semibold text-ink-2">
@@ -315,7 +315,7 @@ function WeeklyTable({ report, editable, onSaveRow, onDelete }) {
           ))}
         </tbody>
       </table>
-      </div>
+      </TableFrame>
       {editable && (
         <p className="flex items-center gap-2 px-4 py-2.5 text-caption text-ink-2">
           <span className="inline-block h-3 w-3 rounded-sm border border-warning/40 bg-warning-bg" aria-hidden="true" />

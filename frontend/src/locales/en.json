@@ -1659,6 +1659,7 @@
     "send": "Send",
     "hint": "Enter sends · Shift+Enter new line · a message can be edited or deleted within 5 minutes",
     "members": "Members ({{count}})",
+    "messagesLabel": "Chat messages",
     "announcements": "Announcements",
     "showLess": "Less",
     "showAll": "All ({{count}})",

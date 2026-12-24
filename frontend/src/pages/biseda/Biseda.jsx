@@ -364,7 +364,9 @@ export default function Biseda() {
           {showSearch && <SearchPanel onJump={jump} onClose={() => setShowSearch(false)} />}
           <PinnedBar pinned={pinned} isDirector={isDirector} onUnpin={(m) => pin(m, false)} onJump={jump} />
           <div className="relative flex min-h-0 flex-1 flex-col">
-          <div ref={list} onScroll={onScroll} className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-2 py-3 sm:px-3" data-testid="chat-list">
+          {/* the keyboard reaches the list to scroll it (STEP 37, axe scrollable-region-focusable) */}
+          <div ref={list} onScroll={onScroll} role="log" tabIndex={0} aria-label={t('chat.messagesLabel')}
+            className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-2 py-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:px-3" data-testid="chat-list">
             {messages === null && !error && <Loading className="px-2" />}
             {hasMore && <div className="py-2 text-center text-caption text-ink-2">{t('chat.loadingOlder')}</div>}
             {messages?.length === 0 && (

@@ -975,8 +975,34 @@ class Seeder:
         start = today - timedelta(days=24)
         moments = sorted(self.at(start + timedelta(days=rng.randint(0, 24)), rng.randint(7, 17), rng.randint(0, 59))
                          for _ in range(46))
+        # STEP 37: the chat is read in id order, so every message, the director's two included, is
+        # written in time order (else a day shows twice, and the list's day separators clash).
+        pin_at, file_at = self.at(today - timedelta(days=6), 8, 5), self.at(today - timedelta(days=5), 9, 0)
+        events = sorted([(moment, "chat") for moment in moments] + [(pin_at, "pin"), (file_at, "file")],
+                        key=lambda event: event[0])
         messages = []
-        for index, moment in enumerate(moments):
+        index = -1
+        for moment, kind in events:
+            if kind == "pin":
+                db.add(BisedaMesazh(autori_id=self.director.id, teksti=(
+                    "NJOFTIM: Nga e hëna, raportet javore dërgohen deri të premten në ora 15:00. Rastet urgjente "
+                    "(p.sh. #" + numbers[-1] + ") trajtohen brenda ditës."), permendjet=[],
+                    ngulur_nga=self.director.id, ngulur_at=moment, perditesuar_at=moment, created_at=moment))
+                db.flush()
+                continue
+            if kind == "file":
+                doc = Attachment(lloji="dokument", path=self.pdf(
+                    "orari-kujdestarise.pdf", "Orari i kujdestarise - dhjetor",
+                    ["E hene - E merkure: Valon Rexhepi, Fitore Kastrati",
+                     "E enjte - E premte: Driton Shala, Blerta Morina"]), uploaded_by=self.director.id)
+                db.add(doc)
+                db.flush()
+                db.add(BisedaMesazh(autori_id=self.director.id, teksti="Orari i kujdestarisë për këtë muaj.",
+                                    attachment_id=doc.id, skedari_emri="Orari i kujdestarisë.pdf", permendjet=[],
+                                    created_at=moment))
+                db.flush()
+                continue
+            index += 1
             author = rng.choice(people)
             other = rng.choice([p for p in self.inspectors if p.id != author.id])
             text = rng.choice(lines).format(fshat=rng.choice(self.villages)["emri"], numri=rng.choice(numbers),
@@ -998,23 +1024,6 @@ class Seeder:
                                parametrat={"emri": f"{author.emri} {author.mbiemri}", "mesazhi_id": message.id}))
                 db.flush()
                 self.stamp(moment)
-        # the director's pinned announcement, and a file
-        when = self.at(today - timedelta(days=6), 8, 5)
-        pinned = BisedaMesazh(autori_id=self.director.id, teksti=(
-            "NJOFTIM: Nga e hëna, raportet javore dërgohen deri të premten në ora 15:00. Rastet urgjente "
-            "(p.sh. #" + numbers[-1] + ") trajtohen brenda ditës."), permendjet=[], ngulur_nga=self.director.id,
-            ngulur_at=when, perditesuar_at=when, created_at=when)
-        db.add(pinned)
-        doc = Attachment(lloji="dokument", path=self.pdf("orari-kujdestarise.pdf", "Orari i kujdestarise - dhjetor",
-                                                         ["E hene - E merkure: Valon Rexhepi, Fitore Kastrati",
-                                                          "E enjte - E premte: Driton Shala, Blerta Morina"]),
-                         uploaded_by=self.director.id)
-        db.add(doc)
-        db.flush()
-        db.add(BisedaMesazh(autori_id=self.director.id, teksti="Orari i kujdestarisë për këtë muaj.",
-                            attachment_id=doc.id, skedari_emri="Orari i kujdestarisë.pdf", permendjet=[],
-                            created_at=self.at(today - timedelta(days=5), 9, 0)))
-        db.flush()
         last = db.scalar(select(func.max(BisedaMesazh.id)))
         for person in self.inspectors:
             db.add(BisedaLexuar(perdoruesi_id=person.id, mesazhi_fundit_id=last - rng.randint(0, 9)))

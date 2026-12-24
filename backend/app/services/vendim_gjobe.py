@@ -204,6 +204,14 @@ def can_edit(db, decision, user):
     return decision.statusi == "draft" and on_team(db, decision, user)
 
 
+def _lock(db, decision):
+    """The decision's row locked until the commit, read again: a state change (issue, delivery, payment,
+    annulment) pressed twice at the same moment — two tabs, two team members — runs one after the other,
+    and the second sees the first's result (STEP 37: both read "draft" and the decision was issued twice:
+    two links, two weekly lines, two audits, the directors notified twice)."""
+    db.refresh(decision, with_for_update=True)
+
+
 def _check_edit(db, decision, user):
     check_view(db, decision, user)
     if not on_team(db, decision, user):
@@ -677,6 +685,7 @@ def _set_reference(db, decision, kerkese):
 
 def issue(db: Session, decision, user, attempts=5):
     """"Lësho vendimin": checks, the number, lock, audit, Evidenca, the weekly report, the directors."""
+    _lock(db, decision)
     _check_edit(db, decision, user)
     pv = db.get(Procesverbal, decision.procesverbal_id)
     state = button_state(db, pv)
@@ -709,7 +718,7 @@ def issue(db: Session, decision, user, attempts=5):
             break
         except IntegrityError:  # the same number taken at the same moment: the next one
             db.rollback()
-            decision = db.get(VendimGjobe, decision.id)
+            _lock(db, decision)  # the rollback released the lock
             if decision.statusi != "draft" or attempt == attempts - 1:
                 raise ApiError(status.HTTP_409_CONFLICT, "vendim_not_draft", NOT_DRAFT) from None
             decision.shablloni_versioni, decision.shablloni = version, values
@@ -790,6 +799,7 @@ def deadlines(decision):
 
 
 def deliver(db: Session, decision, day, user):
+    _lock(db, decision)
     _check_follow_up(db, decision, user)
     if day is None or day < decision.data_vendimit or day > date.today():
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "delivery_invalid", DELIVERY_INVALID)
@@ -804,6 +814,7 @@ def deliver(db: Session, decision, day, user):
 
 def pay(db: Session, decision, day, amount, user):
     """"Paguar": within the payment term half the fine is enough (the 50 % rule); after it, the whole fine."""
+    _lock(db, decision)
     _check_follow_up(db, decision, user)
     if day is None or day < decision.data_vendimit or day > date.today():
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "payment_date_invalid", PAYMENT_DATE_INVALID)
@@ -828,6 +839,7 @@ def pay(db: Session, decision, day, amount, user):
 
 def annul(db: Session, decision, reason, user):
     """"Anulo vendimin" — the director only, an issued decision, with a reason."""
+    _lock(db, decision)
     check_view(db, decision, user)
     if user.role != "drejtor":
         raise ApiError(status.HTTP_403_FORBIDDEN, "annul_director_only", ANNUL_DIRECTOR)

@@ -413,6 +413,9 @@ def missing_fields(db: Session, pv):
 
 def confirm(db: Session, pv, user):
     """'Konfirmo përfundimin': check, lock, move the case on, generate the PDF."""
+    # the row locked and read again: confirmed twice at the same moment (two tabs, two team members), the
+    # second waits and is refused as already confirmed — one PDF, one audit (STEP 37)
+    db.refresh(pv, with_for_update=True)
     _check_edit(db, pv, user)
     missing = missing_fields(db, pv)
     if missing:

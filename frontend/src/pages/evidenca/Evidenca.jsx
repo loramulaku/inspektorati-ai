@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import { TABLE } from '../../components/table'
-import { Alert, Button, Card, EmptyState, Field, Input, Loading, Pill, Select } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, Input, Loading, Pill, Select, TableFrame } from '../../components/ui'
 import { downloadFile } from '../../utils/download'
 import EvidencaDialog from './EvidencaDialog'
 import { RESULTS, SUMMARY_RESULTS, bucketLabel, deadlineTone, exportName, filterParams, shortDate, yesNo } from './helpers'
@@ -211,7 +211,7 @@ export default function Evidenca() {
         {!data && !error && <Loading />}
         {data?.rreshtat.length === 0 && <EmptyState title={t('register.empty')} hint={t('register.emptyHint')} />}
         {data?.rreshtat.length > 0 && (
-          <div className={TABLE.frame}>
+          <TableFrame label={t('register.title')}>
             <table className={`${TABLE.table} min-w-[1100px] text-meta [&_thead_th]:whitespace-normal`} data-testid="evidenca-table">
               <thead className={TABLE.head}>
                 <tr className={`${TABLE.headRow} align-bottom`}>
@@ -270,7 +270,7 @@ export default function Evidenca() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableFrame>
         )}
       </Card>
 

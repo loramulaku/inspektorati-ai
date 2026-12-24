@@ -24,6 +24,16 @@ BLUE = {"light": {"line": "rgb(199, 219, 247)", "edge": "rgb(142, 182, 240)", "h
         "dark": {"line": "rgb(31, 53, 87)", "edge": "rgb(44, 74, 120)", "head": "rgb(19, 35, 63)"}}
 
 
+# the contrast ratio of an element's text on its own background (WCAG relative luminance)
+CONTRAST = """
+const s = getComputedStyle(document.querySelector(arguments[0]));
+const lum = (c) => { const [r, g, b] = c.match(/[\\d.]+/g).slice(0, 3).map(Number).map(v => v / 255)
+  .map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b };
+const [a, b] = [lum(s.color), lum(s.backgroundColor)].sort((x, y) => y - x);
+return (a + 0.05) / (b + 0.05);
+"""
+
+
 def rect(app, css):
     return app.driver.execute_script("const r = document.querySelector(arguments[0]).getBoundingClientRect();"
                                      "return {top: r.top, bottom: r.bottom, left: r.left, right: r.right, height: r.height};", css)
@@ -53,6 +63,11 @@ def test_the_header_the_sidebar_and_the_action_bars_stay_in_view(app, api, seed_
     assert abs(sidebar["top"]) <= 1 and sidebar["height"] >= app.driver.execute_script("return window.innerHeight") - 1
     overflow = app.driver.execute_script("return getComputedStyle(document.querySelector('[data-testid=sidebar]')).overflowY")
     assert overflow == "auto"  # it scrolls on its own
+    # what the browser scrolls to (Tab, a jump, Selenium's own click) stops below the header and the bar, never
+    # under them (found by the full run: a button scrolled to the top was hidden under the sticky header)
+    app.driver.execute_script("document.querySelector('#pv-masa_id').scrollIntoView({block: 'start', behavior: 'instant'})")
+    field, bar = rect(app, "#pv-masa_id"), rect(app, "[data-testid=pv-toolbar]")
+    assert field["top"] >= bar["bottom"] - 1, (field, bar)
 
 
 def test_every_table_has_the_blue_lines_in_light_and_dark(app, api, seed_users):
@@ -73,6 +88,8 @@ def test_every_table_has_the_blue_lines_in_light_and_dark(app, api, seed_users):
             assert style["theme"] == theme
             assert (style["line"], style["edge"], style["head"]) == (BLUE[theme]["line"], BLUE[theme]["edge"], BLUE[theme]["head"]), (path, style)
             assert style["outer"] == BLUE[theme]["edge"] and style["radius"] >= 8, (path, style)
+            # a tooltip (hidden until hover, so axe skips it) is readable: white on the light ink of dark mode was 1.2:1
+            assert app.driver.execute_script(CONTRAST, "[role=tooltip]") >= 4.5, (path, theme)
             # the header stays at the top of its frame while the rows scroll
             app.driver.execute_script("const f = document.querySelector('.data-table').parentElement; f.scrollTop = 200")
             assert app.driver.execute_script("""
@@ -104,6 +121,11 @@ def test_the_chat_fits_the_window_and_groups_the_messages(app, api, seed_users):
                         listOverflow: getComputedStyle(list).overflowY}""")
             assert sizes["page"] <= 1 and sizes["composer"] <= sizes["view"], (width, sizes)
             assert sizes["listScrolls"] and sizes["listOverflow"] == "auto", (width, sizes)
+            # the keyboard reaches the list to scroll it (axe scrollable-region-focusable), and the members' list
+            regions = app.driver.execute_script("""
+                return [...document.querySelectorAll('[data-testid=chat-list], [data-testid=chat-members] ul')]
+                  .map(e => [e.tabIndex, !!e.getAttribute('aria-label')])""")
+            assert regions and all(r == [0, True] for r in regions), regions
         app.viewport()
         app.open("/biseda")
         app.find("[data-testid=chat-message]")

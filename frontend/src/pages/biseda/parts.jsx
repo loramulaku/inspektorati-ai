@@ -327,7 +327,8 @@ export function Members({ members, onClose }) {
           </IconButton>
         )}
       </div>
-      <ul className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-2">
+      <ul tabIndex={0} aria-label={t('chat.members', { count: members.length })}
+        className="flex flex-1 flex-col gap-0.5 overflow-y-auto p-2 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary">
         {members.map((person) => (
           <li key={person.id} className="flex items-center gap-2.5 rounded-sm px-2 py-2" data-testid="member" data-id={person.id}>
             <Avatar person={person} online={person.online} size="h-8 w-8" />

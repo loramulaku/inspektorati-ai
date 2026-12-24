@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import { TABLE } from '../../components/table'
-import { Alert, Button, Card, EmptyState, Field, Input, Loading, Pill, Select } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, Input, Loading, Pill, Select, TableFrame } from '../../components/ui'
 import { dateTime } from '../../utils/date'
 import { fullName } from '../caktimi/helpers'
 import { auditDetails, auditParams, pageCount } from './helpers'
@@ -92,7 +92,7 @@ export default function Audit() {
         {!data && !error && <Loading />}
         {data?.rreshtat.length === 0 && <EmptyState title={t('audit.empty')} hint={t('audit.emptyHint')} />}
         {data?.rreshtat.length > 0 && (
-          <div className={TABLE.frame}>
+          <TableFrame label={t('audit.title')}>
             <table className={`${TABLE.table} min-w-[900px]`} data-testid="audit">
               <thead className={TABLE.head}>
                 <tr className={TABLE.headRow}>
@@ -132,7 +132,7 @@ export default function Audit() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableFrame>
         )}
         {data && pages > 1 && (
           <div className="flex items-center justify-end gap-3">

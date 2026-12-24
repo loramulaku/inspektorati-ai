@@ -10,6 +10,7 @@ Headless Edge has no GPU (software WebGL), so the map is slower here than in a r
 """
 
 import json
+import re
 import os
 import statistics
 import subprocess
@@ -114,7 +115,8 @@ def test_every_main_page_is_ready_within_one_and_a_half_seconds(production, api,
                 assert ms > 0, f"{role} {path}: {selector} never appeared"
                 if run >= 2:
                     times.append(ms)
-            results[f"{role} {path.replace(str(ids['kerkesa']), '{id}')}"] = {
+            key = re.sub(r"VU-\d{4}-\d+", "{numri}", re.sub(r"/\d+(?=/|$)", "/{id}", path))  # whole segments only
+            results[f"{role} {key}"] = {
                 "p50": round(statistics.median(times)), "p95": round(percentile(times, 95)), "max": round(max(times))}
     finally:
         driver.quit()

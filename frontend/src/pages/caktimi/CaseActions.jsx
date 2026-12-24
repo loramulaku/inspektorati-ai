@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import { TABLE } from '../../components/table'
-import { Alert, Button, EmptyState, Pill, ReasonDialog, useConfirm } from '../../components/ui'
+import { Alert, Button, EmptyState, Pill, ReasonDialog, TableFrame, useConfirm } from '../../components/ui'
 import { dateTime } from '../../utils/date'
 import { fullName, pickList } from './helpers'
 
@@ -194,7 +194,7 @@ export function CancelledTable({ rows }) {
   const { t } = useTranslation()
   if (rows.length === 0) return <EmptyState title={t('cancelled.empty')} hint={t('cancelled.emptyHint')} />
   return (
-    <div className={TABLE.frame}>
+    <TableFrame label={t('cancelled.title')}>
       <table className={`${TABLE.table} min-w-[760px]`} data-testid="te-anuluarat">
         <thead className={TABLE.head}>
           <tr className={TABLE.headRow}>
@@ -217,6 +217,6 @@ export function CancelledTable({ rows }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </TableFrame>
   )
 }
