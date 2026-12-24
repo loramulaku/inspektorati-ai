@@ -396,5 +396,173 @@
  "no_rag:gemini-3.6-flash:b47068d40dbbabdd:47f44b4177ce32d0": "Neni 14",
  "no_rag:gemini-3.6-flash:b47068d40dbbabdd:64f6442e69d3e806": "Neni 35.1",
  "no_rag:gemini-3.6-flash:b47068d40dbbabdd:9a4d80da8aad662c": "Neni 27",
- "no_rag:gemini-3.6-flash:b47068d40dbbabdd:7171ae506b218e01": "Neni 68.1"
+ "no_rag:gemini-3.6-flash:b47068d40dbbabdd:7171ae506b218e01": "Neni 68.1",
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:16227f36e1f5bcb1": {
+  "kategoria_propozuar": "Ujë & Kanalizim",
+  "lokacioni_nxjerre": "rruga Hasan Prishtina",
+  "subjekti_nxjerre": "kompania",
+  "kohezgjatja": "prej një jave",
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Numri i objektit ose pika e referimit",
+   "Foto e lokacionit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosmënjanimi i rrjedhjes së ujit nga gypi i rrjetit të ujësjellësit publik.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": "Hasan Prishtina",
+   "numri": null,
+   "pika_referimit": null
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:546014a87e0844fa": {
+  "kategoria_propozuar": "Mbeturina & Pastërti",
+  "lokacioni_nxjerre": "rrugën kryesore",
+  "subjekti_nxjerre": "Kamionët që dalin nga seperacioni",
+  "kohezgjatja": "çdo ditë",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Lokacioni i saktë i rrugës",
+   "Emri i seperacionit"
+  ],
+  "besueshmeria": 0.9,
+  "permbledhja": "Mosmbajtja e pastërtisë së rrugës publike përmes ndotjes me baltë nga mjetet e transportit.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": "kryesore",
+   "numri": null,
+   "pika_referimit": "seperacioni"
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:7b347ac45442e4df": {
+  "kategoria_propozuar": "Rrugë & Trotuar / Gërmime",
+  "lokacioni_nxjerre": "mbi trotuar",
+  "subjekti_nxjerre": "firma",
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Emri i firmës"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Lënia e dheut dhe materialeve të tjera ndërtimore në trotuar, duke penguar lëvizjen e lirë të këmbësorëve.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": null
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:54d02b587043fc00": {
+  "kategoria_propozuar": "Kafshë & Qarkullim",
+  "lokacioni_nxjerre": "Te kroi publik në qendër",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Identiteti i shkelësit",
+   "Koha e saktë e ngjarjes"
+  ],
+  "besueshmeria": 0.9,
+  "permbledhja": "Ujitja e kafshëve dhe ndotja e hapësirës rreth krojit publik me pleh dhe baltë.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": "kroi publik në qendër"
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:91b287871a25e66d": {
+  "kategoria_propozuar": "Transport publik",
+  "lokacioni_nxjerre": "Stacioni i autobusëve ndërurbanë",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Lokacioni i saktë",
+   "Foto e gjendjes"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosmbajtja e pastërtisë në stacionet dhe vendqëndrimet e autobusëve ndërurbanë.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": "Stacioni i autobusëve ndërurbanë"
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:6b25760b9e304511": {
+  "kategoria_propozuar": "Reklama & Dekor",
+  "lokacioni_nxjerre": "te sheshi",
+  "subjekti_nxjerre": "Kafeneja te sheshi",
+  "kohezgjatja": "para një viti",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Emri i kafenesë",
+   "Adresa e saktë te sheshi",
+   "Foto e vendit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Moslargimi ose mosmirëmbajtja e tabelës reklamuese të dëmtuar mbi hapësirën publike pas ndërprerjes së veprimtarisë.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": null
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:e46763c562b24dda": {
+  "kategoria_propozuar": "Ndriçim publik",
+  "lokacioni_nxjerre": "pranë trotuarit",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Foto e vendit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Dëmtimi i shtyllës së ndriçimit publik dhe mospastrimi ose mosmenjanimi i rrezikut nga kabllot elektrike të zhveshura.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": "trotuari"
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:4d2750dbe7afa189": {
+  "kategoria_propozuar": "Të tjera",
+  "lokacioni_nxjerre": "terrenit sportiv të mbyllur",
+  "subjekti_nxjerre": "Të rinjtë",
+  "kohezgjatja": "çdo mbrëmje",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Lokacioni i saktë i terrenit sportiv"
+  ],
+  "besueshmeria": 0.9,
+  "permbledhja": "Shfrytëzimi i terreneve ose objekteve sportive pa lejen paraprake të titullarit.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": "terreni sportiv i mbyllur"
+  }
+ }
 }

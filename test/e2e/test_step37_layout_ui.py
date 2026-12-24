@@ -68,6 +68,11 @@ def test_the_header_the_sidebar_and_the_action_bars_stay_in_view(app, api, seed_
     app.driver.execute_script("document.querySelector('#pv-masa_id').scrollIntoView({block: 'start', behavior: 'instant'})")
     field, bar = rect(app, "#pv-masa_id"), rect(app, "[data-testid=pv-toolbar]")
     assert field["top"] >= bar["bottom"] - 1, (field, bar)
+    # and a click on what sits under the header (conftest: WebDriver itself would fail "click intercepted")
+    app.driver.execute_script("window.scrollBy({top: arguments[0], behavior: 'instant'})", field["top"] - 20)
+    assert rect(app, "#pv-masa_id")["top"] < 56
+    app.find("#pv-masa_id").click()
+    assert app.driver.execute_script("return document.activeElement.id") == "pv-masa_id"
 
 
 def test_every_table_has_the_blue_lines_in_light_and_dark(app, api, seed_users):

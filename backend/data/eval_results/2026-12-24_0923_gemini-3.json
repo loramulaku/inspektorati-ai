@@ -1,0 +1,151 @@
+{
+  "data": "2026-12-24T09:23:29",
+  "perditesuar": "2026-12-24T09:23:29",
+  "modeli": "gemini-3.6-flash",
+  "shembuj": 8,
+  "te_pergjigjur": 8,
+  "sakte": 8,
+  "saktesia": 1.0,
+  "mbulimi": 1.0,
+  "pa_pergjigje": [],
+  "besueshmeria_mesatare_sakte": 0.931,
+  "besueshmeria_mesatare_gabim": null,
+  "kohe_mesatare_sekonda": 0.0,
+  "sipas_kategorise": {
+    "Ujë & Kanalizim": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Mbeturina & Pastërti": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Rrugë & Trotuar / Gërmime": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Kafshë & Qarkullim": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Transport publik": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Reklama & Dekor": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Ndriçim publik": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    },
+    "Të tjera": {
+      "sakte": 1,
+      "te_pergjigjur": 1
+    }
+  },
+  "ngaterrimet": [],
+  "urgjencat": {
+    "e_larte": 2,
+    "mesme": 6
+  },
+  "rezultatet": [
+    {
+      "nga_cache": true,
+      "id": 1,
+      "nr_burimi": 15,
+      "e_sakte": "Ujë & Kanalizim",
+      "parashikimi": "Ujë & Kanalizim",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": true,
+      "id": 4,
+      "nr_burimi": 248,
+      "e_sakte": "Mbeturina & Pastërti",
+      "parashikimi": "Mbeturina & Pastërti",
+      "sakte": true,
+      "besueshmeria": 0.9,
+      "urgjenca": "mesme",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": true,
+      "id": 6,
+      "nr_burimi": 55,
+      "e_sakte": "Rrugë & Trotuar / Gërmime",
+      "parashikimi": "Rrugë & Trotuar / Gërmime",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": true,
+      "id": 10,
+      "nr_burimi": 320,
+      "e_sakte": "Kafshë & Qarkullim",
+      "parashikimi": "Kafshë & Qarkullim",
+      "sakte": true,
+      "besueshmeria": 0.9,
+      "urgjenca": "mesme",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": true,
+      "id": 13,
+      "nr_burimi": 228,
+      "e_sakte": "Transport publik",
+      "parashikimi": "Transport publik",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": true,
+      "id": 16,
+      "nr_burimi": 132,
+      "e_sakte": "Reklama & Dekor",
+      "parashikimi": "Reklama & Dekor",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "mesme",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": true,
+      "id": 22,
+      "nr_burimi": 122,
+      "e_sakte": "Ndriçim publik",
+      "parashikimi": "Ndriçim publik",
+      "sakte": true,
+      "besueshmeria": 0.95,
+      "urgjenca": "e_larte",
+      "sekonda": 0.0,
+      "gabimi": null
+    },
+    {
+      "nga_cache": true,
+      "id": 25,
+      "nr_burimi": 166,
+      "e_sakte": "Të tjera",
+      "parashikimi": "Të tjera",
+      "sakte": true,
+      "besueshmeria": 0.9,
+      "urgjenca": "mesme",
+      "sekonda": 0.0,
+      "gabimi": null
+    }
+  ]
+}

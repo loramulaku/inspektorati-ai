@@ -38,9 +38,42 @@ from selenium.common.exceptions import (
     StaleElementReferenceException,
 )
 from selenium.webdriver.common.by import By
+from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support.ui import WebDriverWait
 
 from helpers import BACKEND_DIR, FRONTEND_DIR, PASSWORD, TEST_DB_NAME
+
+# STEP 37: WebDriver clicks an element that is inside the window as it is, even when the sticky header (or a
+# page's sticky bar) covers it, and fails "click intercepted" (the full run: a team row moved under the header
+# after the picker above it closed). A person scrolls it out first; so does every click here: only when a
+# sticky/fixed bar at the top covers the element's centre, the window scrolls it just below that bar.
+# Elements off-screen (WebDriver scrolls them itself), under a dialog's overlay or in an inner list: unchanged.
+_UNCOVER = """
+const el = arguments[0];
+for (let round = 0; round < 4; round++) {  // the header, then a page's bar under it
+  const r = el.getBoundingClientRect();
+  const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  if (!hit || el.contains(hit)) return;
+  let bar = null;
+  for (let n = hit; n && n !== document.body && !bar; n = n.parentElement) {
+    if (['sticky', 'fixed'].includes(getComputedStyle(n).position)) bar = n;
+  }
+  const bottom = bar && bar.getBoundingClientRect().bottom;
+  if (!bar || bottom > window.innerHeight / 2) return;
+  window.scrollBy({top: r.top - bottom - 12, behavior: 'instant'});
+}"""
+_click = WebElement.click
+
+
+def _click_uncovered(self):
+    try:
+        self.parent.execute_script(_UNCOVER, self)
+    except Exception:  # a stale element and the like: the click itself says so
+        pass
+    _click(self)
+
+
+WebElement.click = _click_uncovered
 
 API_PORT = 8001
 WEB_PORT = 5180
