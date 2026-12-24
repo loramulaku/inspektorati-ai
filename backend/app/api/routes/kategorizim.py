@@ -21,7 +21,7 @@ from app.schemas.kategorizim import (
     KerkesaListItem,
     Nenkategori,
 )
-from app.services import harta
+from app.services import ekipi, harta
 from app.services import kategorizim as service
 from app.services.anulimi import case_fields
 
@@ -35,10 +35,12 @@ KNOWN_STATUSES = {
 }
 
 
-def _get(db, kerkesa_id):
+def _get(db, kerkesa_id, user):
+    """The case, if this user may open it (STEP 37: ekipi.can_open)."""
     kerkese = db.get(Kerkese, kerkesa_id)
     if kerkese is None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "kerkesa_not_found", NOT_FOUND)
+    ekipi.check_open(db, kerkese, user)
     return kerkese
 
 
@@ -133,13 +135,13 @@ def list_kerkesat(
 @router.get("/kerkesa/{kerkesa_id}", response_model=KerkesaDetail)
 def detail(kerkesa_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
     """The complaint (incl. the applicant's contact data) and the AI's proposal."""
-    return _detail(db, _get(db, kerkesa_id), user)
+    return _detail(db, _get(db, kerkesa_id, user), user)
 
 
 @router.post("/kerkesa/{kerkesa_id}/analyze", response_model=KerkesaDetail)
 def analyze(kerkesa_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
     """Run (or re-run) the AI. If the AI fails the answer is still 200, with ai.deshtoi = true."""
-    kerkese = service.analyze(db, _get(db, kerkesa_id), user, manual=True)  # a person asked: may use the reserve
+    kerkese = service.analyze(db, _get(db, kerkesa_id, user), user, manual=True)  # a person asked: may use the reserve
     return _detail(db, kerkese, user)
 
 
@@ -151,5 +153,5 @@ def confirm(
     user: Perdorues = Depends(staff),
 ):
     """Staff confirm or correct the AI: final values; the complaint stays in the assignment queue."""
-    kerkese = service.confirm(db, _get(db, kerkesa_id), user, data)
+    kerkese = service.confirm(db, _get(db, kerkesa_id, user), user, data)
     return _detail(db, kerkese, user)

@@ -200,9 +200,10 @@ def test_the_primary_inspector_may_correct_a_team_member_or_another_may_not(clie
     assert client.put(put, json=point).status_code == 401
     db.commit()
     assert db.scalar(select(VendMesuar)) is None
-    for who, allowed in (("primary", True), ("team", False), ("other", False), ("director", True)):
+    for who, allowed in (("primary", True), ("team", False), ("director", True)):
         detail = client.get(f"/kerkesa/{kerkese.id}", headers=headers(who))
         assert detail.status_code == 200 and detail.json()["mund_korrigjoj_vendin"] is allowed
+    assert client.get(f"/kerkesa/{kerkese.id}", headers=headers("other")).status_code == 403  # not their case
 
     response = client.put(put, json=point, headers=headers("primary"))
     assert response.status_code == 200 and response.json()["burimi"] == "inspektori"

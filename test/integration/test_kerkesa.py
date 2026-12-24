@@ -309,5 +309,5 @@ def test_download_refuses_paths_outside_upload_folder(client, db, make_user, log
     db.execute(text("UPDATE attachments SET path = '../../../windows/win.ini'"))
     db.commit()
     attachment = db.scalar(select(Attachment))
-    token = login(make_user("admin").email)["access_token"]
+    token = login(make_user("drejtor").email)["access_token"]  # STEP 37: the admin does not open case files
     assert client.get(f"/attachments/{attachment.id}/download", headers=auth_header(token)).status_code == 404

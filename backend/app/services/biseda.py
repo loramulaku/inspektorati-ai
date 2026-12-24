@@ -380,10 +380,14 @@ def set_pinned(db: Session, director, message_id, on):
     return _changed(db, message, "ngulur")
 
 
+def in_chat(db: Session, attachment):
+    """Was this file sent in the team chat?"""
+    return db.scalar(select(BisedaMesazh.id).where(BisedaMesazh.attachment_id == attachment.id)) is not None
+
+
 def can_download(db: Session, attachment, user):
     """A chat file is for the group only."""
-    in_chat = db.scalar(select(BisedaMesazh.id).where(BisedaMesazh.attachment_id == attachment.id)) is not None
-    return not in_chat or is_member(user)
+    return not in_chat(db, attachment) or is_member(user)
 
 
 # --- real time -----------------------------------------------------------------------------------

@@ -24,6 +24,7 @@ from app.schemas.ligji import (
     NenKonfirmuar,
     NenRezultat,
 )
+from app.services import ekipi
 from app.services import nenet as confirmed
 from app.services.kategorizim import ai_row
 
@@ -33,10 +34,12 @@ staff = require_role("inspektor", "drejtor")
 NO_INDEX = "Baza ligjore nuk është gati: indeksi nuk është ndërtuar (scripts/build_rag_index.py)."
 
 
-def _kerkese(db, kerkesa_id):
+def _kerkese(db, kerkesa_id, user):
+    """The case, if this user may open it (STEP 37: ekipi.check_open)."""
     kerkese = db.get(Kerkese, kerkesa_id)
     if kerkese is None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "kerkesa_not_found", "Kërkesa nuk u gjet")
+    ekipi.check_open(db, kerkese, user)
     return kerkese
 
 
@@ -68,7 +71,7 @@ def nenet(
     """The articles closest to this complaint. Uses the AI's formal summary when it
     exists (bridges citizen wording and regulation wording), otherwise the citizen's text,
     and searches the complaint's subcategory first (the whole catalog if it has no rows)."""
-    kerkese = _kerkese(db, kerkesa_id)
+    kerkese = _kerkese(db, kerkesa_id, user)
     proposal = ai_row(db, kerkese)
     summary = proposal.permbledhja if proposal else None
     source, query = ("permbledhja_ai", summary) if summary else ("teksti_qytetarit", kerkese.teksti_origjinal)
@@ -123,12 +126,12 @@ def confirmed_out(db, kerkesa_id):
 @router.post("/kerkesa/{kerkesa_id}/nenet/{nr}", response_model=NenetKonfirmuaraOut, status_code=status.HTTP_201_CREATED)
 def confirm(kerkesa_id: int, nr: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
     """Confirm one article (nr in the catalog) for the request (human-in-the-loop)."""
-    confirmed.confirm(db, _kerkese(db, kerkesa_id), nr, user)
+    confirmed.confirm(db, _kerkese(db, kerkesa_id, user), nr, user)
     return NenetKonfirmuaraOut(kerkesa_id=kerkesa_id, konfirmuara=confirmed_out(db, kerkesa_id))
 
 
 @router.delete("/kerkesa/{kerkesa_id}/nenet/{nr}", response_model=NenetKonfirmuaraOut)
 def remove(kerkesa_id: int, nr: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
     """Undo the confirmation of one article ("Hiq")."""
-    confirmed.remove(db, _kerkese(db, kerkesa_id), nr, user)
+    confirmed.remove(db, _kerkese(db, kerkesa_id, user), nr, user)
     return NenetKonfirmuaraOut(kerkesa_id=kerkesa_id, konfirmuara=confirmed_out(db, kerkesa_id))

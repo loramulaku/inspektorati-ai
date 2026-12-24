@@ -275,12 +275,13 @@ def test_the_sector_itself_is_not_a_valid_subcategory(client, staff, sector, ker
 
 
 def test_after_assignment_the_complaint_is_closed_for_categorization(client, db, staff, fake_ai, kerkesa_id):
-    headers, _ = staff
+    headers, user = staff
     payload = {"kategori_id": child_ids(db)["Parkim"], "urgjenca": "mesme", "shkallezim_nivel": 1}
     # while it waits for the director it may still be corrected
     assert client.patch(f"/kerkesa/{kerkesa_id}/kategorizim", headers=headers, json=payload).status_code == 200
     assert client.patch(f"/kerkesa/{kerkesa_id}/kategorizim", headers=headers, json=payload).status_code == 200
-    db.get(Kerkese, kerkesa_id).status = "caktuar"  # assigned to an inspector
+    kerkese = db.get(Kerkese, kerkesa_id)
+    kerkese.status, kerkese.inspektori_id = "caktuar", user.id  # assigned to this inspector
     db.commit()
     assert client.patch(f"/kerkesa/{kerkesa_id}/kategorizim", headers=headers, json=payload).status_code == 409
     assert client.post(f"/kerkesa/{kerkesa_id}/analyze", headers=headers).status_code == 409

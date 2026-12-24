@@ -194,6 +194,7 @@
     "validation": "Some data is not valid. Check the fields and try again.",
     "not_authenticated": "You are not logged in or your session has expired",
     "forbidden": "You do not have permission for this action",
+    "case_forbidden": "This case is not yours: only the director and the inspectors who work on it can open it.",
     "user_not_found": "User not found",
     "cannot_disable_self": "You cannot deactivate your own account",
     "cannot_demote_self": "You cannot remove the admin role from your own account",

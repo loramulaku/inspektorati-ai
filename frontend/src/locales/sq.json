@@ -194,6 +194,7 @@
     "validation": "Disa të dhëna nuk janë të vlefshme. Kontrolloni fushat dhe provoni përsëri.",
     "not_authenticated": "Nuk jeni të kyçur ose seanca ka skaduar",
     "forbidden": "Nuk keni leje për këtë veprim",
+    "case_forbidden": "Ky rast nuk është i juaji: e hapin vetëm drejtori dhe inspektorët që punojnë në të.",
     "user_not_found": "Përdoruesi nuk u gjet",
     "cannot_disable_self": "Nuk mund ta çaktivizoni llogarinë tuaj",
     "cannot_demote_self": "Nuk mund ta hiqni rolin admin nga llogaria juaj",

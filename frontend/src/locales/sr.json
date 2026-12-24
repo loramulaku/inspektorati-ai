@@ -194,6 +194,7 @@
     "validation": "Neki podaci nisu ispravni. Proverite polja i pokušajte ponovo.",
     "not_authenticated": "Niste prijavljeni ili je sesija istekla",
     "forbidden": "Nemate dozvolu za ovu radnju",
+    "case_forbidden": "Ovaj slučaj nije vaš: otvaraju ga samo direktor i inspektori koji rade na njemu.",
     "user_not_found": "Korisnik nije pronađen",
     "cannot_disable_self": "Ne možete deaktivirati sopstveni nalog",
     "cannot_demote_self": "Ne možete ukloniti ulogu admina sa sopstvenog naloga",

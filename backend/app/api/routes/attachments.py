@@ -33,9 +33,17 @@ def download(
         minutes.check_view(db, minutes.get(db, attachment.procesverbal_id), user)
     from app.services import biseda as chat
 
-    if not chat.can_download(db, attachment, user):
+    in_chat = chat.in_chat(db, attachment)
+    if in_chat and not chat.is_member(user):
         # a team-chat file is for the chat's members only (STEP 31): not the admin
         raise ApiError(status.HTTP_403_FORBIDDEN, "forbidden", "Nuk keni leje për këtë veprim")
+    if attachment.procesverbal_id is None and not in_chat and attachment.kerkesa_id is not None:
+        # the complainant's own files follow the case's rule (STEP 37): the director, any inspector while
+        # it is unassigned, then only the inspectors who work on it
+        from app.db.models import Kerkese
+        from app.services import ekipi
+
+        ekipi.check_open(db, db.get(Kerkese, attachment.kerkesa_id), user)
 
     # Serve only files inside UPLOAD_DIR, even if a stored path were tampered with.
     path = (config.UPLOAD_DIR / attachment.path).resolve()

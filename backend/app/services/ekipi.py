@@ -15,7 +15,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
-from app.db.models import AuditLog, KerkesaInspektor, Perdorues
+from app.db.models import AuditLog, KerkesaInspektor, Perdorues, Procesverbal, ProcesverbalInspektor
 from app.services import assignment
 
 NOT_ASSIGNED = "Ekipi mund të ndryshohet vetëm për një kërkesë të caktuar"
@@ -53,6 +53,36 @@ def is_member(db: Session, kerkese, user_id):
     return db.scalar(select(KerkesaInspektor.id).where(
         KerkesaInspektor.kerkesa_id == kerkese.id, KerkesaInspektor.inspektori_id == user_id,
         KerkesaInspektor.aktiv.is_(True))) is not None
+
+
+# STEP 37: who may open a case — its detail with the complainant's contact data, its files, its
+# articles and its type. While it waits for assignment any inspector may (STEP 19: whoever takes it
+# categorizes it); once assigned only the director and the inspectors who work on it.
+UNASSIGNED_STATUSES = ("e_re", "per_caktim")
+CASE_FORBIDDEN = "Ky rast nuk është i juaji: e hapin vetëm drejtori dhe inspektorët që punojnë në të."
+
+
+def can_open(db: Session, kerkese, user):
+    """The director; any inspector while the case is unassigned; then its inspectors: the team (also a
+    member removed later: the work they did stays theirs) and the inspectors of its procesverbale."""
+    if user.role == "drejtor":
+        return True
+    if user.role != "inspektor":
+        return False
+    if kerkese.status in UNASSIGNED_STATUSES or kerkese.inspektori_id == user.id:
+        return True
+    if db.scalar(select(KerkesaInspektor.id).where(KerkesaInspektor.kerkesa_id == kerkese.id,
+                                                   KerkesaInspektor.inspektori_id == user.id)) is not None:
+        return True
+    own_pv = select(Procesverbal.id).where(Procesverbal.kerkesa_id == kerkese.id, Procesverbal.inspektori_id == user.id)
+    acting = (select(ProcesverbalInspektor.id).join(Procesverbal, Procesverbal.id == ProcesverbalInspektor.procesverbal_id)
+              .where(Procesverbal.kerkesa_id == kerkese.id, ProcesverbalInspektor.inspektori_id == user.id))
+    return db.scalar(own_pv.limit(1)) is not None or db.scalar(acting.limit(1)) is not None
+
+
+def check_open(db: Session, kerkese, user):
+    if not can_open(db, kerkese, user):
+        raise ApiError(status.HTTP_403_FORBIDDEN, "case_forbidden", CASE_FORBIDDEN)
 
 
 def member_case_ids(user_id):

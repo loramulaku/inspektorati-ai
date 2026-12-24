@@ -203,10 +203,10 @@ def test_who_may_confirm(client, db, team, make_user, login, auth_header):  # no
     admin = auth_header(login(make_user("admin").email)["access_token"])
     assert client.get(f"/kerkesa/{kerkesa_id}/lloji", headers=admin).status_code == 403
     assert confirm(client, admin, kerkesa_id, general, 45).status_code == 403
-    # assigned: an inspector outside the team reads, but may not confirm
-    assert view(client, h["outsider"], kerkesa_id)["mund_te_konfirmoje"] is False
-    refused = confirm(client, h["outsider"], kerkesa_id, general, 45)
-    assert refused.status_code == 403 and refused.json()["code"] == "lloji_not_allowed"
+    # assigned: an inspector outside the team neither reads it nor confirms (STEP 37)
+    for refused in (client.get(f"/kerkesa/{kerkesa_id}/lloji", headers=h["outsider"]),
+                    confirm(client, h["outsider"], kerkesa_id, general, 45)):
+        assert refused.status_code == 403 and refused.json()["code"] == "case_forbidden"
     # the team and the director may
     assert view(client, h["second"], kerkesa_id)["mund_te_konfirmoje"] is True
     assert confirm(client, h["second"], kerkesa_id, general, 45).status_code == 200

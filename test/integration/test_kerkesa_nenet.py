@@ -46,8 +46,8 @@ def test_the_suggestions_list_the_articles_with_the_confirmation_state(client, t
     assert (body["status"], body["procesverbal_id"]) == ("caktuar", None)  # for the next-step link
     director = client.get(f"/kerkesa/{team['kerkesa_id']}/nenet", headers=team["headers"]["director"]).json()
     assert director["mund_te_konfirmoje"] is True  # STEP 28: the director confirms too
-    assert client.get(f"/kerkesa/{team['kerkesa_id']}/nenet", headers=team["headers"]["outsider"]).json()[
-        "mund_te_konfirmoje"] is False
+    outsider = client.get(f"/kerkesa/{team['kerkesa_id']}/nenet", headers=team["headers"]["outsider"])
+    assert (outsider.status_code, outsider.json()["code"]) == (403, "case_forbidden")  # STEP 37: not their case
 
 
 def test_confirming_and_removing_record_who_and_when_and_are_audited(client, db, team):  # noqa: F811
@@ -112,7 +112,7 @@ def test_role_guards_and_validation(client, db, team, make_user, login, auth_hea
     assert numbers(confirm(client, team, NDRICIMI, who="director")) == [NDRICIMI]
     assert stored(db, team["kerkesa_id"])[NDRICIMI].konfirmuar_nga == team["people"]["director"].id
     for response in (confirm(client, team, GROPIMI, who="outsider"), remove(client, team, NDRICIMI, who="outsider")):
-        assert response.status_code == 403 and response.json()["code"] == "nenet_not_in_team"
+        assert response.status_code == 403 and response.json()["code"] == "case_forbidden"
     assert numbers(remove(client, team, NDRICIMI, who="director")) == []
     url = f"/kerkesa/{team['kerkesa_id']}/nenet/{NDRICIMI}"
     admin = auth_header(login(make_user("admin").email)["access_token"])
