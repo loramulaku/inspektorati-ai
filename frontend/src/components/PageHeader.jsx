@@ -8,7 +8,7 @@ import { useBack } from '../nav/back'
    so the page itself starts with its title. */
 
 const BACK_TONES = {
-  light: 'border-line bg-white text-ink-2 hover:border-primary hover:bg-primary-tint hover:text-primary focus-visible:ring-primary/30',
+  light: 'border-line bg-surface text-ink-2 hover:border-primary hover:bg-primary-tint hover:text-primary focus-visible:ring-primary/30',
   dark: 'border-white/20 bg-white/5 text-slate-200 hover:border-teal-300/60 hover:bg-white/10 hover:text-teal-300 focus-visible:ring-teal-300/40',
 }
 

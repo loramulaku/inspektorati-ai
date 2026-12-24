@@ -120,7 +120,8 @@ export default function Raporti() {
       <div className="flex flex-col gap-4" data-testid="raporti" data-id={report.id} data-lloji={report.lloji} data-status={report.status}>
         {error && <Alert onClose={() => setError('')}>{error}</Alert>}
 
-        <div className="flex flex-wrap items-center gap-2">
+        {/* the status and the actions stay under the header while the report scrolls (STEP 37) */}
+        <div className="sticky top-14 z-10 -mx-1 flex flex-wrap items-center gap-2 bg-page/95 px-1 py-2 backdrop-blur print:static" data-testid="raport-toolbar">
           <span data-testid="statusi-raportit">
             <Pill tone={statusTone('raport', report.status)}>{t(`reports.status.${report.status}`)}</Pill>
           </span>

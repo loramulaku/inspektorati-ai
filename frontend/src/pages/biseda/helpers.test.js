@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import i18n from '../../i18n'
 import {
-  applyMention, canChange, dayLabel, fileProblem, mentionAt, mentionChoices, mentionedIds, merge, pieces, rows,
+  applyMention, canChange, dayLabel, fileProblem, mentionAt, mentionChoices, mentionedIds, merge, pieces, rows, typingText,
 } from './helpers'
 import { STOP_CODES, socketUrl } from './useChatSocket'
 
@@ -115,5 +115,29 @@ describe('the socket stops only when refused (STEP 36)', () => {
       expect(t('chat.sendFailed', { reason: 'X' })).toContain('X')
     }
     expect(i18n.getFixedT('sq')('chat.reconnecting')).toBe('Po rilidhet…')
+  })
+})
+
+describe('grouped by sender, typing (STEP 37)', () => {
+  it('shows the name and avatar on the first message of a run of one sender within 5 minutes', () => {
+    const list = [
+      message(1, agim, '2026-12-18T09:00:00'), message(2, agim, '2026-12-18T09:03:00'), // one run
+      message(3, agim, '2026-12-18T09:09:00'), // more than 5 minutes later: a new run
+      message(4, besa, '2026-12-18T09:10:00'), message(5, agim, '2026-12-18T09:11:00'),
+      message(6, agim, '2026-12-19T09:11:30'), // another day: a new run
+    ]
+    const shown = rows(list, null, agim.id).filter((r) => r.kind === 'message').map((r) => [r.message.id, r.first, r.mine])
+    expect(shown).toEqual([[1, true, true], [2, false, true], [3, true, true], [4, true, false], [5, true, true], [6, true, true]])
+    // "Mesazhet e reja" starts a new run too
+    const unread = rows([message(1, besa, '2026-12-18T09:00:00'), message(2, besa, '2026-12-18T09:01:00')], 1, agim.id)
+    expect(unread.filter((r) => r.kind === 'message').map((r) => r.first)).toEqual([true, true])
+  })
+
+  it('says who is typing', () => {
+    const t = i18n.getFixedT('sq')
+    expect(typingText(t, [])).toBe('')
+    expect(typingText(t, ['Agim Berisha'])).toBe('Agim Berisha po shkruan…')
+    expect(typingText(t, ['Agim Berisha', 'Besa Krasniqi'])).toBe('Agim Berisha dhe Besa Krasniqi po shkruajnë…')
+    expect(typingText(t, ['A', 'B', 'C'])).toBe('Disa persona po shkruajnë…')
   })
 })

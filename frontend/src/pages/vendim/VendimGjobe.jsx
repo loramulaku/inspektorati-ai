@@ -1,13 +1,13 @@
-import { AlertTriangle, Ban, CheckCircle2, Printer, RefreshCw, Sparkles } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Ban, CheckCircle2, ChevronDown, Download, PanelRightOpen, Printer, RefreshCw, Save, Sparkles, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
-import AppShell from '../../components/AppShell'
 import { useToast } from '../../components/Toast'
-import { Alert, Button, Card, ConfirmDialog, Field, Input, Loading, Pill, ReasonDialog, Select, Textarea } from '../../components/ui'
+import { Alert, Button, ConfirmDialog, Field, IconButton, Input, Loading, Pill, ReasonDialog, Select, Textarea } from '../../components/ui'
 import { useAuth } from '../../auth/useAuth'
-import { panelPath } from '../../nav/back'
+import { useBack } from '../../nav/back'
+import { downloadFile } from '../../utils/download'
 import { dateTime } from '../../utils/date'
 import {
   AUTOSAVE_DELAY_MS,
@@ -18,8 +18,10 @@ import {
   isRequired,
   isSuggested,
   localDay,
+  fieldTarget,
   opensRegister,
   patchBody,
+  pdfName,
   previewOf,
   rangesOf,
   reconcile,
@@ -29,10 +31,12 @@ import {
 import { SCENARIOS, amountAllowed, buildDocument, copiesNote, docDate, missingFields, rangeText } from './tekst'
 import VendimDokument from './VendimDokument'
 
-/* "Vendim për ndëshkim me gjobë" (STEP 35): the form on the left (Skenari, Pala, Automjeti, Gjoba,
-   Baza ligjore, Arsyetimi, Bashkëngjitjet), the live preview on the right — the same blocks the printed
-   copy uses. Autosaved; what the system / AI filled is marked until edited. "Lësho vendimin" numbers and
-   locks it; then delivered / paid / appeals, the director annuls; "Printo" prints it on Letter paper. */
+/* "Vendim për ndëshkim me gjobë" (STEP 35, redesigned in STEP 37): ONE full-screen view of the decision —
+   the document itself, centred like a paper page, exactly as it prints. One fixed action bar on top (back,
+   status, save state, the missing fields, Ruaj, Lësho, Printo, Shkarko PDF, Mbyll). Clicking a value on the
+   document opens its field in a side drawer that can be closed (Esc / ×); the missing fields are listed and
+   each jumps to its field. Autosaved; what the system / AI filled is marked until edited. "Lësho vendimin"
+   numbers and locks it; then delivered / paid / appeals (the drawer's "Ndjekja"), the director annuls. */
 
 const LONG_FIELDS = new Set(['urdhresa'])
 
@@ -49,10 +53,89 @@ function Mark({ show, ai }) {
 
 function Section({ title, children, testid }) {
   return (
-    <Card data-testid={testid}>
+    <section className="flex flex-col gap-3 border-b border-line px-5 py-4 last:border-b-0" data-testid={testid}>
       <h2 className="text-card-title font-bold text-ink">{title}</h2>
       {children}
-    </Card>
+    </section>
+  )
+}
+
+/** "N fusha mungojnë ▾": the list of the missing fields; each jumps to its field in the drawer. */
+function MissingMenu({ gaps, label, onPick }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const box = useRef(null)
+  useEffect(() => {
+    if (!open) return undefined
+    const close = (event) => !box.current?.contains(event.target) && setOpen(false)
+    const escape = (event) => event.key === 'Escape' && (event.stopPropagation(), setOpen(false))
+    document.addEventListener('mousedown', close)
+    document.addEventListener('keydown', escape, true)
+    return () => {
+      document.removeEventListener('mousedown', close)
+      document.removeEventListener('keydown', escape, true)
+    }
+  }, [open])
+  if (!gaps.length) {
+    return (
+      <span className="inline-flex items-center gap-1 text-meta font-semibold text-success" data-testid="mungojne" data-count={0}>
+        <CheckCircle2 size={15} aria-hidden="true" />
+        <span className="hidden lg:inline">{t('fineDecision.complete')}</span>
+      </span>
+    )
+  }
+  return (
+    <div className="relative" ref={box}>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        aria-haspopup="true"
+        className="inline-flex items-center gap-1.5 rounded-sm border border-danger/40 bg-danger-bg px-3 py-[7px] text-meta font-semibold text-danger hover:border-danger"
+        data-testid="mungojne"
+        data-count={gaps.length}
+      >
+        <AlertTriangle size={14} aria-hidden="true" />
+        <span className="hidden sm:inline">{t('fineDecision.missing', { count: gaps.length })}</span>
+        <span className="sm:hidden" aria-label={t('fineDecision.missing', { count: gaps.length })}>{gaps.length}</span>
+        <ChevronDown size={14} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="absolute top-full right-0 z-40 mt-1.5 w-[300px] max-w-[calc(100vw-24px)] rounded-card border border-line bg-surface py-2 shadow-xl" data-testid="mungojne-lista">
+          <p className="px-4 pb-1.5 text-caption font-semibold tracking-wide text-ink-2 uppercase">{t('fineDecision.view.missingTitle')}</p>
+          <ul className="max-h-[50vh] overflow-auto">
+            {gaps.map((path) => (
+              <li key={path}>
+                <button
+                  type="button"
+                  className="flex w-full items-center gap-2 px-4 py-2 text-left text-meta text-ink hover:bg-sunken focus-visible:bg-sunken"
+                  onClick={() => {
+                    setOpen(false)
+                    onPick(path)
+                  }}
+                  data-testid={`mungon-${path}`}
+                >
+                  <span className="size-1.5 shrink-0 rounded-full bg-danger" aria-hidden="true" />
+                  {label(path)}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** A bar button: icon + label (the label hidden on narrow screens, then the tooltip and aria-label say it). */
+function BarButton({ icon: Icon, label, hint, testid, ...props }) {
+  return (
+    <span title={hint ?? label} className="inline-flex">
+      <Button size="sm" aria-label={label} data-testid={testid} className="!px-2 sm:!px-3" {...props}>
+        <Icon size={15} aria-hidden="true" />
+        <span className="hidden xl:inline">{label}</span>
+      </Button>
+    </span>
   )
 }
 
@@ -168,17 +251,25 @@ export default function VendimGjobe() {
   const { id } = useParams()
   const { user } = useAuth()
   const toast = useToast()
+  const navigate = useNavigate()
   const [v, setV] = useState(null)
   const [form, setForm] = useState(null)
   const [error, setError] = useState('')
   const [saveState, setSaveState] = useState('idle')
   const [busy, setBusy] = useState(false)
+  const [downloading, setDownloading] = useState(false)
   const [issuing, setIssuing] = useState(false)
   const [annulling, setAnnulling] = useState(false)
+  const [drawer, setDrawer] = useState(false)
+  const [target, setTarget] = useState(null)
   const pending = useRef(new Set())
   const formRef = useRef(null)
   const timer = useRef(null)
   const saving = useRef(Promise.resolve())
+  const drawerRef = useRef(null)
+  const opened = useRef(false)
+  const parent = user.role === 'admin' ? '/vendimet-gjobe' : v ? `/procesverbal/${v.procesverbal_id}` : '/vendimet-gjobe'
+  const back = useBack(parent)
 
   useEffect(() => {
     api
@@ -186,6 +277,11 @@ export default function VendimGjobe() {
       .then(({ data }) => {
         setV(data)
         setForm(toForm(data))
+        // an editable draft opens with its fields at hand (on a wide screen); the document alone otherwise
+        if (!opened.current) {
+          opened.current = true
+          setDrawer(Boolean(data.mund_ta_ndryshoje) && window.matchMedia('(min-width: 1024px)').matches)
+        }
       })
       .catch((err) => setError(errorMessage(err)))
     return () => clearTimeout(timer.current)
@@ -242,6 +338,53 @@ export default function VendimGjobe() {
     return saving.current
   }, [id, lockedElsewhere])
 
+  // leaving (a link, the back button, closing the tab) never loses the last keystrokes
+  useEffect(() => {
+    const warn = (event) => {
+      if (!pending.current.size) return
+      flush()
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => {
+      window.removeEventListener('beforeunload', warn)
+      if (pending.current.size) flush()
+    }
+  }, [flush])
+
+  // Esc closes the drawer (not while a dialog is open: the dialog closes first)
+  useEffect(() => {
+    if (!drawer || issuing || annulling) return undefined
+    const escape = (event) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) setDrawer(false)
+    }
+    document.addEventListener('keydown', escape)
+    return () => document.removeEventListener('keydown', escape)
+  }, [drawer, issuing, annulling])
+
+  // a click on the document / a missing field: open the drawer at that field and focus it
+  useEffect(() => {
+    if (!target || !drawer) return undefined
+    const frame = requestAnimationFrame(() => {
+      const { input, section } = fieldTarget(target)
+      const element = document.getElementById(input) ?? (section && drawerRef.current?.querySelector(`[data-testid=${section}]`))
+      setTarget(null)
+      if (!element) return
+      element.scrollIntoView({ block: 'center' })
+      if (typeof element.focus === 'function' && element.matches('input, select, textarea')) element.focus({ preventScroll: true })
+      element.classList.remove('vg-flash')
+      void element.offsetWidth // restart the highlight
+      element.classList.add('vg-flash')
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [target, drawer])
+
+  function jumpTo(path) {
+    setDrawer(true)
+    setTarget(path)
+  }
+
   function change(path, value) {
     setForm((current) => setPath(current, path, value))
     pending.current.add(path)
@@ -271,23 +414,53 @@ export default function VendimGjobe() {
     }
   }
 
+  async function save() {
+    await flush()
+    if (!pending.current.size) toast(t('fineDecision.view.savedToast'))
+  }
+
+  async function downloadPdf() {
+    setDownloading(true)
+    setError('')
+    try {
+      await flush()
+      await downloadFile(`/vendim-gjobe/${id}/pdf`, pdfName(vRef.current))
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setDownloading(false)
+    }
+  }
+
+  async function leave(go) {
+    await flush()
+    go()
+  }
+
   if (!v || !form) {
     return (
-      <AppShell title={t('fineDecision.title')} crumbs={[{ key: 'nav.panel', to: panelPath(user.role) }, { key: 'nav.fineDecisions', to: '/vendimet-gjobe' }, { key: 'fineDecision.title' }]}>
-        {error ? <Alert>{error}</Alert> : <Loading />}
-      </AppShell>
+      <div className="flex min-h-dvh flex-col bg-page">
+        <div className="flex h-14 items-center gap-2 border-b border-line bg-surface px-3">
+          <IconButton label={t('nav.back')} onClick={back} data-testid="kthehu">
+            <ArrowLeft size={18} aria-hidden="true" />
+          </IconButton>
+          <h1 className="text-body font-bold text-ink">{t('fineDecision.title')}</h1>
+        </div>
+        <main className="mx-auto w-full max-w-[816px] p-6">{error ? <Alert>{error}</Alert> : <Loading />}</main>
+      </div>
     )
   }
 
   const editable = v.mund_ta_ndryshoje
   const preview = previewOf(v, form, ranges)
   const blocks = buildDocument(preview, v.shablloni)
-  const gaps = missingFields(preview)
+  const gaps = editable ? missingFields(preview) : []
   const invalid = (path) => editable && gaps.includes(path)
   const amountError = form.shuma !== '' && !amountAllowed(form.shuma, ranges)
   const article = v.nenet.find((n) => n.nr === Number(form.nr_katalogut))
   const penalOptions = article?.opsionet ?? []
   const label = (path) => t(`fineDecision.fields.${path}`)
+  const missingLabel = (path) => (path === 'arsyetimi' ? t('fineDecision.sections.reasoning') : label(path))
   const text = (path, { area = false, type = 'text', required = false, max } = {}) => (
     <Field key={path} label={label(path)} htmlFor={`vg-${path}`} required={editable && required} error={invalid(path) ? t('fineDecision.required') : undefined}>
       <Mark show={isSuggested(v, form, path)} />
@@ -300,222 +473,279 @@ export default function VendimGjobe() {
   )
   const scenario = form.skenari
   const title = v.numri ? t('fineDecision.titleWithNumber', { numri: v.numri }) : t('fineDecision.title')
+  const issued = v.statusi === 'leshuar'
+  const drawerTitle = v.statusi === 'draft' ? t('fineDecision.view.drawerTitle') : t('fineDecision.view.followUp')
 
   return (
-    <AppShell
-      title={title}
-      subtitle={t('fineDecision.subtitle', { serial: v.procesverbali.numri_serik, numri: v.numri_gjurmimit })}
-      back={user.role === 'admin' ? '/vendimet-gjobe' : `/procesverbal/${v.procesverbal_id}`}
-      crumbs={[
-        { key: 'nav.panel', to: panelPath(user.role) },
-        { key: 'nav.fineDecisions', to: '/vendimet-gjobe' },
-        // the admin has no procesverbal page: the serial only as text
-        { text: v.procesverbali.numri_serik, to: user.role === 'admin' ? undefined : `/procesverbal/${v.procesverbal_id}` },
-        { text: v.numri ?? t('fineDecision.title') },
-      ]}
-    >
-      <div className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2.5 rounded-card border border-line bg-white/95 px-4 py-3 backdrop-blur print:hidden" data-testid="vendim-toolbar">
-        <Pill tone={STATUS_TONE[v.statusi]}>{t(`fineDecision.status.${v.statusi}`)}</Pill>
-        {editable && <SaveState state={saveState} />}
-        {editable && (
-          <span className={`text-meta font-semibold ${gaps.length ? 'text-danger' : 'text-success'}`} data-testid="mungojne" data-count={gaps.length}>
-            {gaps.length ? t('fineDecision.missing', { count: gaps.length }) : t('fineDecision.complete')}
-          </span>
-        )}
-        {v.statusi !== 'draft' && v.leshuar_nga_person && (
-          <span className="text-meta text-ink-2">
-            {t('fineDecision.issuedBy', { name: `${v.leshuar_nga_person.emri} ${v.leshuar_nga_person.mbiemri}`, date: dateTime(v.leshuar_at) })}
-          </span>
-        )}
-        <div className="flex-1" />
-        {editable && (
-          <Button size="sm" onClick={() => setIssuing(true)} disabled={busy || gaps.length > 0 || amountError} data-testid="lesho" title={gaps.length ? t('fineDecision.missing', { count: gaps.length }) : undefined}>
-            <CheckCircle2 size={15} aria-hidden="true" />
-            {t('fineDecision.issue')}
-          </Button>
-        )}
-        {v.statusi === 'leshuar' && (
-          <>
-            <span className="text-caption text-ink-2" data-testid="kopjet">{copiesNote(v.shablloni)}</span>
-            <Button size="sm" variant="secondary" onClick={() => window.print()} data-testid="printo">
-              <Printer size={15} aria-hidden="true" />
-              {t('procesverbal.print')}
-            </Button>
-          </>
-        )}
-        {v.mund_ta_anuloje && (
-          <Button size="sm" variant="destructive" onClick={() => setAnnulling(true)} disabled={busy} data-testid="anulo">
-            <Ban size={15} aria-hidden="true" />
-            {t('fineDecision.annul')}
-          </Button>
-        )}
-      </div>
-
-      {error && <Alert onClose={() => setError('')}>{error}</Alert>}
-      {v.statusi === 'anuluar' && (
-        <Alert tone="amber">
-          {t('fineDecision.annulled', { name: v.anuluar_nga_person ? `${v.anuluar_nga_person.emri} ${v.anuluar_nga_person.mbiemri}` : '—', date: dateTime(v.anuluar_at) })}{' '}
-          “{v.arsyeja_anulimit}”
-        </Alert>
-      )}
-      {v.statusi === 'draft' && !editable && <Alert tone="teal">{t('fineDecision.readOnlyDraft')}</Alert>}
-
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] xl:items-start">
-        <div className="vendim-editori flex flex-col gap-4" data-testid="vendim-form">
-          {v.statusi !== 'draft' && <FollowUp key={`${v.updated_at}-${v.statusi}`} v={v} role={user.role} onSaved={(data, message) => { setV(data); setForm(toForm(data)); toast(message) }} onError={setError} />}
-
-          <Section title={t('fineDecision.sections.scenario')} testid="seksioni-skenari">
-            <Field label={t('fineDecision.fields.skenari')} htmlFor="vg-skenari">
-              <Select id="vg-skenari" value={scenario} onChange={onInput('skenari')} disabled={!editable}>
-                {SCENARIOS.map((s) => (
-                  <option key={s} value={s}>
-                    {t(`fineDecision.scenarios.${s}`)}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-            <Field label={t('fineDecision.fields.fillimi')} htmlFor="vg-fillimi">
-              <Select id="vg-fillimi" value={form.fillimi} onChange={onInput('fillimi')} disabled={!editable}>
-                {['detyre_zyrtare', 'informacion_foto', 'urdhrese'].map((s) => (
-                  <option key={s} value={s}>
-                    {t(`fineDecision.start.${s}`)}
-                  </option>
-                ))}
-              </Select>
-            </Field>
-          </Section>
-
-          <Section title={t('fineDecision.sections.party')} testid="seksioni-pala">
-            <p className="text-caption text-ink-2">{t('fineDecision.partyHint')}</p>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {PARTY_BY_SCENARIO[scenario].map((field) =>
-                text(`pala.${field}`, { area: LONG_FIELDS.has(field), required: isRequired(scenario, 'pala', field), max: field === 'urdhresa' ? 600 : field === 'nr_personal' ? 10 : 160 }),
+    <div className="flex h-dvh flex-col overflow-hidden bg-page print:h-auto print:overflow-visible" data-testid="vendim-pamja">
+      <header className="z-20 flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-line bg-surface px-3 py-2 print:hidden" data-testid="vendim-toolbar">
+        <IconButton label={t('nav.back')} onClick={() => leave(back)} data-testid="kthehu">
+          <ArrowLeft size={18} aria-hidden="true" />
+        </IconButton>
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <div className="min-w-0">
+            <h1 className="truncate text-body font-bold text-ink" data-testid="vendim-titulli">
+              {title}
+            </h1>
+            <p className="hidden truncate text-caption text-ink-2 sm:block">
+              {user.role === 'admin' ? (
+                t('fineDecision.subtitle', { serial: v.procesverbali.numri_serik, numri: v.numri_gjurmimit })
+              ) : (
+                <Link to={`/procesverbal/${v.procesverbal_id}`} className="hover:text-primary hover:underline" onClick={() => flush()}>
+                  {t('fineDecision.subtitle', { serial: v.procesverbali.numri_serik, numri: v.numri_gjurmimit })}
+                </Link>
               )}
-            </div>
-          </Section>
-
-          {hasVehicle(scenario) && (
-            <Section title={t('fineDecision.sections.vehicle')} testid="seksioni-automjeti">
-              <div className="grid gap-3 sm:grid-cols-2">
-                {VEHICLE_FIELDS.map((field) =>
-                  text(`automjeti.${field}`, { type: field === 'regjistrim_deri' ? 'date' : 'text', required: isRequired(scenario, 'automjeti', field), max: 30 }),
-                )}
-                {text('mpb_data', { type: 'date' })}
-              </div>
-            </Section>
+            </p>
+          </div>
+          <span data-testid="vendim-statusi" data-status={v.statusi}>
+            <Pill tone={STATUS_TONE[v.statusi]}>{t(`fineDecision.status.${v.statusi}`)}</Pill>
+          </span>
+          {editable && <SaveState state={saveState} />}
+        </div>
+        {/* a phone: the actions get the second row to themselves, × stays next to the title */}
+        <div className="flex min-w-0 flex-wrap items-center justify-end gap-1 max-sm:order-last max-sm:w-full sm:gap-1.5">
+          {editable && <MissingMenu gaps={gaps} label={missingLabel} onPick={jumpTo} />}
+          <BarButton
+            icon={PanelRightOpen}
+            variant={drawer ? 'soft' : 'secondary'}
+            label={drawerTitle}
+            onClick={() => setDrawer((open) => !open)}
+            aria-expanded={drawer}
+            aria-controls="vendim-sirtari"
+            testid="hap-fushat"
+          />
+          {editable && (
+            <BarButton icon={Save} variant="secondary" label={t('fineDecision.view.save')} onClick={save} disabled={saveState === 'saving'} testid="ruaj" />
           )}
-
-          {scenario === 'D' && (
-            <Section title={t('fineDecision.sections.order')} testid="seksioni-urdhresa">
-              <Field label={label('d_veprimi')} htmlFor="vg-d_veprimi" required={editable} error={invalid('d_veprimi') ? t('fineDecision.required') : undefined}>
-                <Select id="vg-d_veprimi" value={form.d_veprimi ?? ''} onChange={onInput('d_veprimi')} disabled={!editable} invalid={invalid('d_veprimi')}>
-                  <option value="">—</option>
-                  <option value="nuk_ka_vepruar">{t('fineDecision.compliance.nuk_ka_vepruar')}</option>
-                  <option value="pjeserisht">{t('fineDecision.compliance.pjeserisht')}</option>
-                </Select>
-              </Field>
-              {text('d_pershkrimi', { area: true, required: true })}
-              <div className="grid gap-3 sm:grid-cols-2">
-                {text('pv_meparshem_nr', { required: true, max: 40 })}
-                {text('pv_meparshem_data', { type: 'date', required: true })}
-              </div>
-            </Section>
+          {editable && (
+            <BarButton
+              icon={CheckCircle2}
+              label={t('fineDecision.issue')}
+              hint={gaps.length ? t('fineDecision.missing', { count: gaps.length }) : t('fineDecision.issue')}
+              onClick={() => setIssuing(true)}
+              disabled={busy || gaps.length > 0 || amountError}
+              testid="lesho"
+            />
           )}
+          <BarButton
+            icon={Printer}
+            variant="secondary"
+            label={t('procesverbal.print')}
+            hint={issued ? copiesNote(v.shablloni) : t('fineDecision.view.printAfterIssue')}
+            onClick={() => leave(() => window.print())}
+            disabled={!issued}
+            testid="printo"
+          />
+          <BarButton
+            icon={Download}
+            variant="secondary"
+            label={downloading ? t('fineDecision.view.downloading') : t('fineDecision.view.download')}
+            hint={v.statusi === 'draft' ? t('fineDecision.view.draftPdf') : t('fineDecision.view.download')}
+            onClick={downloadPdf}
+            disabled={downloading}
+            testid="shkarko-pdf"
+          />
+          {v.mund_ta_anuloje && (
+            <BarButton icon={Ban} variant="destructive" label={t('fineDecision.annul')} onClick={() => setAnnulling(true)} disabled={busy} testid="anulo" />
+          )}
+          <IconButton label={t('common.close')} onClick={() => leave(() => navigate(parent))} align="end" data-testid="mbyll">
+            <X size={18} aria-hidden="true" />
+          </IconButton>
+        </div>
+      </header>
 
-          <Section title={t('fineDecision.sections.fine')} testid="seksioni-gjoba">
-            {v.verifiko_shumen && (
+      <div className="flex min-h-0 flex-1">
+        <main className="min-w-0 flex-1 overflow-auto bg-sunken px-3 py-5 sm:px-6" data-testid="vendim-kanavaca">
+          <div className="mx-auto flex w-full max-w-[816px] flex-col gap-3 pb-4 print:hidden">
+            {error && <Alert onClose={() => setError('')}>{error}</Alert>}
+            {v.statusi === 'anuluar' && (
               <Alert tone="amber">
-                <span className="inline-flex items-center gap-1.5" data-testid="verifiko-shumen">
-                  <AlertTriangle size={14} aria-hidden="true" />
-                  {t('fineDecision.verifyAmount')}
-                </span>
+                {t('fineDecision.annulled', { name: v.anuluar_nga_person ? `${v.anuluar_nga_person.emri} ${v.anuluar_nga_person.mbiemri}` : '—', date: dateTime(v.anuluar_at) })}{' '}
+                “{v.arsyeja_anulimit}”
               </Alert>
             )}
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label={label('neni_ndeshkues')} htmlFor="vg-neni_ndeshkues" required={editable} error={invalid('neni_ndeshkues') ? t('fineDecision.required') : undefined}>
-                <Mark show={isSuggested(v, form, 'neni_ndeshkues')} />
-                {penalOptions.length > 0 ? (
-                  <Select id="vg-neni_ndeshkues" value={form.neni_ndeshkues ?? ''} onChange={onInput('neni_ndeshkues')} disabled={!editable}>
-                    {penalOptions.map((o) => (
-                      <option key={o.neni} value={o.neni}>
-                        {o.neni} · {rangeText(o.intervalet) || t('fineDecision.noAmount')}
+            {v.statusi === 'draft' && !editable && <Alert tone="teal">{t('fineDecision.readOnlyDraft')}</Alert>}
+            {v.statusi !== 'draft' && v.leshuar_nga_person && (
+              <p className="flex flex-wrap gap-x-3 text-meta text-ink-2">
+                <span>{t('fineDecision.issuedBy', { name: `${v.leshuar_nga_person.emri} ${v.leshuar_nga_person.mbiemri}`, date: dateTime(v.leshuar_at) })}</span>
+                {issued && <span data-testid="kopjet">{copiesNote(v.shablloni)}</span>}
+              </p>
+            )}
+            {editable && <p className="text-caption text-ink-2">{t('fineDecision.view.clickHint')}</p>}
+          </div>
+          <div className="mx-auto w-full max-w-[816px]" data-testid="vendim-paraqitja">
+            <VendimDokument blocks={blocks} printable={issued} editable={editable} onField={jumpTo} />
+          </div>
+        </main>
+
+        {drawer && (
+          <aside
+            id="vendim-sirtari"
+            ref={drawerRef}
+            aria-label={drawerTitle}
+            className="fixed inset-0 z-30 flex flex-col bg-surface lg:static lg:z-auto lg:w-[420px] lg:shrink-0 lg:border-l lg:border-line print:hidden"
+            data-testid="vendim-sirtari"
+          >
+            <div className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-surface px-5">
+              <h2 className="flex-1 truncate text-body font-bold text-ink">{drawerTitle}</h2>
+              <IconButton label={t('fineDecision.view.closeDrawer')} onClick={() => setDrawer(false)} align="end" data-testid="mbyll-fushat">
+                <X size={18} aria-hidden="true" />
+              </IconButton>
+            </div>
+            <div className="vendim-editori min-h-0 flex-1 overflow-auto" data-testid="vendim-form">
+              {v.statusi !== 'draft' && <FollowUp key={`${v.updated_at}-${v.statusi}`} v={v} role={user.role} onSaved={(data, message) => { setV(data); setForm(toForm(data)); toast(message) }} onError={setError} />}
+
+              <Section title={t('fineDecision.sections.scenario')} testid="seksioni-skenari">
+                <Field label={t('fineDecision.fields.skenari')} htmlFor="vg-skenari">
+                  <Select id="vg-skenari" value={scenario} onChange={onInput('skenari')} disabled={!editable}>
+                    {SCENARIOS.map((s) => (
+                      <option key={s} value={s}>
+                        {t(`fineDecision.scenarios.${s}`)}
                       </option>
                     ))}
                   </Select>
-                ) : (
-                  <Input id="vg-neni_ndeshkues" value={form.neni_ndeshkues ?? ''} onChange={onInput('neni_ndeshkues')} disabled={!editable} placeholder="165.1.15" maxLength={40} />
-                )}
-              </Field>
-              <Field
-                label={label('shuma')}
-                htmlFor="vg-shuma"
-                required={editable}
-                error={amountError ? t('fineDecision.amountRange', { ranges: rangeText(ranges) }) : invalid('shuma') ? t('fineDecision.required') : undefined}
-                hint={ranges.length ? t('fineDecision.amountHint', { ranges: rangeText(ranges) }) : undefined}
-              >
-                <Mark show={isSuggested(v, form, 'shuma')} />
-                <Input id="vg-shuma" type="number" min="1" step="1" value={form.shuma} onChange={onInput('shuma')} disabled={!editable} invalid={amountError || invalid('shuma')} data-testid="shuma" />
-              </Field>
-              {text('nr_fatures', { max: 40 })}
-              {text('data_vendimit', { type: 'date', required: true })}
-            </div>
-            <label className="flex items-center gap-2 text-meta text-ink">
-              <input type="checkbox" checked={Boolean(form.numri_manual)} onChange={onInput('numri_manual')} disabled={!editable} data-testid="numri-me-dore" />
-              {t('fineDecision.manualNumber')}
-            </label>
-          </Section>
+                </Field>
+                <Field label={t('fineDecision.fields.fillimi')} htmlFor="vg-fillimi">
+                  <Select id="vg-fillimi" value={form.fillimi} onChange={onInput('fillimi')} disabled={!editable}>
+                    {['detyre_zyrtare', 'informacion_foto', 'urdhrese'].map((s) => (
+                      <option key={s} value={s}>
+                        {t(`fineDecision.start.${s}`)}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              </Section>
 
-          <Section title={t('fineDecision.sections.basis')} testid="seksioni-baza">
-            {v.nenet.length > 1 && (
-              <Field label={label('nr_katalogut')} htmlFor="vg-nr_katalogut">
-                <Select id="vg-nr_katalogut" value={form.nr_katalogut} onChange={onInput('nr_katalogut')} disabled={!editable}>
-                  {v.nenet.map((n) => (
-                    <option key={n.nr} value={n.nr}>
-                      {n.neni}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-            )}
-            <p className="text-meta text-ink" data-testid="baza-teksti">
-              {v.baza_teksti}
-            </p>
-            {article?.shkelja && <p className="text-caption text-ink-2">{article.shkelja}</p>}
-          </Section>
+              <Section title={t('fineDecision.sections.party')} testid="seksioni-pala">
+                <p className="text-caption text-ink-2">{t('fineDecision.partyHint')}</p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {PARTY_BY_SCENARIO[scenario].map((field) =>
+                    text(`pala.${field}`, { area: LONG_FIELDS.has(field), required: isRequired(scenario, 'pala', field), max: field === 'urdhresa' ? 600 : field === 'nr_personal' ? 10 : 160 }),
+                  )}
+                </div>
+              </Section>
 
-          <Section title={t('fineDecision.sections.reasoning')} testid="seksioni-arsyetimi">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-caption text-ink-2">{t('fineDecision.reasoningHint')}</span>
-              <div className="flex-1" />
-              {editable && (
-                <Button size="sm" variant="soft" onClick={() => action(() => api.post(`/vendim-gjobe/${id}/arsyetimi`), t('fineDecision.rewritten'))} disabled={busy} data-testid="rishkruaj">
-                  <RefreshCw size={14} aria-hidden="true" />
-                  {t('fineDecision.rewrite')}
-                </Button>
+              {hasVehicle(scenario) && (
+                <Section title={t('fineDecision.sections.vehicle')} testid="seksioni-automjeti">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {VEHICLE_FIELDS.map((field) =>
+                      text(`automjeti.${field}`, { type: field === 'regjistrim_deri' ? 'date' : 'text', required: isRequired(scenario, 'automjeti', field), max: 30 }),
+                    )}
+                    {text('mpb_data', { type: 'date' })}
+                  </div>
+                </Section>
               )}
+
+              {scenario === 'D' && (
+                <Section title={t('fineDecision.sections.order')} testid="seksioni-urdhresa">
+                  <Field label={label('d_veprimi')} htmlFor="vg-d_veprimi" required={editable} error={invalid('d_veprimi') ? t('fineDecision.required') : undefined}>
+                    <Select id="vg-d_veprimi" value={form.d_veprimi ?? ''} onChange={onInput('d_veprimi')} disabled={!editable} invalid={invalid('d_veprimi')}>
+                      <option value="">—</option>
+                      <option value="nuk_ka_vepruar">{t('fineDecision.compliance.nuk_ka_vepruar')}</option>
+                      <option value="pjeserisht">{t('fineDecision.compliance.pjeserisht')}</option>
+                    </Select>
+                  </Field>
+                  {text('d_pershkrimi', { area: true, required: true })}
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {text('pv_meparshem_nr', { required: true, max: 40 })}
+                    {text('pv_meparshem_data', { type: 'date', required: true })}
+                  </div>
+                </Section>
+              )}
+
+              <Section title={t('fineDecision.sections.fine')} testid="seksioni-gjoba">
+                {v.verifiko_shumen && (
+                  <Alert tone="amber">
+                    <span className="inline-flex items-center gap-1.5" data-testid="verifiko-shumen">
+                      <AlertTriangle size={14} aria-hidden="true" />
+                      {t('fineDecision.verifyAmount')}
+                    </span>
+                  </Alert>
+                )}
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label={label('neni_ndeshkues')} htmlFor="vg-neni_ndeshkues" required={editable} error={invalid('neni_ndeshkues') ? t('fineDecision.required') : undefined}>
+                    <Mark show={isSuggested(v, form, 'neni_ndeshkues')} />
+                    {penalOptions.length > 0 ? (
+                      <Select id="vg-neni_ndeshkues" value={form.neni_ndeshkues ?? ''} onChange={onInput('neni_ndeshkues')} disabled={!editable}>
+                        {penalOptions.map((o) => (
+                          <option key={o.neni} value={o.neni}>
+                            {o.neni} · {rangeText(o.intervalet) || t('fineDecision.noAmount')}
+                          </option>
+                        ))}
+                      </Select>
+                    ) : (
+                      <Input id="vg-neni_ndeshkues" value={form.neni_ndeshkues ?? ''} onChange={onInput('neni_ndeshkues')} disabled={!editable} placeholder="165.1.15" maxLength={40} />
+                    )}
+                  </Field>
+                  <Field
+                    label={label('shuma')}
+                    htmlFor="vg-shuma"
+                    required={editable}
+                    error={amountError ? t('fineDecision.amountRange', { ranges: rangeText(ranges) }) : invalid('shuma') ? t('fineDecision.required') : undefined}
+                    hint={ranges.length ? t('fineDecision.amountHint', { ranges: rangeText(ranges) }) : undefined}
+                  >
+                    <Mark show={isSuggested(v, form, 'shuma')} />
+                    <Input id="vg-shuma" type="number" min="1" step="1" value={form.shuma} onChange={onInput('shuma')} disabled={!editable} invalid={amountError || invalid('shuma')} data-testid="shuma" />
+                  </Field>
+                  {text('nr_fatures', { max: 40 })}
+                  {text('data_vendimit', { type: 'date', required: true })}
+                </div>
+                <label className="flex items-center gap-2 text-meta text-ink">
+                  <input id="vg-numri_manual" type="checkbox" checked={Boolean(form.numri_manual)} onChange={onInput('numri_manual')} disabled={!editable} data-testid="numri-me-dore" />
+                  {t('fineDecision.manualNumber')}
+                </label>
+                <p className="text-caption text-ink-2">{t('fineDecision.view.templateField', { days: v.shablloni.dite_pagese, account: v.shablloni.llogaria })}</p>
+              </Section>
+
+              <Section title={t('fineDecision.sections.basis')} testid="seksioni-baza">
+                {v.nenet.length > 1 && (
+                  <Field label={label('nr_katalogut')} htmlFor="vg-nr_katalogut">
+                    <Select id="vg-nr_katalogut" value={form.nr_katalogut} onChange={onInput('nr_katalogut')} disabled={!editable}>
+                      {v.nenet.map((n) => (
+                        <option key={n.nr} value={n.nr}>
+                          {n.neni}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                )}
+                <p className="text-meta text-ink" data-testid="baza-teksti">
+                  {v.baza_teksti}
+                </p>
+                {article?.shkelja && <p className="text-caption text-ink-2">{article.shkelja}</p>}
+              </Section>
+
+              <Section title={t('fineDecision.sections.reasoning')} testid="seksioni-arsyetimi">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-caption text-ink-2">{t('fineDecision.reasoningHint')}</span>
+                  <div className="flex-1" />
+                  {editable && (
+                    <Button size="sm" variant="soft" onClick={() => action(() => api.post(`/vendim-gjobe/${id}/arsyetimi`), t('fineDecision.rewritten'))} disabled={busy} data-testid="rishkruaj">
+                      <RefreshCw size={14} aria-hidden="true" />
+                      {t('fineDecision.rewrite')}
+                    </Button>
+                  )}
+                </div>
+                {form.arsyetimi.map((paragraph, index) => (
+                  <Field key={index} label={t('fineDecision.paragraph', { n: index + 1 })} htmlFor={`vg-arsyetimi-${index}`}>
+                    <Mark show={isSuggested(v, form, `arsyetimi.${index}`)} ai={v.arsyetimi_burimi === 'ai'} />
+                    <Textarea id={`vg-arsyetimi-${index}`} value={paragraph} onChange={onInput(`arsyetimi.${index}`)} disabled={!editable} className="h-[130px]" maxLength={3000} />
+                  </Field>
+                ))}
+              </Section>
+
+              <Section title={t('fineDecision.sections.attachments')} testid="seksioni-bashkengjitjet">
+                <label className="flex items-center gap-2 text-meta text-ink">
+                  <input type="checkbox" checked={Boolean(form.foto_bashkangjitur)} onChange={onInput('foto_bashkangjitur')} disabled={!editable || (!v.foto_numri && !form.foto_bashkangjitur)} data-testid="me-foto" />
+                  {t('fineDecision.photos', { count: v.foto_numri })}
+                </label>
+                <p className="text-caption text-ink-2">
+                  {t('fineDecision.pvLine', { serial: v.procesverbali.numri_serik, date: docDate(v.procesverbali.data_fillimit) })}
+                </p>
+              </Section>
             </div>
-            {form.arsyetimi.map((paragraph, index) => (
-              <Field key={index} label={t('fineDecision.paragraph', { n: index + 1 })} htmlFor={`vg-arsyetimi-${index}`}>
-                <Mark show={isSuggested(v, form, `arsyetimi.${index}`)} ai={v.arsyetimi_burimi === 'ai'} />
-                <Textarea id={`vg-arsyetimi-${index}`} value={paragraph} onChange={onInput(`arsyetimi.${index}`)} disabled={!editable} className="h-[130px]" maxLength={3000} />
-              </Field>
-            ))}
-          </Section>
-
-          <Section title={t('fineDecision.sections.attachments')} testid="seksioni-bashkengjitjet">
-            <label className="flex items-center gap-2 text-meta text-ink">
-              <input type="checkbox" checked={Boolean(form.foto_bashkangjitur)} onChange={onInput('foto_bashkangjitur')} disabled={!editable || (!v.foto_numri && !form.foto_bashkangjitur)} data-testid="me-foto" />
-              {t('fineDecision.photos', { count: v.foto_numri })}
-            </label>
-            <p className="text-caption text-ink-2">
-              {t('fineDecision.pvLine', { serial: v.procesverbali.numri_serik, date: docDate(v.procesverbali.data_fillimit) })}
-            </p>
-          </Section>
-        </div>
-
-        <div className="xl:sticky xl:top-20" data-testid="vendim-paraqitja">
-          <VendimDokument blocks={blocks} printable={v.statusi === 'leshuar'} />
-        </div>
+          </aside>
+        )}
       </div>
 
       {issuing && (
@@ -546,6 +776,6 @@ export default function VendimGjobe() {
           }}
         />
       )}
-    </AppShell>
+    </div>
   )
 }

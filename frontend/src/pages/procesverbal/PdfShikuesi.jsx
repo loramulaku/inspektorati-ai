@@ -53,7 +53,7 @@ export default function PdfShikuesi({ path, title, onClose }) {
         aria-label={title}
         data-testid="pdf-shikuesi"
         onMouseDown={(event) => event.stopPropagation()}
-        className="flex h-full w-full max-w-[920px] flex-col gap-3 rounded-card border border-line bg-white p-4 shadow-xl"
+        className="flex h-full w-full max-w-[920px] flex-col gap-3 rounded-card border border-line bg-surface p-4 shadow-xl"
       >
         <div className="flex items-center gap-2">
           <h2 className="text-card-title font-bold text-ink">{title}</h2>

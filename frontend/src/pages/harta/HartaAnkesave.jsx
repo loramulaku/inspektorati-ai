@@ -291,7 +291,7 @@ export default function HartaAnkesave() {
         data-loaded={loaded ? 'true' : 'false'}
         data-problem={problem ?? ''}
       >
-        <div className="flex shrink-0 items-center gap-3 border-b border-line bg-white px-3 py-2 max-md:px-2">
+        <div className="flex shrink-0 items-center gap-3 border-b border-line bg-surface px-3 py-2 max-md:px-2">
           <KpiChips cases={inView} />
           {director && <UnlocatedPill count={unlocatedCount} onOpen={openUnlocated} />}
           {director && (
@@ -367,7 +367,7 @@ export default function HartaAnkesave() {
                   <SlidersHorizontal size={15} aria-hidden="true" /> {t('map.phone.filters')}
                   {filterCount > 0 && <span className="rounded-pill bg-primary px-1.5 text-micro font-bold">{filterCount}</span>}
                 </button>
-                <button type="button" onClick={() => setSheet('list')} className="flex items-center gap-2 rounded-pill bg-white px-4 py-2.5 text-meta font-semibold text-ink shadow-[0_6px_18px_rgba(15,23,42,0.18)]" data-testid="open-list">
+                <button type="button" onClick={() => setSheet('list')} className="flex items-center gap-2 rounded-pill bg-surface px-4 py-2.5 text-meta font-semibold text-ink shadow-[0_6px_18px_rgba(15,23,42,0.18)]" data-testid="open-list">
                   <List size={15} aria-hidden="true" /> {t('map.phone.list')} <span className="text-ink-2">{inView.length}</span>
                 </button>
               </div>
@@ -401,7 +401,7 @@ export default function HartaAnkesave() {
         </div>
 
         {!phone && (
-          <aside className="flex w-[340px] shrink-0 flex-col border-l border-line bg-white" aria-label={t(panel === 'unlocated' && !selected ? 'map.unlocated.title' : 'map.list.title')}>
+          <aside className="flex w-[340px] shrink-0 flex-col border-l border-line bg-surface" aria-label={t(panel === 'unlocated' && !selected ? 'map.unlocated.title' : 'map.list.title')}>
             {selected ? (
               <CaseDetails item={selected} places={places} showInspector onBack={() => setSelectedId(null)} onClose={() => setSelectedId(null)} backLabel={t(panel === 'unlocated' ? 'map.unlocated.back' : 'map.drawer.back')} onCorrect={correct(selected)} />
             ) : panel === 'unlocated' ? (

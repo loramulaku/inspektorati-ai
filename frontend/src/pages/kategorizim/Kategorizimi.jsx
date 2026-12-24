@@ -499,7 +499,7 @@ export default function Kategorizimi() {
                   >
                     <span
                       className={`flex h-4 w-4 items-center justify-center rounded-full text-micro font-bold ${
-                        { done: 'bg-success text-white', current: 'bg-white text-primary', upcoming: 'bg-ink-2 text-white' }[state]
+                        { done: 'bg-success text-white', current: 'bg-surface text-primary', upcoming: 'bg-ink-2 text-white' }[state]
                       }`}
                     >
                       {nivel}

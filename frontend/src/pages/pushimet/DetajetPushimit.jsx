@@ -132,7 +132,7 @@ export function LeaveDrawer({ leave, today, canRecord, onReturned, onCancelled, 
         data-testid="pushimi-detajet"
         data-id={leave.id}
         onMouseDown={(event) => event.stopPropagation()}
-        className="flex h-full w-full flex-col gap-4 overflow-y-auto bg-white px-5 py-5 shadow-xl outline-none sm:w-[420px]"
+        className="flex h-full w-full flex-col gap-4 overflow-y-auto bg-surface px-5 py-5 shadow-xl outline-none sm:w-[420px]"
       >
         <div className="flex items-start gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-1.5">
@@ -199,7 +199,7 @@ export function DayList({ day, leaves, today, onOpen, onClose }) {
         data-testid="dita-lista"
         data-date={day}
         onMouseDown={(event) => event.stopPropagation()}
-        className="flex max-h-[80vh] w-full max-w-[440px] flex-col gap-3 overflow-y-auto rounded-card border border-line bg-white px-5 py-[18px] shadow-xl"
+        className="flex max-h-[80vh] w-full max-w-[440px] flex-col gap-3 overflow-y-auto rounded-card border border-line bg-surface px-5 py-[18px] shadow-xl"
       >
         <div className="flex items-center gap-3">
           <h2 className="flex-1 text-card-title font-bold text-ink">{t('calendar.dayList', { date: shortDate(day) })}</h2>

@@ -3,6 +3,7 @@ login / deactivated 401). REST for history, sending and changes; a WebSocket for
 (app/services/biseda.py); the client polls /biseda/te-reja when its socket is down."""
 
 import asyncio
+import time
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, WebSocket, WebSocketDisconnect
@@ -112,7 +113,9 @@ def _socket_user(token):
 
 @router.websocket("/ws")
 async def socket(websocket: WebSocket, token: str = ""):
-    """Real time: events {"lloji": "i_ri" | "ndryshuar" | "fshire" | "ngulur" | "prania", …}.
+    """Real time: events {"lloji": "i_ri" | "ndryshuar" | "fshire" | "ngulur" | "prania" | "shkruan", …}.
+    The client sends "ping" (keep-alive) and "shkruan" while its user types (STEP 37): relayed to everyone as
+    {"lloji": "shkruan", "perdoruesi_id"} at most once every TYPING_EVERY_S seconds per socket, never stored.
     A bad / expired token: closed with 4401 (the client refreshes it); not a member: 4403 (it stops).
     A browser page from an address that is not allowed (the same list as CORS, FRONTEND_ORIGIN): 4408.
     Clients that send no Origin (not a browser) are judged by their token alone."""
@@ -130,9 +133,13 @@ async def socket(websocket: WebSocket, token: str = ""):
     if chat.hub.add(user_id, queue, loop):
         chat.hub.publish({"lloji": "prania", "perdoruesi_id": user_id, "online": True})
     sender = asyncio.create_task(chat.pump(websocket, queue))
+    typed = 0.0
     try:
         while True:
-            await websocket.receive_text()  # the client's keep-alive pings; nothing else is read
+            text = await websocket.receive_text()  # "ping", or "shkruan"; anything else is ignored
+            if text == "shkruan" and time.monotonic() - typed >= chat.TYPING_EVERY_S:
+                typed = time.monotonic()
+                chat.hub.publish({"lloji": "shkruan", "perdoruesi_id": user_id})
     except (WebSocketDisconnect, RuntimeError):
         pass
     finally:

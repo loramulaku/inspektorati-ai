@@ -69,7 +69,9 @@
     "chat": "Team chat",
     "map": "Complaints map",
     "fineDecisions": "Fine decisions",
-    "fineTemplate": "Fine decision template"
+    "fineTemplate": "Fine decision template",
+    "themeDark": "Switch to dark mode",
+    "themeLight": "Switch to light mode"
   },
   "roles": {
     "inspektor": "Inspector",
@@ -195,6 +197,10 @@
     "not_authenticated": "You are not logged in or your session has expired",
     "forbidden": "You do not have permission for this action",
     "case_forbidden": "This case is not yours: only the director and the inspectors who work on it can open it.",
+    "too_many_logins": "Too many failed sign-in attempts. Try again in {{minutes}} minutes.",
+    "too_many_complaints": "You have sent too many complaints within an hour. Try again in {{minutes}} minutes.",
+    "db_unavailable": "The database is not responding right now. Please try again shortly.",
+    "server_error": "Something went wrong on the server. Please try again.",
     "user_not_found": "User not found",
     "cannot_disable_self": "You cannot deactivate your own account",
     "cannot_demote_self": "You cannot remove the admin role from your own account",
@@ -1673,7 +1679,14 @@
     "deleteText": "The others will see “Message deleted”.",
     "fileType": "Only JPG, PNG or PDF files are allowed",
     "fileTooBig": "The file is larger than {{mb}} MB",
-    "unread": "{{count}} unread messages"
+    "unread": "{{count}} unread messages",
+    "typingOne": "{{name}} is typing…",
+    "typingTwo": "{{a}} and {{b}} are typing…",
+    "typingMany": "Several people are typing…",
+    "toBottom": "Jump to the latest messages",
+    "newCount_one": "{{count}} new",
+    "newCount_few": "{{count}} new",
+    "newCount_other": "{{count}} new"
   },
   "map": {
     "title": "Complaints map",
@@ -2028,8 +2041,7 @@
     "button": {
       "generate": "Generate fine decision",
       "generating": "Generating…",
-      "openDraft": "Open the draft decision",
-      "open": "Decision {{numri}}",
+      "view": "Fine decision",
       "dialogTitle": "Generate fine decision",
       "dialogText": "The system fills it from the minutes, the catalog and the template; you check and complete the party's details.",
       "missing": {
@@ -2037,6 +2049,20 @@
         "masa": "Choose the measure Fine",
         "neni": "Confirm the article"
       }
+    },
+    "view": {
+      "save": "Save",
+      "savedToast": "Changes saved",
+      "download": "Download PDF",
+      "downloading": "Downloading…",
+      "draftPdf": "A draft's PDF is marked “DRAFT — jo e lëshuar” (not issued).",
+      "printAfterIssue": "It can be printed once the decision is issued.",
+      "drawerTitle": "Decision fields",
+      "followUp": "Decision follow-up",
+      "closeDrawer": "Close the fields panel",
+      "clickHint": "Click a value in the document to edit its field.",
+      "missingTitle": "Missing fields",
+      "templateField": "The payment period ({{days}} days) and the account ({{account}}) come from the decision template, which the administrator edits."
     },
     "list": {
       "subtitle": "Decisions generated from the minutes. Personal numbers and VIN are masked.",

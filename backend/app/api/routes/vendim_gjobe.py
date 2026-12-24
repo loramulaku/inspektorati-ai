@@ -4,6 +4,8 @@
     POST  /procesverbal/{id}/vendim-gjobe        team inspector: generate the draft {skenari, nr_katalogut}, or
                                                  open the existing one (200)
     GET   /vendim-gjobe/{id}                     team / director / admin: the whole decision (in full)
+    GET   /vendim-gjobe/{id}/pdf                 the same people: the decision as a PDF (STEP 37), from the
+                                                 server's record; a draft / an annulled one is stamped so
     PATCH /vendim-gjobe/{id}                     team inspector: autosave (drafts)
     POST  /vendim-gjobe/{id}/arsyetimi           team inspector: "Rishkruaj arsyetimin" (one AI call, or the template)
     POST  /vendim-gjobe/{id}/lesho               team inspector: "Lësho vendimin"
@@ -17,6 +19,8 @@
     PUT   /admin/shablloni-vendimit              admin: save a new version
 """
 
+import re
+
 from fastapi import APIRouter, Depends, Response, status
 from sqlalchemy.orm import Session
 
@@ -26,6 +30,8 @@ from app.db.session import get_db
 from app.schemas.vendim_gjobe import AnulimiIn, DataIn, NumriIn, PagesaIn, ShablloniIn, VendimKrijo, VendimPatch
 from app.services import procesverbal as minutes
 from app.services import vendim_gjobe as service
+from app.services import vendim_gjobe_dokument as dokument
+from app.services import vendim_gjobe_pdf as pdf
 from app.services import vendim_gjobe_tekst as tekst
 
 router = APIRouter(tags=["vendimi për gjobë"])
@@ -124,6 +130,17 @@ def generate(procesverbal_id: int, data: VendimKrijo, response: Response, db: Se
 @router.get("/vendim-gjobe/{vendim_id}")
 def read(vendim_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
     return decision_out(db, _visible(db, vendim_id, user), user)
+
+
+@router.get("/vendim-gjobe/{vendim_id}/pdf")
+def download(vendim_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+    decision = _visible(db, vendim_id, user)
+    v = decision_out(db, decision, user)
+    content = pdf.render(dokument.build_document(v, v["shablloni"]), decision.statusi)
+    name = re.sub(r"[^A-Za-z0-9]+", "-", v["numri_shfaqur"] or "").strip("-") or str(decision.id)
+    suffix = {"draft": "-draft", "anuluar": "-anuluar"}.get(decision.statusi, "")
+    return Response(content, media_type="application/pdf", headers={
+        "Content-Disposition": f'attachment; filename="Vendim-gjobe-{name}{suffix}.pdf"', "Cache-Control": "no-store"})
 
 
 @router.patch("/vendim-gjobe/{vendim_id}")

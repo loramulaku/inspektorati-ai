@@ -454,6 +454,7 @@ class Hub:
 
 
 hub = Hub()
+TYPING_EVERY_S = 2.5  # "po shkruan…": one event per socket at most this often (STEP 37)
 
 
 def drop_if_not_member(user):

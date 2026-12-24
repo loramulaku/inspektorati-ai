@@ -223,7 +223,7 @@ export default function Perdoruesit() {
         />
       )}
 
-      <div className={`${TABLE.frame} rounded-card border border-line bg-white`}>
+      <div className={`${TABLE.frame} table-card rounded-card border border-table-edge bg-surface`}>
         <table className={`${TABLE.table} min-w-[860px]`} data-testid="perdoruesit">
           <thead className={TABLE.head}>
             <tr className={TABLE.headRow}>

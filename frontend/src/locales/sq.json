@@ -69,7 +69,9 @@
     "chat": "Biseda e ekipit",
     "map": "Harta e ankesave",
     "fineDecisions": "Vendimet për gjobë",
-    "fineTemplate": "Shablloni i vendimit për gjobë"
+    "fineTemplate": "Shablloni i vendimit për gjobë",
+    "themeDark": "Kalo në pamjen e errët",
+    "themeLight": "Kalo në pamjen e çelët"
   },
   "roles": {
     "inspektor": "Inspektor",
@@ -195,6 +197,10 @@
     "not_authenticated": "Nuk jeni të kyçur ose seanca ka skaduar",
     "forbidden": "Nuk keni leje për këtë veprim",
     "case_forbidden": "Ky rast nuk është i juaji: e hapin vetëm drejtori dhe inspektorët që punojnë në të.",
+    "too_many_logins": "Shumë përpjekje të gabuara për hyrje. Provoni përsëri pas {{minutes}} minutash.",
+    "too_many_complaints": "Keni dërguar shumë ankesa brenda një ore. Provoni përsëri pas {{minutes}} minutash.",
+    "db_unavailable": "Baza e të dhënave nuk përgjigjet për momentin. Provoni përsëri pas pak.",
+    "server_error": "Ndodhi një gabim në server. Provoni përsëri.",
     "user_not_found": "Përdoruesi nuk u gjet",
     "cannot_disable_self": "Nuk mund ta çaktivizoni llogarinë tuaj",
     "cannot_demote_self": "Nuk mund ta hiqni rolin admin nga llogaria juaj",
@@ -1670,7 +1676,14 @@
     "deleteText": "Të tjerët do të shohin “Mesazhi u fshi”.",
     "fileType": "Lejohen vetëm skedarë JPG, PNG ose PDF",
     "fileTooBig": "Skedari është më i madh se {{mb}} MB",
-    "unread": "{{count}} mesazhe të palexuara"
+    "unread": "{{count}} mesazhe të palexuara",
+    "typingOne": "{{name}} po shkruan…",
+    "typingTwo": "{{a}} dhe {{b}} po shkruajnë…",
+    "typingMany": "Disa persona po shkruajnë…",
+    "toBottom": "Shko te mesazhet e fundit",
+    "newCount_one": "{{count}} i ri",
+    "newCount_few": "{{count}} të reja",
+    "newCount_other": "{{count}} të reja"
   },
   "map": {
     "title": "Harta e ankesave",
@@ -2025,8 +2038,7 @@
     "button": {
       "generate": "Gjenero vendim për gjobë",
       "generating": "Duke gjeneruar…",
-      "openDraft": "Hap draftin e vendimit",
-      "open": "Vendimi {{numri}}",
+      "view": "Vendimi për gjobë",
       "dialogTitle": "Gjenero vendim për gjobë",
       "dialogText": "Sistemi e plotëson nga procesverbali, katalogu dhe shablloni; ju i kontrolloni dhe i plotësoni të dhënat e palës.",
       "missing": {
@@ -2034,6 +2046,20 @@
         "masa": "Zgjidh masën Gjobë",
         "neni": "Konfirmo nenin"
       }
+    },
+    "view": {
+      "save": "Ruaj",
+      "savedToast": "Ndryshimet u ruajtën",
+      "download": "Shkarko PDF",
+      "downloading": "Duke shkarkuar…",
+      "draftPdf": "PDF-ja e draftit shënohet “DRAFT — jo e lëshuar”.",
+      "printAfterIssue": "Printohet pasi të lëshohet vendimi.",
+      "drawerTitle": "Fushat e vendimit",
+      "followUp": "Ndjekja e vendimit",
+      "closeDrawer": "Mbyll panelin e fushave",
+      "clickHint": "Klikoni një vlerë në dokument për ta ndryshuar fushën e saj.",
+      "missingTitle": "Fushat që mungojnë",
+      "templateField": "Afati i pagesës ({{days}} ditë) dhe llogaria ({{account}}) vijnë nga shablloni i vendimit, që e ndryshon administratori."
     },
     "list": {
       "subtitle": "Vendimet e gjeneruara nga procesverbalet. Numrat personalë dhe VIN janë të fshehur.",

@@ -22,7 +22,7 @@ export default function Konfirmim() {
           <h1 className="mt-2 text-[26px] font-bold text-ink">{title}</h1>
           <p className="text-card-title text-ink-2">{t('confirmation.thanks')}</p>
 
-          <div className="mt-2 flex w-full flex-col items-center gap-1 rounded-card-lg border border-line bg-white px-6 py-5">
+          <div className="mt-2 flex w-full flex-col items-center gap-1 rounded-card-lg border border-line bg-surface px-6 py-5">
             <span className="text-eyebrow font-semibold text-ink-2 uppercase">{t('confirmation.number')}</span>
             <span className="text-[32px] font-bold tracking-[-0.01em] text-primary" data-testid="numri-gjurmimit">
               {numri}

@@ -5,8 +5,8 @@ import { LANGUAGES } from '../i18n'
 
 const TONES = {
   light: {
-    button: 'border-line bg-white text-ink-2 hover:border-line-strong hover:text-ink',
-    menu: 'border-line bg-white',
+    button: 'border-line bg-surface text-ink-2 hover:border-line-strong hover:text-ink',
+    menu: 'border-line bg-surface',
     item: 'text-ink hover:bg-sunken',
   },
   dark: {

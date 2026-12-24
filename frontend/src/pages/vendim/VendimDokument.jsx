@@ -158,10 +158,15 @@ function useFit() {
   return [frame, zoom]
 }
 
-/** The preview (scaled to the column) and, for "Printo", the printed copy outside the app's layout. */
-export default function VendimDokument({ blocks, printable = true }) {
+/** The preview (scaled to the column) and, for "Printo", the printed copy outside the app's layout.
+    `editable`: a click on a value of the document calls onField with its field ("pala.emri", "shuma", …). */
+export default function VendimDokument({ blocks, printable = true, editable = false, onField }) {
   const [measure, pages] = usePages(blocks)
   const [frame, zoom] = useFit()
+  const pick = (event) => {
+    const field = event.target.closest?.('[data-field]')?.dataset.field
+    if (field) onField?.(field)
+  }
   return (
     <div ref={frame} className="w-full" data-testid="vendim-preview" data-pages={pages.length}>
       <div className="vendim-matja vendim-doc" aria-hidden="true" ref={measure}>
@@ -169,7 +174,7 @@ export default function VendimDokument({ blocks, printable = true }) {
           <Block key={block.id} block={block} />
         ))}
       </div>
-      <div className="flex flex-col items-center gap-4" style={{ zoom }}>
+      <div className={`flex flex-col items-center gap-4${editable ? ' vendim-editable' : ''}`} style={{ zoom }} onClick={editable ? pick : undefined}>
         <Pages blocks={blocks} pages={pages} testid="vendim" />
       </div>
       {printable &&

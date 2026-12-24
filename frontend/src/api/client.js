@@ -190,9 +190,11 @@ export function errorMessage(error, fallback) {
   if (!error.response) {
     return i18n.t('errors.network')
   }
-  const { detail, code } = error.response.data ?? {}
+  const { detail, code, ...extra } = error.response.data ?? {}
   if (code && i18n.exists(`errors.${code}`)) {
-    return i18n.t(`errors.${code}`)
+    // the answer's extra fields fill the translation (e.g. "pas {{minutes}} minutash" of a 429, STEP 37)
+    const minutes = extra.pas_sekondash ? Math.max(1, Math.ceil(extra.pas_sekondash / 60)) : undefined
+    return i18n.t(`errors.${code}`, { ...extra, minutes })
   }
   if (typeof detail === 'string') {
     return detail

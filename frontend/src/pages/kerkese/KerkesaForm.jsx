@@ -35,7 +35,7 @@ function nowLabel() {
 
 function Section({ title, subtitle, children }) {
   return (
-    <section className="flex flex-col gap-[18px] rounded-card-lg border border-line bg-white px-7 py-6">
+    <section className="flex flex-col gap-[18px] rounded-card-lg border border-line bg-surface px-7 py-6">
       <div className="flex flex-col gap-1">
         <h2 className="text-tracker font-bold text-ink">{title}</h2>
         {subtitle && <p className="text-body text-ink-2">{subtitle}</p>}
@@ -59,7 +59,7 @@ function TypeCard({ type, selected, onSelect }) {
     <label
       className={[
         'flex cursor-pointer gap-3.5 rounded-item px-[19px] py-[17px] transition-colors',
-        selected ? 'border-[1.5px] border-primary bg-primary-tint/60' : 'border border-line bg-white hover:border-line-strong',
+        selected ? 'border-[1.5px] border-primary bg-primary-tint/60' : 'border border-line bg-surface hover:border-line-strong',
       ].join(' ')}
     >
       <input
@@ -73,7 +73,7 @@ function TypeCard({ type, selected, onSelect }) {
       <span
         aria-hidden="true"
         className={`mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.5px] peer-focus-visible:ring-2 peer-focus-visible:ring-primary ${
-          selected ? 'border-primary bg-white' : 'border-line-strong bg-white'
+          selected ? 'border-primary bg-surface' : 'border-line-strong bg-surface'
         }`}
       >
         {selected && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
@@ -373,7 +373,7 @@ export default function KerkesaForm() {
               onDragLeave={() => setDragging(false)}
               onDrop={onDrop}
               className={`flex h-[122px] flex-col items-center justify-center gap-2 rounded-item border-[1.5px] border-dashed border-primary transition-colors ${
-                dragging ? 'bg-primary-tint' : 'bg-white hover:bg-primary-tint/40'
+                dragging ? 'bg-primary-tint' : 'bg-surface hover:bg-primary-tint/40'
               }`}
             >
               <Upload size={26} strokeWidth={1.75} className="text-primary" />
@@ -418,8 +418,8 @@ export default function KerkesaForm() {
                   values.deklarata_pranuar
                     ? 'border-primary bg-primary text-white'
                     : errors.deklarata_pranuar
-                      ? 'border-danger bg-white'
-                      : 'border-line-strong bg-white'
+                      ? 'border-danger bg-surface'
+                      : 'border-line-strong bg-surface'
                 }`}
               >
                 {values.deklarata_pranuar && <Check size={14} strokeWidth={3} />}
@@ -443,7 +443,7 @@ export default function KerkesaForm() {
             <button
               type="button"
               onClick={clearForm}
-              className="h-[50px] rounded-btn-lg border border-line bg-white px-6 text-body-lg font-semibold text-ink hover:bg-sunken"
+              className="h-[50px] rounded-btn-lg border border-line bg-surface px-6 text-body-lg font-semibold text-ink hover:bg-sunken"
             >
               {t('form.clear')}
             </button>

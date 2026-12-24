@@ -6,8 +6,8 @@ import { Link } from 'react-router-dom'
 
 const BUTTON_VARIANTS = {
   primary: 'bg-primary text-white hover:bg-primary-hover',
-  secondary: 'bg-white border border-line text-ink-2 hover:bg-sunken hover:border-line-strong',
-  destructive: 'bg-white border border-danger text-danger hover:bg-danger-bg',
+  secondary: 'bg-surface border border-line text-ink-2 hover:bg-sunken hover:border-line-strong',
+  destructive: 'bg-surface border border-danger text-danger hover:bg-danger-bg',
   danger: 'bg-danger text-white hover:bg-danger/90',
   soft: 'bg-page border border-line text-primary hover:bg-neutral-tint',
 }
@@ -36,7 +36,7 @@ export function Button({ variant = 'primary', size = 'md', to, className = '', .
 
 export function Card({ className = '', children, ...props }) {
   return (
-    <div className={`flex flex-col gap-3 rounded-card border border-line bg-white px-5 py-4 ${className}`} {...props}>
+    <div className={`flex flex-col gap-3 rounded-card border border-line bg-surface px-5 py-4 ${className}`} {...props}>
       {children}
     </div>
   )
@@ -83,7 +83,7 @@ export function Field({ label, optional, required, error, hint, htmlFor, childre
 
 const CONTROL =
   'w-full rounded-btn border border-line bg-sunken px-3.5 py-3 text-body text-ink outline-none ' +
-  'placeholder:text-ink-3 focus:border-primary focus:bg-white focus:ring-[3px] focus:ring-primary/15 ' +
+  'placeholder:text-ink-3 focus:border-primary focus:bg-surface focus:ring-[3px] focus:ring-primary/15 ' +
   'disabled:bg-neutral-tint disabled:text-ink-3'
 
 export function Input({ invalid, className = '', ...props }) {
@@ -133,7 +133,11 @@ export function Alert({ tone = 'red', onClose, children }) {
 }
 
 /** Icon-only button (STEP 27): aria-label + a tooltip shown on hover AND on keyboard focus. */
-export function IconButton({ label, className = '', children, ...props }) {
+/** An icon button with its name as a tooltip. align="end": the tooltip ends at the button's right edge — for
+    a button at the right edge of the screen, where a centred tooltip would stick out, make the page scroll
+    sideways and move everything under the pointer (STEP 37). */
+export function IconButton({ label, className = '', align = 'center', children, ...props }) {
+  const place = align === 'end' ? 'right-0' : 'left-1/2 -translate-x-1/2'
   return (
     <span className="group/tip relative inline-flex">
       <button type="button" aria-label={label} className={`rounded-sm p-1.5 text-ink-2 hover:bg-neutral-tint hover:text-ink ${className}`} {...props}>
@@ -141,7 +145,7 @@ export function IconButton({ label, className = '', children, ...props }) {
       </button>
       <span
         role="tooltip"
-        className="pointer-events-none absolute top-full left-1/2 z-40 mt-1 hidden -translate-x-1/2 rounded-sm bg-ink px-2 py-1 text-caption font-medium whitespace-nowrap text-white group-focus-within/tip:block group-hover/tip:block"
+        className={`pointer-events-none absolute top-full ${place} z-40 mt-1 hidden rounded-sm bg-ink px-2 py-1 text-caption font-medium whitespace-nowrap text-white group-focus-within/tip:block group-hover/tip:block`}
       >
         {label}
       </span>
@@ -192,7 +196,7 @@ export function ConfirmDialog({ title, text, confirmLabel, tone = 'danger', busy
         aria-label={title}
         data-testid="confirm-dialog"
         onMouseDown={(event) => event.stopPropagation()}
-        className="flex w-full max-w-[440px] flex-col gap-3 rounded-card border border-line bg-white px-5 py-[18px] shadow-xl"
+        className="flex w-full max-w-[440px] flex-col gap-3 rounded-card border border-line bg-surface px-5 py-[18px] shadow-xl"
       >
         <h2 className="text-card-title font-bold text-ink">{title}</h2>
         {text && <p className="text-body text-ink-2">{text}</p>}
@@ -247,7 +251,7 @@ export function ReasonDialog({ title, label, hint, confirmLabel, required = true
           event.preventDefault()
           onConfirm(text.trim())
         }}
-        className="flex w-full max-w-[480px] flex-col gap-3.5 rounded-card border border-line bg-white px-5 py-[18px] shadow-xl"
+        className="flex w-full max-w-[480px] flex-col gap-3.5 rounded-card border border-line bg-surface px-5 py-[18px] shadow-xl"
       >
         <h2 className="text-card-title font-bold text-ink">{title}</h2>
         {error && <Alert>{error}</Alert>}

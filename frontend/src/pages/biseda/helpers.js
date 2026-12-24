@@ -57,23 +57,41 @@ export function dayKey(iso) {
 
 /** The list as rows to draw: {kind: 'day', key, date} before each new day, {kind: 'new'} before the
     first unread message of the others, {kind: 'message', message}. */
+export const GROUP_GAP_MS = 5 * 60 * 1000
+
+/** The list's rows: day separators, "Mesazhet e reja", and the messages — each with `mine` and `first`
+    (STEP 37: the first of a run of one sender's messages within 5 minutes shows the name and avatar). */
 export function rows(messages, readUpTo, myId) {
   const result = []
   let lastDay = null
   let newShown = readUpTo == null
+  let previous = null
   for (const message of messages) {
     const day = dayKey(message.created_at)
     if (day !== lastDay) {
       result.push({ kind: 'day', key: `day-${day}`, date: message.created_at })
       lastDay = day
+      previous = null
     }
     if (!newShown && message.id > readUpTo && message.autori.id !== myId) {
       result.push({ kind: 'new', key: 'new' })
       newShown = true
+      previous = null
     }
-    result.push({ kind: 'message', key: `m-${message.id}`, message })
+    const first = !previous || previous.autori.id !== message.autori.id ||
+      new Date(message.created_at) - new Date(previous.created_at) > GROUP_GAP_MS
+    result.push({ kind: 'message', key: `m-${message.id}`, message, first, mine: message.autori.id === myId })
+    previous = message
   }
   return result
+}
+
+/** "Agim po shkruan…" / "Agim dhe Besa po shkruajnë…" / "Disa persona po shkruajnë…" (or ''). */
+export function typingText(t, names) {
+  if (!names.length) return ''
+  if (names.length === 1) return t('chat.typingOne', { name: names[0] })
+  if (names.length === 2) return t('chat.typingTwo', { a: names[0], b: names[1] })
+  return t('chat.typingMany')
 }
 
 /** "Sot" / "Dje" / the date, for a day separator. */

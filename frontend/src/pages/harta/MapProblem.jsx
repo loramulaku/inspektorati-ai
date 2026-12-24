@@ -35,7 +35,7 @@ export function MapProblem({ problem, onRetry, compact = false }) {
 export function MapLoading() {
   return (
     <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center" data-testid="map-loading">
-      <Loading className="rounded-pill bg-white/95 px-3 shadow-[0_4px_14px_rgba(15,23,42,0.12)]" />
+      <Loading className="rounded-pill bg-surface/95 px-3 shadow-[0_4px_14px_rgba(15,23,42,0.12)]" />
     </div>
   )
 }

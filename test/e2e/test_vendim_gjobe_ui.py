@@ -22,6 +22,7 @@ from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support.ui import Select
 from sqlalchemy import select
 
+from app.core.festat import next_working_day
 from app.db.models import AuditLog, Kategori, Kerkese, MaseShkallezimi, VendimGjobe
 from app.db.session import SessionLocal
 
@@ -210,9 +211,9 @@ def test_scenario_a_natural_person_end_to_end(app, api, seed_users, tmp_path):
     fill(app, "shuma", "75")
     app.wait_text("Shuma duhet të jetë brenda intervalit")
     assert not app.find("[data-testid=lesho]").is_enabled()
-    # the sticky toolbar never hides a focused field (bug fixed in STEP 35)
+    # the drawer's sticky header never hides a focused field (bug fixed in STEP 35; the drawer since STEP 37)
     assert app.driver.execute_script(
-        "return getComputedStyle(document.querySelector('[data-testid=vendim-form] input')).scrollMarginTop") == "96px"
+        "return getComputedStyle(document.querySelector('[data-testid=vendim-form] input')).scrollMarginTop") == "72px"
     fill(app, "shuma", "100")
     fill(app, "pala.nr_personal", "1006543229")
     fill(app, "pala.vendbanimi", "Vushtrri")
@@ -258,12 +259,13 @@ def test_scenario_a_natural_person_end_to_end(app, api, seed_users, tmp_path):
     assert numri in pages[0] and "Kundër Besnik Hoxha, me nr. të letërnjoftimit 1006543229" in pages[0]
     assert "100 € (njëqind euro)" in pages[0] and "Faturën Nr 1201" in pages[0]
 
-    # delivered → the appeal (+8) and payment (+15) deadlines
+    # delivered → the appeal (+8) and payment (+15) deadlines, moved past a weekend or holiday (STEP 37)
     day = date.today()
     fill(app, "dorezuar", day.isoformat())
     click(app, "[data-testid=ruaj-dorezimin]")
-    app.wait(lambda d: d.find_element(By.CSS_SELECTOR, "[data-testid=afati-ankeses]").text == (day + timedelta(days=8)).strftime("%d.%m.%Y"))
-    assert app.find("[data-testid=afati-pageses]").text == (day + timedelta(days=15)).strftime("%d.%m.%Y")
+    appeal, payment = (next_working_day(day + timedelta(days=n)).strftime("%d.%m.%Y") for n in (8, 15))
+    app.wait(lambda d: d.find_element(By.CSS_SELECTOR, "[data-testid=afati-ankeses]").text == appeal)
+    assert app.find("[data-testid=afati-pageses]").text == payment
 
 
 def test_scenario_b_business_with_a_vehicle(app, api, seed_users, tmp_path):
@@ -363,6 +365,7 @@ def test_the_admin_reads_the_decision_and_edits_the_template(app, api, seed_user
     app.login(admin["email"], admin["password"], expect_path="/admin")
     app.open(f"/vendim-gjobe/{vendim['id']}")
     app.find("[data-testid=vendim-preview]")
+    app.find("[data-testid=hap-fushat]").click()  # a read-only decision opens as the document alone (STEP 37)
     assert not field(app, "pala.emri").is_enabled()  # read-only
     assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=lesho]") == []
     assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=anulo]") == []

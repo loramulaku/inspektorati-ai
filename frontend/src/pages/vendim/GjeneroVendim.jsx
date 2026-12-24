@@ -24,9 +24,11 @@ export default function GjeneroVendim({ procesverbalId, state, canCreate, articl
   if (!state) return null
   if (state.vendim_id) {
     return (
-      <Button size="sm" variant="secondary" to={`/vendim-gjobe/${state.vendim_id}`} data-testid="hap-vendimin">
+      // ONE button (STEP 37): it opens the decision's full-screen view; the state is a quiet suffix
+      <Button size="sm" variant="secondary" to={`/vendim-gjobe/${state.vendim_id}`} data-testid="hap-vendimin" data-status={state.statusi}>
         <Gavel size={15} aria-hidden="true" />
-        {state.statusi === 'draft' ? t('fineDecision.button.openDraft') : t('fineDecision.button.open', { numri: state.numri ?? '' })}
+        {t('fineDecision.button.view')}
+        <span className="font-medium text-ink-2">· {state.numri ?? t(`fineDecision.status.${state.statusi}`)}</span>
       </Button>
     )
   }
@@ -63,7 +65,7 @@ export default function GjeneroVendim({ procesverbalId, state, canCreate, articl
             aria-label={t('fineDecision.button.dialogTitle')}
             data-testid="dialog-gjenero"
             onMouseDown={(event) => event.stopPropagation()}
-            className="flex w-full max-w-[520px] flex-col gap-3.5 rounded-card border border-line bg-white px-5 py-[18px] shadow-xl"
+            className="flex w-full max-w-[520px] flex-col gap-3.5 rounded-card border border-line bg-surface px-5 py-[18px] shadow-xl"
           >
             <h2 className="text-card-title font-bold text-ink">{t('fineDecision.button.dialogTitle')}</h2>
             <p className="text-meta text-ink-2">{t('fineDecision.button.dialogText')}</p>

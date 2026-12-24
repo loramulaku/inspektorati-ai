@@ -37,7 +37,7 @@ export default function Procesverbalet() {
   return (
     <AppShell section="nav.procesverbals" title={t('nav.procesverbals')} subtitle={t('procesverbalList.subtitle')}>
       {error && <Alert>{error}</Alert>}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="sticky top-14 z-10 -mx-1 flex flex-wrap items-center gap-3 bg-page px-1 py-1.5" data-testid="tabs">
       <div role="tablist" className="flex gap-1.5">
         {TABS.map((name) => (
           <button
@@ -48,7 +48,7 @@ export default function Procesverbalet() {
             onClick={() => setParams({ tab: name })}
             data-tab={name}
             className={`rounded-pill px-4 py-2 text-meta font-semibold ${
-              tab === name ? 'bg-primary text-white' : 'bg-white text-ink-2 border border-line hover:bg-sunken'
+              tab === name ? 'bg-primary text-white' : 'bg-surface text-ink-2 border border-line hover:bg-sunken'
             }`}
           >
             {t(`procesverbalList.tabs.${name}`)} ({count(name)})

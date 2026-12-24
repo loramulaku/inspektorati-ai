@@ -21,7 +21,7 @@ export function Avatar({ person, online, size = 'h-9 w-9' }) {
       {initials(person)}
       {online !== undefined && (
         <span
-          className={`absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-white ${online ? 'bg-success' : 'bg-line-strong'}`}
+          className={`absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-surface ${online ? 'bg-success' : 'bg-line-strong'}`}
           data-testid={online ? 'online' : 'offline'}
         />
       )}
@@ -98,7 +98,7 @@ function Attachment({ file }) {
   )
 }
 
-export function Message({ message, me, members, isDirector, highlighted, onEdit, onDelete, onPin, now }) {
+export function Message({ message, me, members, isDirector, highlighted, onEdit, onDelete, onPin, now, first = true }) {
   const { t } = useTranslation()
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
@@ -110,43 +110,49 @@ export function Message({ message, me, members, isDirector, highlighted, onEdit,
     if (await onEdit(message, draft)) setEditing(false)
   }
 
+  const actions = !message.fshire && !editing && (
+    <span className="flex shrink-0 items-center self-center opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+      {changeable && message.teksti !== null && (
+        <IconButton label={t('chat.edit')} onClick={() => { setDraft(message.teksti ?? ''); setEditing(true) }} data-testid="edit-message">
+          <Pencil size={14} />
+        </IconButton>
+      )}
+      {changeable && (
+        <IconButton label={t('chat.delete')} onClick={() => onDelete(message)} data-testid="delete-message">
+          <Trash2 size={14} />
+        </IconButton>
+      )}
+      {isDirector && (
+        <IconButton label={message.ngulur ? t('chat.unpin') : t('chat.pin')} onClick={() => onPin(message, !message.ngulur)} data-testid="pin-message">
+          {message.ngulur ? <PinOff size={14} /> : <Pin size={14} />}
+        </IconButton>
+      )}
+    </span>
+  )
+
   return (
     <div
       id={`mesazh-${message.id}`}
       data-testid="chat-message"
       data-id={message.id}
-      className={`group flex gap-3 rounded-item px-2 py-1.5 transition-colors ${highlighted ? 'bg-warning-bg' : 'hover:bg-sunken'}`}
+      data-mine={mine || undefined}
+      data-first={first || undefined}
+      className={`group flex items-end gap-2 px-2 ${first ? 'mt-3' : 'mt-0.5'} ${mine ? 'flex-row-reverse' : ''}`}
     >
-      <Avatar person={author} />
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className="text-meta font-semibold text-ink">{fullName(author)}{mine && ` (${t('chat.you')})`}</span>
-          {author.role === 'drejtor' && <Pill tone="teal">{t('roles.drejtor')}</Pill>}
-          {author.ne_pushim && <Pill tone="amber">{t('chat.onLeave')}</Pill>}
-          <span className="text-caption text-ink-2" title={dateTime(message.created_at)}>{clock(message.created_at)}</span>
-          {message.ndryshuar && <span className="text-caption text-ink-2" data-testid="edited">({t('chat.edited')})</span>}
-          {message.ngulur && <Pin size={12} className="text-primary" aria-label={t('chat.pinned')} />}
-          <span className="flex-1" />
-          {!message.fshire && !editing && (
-            <span className="flex items-center opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
-              {changeable && message.teksti !== null && (
-                <IconButton label={t('chat.edit')} onClick={() => { setDraft(message.teksti ?? ''); setEditing(true) }} data-testid="edit-message">
-                  <Pencil size={14} />
-                </IconButton>
-              )}
-              {changeable && (
-                <IconButton label={t('chat.delete')} onClick={() => onDelete(message)} data-testid="delete-message">
-                  <Trash2 size={14} />
-                </IconButton>
-              )}
-              {isDirector && (
-                <IconButton label={message.ngulur ? t('chat.unpin') : t('chat.pin')} onClick={() => onPin(message, !message.ngulur)} data-testid="pin-message">
-                  {message.ngulur ? <PinOff size={14} /> : <Pin size={14} />}
-                </IconButton>
-              )}
-            </span>
-          )}
-        </div>
+      {mine ? null : first ? <Avatar person={author} size="h-8 w-8" /> : <span className="w-8 shrink-0" aria-hidden="true" />}
+      <div className={`flex max-w-[min(78%,640px)] min-w-0 flex-col gap-0.5 ${mine ? 'items-end' : 'items-start'}`}>
+        {first && (
+          <div className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 px-1 ${mine ? 'flex-row-reverse' : ''}`}>
+            <span className="text-meta font-semibold text-ink">{mine ? t('chat.you') : fullName(author)}</span>
+            {author.role === 'drejtor' && <Pill tone="teal">{t('roles.drejtor')}</Pill>}
+            {author.ne_pushim && <Pill tone="amber">{t('chat.onLeave')}</Pill>}
+          </div>
+        )}
+        <div className={`flex items-center gap-1 ${mine ? 'flex-row-reverse' : ''}`}>
+        <div
+          className={`min-w-0 rounded-2xl px-3 py-2 transition-shadow ${mine ? 'rounded-br-md bg-primary-tint' : 'rounded-bl-md border border-line bg-sunken'} ${highlighted ? 'ring-2 ring-warning' : ''}`}
+          data-testid="chat-bubble"
+        >
         {message.fshire ? (
           <p className="text-body text-ink-2 italic" data-testid="deleted">{t('chat.deleted')}</p>
         ) : editing ? (
@@ -174,12 +180,20 @@ export function Message({ message, me, members, isDirector, highlighted, onEdit,
             {message.skedari && <Attachment file={message.skedari} />}
           </>
         )}
+        <span className={`mt-0.5 flex items-center gap-1.5 text-caption text-ink-2 ${mine ? 'justify-end' : ''}`}>
+          {message.ngulur && <Pin size={11} className="text-primary" aria-label={t('chat.pinned')} />}
+          {message.ndryshuar && <span data-testid="edited">({t('chat.edited')})</span>}
+          <time dateTime={message.created_at} title={dateTime(message.created_at)}>{clock(message.created_at)}</time>
+        </span>
+        </div>
+        {actions}
+        </div>
       </div>
     </div>
   )
 }
 
-export function Composer({ members, me, maxMb, onSend, sending, resendRef }) {
+export function Composer({ members, me, maxMb, onSend, sending, resendRef, onTyping }) {
   const { t } = useTranslation()
   const [text, setText] = useState('')
   const [file, setFile] = useState(null)
@@ -191,6 +205,7 @@ export function Composer({ members, me, maxMb, onSend, sending, resendRef }) {
   const choices = mention ? mentionChoices(members, mention.query, me.id) : []
 
   function track(value, caret) {
+    if (value.trim()) onTyping?.()
     setText(value)
     setMention(mentionAt(value, caret))
     setActive(0)
@@ -238,9 +253,9 @@ export function Composer({ members, me, maxMb, onSend, sending, resendRef }) {
   }
 
   return (
-    <div className="relative shrink-0 border-t border-line bg-white px-3 py-3 sm:px-4">
+    <div className="relative shrink-0 border-t border-line bg-surface px-3 py-3 sm:px-4">
       {choices.length > 0 && (
-        <ul role="listbox" className="absolute bottom-full left-3 z-10 mb-1 w-72 max-w-[calc(100%-24px)] overflow-hidden rounded-item border border-line bg-white shadow-card" data-testid="mention-list">
+        <ul role="listbox" className="absolute bottom-full left-3 z-10 mb-1 w-72 max-w-[calc(100%-24px)] overflow-hidden rounded-item border border-line bg-surface shadow-card" data-testid="mention-list">
           {choices.map((person, index) => (
             <li key={person.id} role="option" aria-selected={index === active}>
               <button
@@ -307,7 +322,7 @@ export function Members({ members, onClose }) {
       <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
         <span className="text-meta font-semibold text-ink">{t('chat.members', { count: members.length })}</span>
         {onClose && (
-          <IconButton label={t('common.close')} onClick={onClose}>
+          <IconButton label={t('common.close')} onClick={onClose} align="end">
             <X size={16} />
           </IconButton>
         )}
@@ -395,7 +410,7 @@ export function SearchPanel({ onJump, onClose }) {
   }, [query])
 
   return (
-    <div className="border-b border-line bg-white px-3 py-3 sm:px-4" data-testid="chat-search">
+    <div className="border-b border-line bg-surface px-3 py-3 sm:px-4" data-testid="chat-search">
       <div className="flex items-center gap-2">
         <input
           value={query}
@@ -406,7 +421,7 @@ export function SearchPanel({ onJump, onClose }) {
           className="h-10 flex-1 rounded-btn border border-line-strong px-3 text-body text-ink focus:border-primary focus:outline-none"
           data-testid="search-input"
         />
-        <IconButton label={t('common.close')} onClick={onClose}>
+        <IconButton label={t('common.close')} onClick={onClose} align="end">
           <X size={16} />
         </IconButton>
       </div>

@@ -159,6 +159,7 @@ EXPECTED = {
     'GET /procesverbal/{procesverbal_id}/vendim-gjobe': '401 A A A',
     'POST /procesverbal/{procesverbal_id}/vendim-gjobe': '401 A A A',
     'GET /vendim-gjobe/{vendim_id}': '401 A A A',
+    'GET /vendim-gjobe/{vendim_id}/pdf': '401 A A A',
     'PATCH /vendim-gjobe/{vendim_id}': '401 A A A',
     'POST /vendim-gjobe/{vendim_id}/anulo': '401 A A A',
     'POST /vendim-gjobe/{vendim_id}/arsyetimi': '401 A A A',

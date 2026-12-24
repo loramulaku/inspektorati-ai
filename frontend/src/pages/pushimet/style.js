@@ -28,8 +28,8 @@ export const STATUS = {
   },
   planned: {
     Icon: CircleDashed,
-    bar: 'border-dashed border-sidebar/45 bg-white text-ink',
-    badge: 'border border-dashed border-sidebar/45 bg-white text-ink',
+    bar: 'border-dashed border-sidebar/45 bg-surface text-ink',
+    badge: 'border border-dashed border-sidebar/45 bg-surface text-ink',
   },
 }
 

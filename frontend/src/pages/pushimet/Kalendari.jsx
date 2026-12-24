@@ -184,7 +184,7 @@ function MonthGrid({ month, leaves, today, onOpen, onMore }) {
                   const outside = !day.startsWith(prefix)
                   const isToday = day === today
                   const classes = `flex h-full flex-col items-start border-r border-line px-2 pt-1 text-left last:border-r-0
-                    ${isWeekend(day) ? 'bg-page/80' : 'bg-white'} ${outside ? 'text-ink-3' : 'text-ink'}`
+                    ${isWeekend(day) ? 'bg-page/80' : 'bg-surface'} ${outside ? 'text-ink-3' : 'text-ink'}`
                   const number = (
                     <span
                       className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-meta font-semibold
@@ -246,7 +246,7 @@ function Agenda({ month, leaves, today, onOpen }) {
                 <button
                   type="button"
                   onClick={() => onOpen(leave)}
-                  className="flex w-full items-center gap-3 rounded-item border border-line bg-white px-3 py-2.5 text-left"
+                  className="flex w-full items-center gap-3 rounded-item border border-line bg-surface px-3 py-2.5 text-left"
                   data-testid="agjenda-pushim"
                   data-id={leave.id}
                   data-status={leaveStatus(leave, today)}

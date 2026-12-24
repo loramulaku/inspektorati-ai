@@ -104,7 +104,7 @@ export default function Gjurmo() {
             placeholder="VU-2026-0001"
             aria-label={t('tracking.numberLabel')}
             autoComplete="off"
-            className="h-[46px] min-w-0 flex-1 rounded-btn-lg border-[1.5px] border-line bg-white px-3.5 text-body-lg font-semibold text-ink outline-none placeholder:font-normal placeholder:text-ink-3 focus:border-primary focus:ring-[3px] focus:ring-primary/15"
+            className="h-[46px] min-w-0 flex-1 rounded-btn-lg border-[1.5px] border-line bg-surface px-3.5 text-body-lg font-semibold text-ink outline-none placeholder:font-normal placeholder:text-ink-3 focus:border-primary focus:ring-[3px] focus:ring-primary/15"
           />
           <button
             type="submit"
@@ -120,7 +120,7 @@ export default function Gjurmo() {
         {loading && <p className="text-meta text-ink-2">{t('tracking.searching')}</p>}
 
         {result && (
-          <section className="rounded-card-lg border border-line bg-white px-[26px] pt-[22px] pb-6" data-testid="rezultati">
+          <section className="rounded-card-lg border border-line bg-surface px-[26px] pt-[22px] pb-6" data-testid="rezultati">
             <div className="flex items-center gap-3">
               <h2 className="text-tracker font-bold text-ink">
                 {t(`types.${result.lloji}`)} {result.numri_gjurmimit}

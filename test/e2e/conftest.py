@@ -46,6 +46,8 @@ API_PORT = 8001
 WEB_PORT = 5180
 API_URL = f"http://localhost:{API_PORT}"
 WEB_URL = f"http://localhost:{WEB_PORT}"
+# the production build served by `vite preview` (STEP 37, test_step37_perf_ui.py): also allowed by CORS
+PROD_PORT = 5181
 # Generous: on a first run Vite may still be pre-bundling packages.
 WAIT_SECONDS = 30
 LIVE = os.getenv("E2E_LIVE") == "1"
@@ -131,7 +133,7 @@ def servers(seed_users, rag_index, legal_kb, tmp_path_factory):
     logs = tmp_path_factory.mktemp("server-logs")
     api_log, web_log = logs / "backend.log", logs / "frontend.log"
 
-    api_env = {**os.environ, "DB_NAME": TEST_DB_NAME, "FRONTEND_ORIGIN": WEB_URL,
+    api_env = {**os.environ, "DB_NAME": TEST_DB_NAME, "FRONTEND_ORIGIN": f"{WEB_URL},http://localhost:{PROD_PORT}",
                "EMAIL_CAPTURE_FILE": str(EMAIL_FILE)}
     EMAIL_FILE.write_text("", encoding="utf-8")
     if LIVE:
@@ -185,7 +187,7 @@ def degraded_api(seed_users, tmp_path_factory):
         _stop(process)
 
 
-def _new_driver(network_log=False, extra_args=()):
+def _new_driver(network_log=False, extra_args=(), console_log=False):
     headed = os.getenv("E2E_HEADED") == "1"
     if os.getenv("E2E_BROWSER", "edge").lower() == "chrome":
         options = webdriver.ChromeOptions()
@@ -204,9 +206,14 @@ def _new_driver(network_log=False, extra_args=()):
     options.add_argument("--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1")
     for argument in extra_args:
         options.add_argument(argument)
+    prefs = {}
     if network_log:
         # every request the browser makes, its workers too (the map's CDP network check, STEP 32)
-        options.set_capability("ms:loggingPrefs" if factory is webdriver.Edge else "goog:loggingPrefs", {"performance": "ALL"})
+        prefs["performance"] = "ALL"
+    if console_log:  # the page's console (STEP 37: no errors or warnings on any page)
+        prefs["browser"] = "ALL"
+    if prefs:
+        options.set_capability("ms:loggingPrefs" if factory is webdriver.Edge else "goog:loggingPrefs", prefs)
     return factory(options=options)
 
 
@@ -253,6 +260,15 @@ class App:
     def find(self, css):
         return self.wait(lambda d: d.find_element(By.CSS_SELECTOR, css))
 
+    def viewport(self, width=None, height=None):
+        """Emulate exactly this screen size (a phone below 600 px), or go back to the window with none. A real
+        window cannot be narrower than ~500 px on Windows, so set_window_size(390, …) is not a phone."""
+        if width is None:
+            self.driver.execute_cdp_cmd("Emulation.clearDeviceMetricsOverride", {})
+            return
+        self.driver.execute_cdp_cmd("Emulation.setDeviceMetricsOverride",
+                                    {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": width < 600})
+
     def by_text(self, text, tag="*"):
         """The element whose visible text is exactly `text`."""
         xpath = f"//{tag}[normalize-space()={json.dumps(text, ensure_ascii=False)}]"
@@ -293,6 +309,10 @@ class App:
             self.wait_path(expect_path)
 
     def logout(self):
+        # a full-screen view (the fine decision, STEP 37) has no app header: log out from the panel
+        if self.path.startswith("/vendim-gjobe/"):
+            self.find("[data-testid=mbyll]").click()
+            self.wait(lambda d: not urlparse(d.current_url).path.startswith("/vendim-gjobe/"), "Mbyll did not leave the decision")
         self.click_text("Dil", "button")
         self.wait_path("/kycu")
 

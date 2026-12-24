@@ -69,7 +69,9 @@
     "chat": "Timski čet",
     "map": "Mapa pritužbi",
     "fineDecisions": "Rešenja o novčanoj kazni",
-    "fineTemplate": "Šablon rešenja o kazni"
+    "fineTemplate": "Šablon rešenja o kazni",
+    "themeDark": "Pređi na tamni prikaz",
+    "themeLight": "Pređi na svetli prikaz"
   },
   "roles": {
     "inspektor": "Inspektor",
@@ -195,6 +197,10 @@
     "not_authenticated": "Niste prijavljeni ili je sesija istekla",
     "forbidden": "Nemate dozvolu za ovu radnju",
     "case_forbidden": "Ovaj slučaj nije vaš: otvaraju ga samo direktor i inspektori koji rade na njemu.",
+    "too_many_logins": "Previše neuspelih pokušaja prijave. Pokušajte ponovo za {{minutes}} minuta.",
+    "too_many_complaints": "Poslali ste previše pritužbi u roku od sat vremena. Pokušajte ponovo za {{minutes}} minuta.",
+    "db_unavailable": "Baza podataka trenutno ne odgovara. Pokušajte ponovo uskoro.",
+    "server_error": "Došlo je do greške na serveru. Pokušajte ponovo.",
     "user_not_found": "Korisnik nije pronađen",
     "cannot_disable_self": "Ne možete deaktivirati sopstveni nalog",
     "cannot_demote_self": "Ne možete ukloniti ulogu admina sa sopstvenog naloga",
@@ -1684,7 +1690,14 @@
     "deleteText": "Ostali će videti „Poruka je obrisana”.",
     "fileType": "Dozvoljeni su samo JPG, PNG ili PDF fajlovi",
     "fileTooBig": "Fajl je veći od {{mb}} MB",
-    "unread": "{{count}} nepročitanih poruka"
+    "unread": "{{count}} nepročitanih poruka",
+    "typingOne": "{{name}} kuca…",
+    "typingTwo": "{{a}} i {{b}} kucaju…",
+    "typingMany": "Nekoliko osoba kuca…",
+    "toBottom": "Idi na najnovije poruke",
+    "newCount_one": "{{count}} nova",
+    "newCount_few": "{{count}} nove",
+    "newCount_other": "{{count}} novih"
   },
   "map": {
     "title": "Mapa pritužbi",
@@ -2044,8 +2057,7 @@
     "button": {
       "generate": "Generiši rešenje o kazni",
       "generating": "Generisanje…",
-      "openDraft": "Otvori nacrt rešenja",
-      "open": "Rešenje {{numri}}",
+      "view": "Rešenje o novčanoj kazni",
       "dialogTitle": "Generiši rešenje o kazni",
       "dialogText": "Sistem ga popunjava iz zapisnika, kataloga i šablona; vi proveravate i dopunjujete podatke strane.",
       "missing": {
@@ -2053,6 +2065,20 @@
         "masa": "Izaberite meru Kazna",
         "neni": "Potvrdite član"
       }
+    },
+    "view": {
+      "save": "Sačuvaj",
+      "savedToast": "Izmene su sačuvane",
+      "download": "Preuzmi PDF",
+      "downloading": "Preuzimanje…",
+      "draftPdf": "PDF nacrta je označen „DRAFT — jo e lëshuar” (nije izdato).",
+      "printAfterIssue": "Može se štampati kada se rešenje izda.",
+      "drawerTitle": "Polja rešenja",
+      "followUp": "Praćenje rešenja",
+      "closeDrawer": "Zatvori panel sa poljima",
+      "clickHint": "Kliknite vrednost u dokumentu da biste izmenili njeno polje.",
+      "missingTitle": "Polja koja nedostaju",
+      "templateField": "Rok plaćanja ({{days}} dana) i račun ({{account}}) dolaze iz šablona rešenja, koji menja administrator."
     },
     "list": {
       "subtitle": "Rešenja generisana iz zapisnika. Lični brojevi i VIN su skriveni.",

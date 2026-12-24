@@ -71,7 +71,7 @@ export default function Ekipi({ rast, editable, onChanged }) {
         {team.map((member) => (
           <span
             key={member.id}
-            className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-white py-1 pr-1.5 pl-3 text-meta font-semibold text-ink"
+            className="inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface py-1 pr-1.5 pl-3 text-meta font-semibold text-ink"
             data-id={member.id}
             data-kryesor={member.kryesor}
           >

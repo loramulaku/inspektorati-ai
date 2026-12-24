@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { API_URL, refreshAccessToken, tokens } from '../../api/client'
 
 /* The chat's real-time link (STEP 31): a WebSocket to /biseda/ws. If it drops it reconnects (1 s,
@@ -6,8 +6,9 @@ import { API_URL, refreshAccessToken, tokens } from '../../api/client'
    access token expired: refreshed, then connected again. Close 4403 = no longer in the group:
    it stops (the page's next request ends the session). Close 4408 = the page's address is not an
    allowed origin (STEP 36): it stops too.
-   Returns the state: 'connecting' (the first attempt), 'live', 'reconnecting' (it dropped or could
-   not connect, and tries again; the page shows "Po rilidhet…") or 'refused' (4403 / 4408). */
+   Returns { state, send }: the state is 'connecting' (the first attempt), 'live', 'reconnecting' (it
+   dropped or could not connect, and tries again; the page shows "Po rilidhet…") or 'refused' (4403 /
+   4408); send(text) sends on the open socket ("shkruan" while the user types, STEP 37), else nothing. */
 
 const PING_MS = 25000
 const MAX_DELAY_MS = 30000
@@ -24,6 +25,10 @@ export const STOP_CODES = [4403, 4408]
 export default function useChatSocket(onEvent) {
   const [state, setState] = useState('connecting')
   const handler = useRef(onEvent)
+  const current = useRef(null)
+  const send = useCallback((text) => {
+    if (current.current?.readyState === WebSocket.OPEN) current.current.send(text)
+  }, [])
   useEffect(() => {
     handler.current = onEvent
   })
@@ -40,6 +45,7 @@ export default function useChatSocket(onEvent) {
       if (stopped) return
       const token = tokens.getAccess()
       socket = new WebSocket(socketUrl(API_URL, token))
+      current.current = socket
       socket.onopen = () => {
         attempt = 0
         setState('live')
@@ -80,5 +86,5 @@ export default function useChatSocket(onEvent) {
     }
   }, [])
 
-  return state
+  return { state, send }
 }

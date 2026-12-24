@@ -159,6 +159,27 @@ def test_the_socket_closes_when_a_member_becomes_an_admin(client, person, team):
 
 # --- real time, polling, unread -----------------------------------------------------------------
 
+def test_typing_is_relayed_to_the_others_at_most_every_few_seconds(client, team, monkeypatch):
+    """STEP 37: "po shkruan…" — the client sends "shkruan" while its user types; everyone gets
+    {"lloji": "shkruan", "perdoruesi_id"} (the typist's own page ignores its own), throttled, never stored."""
+    agim, _, agim_token = team["agim"]
+    _, _, besa_token = team["besa"]
+    clock = {"now": 1000.0}
+    monkeypatch.setattr("app.api.routes.biseda.time.monotonic", lambda: clock["now"])
+    with client.websocket_connect(f"/biseda/ws?token={besa_token}") as besa:
+        receive_kind(besa, "prania")
+        with client.websocket_connect(f"/biseda/ws?token={agim_token}") as typist:
+            assert receive_kind(besa, "prania")["perdoruesi_id"] == agim.id
+            typist.send_text("shkruan")
+            assert receive_kind(besa, "shkruan") == {"lloji": "shkruan", "perdoruesi_id": agim.id}
+            typist.send_text("shkruan")  # at once again: not relayed
+            typist.send_text("ping")
+            clock["now"] += chat.TYPING_EVERY_S
+            typist.send_text("shkruan")
+            assert receive_kind(besa, "shkruan") == {"lloji": "shkruan", "perdoruesi_id": agim.id}
+            typist.send_text("<script>alert(1)</script>")  # anything else is ignored
+    assert client.get("/biseda/mesazhet", headers=team["besa"][1]).json()["mesazhet"] == []
+
 def test_a_message_reaches_every_open_socket_at_once(client, team):
     agim, agim_headers, agim_token = team["agim"]
     _, _, besa_token = team["besa"]

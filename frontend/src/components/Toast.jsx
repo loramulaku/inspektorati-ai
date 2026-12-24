@@ -33,7 +33,7 @@ function ToastItem({ toast, onClose }) {
       data-testid="toast"
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="pointer-events-none flex w-full items-start gap-2.5 rounded-item border border-success/30 bg-white px-4 py-3 shadow-xl"
+      className="pointer-events-none flex w-full items-start gap-2.5 rounded-item border border-success/30 bg-surface px-4 py-3 shadow-xl"
     >
       <CheckCircle2 size={18} className="mt-px shrink-0 text-success" aria-hidden="true" />
       <span className="flex flex-1 flex-col items-start gap-1 text-meta leading-[18px] font-semibold text-ink">

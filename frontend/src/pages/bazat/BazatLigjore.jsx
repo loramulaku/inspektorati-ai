@@ -80,7 +80,7 @@ function BazaForm({ baza, categories, onSaved, onCancel }) {
             type="file"
             accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
             onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-            className="text-meta text-ink-2 file:mr-3 file:rounded-sm file:border file:border-line file:bg-white file:px-3 file:py-2 file:text-meta file:font-semibold"
+            className="text-meta text-ink-2 file:mr-3 file:rounded-sm file:border file:border-line file:bg-surface file:px-3 file:py-2 file:text-meta file:font-semibold"
           />
         </Field>
         <div className="flex gap-2">

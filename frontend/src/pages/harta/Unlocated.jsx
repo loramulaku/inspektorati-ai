@@ -79,7 +79,7 @@ export function PlacementBar({ item, point, inside, near, saving, error, onSave,
   if (point && !inside) status = t('map.picker.outside')
   else if (point && near) status = near.rruga ? t('map.picker.near', { street: near.rruga, village: near.fshati }) : near.fshati
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-line bg-white px-4 py-2.5 shadow-[0_6px_18px_rgba(15,23,42,0.18)]" role="status" data-testid="placement-bar">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-line bg-surface px-4 py-2.5 shadow-[0_6px_18px_rgba(15,23,42,0.18)]" role="status" data-testid="placement-bar">
       <div className="flex min-w-0 flex-col">
         <span className="text-meta font-bold text-ink">{title ?? t('map.unlocated.placing', { numri: item.numri })}</span>
         <span className={`text-caption ${point && !inside ? 'font-semibold text-danger' : 'text-ink-2'}`} data-testid="placement-status">{status}</span>

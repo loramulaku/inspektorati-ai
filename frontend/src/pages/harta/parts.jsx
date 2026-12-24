@@ -13,7 +13,7 @@ import DirectionsButton from './Directions'
 
 /* The panels around the map of "Harta e ankesave" (STEP 32). */
 
-const FLOAT = 'rounded-card-lg border border-line bg-white shadow-[0_4px_16px_rgba(15,23,42,0.08)]'
+const FLOAT = 'rounded-card-lg border border-line bg-surface shadow-[0_4px_16px_rgba(15,23,42,0.08)]'
 const CLUSTER_SAMPLE = clusterSvg({ pritje: 3, proces: 5, mbyllur: 3, anuluar: 1 }, 12)
 const CHIP = 'inline-flex shrink-0 items-center gap-1.5 rounded-pill px-3 py-1 text-meta'
 
@@ -38,7 +38,7 @@ function Toggle({ active, onClick, children, testid, label }) {
       aria-label={label}
       data-testid={testid}
       className={`inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1.5 text-caption font-semibold transition-colors ${
-        active ? 'border-primary bg-primary-tint text-primary' : 'border-line bg-white text-ink-2 hover:border-line-strong'
+        active ? 'border-primary bg-primary-tint text-primary' : 'border-line bg-surface text-ink-2 hover:border-line-strong'
       }`}
     >
       {children}
@@ -86,7 +86,7 @@ export function Filters({ filters, onChange, inspectors, villages, showInspector
               aria-pressed={filters.periudha === period}
               onClick={() => set({ periudha: period })}
               data-testid={`period-${period || 'all'}`}
-              className={`rounded-sm px-1 py-1.5 text-caption font-semibold ${filters.periudha === period ? 'bg-white text-ink shadow-card' : 'text-ink-2 hover:text-ink'}`}
+              className={`rounded-sm px-1 py-1.5 text-caption font-semibold ${filters.periudha === period ? 'bg-surface text-ink shadow-card' : 'text-ink-2 hover:text-ink'}`}
             >
               {t(`map.periods.${period || 'all'}`)}
             </button>
@@ -108,7 +108,7 @@ export function Filters({ filters, onChange, inspectors, villages, showInspector
       {showInspector && (
         <label className="flex flex-col gap-2">
           <span className={label}>{t('map.filters.inspector')}</span>
-          <select value={filters.inspektori} onChange={(e) => set({ inspektori: e.target.value })} className="rounded-sm border border-line bg-white px-2.5 py-2 text-meta text-ink" data-testid="filter-inspector">
+          <select value={filters.inspektori} onChange={(e) => set({ inspektori: e.target.value })} className="rounded-sm border border-line bg-surface px-2.5 py-2 text-meta text-ink" data-testid="filter-inspector">
             <option value="">{t('map.filters.allInspectors')}</option>
             {inspectors.map((inspector) => (
               <option key={inspector.id} value={inspector.id}>{inspector.emri}</option>
@@ -118,7 +118,7 @@ export function Filters({ filters, onChange, inspectors, villages, showInspector
       )}
       <label className="flex flex-col gap-2">
         <span className={label}>{t('map.filters.village')}</span>
-        <select value={filters.fshati} onChange={(e) => set({ fshati: e.target.value })} className="rounded-sm border border-line bg-white px-2.5 py-2 text-meta text-ink" data-testid="filter-village">
+        <select value={filters.fshati} onChange={(e) => set({ fshati: e.target.value })} className="rounded-sm border border-line bg-surface px-2.5 py-2 text-meta text-ink" data-testid="filter-village">
           <option value="">{t('map.filters.allVillages')}</option>
           {villages.map((name) => (
             <option key={name} value={name}>{name}</option>
@@ -173,7 +173,7 @@ export function KpiChips({ cases }) {
         {t('map.total')} <b className="text-white" data-testid="kpi-total">{cases.length}</b>
       </span>
       {GROUPS.map((group) => (
-        <span key={group} className={`${CHIP} border border-line bg-white text-ink-2`} data-testid={`kpi-${group}`}>
+        <span key={group} className={`${CHIP} border border-line bg-surface text-ink-2`} data-testid={`kpi-${group}`}>
           <img src={glyphUrl(group, 14)} alt="" className="h-3.5 w-3.5" />
           {t(`map.groups.${group}`)} <b className="text-ink">{counts[group]}</b>
         </span>
@@ -191,7 +191,7 @@ function ControlButton({ label, onClick, children, pressed, testid }) {
         aria-label={label}
         aria-pressed={pressed}
         data-testid={testid}
-        className="flex h-9 w-9 items-center justify-center bg-white text-ink-2 hover:bg-sunken hover:text-ink focus-visible:relative focus-visible:z-10"
+        className="flex h-9 w-9 items-center justify-center bg-surface text-ink-2 hover:bg-sunken hover:text-ink focus-visible:relative focus-visible:z-10"
       >
         {children}
       </button>
@@ -491,7 +491,7 @@ export function CaseDetails({ item, places, showInspector, onBack, onClose, back
           )}
         </div>
       </div>
-      <div className="flex shrink-0 flex-col gap-2 border-t border-line bg-white px-4 py-3" data-testid="drawer-actions">
+      <div className="flex shrink-0 flex-col gap-2 border-t border-line bg-surface px-4 py-3" data-testid="drawer-actions">
         <Button to={`/kerkesat/${item.id}/kategorizim`} data-testid="drawer-open">{t('map.drawer.open')}</Button>
         <DirectionsButton places={places} point={item.lat != null && item.lng != null ? item : null} size="md" full testid="drawer-directions" />
         {onCorrect && (
@@ -531,7 +531,7 @@ export function BottomSheet({ title, onClose, children, testid, peek = false }) 
       role="dialog"
       aria-label={title}
       data-testid={testid}
-      className={`absolute inset-x-0 bottom-0 z-30 flex flex-col rounded-t-card-lg border-t border-line bg-white shadow-[0_-8px_24px_rgba(15,23,42,0.14)] ${peek ? 'max-h-[55%]' : 'max-h-[78%]'}`}
+      className={`absolute inset-x-0 bottom-0 z-30 flex flex-col rounded-t-card-lg border-t border-line bg-surface shadow-[0_-8px_24px_rgba(15,23,42,0.14)] ${peek ? 'max-h-[55%]' : 'max-h-[78%]'}`}
       style={{ transform: `translateY(${drag}px)` }}
     >
       <div className="flex cursor-grab touch-none justify-center pt-2 pb-1" {...handlers} data-testid="sheet-handle">

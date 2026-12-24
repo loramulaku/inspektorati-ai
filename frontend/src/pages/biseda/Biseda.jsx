@@ -1,11 +1,11 @@
-import { MessagesSquare, Search, Users } from 'lucide-react'
+import { ArrowDown, MessagesSquare, Search, Users } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
 import { Alert, Button, EmptyState, IconButton, Loading, useConfirm } from '../../components/ui'
-import { dayLabel, fileProblem, mentionedIds, merge, rows } from './helpers'
+import { dayLabel, fileProblem, fullName, mentionedIds, merge, rows, typingText } from './helpers'
 import { Composer, Members, Message, PinnedBar, SearchPanel } from './parts'
 import { setUnread } from './unread'
 import useChatSocket from './useChatSocket'
@@ -17,6 +17,8 @@ import useChatSocket from './useChatSocket'
 const POLL_MS = 5000
 const MEMBERS_MS = 60000
 const NEAR_BOTTOM_PX = 120
+const TYPING_SHOWN_MS = 4000 // "po shkruan…" stays this long after the last signal
+const TYPING_SEND_MS = 2500 // the page tells the others at most this often
 
 export default function Biseda() {
   const { t } = useTranslation()
@@ -35,6 +37,10 @@ export default function Biseda() {
   const [showMembers, setShowMembers] = useState(false)
   const [highlight, setHighlight] = useState(null)
   const [now, setNow] = useState(() => Date.now())
+  const [typing, setTyping] = useState({}) // who is typing: id → until when (ms)
+  const [unseen, setUnseen] = useState(0) // new messages that arrived while scrolled up
+  const [away, setAway] = useState(false) // scrolled up from the newest messages
+  const typedAt = useRef(0)
   const [ask, confirmDialog] = useConfirm()
   const list = useRef(null)
   const since = useRef(null) // the server time of the last answer (polling)
@@ -78,16 +84,42 @@ export default function Biseda() {
     if (incoming.some((m) => m.ngulur || m.fshire) || pinned.some((p) => incoming.some((m) => m.id === p.id))) loadPinned()
   }, [loadPinned, pinned])
 
-  const link = useChatSocket((event) => {
+  const { state: link, send: sendSocket } = useChatSocket((event) => {
     if (event.lloji === 'prania') {
       setGroup((g) => g && { ...g, anetaret: g.anetaret.map((m) => (m.id === event.perdoruesi_id ? { ...m, online: event.online } : m)) })
       return
     }
+    if (event.lloji === 'shkruan') {
+      if (event.perdoruesi_id !== user.id) setTyping((current) => ({ ...current, [event.perdoruesi_id]: Date.now() + TYPING_SHOWN_MS }))
+      return
+    }
     if (event.mesazhi) {
-      if (event.lloji === 'i_ri') stickToBottom.current = isNearBottom()
+      if (event.lloji === 'i_ri') {
+        stickToBottom.current = isNearBottom()
+        const author = event.mesazhi.autori.id
+        setTyping(({ [author]: _gone, ...rest }) => rest) // they sent it: no longer typing
+        if (!stickToBottom.current && author !== user.id) setUnseen((n) => n + 1)
+      }
       receive([event.mesazhi])
     }
   })
+
+  // "po shkruan…" fades out on its own
+  useEffect(() => {
+    if (!Object.keys(typing).length) return undefined
+    const timer = setInterval(() => {
+      const at = Date.now()
+      setTyping((current) => Object.fromEntries(Object.entries(current).filter(([, until]) => until > at)))
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [typing])
+
+  function typed() {
+    const at = Date.now()
+    if (at - typedAt.current < TYPING_SEND_MS) return
+    typedAt.current = at
+    sendSocket('shkruan')
+  }
   const connected = link === 'live'
 
   // polling while the socket is down
@@ -97,13 +129,17 @@ export default function Biseda() {
       api.get('/biseda/te-reja', { params: { pas: lastId, ndryshuar_pas: since.current ?? undefined } })
         .then(({ data }) => {
           since.current = data.koha
-          if (data.mesazhet.length) stickToBottom.current = isNearBottom()
+          if (data.mesazhet.length) {
+            stickToBottom.current = isNearBottom()
+            const fresh = data.mesazhet.filter((m) => m.autori.id !== user.id).length
+            if (!stickToBottom.current && fresh) setUnseen((n) => n + fresh)
+          }
           receive([...data.mesazhet, ...data.ndryshuar])
         })
         .catch(() => {})
     }, POLL_MS)
     return () => clearInterval(timer)
-  }, [connected, lastId, messages, receive])
+  }, [connected, lastId, messages, receive, user.id])
 
   // back on the socket: what was missed meanwhile
   const wasConnected = useRef(false)
@@ -157,10 +193,21 @@ export default function Biseda() {
   function onScroll() {
     const el = list.current
     stickToBottom.current = isNearBottom()
+    setAway(!stickToBottom.current)
+    if (stickToBottom.current) setUnseen(0)
     if (stickToBottom.current && lastId) {
       api.post('/biseda/lexuar', { id: lastId }).then(({ data }) => setUnread(data.pa_lexuar)).catch(() => {})
     }
     if (el.scrollTop < 80 && hasMore && !loadingOlder.current) loadOlder()
+  }
+
+  function toBottom() {
+    const el = list.current
+    if (!el) return
+    stickToBottom.current = true
+    setUnseen(0)
+    setAway(false)
+    el.scrollTo({ top: el.scrollHeight, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   }
 
   function loadOlder() {
@@ -268,6 +315,7 @@ export default function Biseda() {
 
   const members = group?.anetaret ?? []
   const me = { id: user.id }
+  const typists = Object.keys(typing).map((id) => members.find((m) => m.id === Number(id))).filter(Boolean).map(fullName)
 
   return (
     <AppShell title={t('chat.title')} subtitle={group ? t('chat.subtitle', { group: group.emri, count: members.length }) : undefined} section="nav.chat" fill>
@@ -283,7 +331,7 @@ export default function Biseda() {
           </Button>
         </div>
       )}
-      <div className="flex min-h-0 flex-1 overflow-hidden rounded-card border border-line bg-white shadow-card" data-testid="chat">
+      <div className="flex min-h-0 flex-1 overflow-hidden rounded-card border border-line bg-surface shadow-card" data-testid="chat">
         <section className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2 sm:px-4">
             <MessagesSquare size={18} className="text-primary" aria-hidden="true" />
@@ -309,13 +357,14 @@ export default function Biseda() {
             <IconButton label={t('chat.search')} onClick={() => setShowSearch((v) => !v)} data-testid="open-search">
               <Search size={17} />
             </IconButton>
-            <IconButton label={t('chat.members', { count: members.length })} onClick={() => setShowMembers(true)} className="lg:hidden" data-testid="open-members">
+            <IconButton label={t('chat.members', { count: members.length })} onClick={() => setShowMembers(true)} className="lg:hidden" align="end" data-testid="open-members">
               <Users size={17} />
             </IconButton>
           </div>
           {showSearch && <SearchPanel onJump={jump} onClose={() => setShowSearch(false)} />}
           <PinnedBar pinned={pinned} isDirector={isDirector} onUnpin={(m) => pin(m, false)} onJump={jump} />
-          <div ref={list} onScroll={onScroll} className="flex min-h-0 flex-1 flex-col overflow-y-auto px-2 py-3 sm:px-3" data-testid="chat-list">
+          <div className="relative flex min-h-0 flex-1 flex-col">
+          <div ref={list} onScroll={onScroll} className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-2 py-3 sm:px-3" data-testid="chat-list">
             {messages === null && !error && <Loading className="px-2" />}
             {hasMore && <div className="py-2 text-center text-caption text-ink-2">{t('chat.loadingOlder')}</div>}
             {messages?.length === 0 && (
@@ -346,6 +395,7 @@ export default function Biseda() {
                 <Message
                   key={row.key}
                   message={row.message}
+                  first={row.first}
                   me={me}
                   members={members}
                   isDirector={isDirector}
@@ -358,7 +408,24 @@ export default function Biseda() {
               )
             })}
           </div>
-          <Composer members={members} me={me} maxMb={group?.max_mb ?? 10} onSend={send} sending={sending} resendRef={resend} />
+          {away && (
+            <button
+              type="button"
+              onClick={toBottom}
+              className="absolute right-4 bottom-3 z-10 inline-flex items-center gap-1.5 rounded-pill border border-line bg-surface px-3 py-2 text-meta font-semibold text-ink shadow-card hover:border-line-strong"
+              aria-label={unseen ? `${t('chat.toBottom')}: ${t('chat.newCount', { count: unseen })}` : t('chat.toBottom')}
+              data-testid="to-bottom"
+              data-count={unseen}
+            >
+              <ArrowDown size={15} aria-hidden="true" />
+              {unseen > 0 && <span className="rounded-pill bg-primary px-1.5 text-caption text-white">{t('chat.newCount', { count: unseen })}</span>}
+            </button>
+          )}
+          </div>
+          <p className="h-5 shrink-0 truncate px-4 text-caption text-ink-2 italic" aria-live="polite" data-testid="typing">
+            {typingText(t, typists)}
+          </p>
+          <Composer members={members} me={me} maxMb={group?.max_mb ?? 10} onSend={send} sending={sending} resendRef={resend} onTyping={typed} />
         </section>
         <aside className="hidden w-[260px] shrink-0 border-l border-line lg:block">
           <Members members={members} />
@@ -367,7 +434,7 @@ export default function Biseda() {
       {showMembers && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-ink/40" onClick={() => setShowMembers(false)} aria-hidden="true" />
-          <div className="absolute inset-y-0 right-0 w-[280px] max-w-[85vw] bg-white shadow-card">
+          <div className="absolute inset-y-0 right-0 w-[280px] max-w-[85vw] bg-surface shadow-card">
             <Members members={members} onClose={() => setShowMembers(false)} />
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import i18n from '../../i18n'
-import { isSuggested, localDay, missingText, opensRegister, patchBody, previewOf, rangesOf, reconcile, setPath, toForm } from './helpers'
+import { fieldTarget, isSuggested, localDay, missingText, opensRegister, patchBody, pdfName, previewOf, rangesOf, reconcile, setPath, toForm } from './helpers'
 
 const SAVED = {
   skenari: 'A', fillimi: 'detyre_zyrtare', nr_katalogut: 241, neni_ndeshkues: '168', shuma: 50,
@@ -111,5 +111,25 @@ describe('the bugs fixed in STEP 35', () => {
         expect(i18n.exists(key, { lng: language, count: 2 }) || i18n.exists(key, { lng: language }), `${language}: ${key}`).toBe(true)
       }
     }
+  })
+})
+
+describe('the full-screen decision (STEP 37)', () => {
+  it('finds the drawer field and section of each value of the document', () => {
+    expect(fieldTarget('pala.emri')).toEqual({ input: 'vg-pala.emri', section: 'seksioni-pala' })
+    expect(fieldTarget('automjeti.vin')).toEqual({ input: 'vg-automjeti.vin', section: 'seksioni-automjeti' })
+    expect(fieldTarget('arsyetimi')).toEqual({ input: 'vg-arsyetimi-0', section: 'seksioni-arsyetimi' })
+    expect(fieldTarget('arsyetimi.2')).toEqual({ input: 'vg-arsyetimi-2', section: 'seksioni-arsyetimi' })
+    expect(fieldTarget('numri')).toEqual({ input: 'vg-numri_manual', section: 'seksioni-gjoba' })
+    // the template's values (the admin's) have no input here: the section, which says where they come from
+    expect(fieldTarget('llogaria').section).toBe('seksioni-gjoba')
+    expect(fieldTarget('pv_meparshem_data').section).toBe('seksioni-urdhresa')
+    expect(fieldTarget('nr_katalogut').section).toBe('seksioni-baza')
+  })
+
+  it('names the PDF as the server does', () => {
+    expect(pdfName({ id: 7, numri_shfaqur: '13 Nr.45', statusi: 'leshuar' })).toBe('Vendim-gjobe-13-Nr-45.pdf')
+    expect(pdfName({ id: 7, numri_shfaqur: '13 Nr. ___', statusi: 'draft' })).toBe('Vendim-gjobe-13-Nr-draft.pdf')
+    expect(pdfName({ id: 7, numri_shfaqur: null, statusi: 'anuluar' })).toBe('Vendim-gjobe-7-anuluar.pdf')
   })
 })

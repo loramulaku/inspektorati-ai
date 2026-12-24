@@ -141,7 +141,32 @@
   }
 }
 
-/* the editor's sticky toolbar must never hide the focused field (keyboard focus scrolls it into view) */
+/* the drawer's sticky header must never hide the focused field (keyboard focus scrolls it into view) */
 .vendim-editori :is(input, select, textarea, button) {
-  scroll-margin-top: 96px;
+  scroll-margin-top: 72px;
+}
+
+/* STEP 37: on an editable draft every value of the document opens its field in the drawer */
+.vendim-editable [data-field] {
+  cursor: pointer;
+  border-radius: 2px;
+  transition: background-color 120ms;
+}
+.vendim-editable [data-field]:hover {
+  background: rgba(37, 99, 235, 0.12);
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.35);
+}
+.vendim-editable .vendim-mungon:hover {
+  background: #fcd34d;
+}
+/* the field a click (or a missing-field link) jumped to */
+.vg-flash {
+  animation: vg-flash 1.6s ease-out;
+}
+@keyframes vg-flash {
+  0%, 40% { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.45); }
+  100% { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vg-flash { animation: none; outline: 2px solid rgba(37, 99, 235, 0.6); }
 }

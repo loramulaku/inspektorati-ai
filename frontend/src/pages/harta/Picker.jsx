@@ -88,7 +88,7 @@ export function PickerModal({ value, onConfirm, onClose }) {
         aria-labelledby="picker-title"
         data-testid="picker"
         onMouseDown={(event) => event.stopPropagation()}
-        className="flex h-full w-full flex-col overflow-hidden bg-white shadow-xl md:h-[600px] md:max-h-[calc(100dvh-32px)] md:max-w-[720px] md:rounded-card-lg md:border md:border-line"
+        className="flex h-full w-full flex-col overflow-hidden bg-surface shadow-xl md:h-[600px] md:max-h-[calc(100dvh-32px)] md:max-w-[720px] md:rounded-card-lg md:border md:border-line"
       >
         <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
           <h2 id="picker-title" className="text-card-title font-bold text-ink">{t('map.picker.title')}</h2>
@@ -121,7 +121,7 @@ export function PickerModal({ value, onConfirm, onClose }) {
             data-testid="picker-search"
           />
           {results.length > 0 && (
-            <ul id="picker-results" role="listbox" className="absolute inset-x-4 top-full z-10 mt-1 max-h-64 overflow-y-auto rounded-sm border border-line bg-white py-1 shadow-lg" data-testid="picker-results">
+            <ul id="picker-results" role="listbox" className="absolute inset-x-4 top-full z-10 mt-1 max-h-64 overflow-y-auto rounded-sm border border-line bg-surface py-1 shadow-lg" data-testid="picker-results">
               {results.map((result) => (
                 <li key={`${result.kind}-${result.emri}-${result.fshati}`} role="option" aria-selected="false">
                   <button type="button" onClick={() => choose(result)} className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-meta hover:bg-neutral-tint">
@@ -203,7 +203,7 @@ export function PickerPreview({ value, onChange, onRemove }) {
   const problem = firstProblem(placesProblem, mapStatus)
   const label = useCallback((key, params) => t(`map.${key}`, params), [t])
   return (
-    <div className="overflow-hidden rounded-sm border border-line bg-white" data-testid="picker-preview">
+    <div className="overflow-hidden rounded-sm border border-line bg-surface" data-testid="picker-preview">
       <div className="relative h-[140px]">
         {problem ? (
           <MapProblem

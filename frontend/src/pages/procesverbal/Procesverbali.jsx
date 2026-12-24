@@ -48,7 +48,7 @@ function Toggle({ id, value, onChange, disabled, yes, no }) {
       onClick={() => onChange(next)}
       data-value={String(next)}
       className={`flex-1 px-4 py-2.5 text-meta font-semibold transition-colors disabled:cursor-not-allowed ${
-        checked ? 'bg-primary text-white' : 'bg-white text-ink-2 hover:bg-sunken'
+        checked ? 'bg-primary text-white' : 'bg-surface text-ink-2 hover:bg-sunken'
       }`}
     >
       {label}
@@ -280,7 +280,7 @@ export default function Procesverbali() {
       back={`/kerkesat/${pv.kerkesa_id}/kategorizim`}
       crumbs={caseCrumbs(user.role, { id: pv.kerkesa_id, numri: pv.numri_gjurmimit }, { text: t('procesverbal.titleWithSerial', { serial: pv.numri_serik }) })}
     >
-      <div className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-2.5 rounded-card border border-line bg-white/95 px-4 py-3 backdrop-blur">
+      <div className="sticky top-16 z-10 -mx-1 flex flex-wrap items-center gap-2.5 rounded-card border border-line bg-surface/95 px-4 py-3 backdrop-blur print:static" data-testid="pv-toolbar">
         <Pill tone={statusTone('procesverbal', pv.status)}>{t(`procesverbal.status.${pv.status}`)}</Pill>
         {editable && <SaveIndicator state={saveState} />}
         {!editable && pv.status === 'perfunduar' && (
@@ -381,7 +381,7 @@ export default function Procesverbali() {
                     type="button"
                     onClick={() => set('inspektoret')(rows.filter((_, i) => i !== index))}
                     aria-label={t('procesverbal.removeInspector', { name: row.emri_plote })} title={t('procesverbal.removeInspector', { name: row.emri_plote })}
-                    className="rounded-sm p-1 text-ink-2 hover:bg-white hover:text-danger"
+                    className="rounded-sm p-1 text-ink-2 hover:bg-surface hover:text-danger"
                     data-testid="hiq-inspektor"
                   >
                     <X size={16} />
@@ -444,7 +444,7 @@ export default function Procesverbali() {
                 baza.titulli
               )}
               {editable && (
-                <button type="button" onClick={() => set('bazat')(toggleId(form.bazat, baza.id))} aria-label={t('procesverbal.removeBase', { title: baza.titulli })} title={t('procesverbal.removeBase', { title: baza.titulli })} className="rounded-full p-0.5 hover:bg-white">
+                <button type="button" onClick={() => set('bazat')(toggleId(form.bazat, baza.id))} aria-label={t('procesverbal.removeBase', { title: baza.titulli })} title={t('procesverbal.removeBase', { title: baza.titulli })} className="rounded-full p-0.5 hover:bg-surface">
                   <X size={13} />
                 </button>
               )}
@@ -548,7 +548,7 @@ export default function Procesverbali() {
               <li key={sample.id} className="flex items-center gap-1.5 rounded-pill bg-primary-tint py-1 pr-1.5 pl-3 text-meta font-semibold text-primary" data-id={sample.id}>
                 {sample.emri}
                 {editable && (
-                  <button type="button" onClick={() => set('mostrat')(toggleId(form.mostrat, sample.id))} aria-label={t('procesverbal.removeSample', { name: sample.emri })} title={t('procesverbal.removeSample', { name: sample.emri })} className="rounded-full p-0.5 hover:bg-white">
+                  <button type="button" onClick={() => set('mostrat')(toggleId(form.mostrat, sample.id))} aria-label={t('procesverbal.removeSample', { name: sample.emri })} title={t('procesverbal.removeSample', { name: sample.emri })} className="rounded-full p-0.5 hover:bg-surface">
                     <X size={13} />
                   </button>
                 )}
@@ -654,7 +654,7 @@ export default function Procesverbali() {
             aria-label={t('procesverbal.confirmTitle')}
             data-testid="dialog"
             onMouseDown={(event) => event.stopPropagation()}
-            className="flex w-full max-w-[480px] flex-col gap-3.5 rounded-card border border-line bg-white px-5 py-[18px] shadow-xl"
+            className="flex w-full max-w-[480px] flex-col gap-3.5 rounded-card border border-line bg-surface px-5 py-[18px] shadow-xl"
           >
             <h2 className="text-card-title font-bold text-ink">{t('procesverbal.confirmTitle')}</h2>
             <p className="text-body text-ink-2">{t('procesverbal.confirmText')}</p>

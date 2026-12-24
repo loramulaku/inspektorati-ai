@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth'
 import LanguageSwitcher from './LanguageSwitcher'
+import ThemeToggle from './ThemeToggle'
 import PageHeader, { HeaderTrail } from './PageHeader'
 import { panelPath } from '../nav/back'
 import { useUnread } from '../pages/biseda/unread'
@@ -188,7 +189,8 @@ export default function AppShell({ title, subtitle, back, crumbs, section, actio
       {open && <div className="fixed inset-0 z-30 bg-ink/40 md:hidden" onClick={() => setOpen(false)} aria-hidden="true" />}
       <Sidebar user={user} open={open} onClose={() => setOpen(false)} onLogout={handleLogout} />
       <div className={`flex min-w-0 flex-1 flex-col ${fill ? 'h-full min-h-0 print:h-auto' : ''}`}>
-        <header className="flex h-14 shrink-0 items-center gap-2.5 border-b border-line bg-white px-4 sm:px-6" data-testid="topbar">
+        {/* the header stays at the top while the page scrolls (STEP 37: sticky elements, docs/37) */}
+        <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2.5 border-b border-line bg-surface px-4 sm:px-6 print:static" data-testid="topbar">
           <button
             type="button"
             onClick={() => setOpen(true)}
@@ -203,6 +205,7 @@ export default function AppShell({ title, subtitle, back, crumbs, section, actio
           </button>
           <HeaderTrail parent={parent} crumbs={trail} />
           <div className="ml-auto flex shrink-0 items-center gap-2.5">
+            <ThemeToggle />
             <LanguageSwitcher />
             <div
               className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint text-meta font-bold text-primary"

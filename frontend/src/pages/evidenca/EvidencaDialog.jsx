@@ -52,7 +52,7 @@ export default function EvidencaDialog({ row, types, officers, onSaved, onClose 
         onMouseDown={(event) => event.stopPropagation()}
         onSubmit={submit}
         noValidate
-        className="flex w-full max-w-[620px] flex-col gap-4 rounded-card border border-line bg-white px-5 py-[18px] shadow-xl"
+        className="flex w-full max-w-[620px] flex-col gap-4 rounded-card border border-line bg-surface px-5 py-[18px] shadow-xl"
       >
         <div>
           <h2 className="text-card-title font-bold text-ink">{t('register.dialog.title', { numri: row.numri_gjurmimit })}</h2>

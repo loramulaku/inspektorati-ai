@@ -164,7 +164,7 @@ export default function Caktimi() {
 
   return (
     <AppShell section="nav.assignment" title={t('assignment.title')} subtitle={queue ? t('assignment.subtitle', { count: waiting.length }) : ''}>
-      <div role="tablist" className="flex gap-1.5 border-b border-line">
+      <div role="tablist" className="sticky top-14 z-10 -mx-1 flex gap-1.5 border-b border-line bg-page px-1 pt-1" data-testid="tabs">
         {TABS.map((name) => (
           <button
             key={name}

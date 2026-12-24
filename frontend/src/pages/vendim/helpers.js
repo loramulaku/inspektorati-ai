@@ -121,3 +121,27 @@ export function localDay(now = new Date()) {
 export function opensRegister(role) {
   return role === 'drejtor' || role === 'admin'
 }
+
+/* The drawer section and input of a field of the document ("pala.emri", "arsyetimi.1", "shuma", …). */
+const SECTION_OF = [
+  [/^pala\./, 'seksioni-pala'],
+  [/^(automjeti\.|mpb_data)/, 'seksioni-automjeti'],
+  [/^(d_|pv_meparshem)/, 'seksioni-urdhresa'],
+  [/^(neni_ndeshkues|shuma|nr_fatures|data_vendimit|numri|dite_pagese|llogaria)$/, 'seksioni-gjoba'],
+  [/^nr_katalogut$/, 'seksioni-baza'],
+  [/^arsyetimi/, 'seksioni-arsyetimi'],
+  [/^(skenari|fillimi)$/, 'seksioni-skenari'],
+]
+export function fieldTarget(path) {
+  const section = SECTION_OF.find(([pattern]) => pattern.test(path))?.[1] ?? null
+  if (path === 'arsyetimi') return { input: 'vg-arsyetimi-0', section }
+  if (path.startsWith('arsyetimi.')) return { input: `vg-arsyetimi-${path.split('.')[1]}`, section }
+  if (path === 'numri') return { input: 'vg-numri_manual', section }
+  return { input: `vg-${path}`, section }
+}
+
+/** The decision's PDF file name, as the server names it. */
+export function pdfName(v) {
+  const name = String(v.numri_shfaqur ?? '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || String(v.id)
+  return `Vendim-gjobe-${name}${{ draft: '-draft', anuluar: '-anuluar' }[v.statusi] ?? ''}.pdf`
+}

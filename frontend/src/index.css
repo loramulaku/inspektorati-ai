@@ -11,7 +11,8 @@
   --color-primary-hover: #0f766e;
   --color-primary-tint: #e0f5f3;
 
-  /* surfaces */
+  /* surfaces (STEP 37: --color-surface = cards, panels, inputs; dark mode changes it) */
+  --color-surface: #ffffff;
   --color-sidebar: #0f172a;
   --color-sidebar-card: #21293e;
   --color-page: #f4f6f9;
@@ -35,6 +36,13 @@
   --color-warning-bg: #fef3c7;
   --color-success: #15803d;
   --color-success-bg: #dcfce7;
+
+  /* the data tables (STEP 37): one blue from the primary blue (civic-blue #2563eb) mixed with white —
+     the row lines, darker for the outer border and under the header, a light blue header */
+  --color-table-line: #c7dbf7;
+  --color-table-edge: #8eb6f0;
+  --color-table-head: #eef4fe;
+  --color-table-hover: #e3eefd;
 
   /* public pages (landing, login): colours taken from the reference screenshots */
   --color-civic-blue: #2563eb;
@@ -104,17 +112,37 @@
     border-spacing: 0;
     text-align: left;
     font-variant-numeric: tabular-nums;
+    /* STEP 37: the outer border and the rounded corners (inside a .table-card the card draws them) */
+    border: 1px solid var(--color-table-edge);
+    border-radius: var(--radius-item);
+    background-color: var(--color-surface);
+  }
+  .table-card .data-table {
+    border: 0;
+    border-radius: 0;
   }
   .data-table > thead > tr > th {
-    background-color: var(--color-sunken);
-    border-bottom: 1px solid var(--color-line-strong);
+    background-color: var(--color-table-head);
+    border-bottom: 1px solid var(--color-table-edge);
     color: var(--color-ink-2);
     white-space: nowrap;
     vertical-align: bottom;
   }
+  .data-table > thead > tr:first-child > th:first-child {
+    border-top-left-radius: calc(var(--radius-item) - 1px);
+  }
+  .data-table > thead > tr:first-child > th:last-child {
+    border-top-right-radius: calc(var(--radius-item) - 1px);
+  }
+  .data-table > tbody > tr:last-child > td:first-child {
+    border-bottom-left-radius: calc(var(--radius-item) - 1px);
+  }
+  .data-table > tbody > tr:last-child > td:last-child {
+    border-bottom-right-radius: calc(var(--radius-item) - 1px);
+  }
   .data-table > tbody > tr > td,
   .data-table > tbody > tr > th {
-    border-bottom: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--color-table-line);
     vertical-align: top;
     overflow-wrap: break-word;
   }
@@ -126,7 +154,7 @@
     background-color: var(--color-sunken);
   }
   .data-table > tbody > tr:hover {
-    background-color: #f0f8f7;
+    background-color: var(--color-table-hover);
   }
   /* numbers right, dates (and times) on one line; long free text may break anywhere */
   .data-table .num {
@@ -141,7 +169,7 @@
   }
   /* a total row: a stronger line above it */
   .data-table > tbody > tr.total > td {
-    border-top: 1px solid var(--color-line-strong);
+    border-top: 1px solid var(--color-table-edge);
     font-weight: 700;
   }
 }
@@ -241,3 +269,30 @@
   }
 }
 
+/* STEP 37: dark mode — the same tokens with dark values (the toggle in the header sets
+   <html data-theme="dark">, remembered in localStorage "tema"). The paper documents (the decision,
+   the procesverbal preview) stay white: they print as they look. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-surface: #131c2e;
+  --color-page: #0b1120;
+  --color-sunken: #0f1729;
+  --color-quote: #16213a;
+  --color-neutral-tint: #1c2840;
+  --color-primary-tint: #0f3533;
+  --color-line: #24324a;
+  --color-line-strong: #33445f;
+  --color-ink: #e6ebf2;
+  --color-ink-2: #a3b0c2;
+  --color-ink-3: #75839a;
+  --color-danger: #f26d6d;
+  --color-danger-bg: #3a1518;
+  --color-warning: #f2b84b;
+  --color-warning-bg: #36280c;
+  --color-success: #4cc77a;
+  --color-success-bg: #10301d;
+  --color-table-line: #1f3557;
+  --color-table-edge: #2c4a78;
+  --color-table-head: #13233f;
+  --color-table-hover: #172a4a;
+}
