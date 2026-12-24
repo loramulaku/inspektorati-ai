@@ -33,6 +33,7 @@ from sqlalchemy.orm import Session
 from app.ai import vendimi as ai
 from app.ai.catalog import load_catalog
 from app.core.errors import ApiError
+from app.core.festat import next_working_day
 from app.db.models import (
     Ankese,
     Attachment,
@@ -767,12 +768,19 @@ def _days(decision, key):
     return int((decision.shablloni or tekst.DEFAULT_TEMPLATE)[key])
 
 
+def term_end(start, days):
+    """The last day of a term of `days` days from `start` (the day itself not counted). A term that ends on a
+    weekend or an official holiday ends on the next working day (STEP 37: LPPA's rule for every deadline,
+    also the appeal and the 50 % payment term of a fine; before, they could end on a Saturday)."""
+    return next_working_day(start + timedelta(days=days))
+
+
 def deadlines(decision):
     """{afati_ankeses, afati_pageses} from the delivery date (+ appeal days, + payment days)."""
     if not decision.dorezuar_data:
         return {"afati_ankeses": None, "afati_pageses": None}
-    return {"afati_ankeses": decision.dorezuar_data + timedelta(days=_days(decision, "dite_ankese")),
-            "afati_pageses": decision.dorezuar_data + timedelta(days=_days(decision, "dite_pagese"))}
+    return {"afati_ankeses": term_end(decision.dorezuar_data, _days(decision, "dite_ankese")),
+            "afati_pageses": term_end(decision.dorezuar_data, _days(decision, "dite_pagese"))}
 
 
 def deliver(db: Session, decision, day, user):
@@ -796,7 +804,7 @@ def pay(db: Session, decision, day, amount, user):
     amount = Decimal(str(amount))
     full = Decimal(decision.shuma)
     start = decision.dorezuar_data or decision.data_vendimit
-    in_term = day <= start + timedelta(days=_days(decision, "dite_pagese"))
+    in_term = day <= term_end(start, _days(decision, "dite_pagese"))
     required = (full / 2) if in_term else full
     if amount > full:
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "payment_too_high", PAYMENT_TOO_HIGH)

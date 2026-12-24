@@ -16,6 +16,7 @@ from sqlalchemy import select
 
 from app.ai import gateway
 from app.ai import vendimi as ai
+from app.core.festat import next_working_day
 from app.db.models import (
     Ankese,
     Attachment,
@@ -29,6 +30,7 @@ from app.db.models import (
     RaportRresht,
     VendimGjobe,
 )
+from app.services.vendim_gjobe import term_end
 from helpers import PASSWORD
 
 FORM = {
@@ -315,8 +317,8 @@ def test_delivered_paid_and_the_fifty_percent_rule(client, db, case):
     assert client.post(f"/vendim-gjobe/{v['id']}/dorezimi", headers=h,
                        json={"data": (today + timedelta(days=1)).isoformat()}).status_code == 422
     delivered = client.post(f"/vendim-gjobe/{v['id']}/dorezimi", headers=h, json={"data": today.isoformat()}).json()
-    assert delivered["afati_ankeses"] == (today + timedelta(days=8)).isoformat()
-    assert delivered["afati_pageses"] == (today + timedelta(days=15)).isoformat()
+    assert delivered["afati_ankeses"] == next_working_day(today + timedelta(days=8)).isoformat()
+    assert delivered["afati_pageses"] == next_working_day(today + timedelta(days=15)).isoformat()
     low = client.post(f"/vendim-gjobe/{v['id']}/pagesa", headers=h, json={"data": today.isoformat(), "shuma": 20})
     assert low.status_code == 422 and low.json()["code"] == "payment_too_low"
     paid = client.post(f"/vendim-gjobe/{v['id']}/pagesa", headers=case["headers"]["director"],
@@ -327,6 +329,30 @@ def test_delivered_paid_and_the_fifty_percent_rule(client, db, case):
     assert [a.vlera_re["rregulli_50"] for a in audits(db, "vendim_gjobe_paguar")] == [True, False]
 
 
+def test_the_terms_of_the_decision_move_past_weekends_and_holidays(client, db, case):
+    """STEP 37: the appeal term (8 days) and the payment term (15 days) ending on a Saturday, a Sunday or an
+    official holiday end on the next working day, like every LPPA deadline; the 50 % still counts on that day."""
+    assert term_end(date(2026, 12, 5), 15) == date(2026, 12, 21)  # Sunday 20 → Monday 21
+    assert term_end(date(2026, 12, 5), 8) == date(2026, 12, 14)   # Sunday 13 → Monday 14
+    assert term_end(date(2026, 12, 10), 15) == date(2026, 12, 28)  # Friday 25 (Christmas) + the weekend → Monday 28
+    assert term_end(date(2026, 12, 24), 8) == date(2027, 1, 4)    # 1 and 2 January are holidays, then Sunday 3
+    assert term_end(date(2026, 12, 7), 8) == date(2026, 12, 15)   # a working Tuesday stays
+    h = case["headers"]["first"]
+    v = issued(client, case, procesverbal(client, db, case))
+    decision = db.get(VendimGjobe, v["id"])
+    decision.data_vendimit = date(2026, 12, 1)
+    db.commit()
+    delivered = client.post(f"/vendim-gjobe/{v['id']}/dorezimi", headers=h, json={"data": "2026-12-05"}).json()
+    assert (delivered["afati_ankeses"], delivered["afati_pageses"]) == ("2026-12-14", "2026-12-21")
+    # paid half on Monday 21: still within the term (before, the term had ended on Sunday 20 and 25 € was refused)
+    paid = client.post(f"/vendim-gjobe/{v['id']}/pagesa", headers=h, json={"data": "2026-12-21", "shuma": 25})
+    assert paid.status_code == 200, paid.json()
+    assert paid.json()["paguar_50"] is True
+    # a day later half is not enough
+    late = client.post(f"/vendim-gjobe/{v['id']}/pagesa", headers=h, json={"data": "2026-12-22", "shuma": 25})
+    assert late.status_code == 422 and late.json()["code"] == "payment_too_low"
+
+
 def test_unpaid_past_the_payment_deadline_is_in_the_alerts(client, db, case):
     v = issued(client, case, procesverbal(client, db, case))
     decision = db.get(VendimGjobe, v["id"])
@@ -334,7 +360,8 @@ def test_unpaid_past_the_payment_deadline_is_in_the_alerts(client, db, case):
     decision.dorezuar_data = date.today() - timedelta(days=20)
     db.commit()
     alerts = client.get("/afatet/paralajmerime", headers=case["headers"]["director"]).json()
-    assert [(a["id"], a["numri"], a["dite_vonese"]) for a in alerts["gjoba_pa_paguar"]] == [(v["id"], "13 Nr.1", 5)]
+    late = (date.today() - term_end(date.today() - timedelta(days=20), 15)).days  # 5, less when the term ended on a weekend
+    assert [(a["id"], a["numri"], a["dite_vonese"]) for a in alerts["gjoba_pa_paguar"]] == [(v["id"], "13 Nr.1", late)]
     assert "1006543229" not in str(alerts)
     decision = db.get(VendimGjobe, v["id"])
     decision.paguar_data, decision.paguar_shuma = date.today(), 50
