@@ -3,7 +3,7 @@ import i18n from '../../i18n'
 import {
   applyMention, canChange, dayLabel, fileProblem, mentionAt, mentionChoices, mentionedIds, merge, pieces, rows, typingText,
 } from './helpers'
-import { STOP_CODES, socketUrl } from './useChatSocket'
+import { STOP_CODES, socketProtocols, socketUrl } from './useChatSocket'
 
 const agim = { id: 2, emri: 'Agim', mbiemri: 'Berisha', role: 'inspektor' }
 const besa = { id: 3, emri: 'Besa', mbiemri: 'Krasniqi', role: 'inspektor' }
@@ -97,9 +97,10 @@ describe('attachments and the socket', () => {
     expect(fileProblem({ name: 'foto.jpg', type: 'image/jpeg', size: 11 * 1024 * 1024 }, 10)).toBe('chat.fileTooBig')
   })
 
-  it('opens the socket on the API host, wss for https', () => {
-    expect(socketUrl('http://localhost:8000', 'abc')).toBe('ws://localhost:8000/biseda/ws?token=abc')
-    expect(socketUrl('https://api.example.org', 'x y')).toBe('wss://api.example.org/biseda/ws?token=x+y')
+  it('opens the socket on the API host, wss for https, with the token in the protocols and not the URL', () => {
+    expect(socketUrl('http://localhost:8000')).toBe('ws://localhost:8000/biseda/ws')
+    expect(socketUrl('https://api.example.org')).toBe('wss://api.example.org/biseda/ws')
+    expect(socketProtocols('abc.def-g_h')).toEqual(['inspektorati', 'bearer.abc.def-g_h'])
   })
 })
 

@@ -13,11 +13,16 @@ import { API_URL, refreshAccessToken, tokens } from '../../api/client'
 const PING_MS = 25000
 const MAX_DELAY_MS = 30000
 
-export function socketUrl(base, token) {
+export function socketUrl(base) {
   const url = new URL('/biseda/ws', base)
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:'
-  url.searchParams.set('token', token ?? '')
   return url.toString()
+}
+
+/** The token travels in the handshake's Sec-WebSocket-Protocol, never in the URL (STEP 37: a URL is
+    written to the server's access log and the browser's console). */
+export function socketProtocols(token) {
+  return ['inspektorati', `bearer.${token ?? ''}`]
 }
 
 export const STOP_CODES = [4403, 4408]
@@ -44,7 +49,7 @@ export default function useChatSocket(onEvent) {
     function connect() {
       if (stopped) return
       const token = tokens.getAccess()
-      socket = new WebSocket(socketUrl(API_URL, token))
+      socket = new WebSocket(socketUrl(API_URL), socketProtocols(token))
       current.current = socket
       socket.onopen = () => {
         attempt = 0
@@ -77,12 +82,18 @@ export default function useChatSocket(onEvent) {
       }
     }
 
-    connect()
+    // one tick later: React's development double mount (mount, unmount, mount) then opens ONE socket
+    // instead of opening one and closing it while it connects (the browser logs that as an error)
+    retry = setTimeout(connect, 0)
     return () => {
       stopped = true
       clearTimeout(retry)
       clearInterval(ping)
-      socket?.close()
+      if (socket?.readyState === WebSocket.CONNECTING) {
+        socket.onopen = () => socket.close() // closing a connecting socket is an error in the console
+      } else {
+        socket?.close()
+      }
     }
   }, [])
 

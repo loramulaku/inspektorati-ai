@@ -25,6 +25,11 @@ FORM = {"lloji": "ankese", "emri": "Arben", "mbiemri": "Krasniqi", "numri_person
         "pershkrimi": "Një firmë ndërtimi i ka lënë materialet në trotuar, njerëzit ecin nëpër rrugë."}
 
 
+def protocols(token):
+    """The chat socket's handshake: the token in Sec-WebSocket-Protocol, never in the URL (STEP 37)."""
+    return ["inspektorati", f"bearer.{token}"]
+
+
 @pytest.fixture
 def person(db, make_user, auth_header):
     """A user with a name of its own and their headers: person("drejtor", "Drita", "Gashi")."""
@@ -109,15 +114,25 @@ def test_the_group_is_every_active_inspector_and_director_and_a_new_one_joins_at
                                 client.get("/biseda/anetaret", headers=team["agim"][1]).json()["anetaret"]]
 
 
+def test_the_token_travels_in_the_protocols_never_in_the_url(client, team):
+    """STEP 37: a URL is written to the access log and the browser console, so the token is not read from it."""
+    _, _, token = team["besa"]
+    with client.websocket_connect(f"/biseda/ws?token={token}") as socket:
+        assert receive(socket) == ("closed", chat.CLOSE_BAD_TOKEN)
+    with client.websocket_connect("/biseda/ws", subprotocols=protocols(token)) as socket:
+        assert socket.accepted_subprotocol == "inspektorati"  # the browser requires the answer to pick one
+        assert receive(socket)["lloji"] == "prania"
+
+
 def test_the_socket_refuses_non_members_and_closes_when_a_member_is_deactivated(client, person, team):
     admin, admin_headers, admin_token = person("admin", "Ada", "Admin")
-    with client.websocket_connect(f"/biseda/ws?token={admin_token}") as socket:
+    with client.websocket_connect("/biseda/ws", subprotocols=protocols(admin_token)) as socket:
         assert receive(socket) == ("closed", chat.CLOSE_NOT_ALLOWED)
-    with client.websocket_connect("/biseda/ws?token=jo-nje-token") as socket:
+    with client.websocket_connect("/biseda/ws", subprotocols=protocols('jo-nje-token')) as socket:
         assert receive(socket) == ("closed", chat.CLOSE_BAD_TOKEN)  # the client refreshes and retries
 
     besa, _, besa_token = team["besa"]
-    with client.websocket_connect(f"/biseda/ws?token={besa_token}") as socket:
+    with client.websocket_connect("/biseda/ws", subprotocols=protocols(besa_token)) as socket:
         assert receive(socket) == {"lloji": "prania", "perdoruesi_id": besa.id, "online": True}
         assert client.post(f"/admin/users/{besa.id}/deactivate", headers=admin_headers).status_code == 200
         assert receive(socket) == ("closed", chat.CLOSE_NOT_ALLOWED)
@@ -128,14 +143,14 @@ def test_the_socket_takes_only_pages_from_an_allowed_origin(client, team, monkey
     elsewhere is closed with 4408 and the client stops; a client without an Origin is judged by its token."""
     monkeypatch.setattr(config, "FRONTEND_ORIGINS", config.allowed_origins("http://localhost:5173", True))
     agim, _, token = team["agim"]
-    with client.websocket_connect(f"/biseda/ws?token={token}", headers={"origin": "http://localhost:5174"}) as socket:
+    with client.websocket_connect("/biseda/ws", subprotocols=protocols(token), headers={"origin": "http://localhost:5174"}) as socket:
         assert receive(socket) == ("closed", chat.CLOSE_BAD_ORIGIN)
-    with client.websocket_connect(f"/biseda/ws?token={token}", headers={"origin": "https://evil.example"}) as socket:
+    with client.websocket_connect("/biseda/ws", subprotocols=protocols(token), headers={"origin": "https://evil.example"}) as socket:
         assert receive(socket) == ("closed", chat.CLOSE_BAD_ORIGIN)
     for origin in ("http://localhost:5173", "http://127.0.0.1:5173"):
-        with client.websocket_connect(f"/biseda/ws?token={token}", headers={"origin": origin}) as socket:
+        with client.websocket_connect("/biseda/ws", subprotocols=protocols(token), headers={"origin": origin}) as socket:
             assert receive(socket) == {"lloji": "prania", "perdoruesi_id": agim.id, "online": True}
-    with client.websocket_connect(f"/biseda/ws?token={token}") as socket:
+    with client.websocket_connect("/biseda/ws", subprotocols=protocols(token)) as socket:
         assert receive(socket)["lloji"] == "prania"
 
 
@@ -151,7 +166,7 @@ def test_cors_answers_the_allowed_origins_only(client):
 def test_the_socket_closes_when_a_member_becomes_an_admin(client, person, team):
     _, admin_headers, _ = person("admin", "Ada", "Admin")
     agim, _, token = team["agim"]
-    with client.websocket_connect(f"/biseda/ws?token={token}") as socket:
+    with client.websocket_connect("/biseda/ws", subprotocols=protocols(token)) as socket:
         receive_kind(socket, "prania")
         assert client.patch(f"/admin/users/{agim.id}", headers=admin_headers, json={"role": "admin"}).status_code == 200
         assert receive(socket) == ("closed", chat.CLOSE_NOT_ALLOWED)
@@ -166,9 +181,9 @@ def test_typing_is_relayed_to_the_others_at_most_every_few_seconds(client, team,
     _, _, besa_token = team["besa"]
     clock = {"now": 1000.0}
     monkeypatch.setattr("app.api.routes.biseda.time.monotonic", lambda: clock["now"])
-    with client.websocket_connect(f"/biseda/ws?token={besa_token}") as besa:
+    with client.websocket_connect("/biseda/ws", subprotocols=protocols(besa_token)) as besa:
         receive_kind(besa, "prania")
-        with client.websocket_connect(f"/biseda/ws?token={agim_token}") as typist:
+        with client.websocket_connect("/biseda/ws", subprotocols=protocols(agim_token)) as typist:
             assert receive_kind(besa, "prania")["perdoruesi_id"] == agim.id
             typist.send_text("shkruan")
             assert receive_kind(besa, "shkruan") == {"lloji": "shkruan", "perdoruesi_id": agim.id}
@@ -183,8 +198,8 @@ def test_typing_is_relayed_to_the_others_at_most_every_few_seconds(client, team,
 def test_a_message_reaches_every_open_socket_at_once(client, team):
     agim, agim_headers, agim_token = team["agim"]
     _, _, besa_token = team["besa"]
-    with client.websocket_connect(f"/biseda/ws?token={agim_token}") as first, \
-            client.websocket_connect(f"/biseda/ws?token={besa_token}") as second:
+    with client.websocket_connect("/biseda/ws", subprotocols=protocols(agim_token)) as first, \
+            client.websocket_connect("/biseda/ws", subprotocols=protocols(besa_token)) as second:
         assert post(client, agim_headers, "Takim në 10:00").status_code == 201
         for socket in (first, second):
             event = receive_kind(socket, "i_ri")

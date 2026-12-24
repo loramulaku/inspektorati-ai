@@ -180,9 +180,14 @@ def test_the_map_loads_every_layer_with_the_demo_data(app, seed_users, demo):
         map_settled(app)
         assert not app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=map-error], [data-testid=list-error]")
         assert not app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=map-page] [aria-busy=true]")
-        total = int(app.find("[data-testid=kpi-total]").text.split()[0])
-        rows = app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=case-row]")
-        assert total > (40 if panel == "/drejtor" else 3) and rows, (panel, total)
+        # STEP 37: the map starts at the municipality building (zoom 14) and the counts are of the cases in
+        # view; the whole municipality in view shows them all
+        run(app, "map.jumpTo({zoom: 10})")
+        map_settled(app)
+        least = 40 if panel == "/drejtor" else 3
+        app.wait(lambda d: int(d.find_element(By.CSS_SELECTOR, "[data-testid=kpi-total]").text.split()[0]) > least,
+                 f"{panel}: fewer than {least} cases in view of the whole municipality")
+        assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=case-row]"), panel
         drawn = run(app, "return map.querySourceFeatures('rastet').length + map.querySourceFeatures('rastet-grumbuj').length")
         assert drawn > 0
         for key, layer_id in (("grumbuj", "grumbuj-pika"), ("nxehtesia", "nxehtesia"), ("pikat", "rastet")):

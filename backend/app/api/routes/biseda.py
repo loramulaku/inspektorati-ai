@@ -111,21 +111,37 @@ def _socket_user(token):
         return (user.id, None) if chat.is_member(user) else (None, chat.CLOSE_NOT_ALLOWED)
 
 
+PROTOCOL = "inspektorati"
+BEARER = "bearer."
+
+
+def socket_token(websocket):
+    """The access token from the handshake's Sec-WebSocket-Protocol: ["inspektorati", "bearer.<token>"]
+    (STEP 37). Never in the URL: a URL ends up in the server's access log and the browser's console."""
+    for offered in websocket.scope.get("subprotocols") or []:
+        if offered.startswith(BEARER):
+            return offered[len(BEARER):]
+    return ""
+
+
 @router.websocket("/ws")
-async def socket(websocket: WebSocket, token: str = ""):
+async def socket(websocket: WebSocket):
     """Real time: events {"lloji": "i_ri" | "ndryshuar" | "fshire" | "ngulur" | "prania" | "shkruan", …}.
     The client sends "ping" (keep-alive) and "shkruan" while its user types (STEP 37): relayed to everyone as
     {"lloji": "shkruan", "perdoruesi_id"} at most once every TYPING_EVERY_S seconds per socket, never stored.
     A bad / expired token: closed with 4401 (the client refreshes it); not a member: 4403 (it stops).
     A browser page from an address that is not allowed (the same list as CORS, FRONTEND_ORIGIN): 4408.
-    Clients that send no Origin (not a browser) are judged by their token alone."""
+    Clients that send no Origin (not a browser) are judged by their token alone.
+    The token comes in the subprotocols (socket_token); the answer picks "inspektorati" (a browser that
+    offered protocols drops a handshake that picks none)."""
+    chosen = PROTOCOL if PROTOCOL in (websocket.scope.get("subprotocols") or []) else None
     origin = (websocket.headers.get("origin") or "").rstrip("/")
     if origin and origin not in config.FRONTEND_ORIGINS:
-        await websocket.accept()
+        await websocket.accept(subprotocol=chosen)
         await websocket.close(code=chat.CLOSE_BAD_ORIGIN)
         return
-    user_id, refusal = await run_in_threadpool(_socket_user, token)
-    await websocket.accept()
+    user_id, refusal = await run_in_threadpool(_socket_user, socket_token(websocket))
+    await websocket.accept(subprotocol=chosen)
     if refusal:
         await websocket.close(code=refusal)
         return
