@@ -14,247 +14,519 @@ checklist of this step: each row ends PASS (checked, no bug) or FIXED (a bug was
 the test that proves it.
 
 PAGES (44)
+Every page below, for every role that has it, was also checked by three tests: no console error and
+no unexpected 4xx/5xx (test_step37_console), no serious or critical axe problem in light and dark
+(test_step37_a11y_ui), nothing sticking out at 1366 px and on a phone (test_step36_ui): "console, axe,
+fit" in the Proof column. Every staff page also got the dark-mode contrast fix of the solid fills and
+the sticky header that never hides what is scrolled to (test_step37_layout_ui).
+
 | Page | Component | Roles | Status | Proof |
 |---|---|---|---|---|
-| / | Landing | public | PAGE_/ | |
-| /kerkese | KerkesaForm | public | PAGE_/kerkese | |
-| /kerkese/konfirmim/:numri | Konfirmim | public | PAGE_/kerkese/konfirmim/:numri | |
-| /gjurmo | Gjurmo | public | PAGE_/gjurmo | |
-| /gjurmo/:numri | Gjurmo | public | PAGE_/gjurmo/:numri | |
-| /kycu | Login | public | PAGE_/kycu | |
-| /inspektor | Dashboard | inspektor | PAGE_/inspektor | |
-| /inspektor/rastet | RastetEMiaPage | inspektor | PAGE_/inspektor/rastet | |
-| /inspektor/pushimet | Kalendari | inspektor | PAGE_/inspektor/pushimet | |
-| /inspektor/raportet | RaportetEMia | inspektor | PAGE_/inspektor/raportet | |
-| /drejtor | Dashboard | drejtor | PAGE_/drejtor | |
-| /drejtor/caktimi | Caktimi | drejtor | PAGE_/drejtor/caktimi | |
-| /drejtor/anuluara | Anuluara | drejtor | PAGE_/drejtor/anuluara | |
-| /drejtor/pushimet | Pushimet | drejtor | PAGE_/drejtor/pushimet | |
-| /drejtor/pushimet/kalendari | Kalendari | drejtor | PAGE_/drejtor/pushimet/kalendari | |
-| /drejtor/inspektore | Inspektoret | drejtor | PAGE_/drejtor/inspektore | |
-| /drejtor/inspektore/regjistro | Navigate | drejtor | PAGE_/drejtor/inspektore/regjistro | |
-| /drejtor/baza-ligjore | BazatLigjore | drejtor | PAGE_/drejtor/baza-ligjore | |
-| /harta/vendet-e-mesuara | VendetEMesuara | drejtor | PAGE_/harta/vendet-e-mesuara | |
-| /kerkesat/:id/kategorizim | Kategorizimi | inspektor, drejtor | PAGE_/kerkesat/:id/kategorizim | |
-| /baza-ligjore | BazaLigjore | inspektor, drejtor | PAGE_/baza-ligjore | |
-| /njoftimet | NjoftimetPage | inspektor, drejtor | PAGE_/njoftimet | |
-| /procesverbalet | Procesverbalet | inspektor, drejtor | PAGE_/procesverbalet | |
-| /procesverbal/:id | Procesverbali | inspektor, drejtor | PAGE_/procesverbal/:id | |
-| /biseda | Biseda | inspektor, drejtor | PAGE_/biseda | |
-| /harta | HartaAnkesave | inspektor, drejtor | PAGE_/harta | |
-| /evidenca | Evidenca | drejtor, admin | PAGE_/evidenca | |
-| /raporti | Raporti | drejtor, admin | PAGE_/raporti | |
-| /raportet | RaportetDrejtori | drejtor, admin | PAGE_/raportet | |
-| /llojet-parashtreses | LlojetParashtreses | drejtor, admin | PAGE_/llojet-parashtreses | |
-| /raportet/:id | RaportiPunes | inspektor, drejtor, admin | PAGE_/raportet/:id | |
-| /vendimet-gjobe | VendimetGjobe | inspektor, drejtor, admin | PAGE_/vendimet-gjobe | |
-| /vendim-gjobe/:id | VendimGjobe | inspektor, drejtor, admin | PAGE_/vendim-gjobe/:id | |
-| /admin | Overview | admin | PAGE_/admin | |
-| /admin/perdoruesit | Perdoruesit | admin | PAGE_/admin/perdoruesit | |
-| /admin/titujt | Titujt | admin | PAGE_/admin/titujt | |
-| /admin/kategorite | Kategorite | admin | PAGE_/admin/kategorite | |
-| /admin/audit | Audit | admin | PAGE_/admin/audit | |
-| /admin/baza-ligjore | BazatLigjore | admin | PAGE_/admin/baza-ligjore | |
-| /admin/llojet-inspektimit | LlojetInspektimit | admin | PAGE_/admin/llojet-inspektimit | |
-| /admin/arsyet-devijimit | ListaEmrave | admin | PAGE_/admin/arsyet-devijimit | |
-| /admin/llojet-mostrave | ListaEmrave | admin | PAGE_/admin/llojet-mostrave | |
-| /admin/masat | Masat | admin | PAGE_/admin/masat | |
-| /admin/shablloni-vendimit | ShablloniVendimit | admin | PAGE_/admin/shablloni-vendimit | |
+| / | Landing | public | PASS | console, axe, fit |
+| /kerkese | KerkesaForm | public | FIXED | the place picker opens at the Komuna building (test_step37_maps_ui); 20 complaints/h per address (test_rate_limits); the file field labelled (test_step37_a11y_ui); console, axe, fit |
+| /kerkese/konfirmim/:numri | Konfirmim | public | PASS | console, axe, fit |
+| /gjurmo | Gjurmo | public | PASS | console, axe, fit |
+| /gjurmo/:numri | Gjurmo | public | PASS | console, axe, fit |
+| /kycu | Login | public | FIXED | password guessing limited: 5 wrong per account and address in 15 min, 20 per address (test_rate_limits); console, axe, fit |
+| /inspektor | Dashboard | inspektor | FIXED | on a tablet it was 42 px wider than the screen: the column shrinks, a case row wraps (test_step37_layout_ui, found by the screenshots); console, axe, fit |
+| /inspektor/rastet | RastetEMiaPage | inspektor | FIXED | 170 queries → 11, p95 90 → 19 ms (test_perf_queries); a row wraps on a narrow screen (test_step37_layout_ui); console, axe, fit |
+| /inspektor/pushimet | Kalendari | inspektor | FIXED | the weekday header and the days of other months readable (axe contrast); console, axe, fit |
+| /inspektor/raportet | RaportetEMia | inspektor | PASS | console, axe, fit |
+| /drejtor | Dashboard | drejtor | PASS | console, axe, fit |
+| /drejtor/caktimi | Caktimi | drejtor | FIXED | the queue 53 → 12 queries, the assigned list 333 → 11 (test_perf_queries); the tab bar sticky (test_step37_layout_ui); console, axe, fit |
+| /drejtor/anuluara | Anuluara | drejtor | FIXED | 83 queries → 9 (test_perf_queries); console, axe, fit |
+| /drejtor/pushimet | Pushimet | drejtor | PASS | console, axe, fit |
+| /drejtor/pushimet/kalendari | Kalendari | drejtor | FIXED | the weekday header and the days of other months readable (axe contrast); console, axe, fit |
+| /drejtor/inspektore | Inspektoret | drejtor | PASS | console, axe, fit |
+| /drejtor/inspektore/regjistro | Navigate | drejtor | PASS | a redirect to /drejtor/inspektore (test_step36_ui); console, axe, fit |
+| /drejtor/baza-ligjore | BazatLigjore | drejtor | PASS | console, axe, fit |
+| /harta/vendet-e-mesuara | VendetEMesuara | drejtor | PASS | console, axe, fit |
+| /kerkesat/:id/kategorizim | Kategorizimi | inspektor, drejtor | FIXED | an inspector opens only unassigned cases and their own (test_step37_object_access); the mini-map shows the Komuna and the case, the route from the Komuna (test_step37_maps_ui); console, axe, fit |
+| /baza-ligjore | BazaLigjore | inspektor, drejtor | PASS | console, axe, fit |
+| /njoftimet | NjoftimetPage | inspektor, drejtor | PASS | console, axe, fit |
+| /procesverbalet | Procesverbalet | inspektor, drejtor | FIXED | 350 queries → 4, p95 272 → 15 ms (test_perf_queries); the tab bar sticky (test_step37_layout_ui); console, axe, fit |
+| /procesverbal/:id | Procesverbali | inspektor, drejtor | FIXED | the route from the Komuna (test_step37_maps_ui); the action bar sticky (test_step37_layout_ui); console, axe, fit |
+| /biseda | Biseda | inspektor, drejtor | FIXED | "… po shkruan" (test_biseda); the token out of the socket URL and no console error (test_biseda, test_step37_console); grouping, jump to the newest (helpers.test); the message and members' lists reachable by keyboard (test_step37_a11y_ui, test_step37_layout_ui); console, axe, fit |
+| /harta | HartaAnkesave | inspektor, drejtor | FIXED | starts at the Komuna building, "Qendro te Komuna", the route from it (test_step37_maps_ui); the text contrast (axe); opens 300 ms sooner (test_step37_perf_ui); console, axe, fit |
+| /evidenca | Evidenca | drejtor, admin | FIXED | the PDF export p95 345 → 143 ms (perf_api); the table in the blue frame (test_step37_layout_ui); console, axe, fit |
+| /raporti | Raporti | drejtor, admin | FIXED | the zeros readable (axe contrast); console, axe, fit |
+| /raportet | RaportetDrejtori | drejtor, admin | PASS | console, axe, fit |
+| /llojet-parashtreses | LlojetParashtreses | drejtor, admin | PASS | console, axe, fit |
+| /raportet/:id | RaportiPunes | inspektor, drejtor, admin | FIXED | the report's toolbar sticky (test_step37_layout_ui); console, axe, fit |
+| /vendimet-gjobe | VendimetGjobe | inspektor, drejtor, admin | FIXED | 44 queries → 4 (test_perf_queries); console, axe, fit |
+| /vendim-gjobe/:id | VendimGjobe | inspektor, drejtor, admin | FIXED | redesigned in one full-screen view with its server PDF (test_step37_vendim_ui, test_vendim_gjobe_pdf); the terms move past weekends and holidays (test_vendim_gjobe); the drawer's × always closes, the phone bar fits (test_step37_vendim_ui); console, axe, fit |
+| /admin | Overview | admin | FIXED | the statistics 41 queries → 8 (test_perf_queries); console, axe, fit |
+| /admin/perdoruesit | Perdoruesit | admin | FIXED | the table in the blue frame, light and dark (test_step37_layout_ui); console, axe, fit |
+| /admin/titujt | Titujt | admin | PASS | console, axe, fit |
+| /admin/kategorite | Kategorite | admin | FIXED | 87 queries → 8 (test_perf_queries); console, axe, fit |
+| /admin/audit | Audit | admin | FIXED | 38 queries → 9 (test_perf_queries); console, axe, fit |
+| /admin/baza-ligjore | BazatLigjore | admin | PASS | console, axe, fit |
+| /admin/llojet-inspektimit | LlojetInspektimit | admin | PASS | console, axe, fit |
+| /admin/arsyet-devijimit | ListaEmrave | admin | PASS | console, axe, fit |
+| /admin/llojet-mostrave | ListaEmrave | admin | PASS | console, axe, fit |
+| /admin/masat | Masat | admin | PASS | console, axe, fit |
+| /admin/shablloni-vendimit | ShablloniVendimit | admin | PASS | console, axe, fit |
 
-ENDPOINTS (152) — access: not logged in / inspektor / drejtor / admin (A = let in)
+ENDPOINTS (153: 152 + the decision's PDF, new in this step) — access: not logged in / inspektor / drejtor / admin (A = let in)
+Every endpoint: its access for each role is the reviewed table of test_role_matrix (all 153); every call
+the frontend makes matches the OpenAPI schema (test_frontend_api, 136 calls); injection in its
+parameters is inert (test_security_step37); p95 = 20 runs on a copy of the real data
+(scripts/perf_api.py, targets: read < 200 ms, write < 500 ms; none over).
+
 | Endpoint | Access | Tests that call it | Status |
 |---|---|---|---|
-| GET /admin/ai-perdorimi | 401 403 403 A | test_ai_gateway | ENDPOINT |
-| GET /admin/arsyet-devijimit | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
-| POST /admin/arsyet-devijimit | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
-| DELETE /admin/arsyet-devijimit/{entry_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
-| PATCH /admin/arsyet-devijimit/{entry_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
-| GET /admin/audit | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_qa_step27 … | ENDPOINT |
-| GET /admin/kategorite | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_step36_ui | ENDPOINT |
-| POST /admin/kategorite | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_step36_ui | ENDPOINT |
-| DELETE /admin/kategorite/{kategori_id} | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_step36_ui | ENDPOINT |
-| PATCH /admin/kategorite/{kategori_id} | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_step36_ui | ENDPOINT |
-| GET /admin/llojet-inspektimit | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
-| POST /admin/llojet-inspektimit | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
-| DELETE /admin/llojet-inspektimit/{type_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
-| PATCH /admin/llojet-inspektimit/{type_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
-| GET /admin/llojet-mostrave | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
-| POST /admin/llojet-mostrave | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
-| DELETE /admin/llojet-mostrave/{entry_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
-| PATCH /admin/llojet-mostrave/{entry_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | ENDPOINT |
-| GET /admin/masat | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
-| PATCH /admin/masat/{masa_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
-| GET /admin/nenkategorite | 401 403 403 A | test_admin | ENDPOINT |
-| POST /admin/nenkategorite | 401 403 403 A | test_admin | ENDPOINT |
-| DELETE /admin/nenkategorite/{kategori_id} | 401 403 403 A | test_admin | ENDPOINT |
-| PATCH /admin/nenkategorite/{kategori_id} | 401 403 403 A | test_admin | ENDPOINT |
-| GET /admin/paneli | 401 403 403 A | test_roles | ENDPOINT |
-| GET /admin/perdorues | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_auth_tokens_ui … | ENDPOINT |
-| POST /admin/perdorues | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_auth_tokens_ui … | ENDPOINT |
-| DELETE /admin/perdorues/{user_id} | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_auth_tokens_ui … | ENDPOINT |
-| PATCH /admin/perdorues/{user_id} | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_auth_tokens_ui … | ENDPOINT |
-| GET /admin/statistika | 401 403 403 A | test_admin, test_ui | ENDPOINT |
-| GET /admin/tituj | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | ENDPOINT |
-| POST /admin/tituj | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | ENDPOINT |
-| DELETE /admin/tituj/{title_id} | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | ENDPOINT |
-| PATCH /admin/tituj/{title_id} | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | ENDPOINT |
-| GET /admin/users | 401 403 403 A | test_admin_users, test_biseda | ENDPOINT |
-| POST /admin/users | 401 403 403 A | test_admin_users, test_biseda | ENDPOINT |
-| PATCH /admin/users/{user_id} | 401 403 403 A | test_admin_users, test_biseda | ENDPOINT |
-| POST /admin/users/{user_id}/deactivate | 401 403 403 A | test_admin_users, test_biseda | ENDPOINT |
-| GET /afatet/paralajmerime | 401 403 A A | test_evidenca, test_vendim_gjobe | ENDPOINT |
-| GET /attachments/{attachment_id}/download | 401 A A A | test_bazat, test_biseda, test_kerkesa, test_procesverbal_konfigurimi … | ENDPOINT |
-| POST /auth/login | A A A A | test_admin, test_admin_users, test_auth, test_evidenca … | ENDPOINT |
-| POST /auth/logout | A A A A | test_auth | ENDPOINT |
-| GET /auth/me | 401 A A A | test_admin_users, test_auth, test_pushimet_kalendari_ui | ENDPOINT |
-| POST /auth/refresh | 401 401 401 401 | test_admin_users, test_auth, test_auth_refresh_ui | ENDPOINT |
-| GET /auth/sektoret | A A A A | test_auth | ENDPOINT |
-| GET /baza-ligjore | 401 A A A | test_bazat, test_ligji_ui, test_nenet_ui, test_offline_ui … | ENDPOINT |
-| POST /baza-ligjore | 401 403 A A | test_bazat, test_ligji_ui, test_nenet_ui, test_offline_ui … | ENDPOINT |
-| DELETE /baza-ligjore/{baza_id} | 401 403 A A | test_bazat, test_ligji_ui, test_nenet_ui, test_offline_ui … | ENDPOINT |
-| PATCH /baza-ligjore/{baza_id} | 401 403 A A | test_bazat, test_ligji_ui, test_nenet_ui, test_offline_ui … | ENDPOINT |
-| POST /drejtor/inspektore | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_procesverbal … | ENDPOINT |
-| GET /drejtor/paneli | 401 403 A 403 | test_roles | ENDPOINT |
-| GET /evidenca | 401 403 A A | test_evidenca, test_evidenca_ui, test_lloji_parashtreses, test_qa_cross_flows … | ENDPOINT |
-| GET /evidenca/eksport.pdf | 401 403 A A | test_evidenca | ENDPOINT |
-| GET /evidenca/eksport.xlsx | 401 403 A A | test_evidenca | ENDPOINT |
-| GET /evidenca/zyrtaret | 401 403 A A | test_evidenca | ENDPOINT |
-| PATCH /evidenca/{burimi}/{case_id} | 401 403 A A | test_evidenca, test_evidenca_ui, test_lloji_parashtreses, test_qa_cross_flows … | ENDPOINT |
-| GET /harta/pa-vendndodhje | 401 403 A 403 | test_harta, test_harta_load_ui, test_vendndodhja_ai | ENDPOINT |
-| GET /harta/rastet | 401 A A 403 | test_harta, test_harta_load_ui, test_harta_ui, test_vendim_gjobe … | ENDPOINT |
-| PUT /harta/rastet/{kerkesa_id}/vendndodhja | 401 A A 403 | test_harta, test_harta_load_ui, test_harta_ui, test_vendim_gjobe … | ENDPOINT |
-| GET /harta/vendet | A A A A | test_harta, test_harta_load_ui, test_step36_ui, test_vendndodhja_ai … | ENDPOINT |
-| GET /harta/vendet-e-mesuara | 401 403 A 403 | test_step36_ui, test_vendndodhja_ai, test_vendndodhja_ui | ENDPOINT |
-| PATCH /harta/vendet-e-mesuara/{alias_id} | 401 403 A 403 | test_step36_ui, test_vendndodhja_ai, test_vendndodhja_ui | ENDPOINT |
-| DELETE /harta/vendet-e-mesuara/{alias_id} | 401 403 A 403 | test_step36_ui, test_vendndodhja_ai, test_vendndodhja_ui | ENDPOINT |
-| GET /inspektor/paneli | 401 A 403 403 | test_roles | ENDPOINT |
-| GET /inspektore | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_procesverbal … | ENDPOINT |
-| POST /inspektore/{inspektori_id}/pushim | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_procesverbal … | ENDPOINT |
-| GET /kategorite | 401 A A 403 | test_admin, test_admin_ui, test_kategorizim, test_live_journey … | ENDPOINT |
-| GET /kerkesa | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| POST /kerkesa | A A A A | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| GET /kerkesa/anuluara | 401 A A A | test_anulimi | ENDPOINT |
-| GET /kerkesa/gjurmo/{numri} | A A A A | test_anulimi, test_kerkesa | ENDPOINT |
-| GET /kerkesa/per-caktim | 401 403 A 403 | test_ai_gateway, test_anulimi, test_caktimi, test_caktimi_ui … | ENDPOINT |
-| GET /kerkesa/te-caktuara | 401 403 A 403 | test_anulimi, test_ekipi | ENDPOINT |
-| GET /kerkesa/te-miat | 401 A 403 403 | test_anulimi, test_ekipi, test_procesverbal | ENDPOINT |
-| GET /kerkesa/{kerkesa_id} | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| POST /kerkesa/{kerkesa_id}/analyze | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| POST /kerkesa/{kerkesa_id}/anulo | 401 403 A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| POST /kerkesa/{kerkesa_id}/cakto | 401 403 A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| GET /kerkesa/{kerkesa_id}/ekipi | 401 403 A A | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| POST /kerkesa/{kerkesa_id}/ekipi | 401 403 A A | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| DELETE /kerkesa/{kerkesa_id}/ekipi/{inspektori_id} | 401 403 A A | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| PATCH /kerkesa/{kerkesa_id}/kategorizim | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| POST /kerkesa/{kerkesa_id}/kerko-anulim | 401 A 403 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| GET /kerkesa/{kerkesa_id}/nenet | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| POST /kerkesa/{kerkesa_id}/nenet/{nr} | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| DELETE /kerkesa/{kerkesa_id}/nenet/{nr} | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| GET /kerkesa/{kerkesa_id}/lloji | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| PUT /kerkesa/{kerkesa_id}/lloji | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| POST /kerkesa/{kerkesa_id}/procesverbal | 401 A 403 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| POST /kerkesa/{kerkesa_id}/refuzo-anulim | 401 403 A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | ENDPOINT |
-| POST /ligji/kerko | 401 A A 403 | test_ligji, test_live_journey | ENDPOINT |
-| GET /llojet-parashtreses | 401 403 A A | test_evidenca_ui, test_llojet, test_qa_step19, test_qa_step26 … | ENDPOINT |
-| POST /llojet-parashtreses | 401 403 403 A | test_evidenca_ui, test_llojet, test_qa_step19, test_qa_step26 … | ENDPOINT |
-| DELETE /llojet-parashtreses/{lloji_id} | 401 403 403 A | test_evidenca_ui, test_llojet, test_qa_step19, test_qa_step26 … | ENDPOINT |
-| PATCH /llojet-parashtreses/{lloji_id} | 401 403 403 A | test_evidenca_ui, test_llojet, test_qa_step19, test_qa_step26 … | ENDPOINT |
-| GET /njoftimet | 401 A A 403 | test_biseda, test_biseda_ui, test_caktimi, test_evidenca … | ENDPOINT |
-| GET /procesverbal/{procesverbal_id} | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
-| PATCH /procesverbal/{procesverbal_id} | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
-| GET /procesverbal/{procesverbal_id}/opsionet | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
-| GET /procesverbal/{procesverbal_id}/pdf | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
-| POST /procesverbal/{procesverbal_id}/perfundo | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
-| POST /procesverbal/{procesverbal_id}/rihap | 401 403 A 403 | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
-| GET /procesverbalet | 401 A A A | test_procesverbal, test_procesverbal_ui, test_qa_step19, test_qa_step20 … | ENDPOINT |
-| POST /pushim/{pushim_id}/anulo | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_pushimet_kalendari_ui … | ENDPOINT |
-| PATCH /pushim/{pushim_id}/kthim | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_pushimet_kalendari_ui … | ENDPOINT |
-| GET /pushimet | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_pushimet_kalendari_ui … | ENDPOINT |
-| GET /pushimet/te-mia | 401 A 403 403 | test_caktimi, test_pushimet_kalendari_ui | ENDPOINT |
-| GET /raporti | 401 403 A A | test_evidenca, test_evidenca_ui, test_qa_full_flow, test_qa_step19 … | ENDPOINT |
-| GET /raporti/eksport.pdf | 401 403 A A | test_evidenca | ENDPOINT |
-| GET /raporti/eksport.xlsx | 401 403 A A | test_evidenca | ENDPOINT |
-| GET /raportet | 401 403 A A | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
-| POST /raportet | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
-| POST /raportet/drejtoria | 401 403 A 403 | test_raportet, test_step36_ui | ENDPOINT |
-| GET /raportet/statusi | 401 A 403 403 | test_raportet | ENDPOINT |
-| GET /raportet/te-mia | 401 A 403 403 | test_raportet | ENDPOINT |
-| GET /raportet/{raport_id} | 401 A A A | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
-| PATCH /raportet/{raport_id} | 401 A A 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
-| POST /raportet/{raport_id}/dergo | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
-| POST /raportet/{raport_id}/kthe | 401 403 A 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
-| GET /raportet/{raport_id}/pdf | 401 A A A | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
-| POST /raportet/{raport_id}/prano | 401 403 A 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
-| POST /raportet/{raport_id}/rifresko | 401 A A 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
-| POST /raportet/{raport_id}/rreshtat | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
-| DELETE /raportet/{raport_id}/rreshtat/{row_id} | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
-| PATCH /raportet/{raport_id}/rreshtat/{row_id} | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | ENDPOINT |
-| GET /tituj | 401 403 A A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | ENDPOINT |
-| GET /biseda/anetaret | 401 A A 403 | test_biseda | ENDPOINT |
-| GET /biseda/kerko | 401 A A 403 | test_biseda | ENDPOINT |
-| POST /biseda/lexuar | 401 A A 403 | test_biseda, test_biseda_ui | ENDPOINT |
-| GET /biseda/mesazhet | 401 A A 403 | test_biseda, test_biseda_ui, test_step36_ui | ENDPOINT |
-| POST /biseda/mesazhet | 401 A A 403 | test_biseda, test_biseda_ui, test_step36_ui | ENDPOINT |
-| DELETE /biseda/mesazhet/{mesazh_id} | 401 A A 403 | test_biseda, test_biseda_ui, test_step36_ui | ENDPOINT |
-| PATCH /biseda/mesazhet/{mesazh_id} | 401 A A 403 | test_biseda, test_biseda_ui, test_step36_ui | ENDPOINT |
-| DELETE /biseda/mesazhet/{mesazh_id}/ngulur | 401 403 A 403 | test_biseda, test_biseda_ui, test_step36_ui | ENDPOINT |
-| POST /biseda/mesazhet/{mesazh_id}/ngulur | 401 403 A 403 | test_biseda, test_biseda_ui, test_step36_ui | ENDPOINT |
-| GET /biseda/ngulura | 401 A A 403 | test_biseda | ENDPOINT |
-| GET /biseda/statusi | 401 A A 403 | test_biseda | ENDPOINT |
-| GET /biseda/te-reja | 401 A A 403 | test_biseda | ENDPOINT |
-| GET /procesverbal/{procesverbal_id}/vendim-gjobe | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
-| POST /procesverbal/{procesverbal_id}/vendim-gjobe | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | ENDPOINT |
-| GET /vendim-gjobe/{vendim_id} | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
-| PATCH /vendim-gjobe/{vendim_id} | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
-| POST /vendim-gjobe/{vendim_id}/anulo | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
-| POST /vendim-gjobe/{vendim_id}/arsyetimi | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
-| POST /vendim-gjobe/{vendim_id}/dorezimi | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
-| POST /vendim-gjobe/{vendim_id}/lesho | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
-| POST /vendim-gjobe/{vendim_id}/numri | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
-| POST /vendim-gjobe/{vendim_id}/pagesa | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | ENDPOINT |
-| GET /vendimet-gjobe | 401 A A A | test_qa_step19, test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_ui | ENDPOINT |
-| GET /shablloni-vendimit | 401 A A A | test_qa_step19, test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_ui | ENDPOINT |
-| GET /admin/shablloni-vendimit | 401 403 403 A | test_qa_step19, test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_ui | ENDPOINT |
-| PUT /admin/shablloni-vendimit | 401 403 403 A | test_qa_step19, test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_ui | ENDPOINT |
+| GET /admin/ai-perdorimi | 401 403 403 A | test_ai_gateway | PASS · p95 8 ms |
+| GET /admin/arsyet-devijimit | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | PASS · p95 13 ms |
+| POST /admin/arsyet-devijimit | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | PASS |
+| DELETE /admin/arsyet-devijimit/{entry_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | PASS |
+| PATCH /admin/arsyet-devijimit/{entry_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | PASS |
+| GET /admin/audit | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_qa_step27 … | FIXED: 38 queries → 9 (test_perf_queries); injection in the filters is inert (test_security_step37) · p95 20 ms |
+| GET /admin/kategorite | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_step36_ui | FIXED: 87 queries → 8 (test_perf_queries) · p95 16 ms |
+| POST /admin/kategorite | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_step36_ui | PASS |
+| DELETE /admin/kategorite/{kategori_id} | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_step36_ui | PASS |
+| PATCH /admin/kategorite/{kategori_id} | 401 403 403 A | test_admin, test_admin_ui, test_qa_step19, test_step36_ui | PASS |
+| GET /admin/llojet-inspektimit | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | PASS · p95 22 ms |
+| POST /admin/llojet-inspektimit | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | PASS |
+| DELETE /admin/llojet-inspektimit/{type_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | PASS |
+| PATCH /admin/llojet-inspektimit/{type_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | PASS |
+| GET /admin/llojet-mostrave | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | PASS · p95 8 ms |
+| POST /admin/llojet-mostrave | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | PASS |
+| DELETE /admin/llojet-mostrave/{entry_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | PASS |
+| PATCH /admin/llojet-mostrave/{entry_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_step19, test_step36_ui | PASS |
+| GET /admin/masat | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | PASS · p95 11 ms |
+| PATCH /admin/masat/{masa_id} | 401 403 403 A | test_procesverbal_config_ui, test_procesverbal_konfigurimi, test_qa_full_flow, test_qa_step19 … | PASS |
+| GET /admin/nenkategorite | 401 403 403 A | test_admin | FIXED: 80 queries → 8 (test_perf_queries) · p95 16 ms |
+| POST /admin/nenkategorite | 401 403 403 A | test_admin | PASS |
+| DELETE /admin/nenkategorite/{kategori_id} | 401 403 403 A | test_admin | PASS |
+| PATCH /admin/nenkategorite/{kategori_id} | 401 403 403 A | test_admin | PASS |
+| GET /admin/paneli | 401 403 403 A | test_roles | PASS · p95 5 ms |
+| GET /admin/perdorues | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_auth_tokens_ui … | PASS · p95 12 ms |
+| POST /admin/perdorues | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_auth_tokens_ui … | PASS |
+| DELETE /admin/perdorues/{user_id} | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_auth_tokens_ui … | PASS |
+| PATCH /admin/perdorues/{user_id} | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_auth_tokens_ui … | PASS |
+| GET /admin/statistika | 401 403 403 A | test_admin, test_ui | FIXED: 41 queries → 8 (test_perf_queries) · p95 27 ms |
+| GET /admin/tituj | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | PASS · p95 5 ms |
+| POST /admin/tituj | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | PASS |
+| DELETE /admin/tituj/{title_id} | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | PASS |
+| PATCH /admin/tituj/{title_id} | 401 403 403 A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | PASS |
+| GET /admin/users | 401 403 403 A | test_admin_users, test_biseda | PASS · p95 6 ms |
+| POST /admin/users | 401 403 403 A | test_admin_users, test_biseda | PASS |
+| PATCH /admin/users/{user_id} | 401 403 403 A | test_admin_users, test_biseda | PASS |
+| POST /admin/users/{user_id}/deactivate | 401 403 403 A | test_admin_users, test_biseda | PASS |
+| GET /afatet/paralajmerime | 401 403 A A | test_evidenca, test_vendim_gjobe | PASS · p95 11 ms |
+| GET /attachments/{attachment_id}/download | 401 A A A | test_bazat, test_biseda, test_kerkesa, test_procesverbal_konfigurimi … | FIXED: a complainant's file only for the case's people, a chat file for the chat (test_step37_object_access) · p95 8 ms |
+| POST /auth/login | A A A A | test_admin, test_admin_users, test_auth, test_evidenca … | FIXED: password guessing limited, 429 with Retry-After (test_rate_limits) |
+| POST /auth/logout | A A A A | test_auth | PASS |
+| GET /auth/me | 401 A A A | test_admin_users, test_auth, test_pushimet_kalendari_ui | PASS · p95 4 ms |
+| POST /auth/refresh | 401 401 401 401 | test_admin_users, test_auth, test_auth_refresh_ui | PASS |
+| GET /auth/sektoret | A A A A | test_auth | PASS · p95 4 ms |
+| GET /baza-ligjore | 401 A A A | test_bazat, test_ligji_ui, test_nenet_ui, test_offline_ui … | PASS · p95 12 ms |
+| POST /baza-ligjore | 401 403 A A | test_bazat, test_ligji_ui, test_nenet_ui, test_offline_ui … | PASS |
+| DELETE /baza-ligjore/{baza_id} | 401 403 A A | test_bazat, test_ligji_ui, test_nenet_ui, test_offline_ui … | PASS |
+| PATCH /baza-ligjore/{baza_id} | 401 403 A A | test_bazat, test_ligji_ui, test_nenet_ui, test_offline_ui … | PASS |
+| POST /drejtor/inspektore | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_procesverbal … | PASS |
+| GET /drejtor/paneli | 401 403 A 403 | test_roles | PASS · p95 5 ms |
+| GET /evidenca | 401 403 A A | test_evidenca, test_evidenca_ui, test_lloji_parashtreses, test_qa_cross_flows … | PASS · p95 25 ms |
+| GET /evidenca/eksport.pdf | 401 403 A A | test_evidenca | FIXED: p95 345 → 143 ms (perf_api) · p95 143 ms |
+| GET /evidenca/eksport.xlsx | 401 403 A A | test_evidenca | PASS · p95 169 ms |
+| GET /evidenca/zyrtaret | 401 403 A A | test_evidenca | PASS · p95 5 ms |
+| PATCH /evidenca/{burimi}/{case_id} | 401 403 A A | test_evidenca, test_evidenca_ui, test_lloji_parashtreses, test_qa_cross_flows … | PASS |
+| GET /harta/pa-vendndodhje | 401 403 A 403 | test_harta, test_harta_load_ui, test_vendndodhja_ai | PASS · p95 8 ms |
+| GET /harta/rastet | 401 A A 403 | test_harta, test_harta_load_ui, test_harta_ui, test_vendim_gjobe … | PASS · p95 22 ms |
+| PUT /harta/rastet/{kerkesa_id}/vendndodhja | 401 A A 403 | test_harta, test_harta_load_ui, test_harta_ui, test_vendim_gjobe … | PASS |
+| GET /harta/vendet | A A A A | test_harta, test_harta_load_ui, test_step36_ui, test_vendndodhja_ai … | FIXED: carries the Komuna building (test_step37_maps_ui, test_harta) · p95 4 ms |
+| GET /harta/vendet-e-mesuara | 401 403 A 403 | test_step36_ui, test_vendndodhja_ai, test_vendndodhja_ui | PASS · p95 6 ms |
+| PATCH /harta/vendet-e-mesuara/{alias_id} | 401 403 A 403 | test_step36_ui, test_vendndodhja_ai, test_vendndodhja_ui | PASS |
+| DELETE /harta/vendet-e-mesuara/{alias_id} | 401 403 A 403 | test_step36_ui, test_vendndodhja_ai, test_vendndodhja_ui | PASS |
+| GET /inspektor/paneli | 401 A 403 403 | test_roles | PASS · p95 4 ms |
+| GET /inspektore | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_procesverbal … | PASS · p95 15 ms |
+| POST /inspektore/{inspektori_id}/pushim | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_procesverbal … | PASS |
+| GET /kategorite | 401 A A 403 | test_admin, test_admin_ui, test_kategorizim, test_live_journey … | PASS · p95 13 ms |
+| GET /kerkesa | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | FIXED: 33 queries → 8 (test_perf_queries) · p95 17 ms |
+| POST /kerkesa | A A A A | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | FIXED: 20 complaints per hour per address (test_rate_limits); uploads by content, a file name never a path (test_security_step37) · p95 50 ms |
+| GET /kerkesa/anuluara | 401 A A A | test_anulimi | FIXED: 83 queries → 9 (test_perf_queries) · p95 27 ms |
+| GET /kerkesa/gjurmo/{numri} | A A A A | test_anulimi, test_kerkesa | PASS · p95 5 ms |
+| GET /kerkesa/per-caktim | 401 403 A 403 | test_ai_gateway, test_anulimi, test_caktimi, test_caktimi_ui … | FIXED: 53 queries → 12 (test_perf_queries) · p95 15 ms |
+| GET /kerkesa/te-caktuara | 401 403 A 403 | test_anulimi, test_ekipi | FIXED: 333 queries → 11 (test_perf_queries) · p95 20 ms |
+| GET /kerkesa/te-miat | 401 A 403 403 | test_anulimi, test_ekipi, test_procesverbal | FIXED: 170 queries → 11 (test_perf_queries) · p95 19 ms |
+| GET /kerkesa/{kerkesa_id} | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | FIXED: only the case's people once assigned (test_step37_object_access) · p95 22 ms |
+| POST /kerkesa/{kerkesa_id}/analyze | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | PASS |
+| POST /kerkesa/{kerkesa_id}/anulo | 401 403 A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | PASS |
+| POST /kerkesa/{kerkesa_id}/cakto | 401 403 A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | PASS |
+| GET /kerkesa/{kerkesa_id}/ekipi | 401 403 A A | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | PASS · p95 8 ms |
+| POST /kerkesa/{kerkesa_id}/ekipi | 401 403 A A | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | PASS |
+| DELETE /kerkesa/{kerkesa_id}/ekipi/{inspektori_id} | 401 403 A A | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | PASS |
+| PATCH /kerkesa/{kerkesa_id}/kategorizim | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | PASS |
+| POST /kerkesa/{kerkesa_id}/kerko-anulim | 401 A 403 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | PASS |
+| GET /kerkesa/{kerkesa_id}/nenet | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | FIXED: only the case's people once assigned (test_step37_object_access) · p95 136 ms |
+| POST /kerkesa/{kerkesa_id}/nenet/{nr} | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | PASS |
+| DELETE /kerkesa/{kerkesa_id}/nenet/{nr} | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | PASS |
+| GET /kerkesa/{kerkesa_id}/lloji | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | FIXED: only the case's people once assigned (test_step37_object_access) · p95 12 ms |
+| PUT /kerkesa/{kerkesa_id}/lloji | 401 A A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | PASS |
+| POST /kerkesa/{kerkesa_id}/procesverbal | 401 A 403 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | PASS |
+| POST /kerkesa/{kerkesa_id}/refuzo-anulim | 401 403 A 403 | test_admin, test_ai_gateway, test_anulimi, test_anulimi_ui … | PASS |
+| POST /ligji/kerko | 401 A A 403 | test_ligji, test_live_journey | PASS |
+| GET /llojet-parashtreses | 401 403 A A | test_evidenca_ui, test_llojet, test_qa_step19, test_qa_step26 … | PASS · p95 18 ms |
+| POST /llojet-parashtreses | 401 403 403 A | test_evidenca_ui, test_llojet, test_qa_step19, test_qa_step26 … | PASS |
+| DELETE /llojet-parashtreses/{lloji_id} | 401 403 403 A | test_evidenca_ui, test_llojet, test_qa_step19, test_qa_step26 … | PASS |
+| PATCH /llojet-parashtreses/{lloji_id} | 401 403 403 A | test_evidenca_ui, test_llojet, test_qa_step19, test_qa_step26 … | PASS |
+| GET /njoftimet | 401 A A 403 | test_biseda, test_biseda_ui, test_caktimi, test_evidenca … | PASS · p95 11 ms |
+| GET /procesverbal/{procesverbal_id} | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | FIXED: carries the Komuna building for the route (test_procesverbal) · p95 19 ms |
+| PATCH /procesverbal/{procesverbal_id} | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | PASS |
+| GET /procesverbal/{procesverbal_id}/opsionet | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | PASS · p95 20 ms |
+| GET /procesverbal/{procesverbal_id}/pdf | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | PASS · p95 9 ms |
+| POST /procesverbal/{procesverbal_id}/perfundo | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | FIXED: confirmed twice at once, one PDF and one audit (test_concurrency_step37) |
+| POST /procesverbal/{procesverbal_id}/rihap | 401 403 A 403 | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | PASS |
+| GET /procesverbalet | 401 A A A | test_procesverbal, test_procesverbal_ui, test_qa_step19, test_qa_step20 … | FIXED: 350 queries → 4 (test_perf_queries) · p95 21 ms |
+| POST /pushim/{pushim_id}/anulo | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_pushimet_kalendari_ui … | PASS |
+| PATCH /pushim/{pushim_id}/kthim | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_pushimet_kalendari_ui … | PASS |
+| GET /pushimet | 401 403 A 403 | test_auth_refresh_ui, test_caktimi, test_caktimi_ui, test_pushimet_kalendari_ui … | PASS · p95 12 ms |
+| GET /pushimet/te-mia | 401 A 403 403 | test_caktimi, test_pushimet_kalendari_ui | PASS · p95 6 ms |
+| GET /raporti | 401 403 A A | test_evidenca, test_evidenca_ui, test_qa_full_flow, test_qa_step19 … | PASS · p95 26 ms |
+| GET /raporti/eksport.pdf | 401 403 A A | test_evidenca | PASS · p95 28 ms |
+| GET /raporti/eksport.xlsx | 401 403 A A | test_evidenca | PASS · p95 32 ms |
+| GET /raportet | 401 403 A A | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | PASS · p95 8 ms |
+| POST /raportet | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | PASS |
+| POST /raportet/drejtoria | 401 403 A 403 | test_raportet, test_step36_ui | PASS |
+| GET /raportet/statusi | 401 A 403 403 | test_raportet | PASS · p95 9 ms |
+| GET /raportet/te-mia | 401 A 403 403 | test_raportet | PASS · p95 10 ms |
+| GET /raportet/{raport_id} | 401 A A A | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | PASS · p95 11 ms |
+| PATCH /raportet/{raport_id} | 401 A A 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | PASS |
+| POST /raportet/{raport_id}/dergo | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | PASS |
+| POST /raportet/{raport_id}/kthe | 401 403 A 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | PASS |
+| GET /raportet/{raport_id}/pdf | 401 A A A | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | PASS · p95 72 ms |
+| POST /raportet/{raport_id}/prano | 401 403 A 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | PASS |
+| POST /raportet/{raport_id}/rifresko | 401 A A 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | PASS |
+| POST /raportet/{raport_id}/rreshtat | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | PASS |
+| DELETE /raportet/{raport_id}/rreshtat/{row_id} | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | PASS |
+| PATCH /raportet/{raport_id}/rreshtat/{row_id} | 401 A 403 403 | test_qa_step19, test_raportet, test_raportet_ui, test_step36_ui … | PASS |
+| GET /tituj | 401 403 A A | test_admin, test_admin_ui, test_auth_refresh_ui, test_caktimi … | PASS · p95 6 ms |
+| GET /biseda/anetaret | 401 A A 403 | test_biseda | PASS · p95 7 ms |
+| GET /biseda/kerko | 401 A A 403 | test_biseda | PASS · p95 7 ms |
+| POST /biseda/lexuar | 401 A A 403 | test_biseda, test_biseda_ui | PASS |
+| GET /biseda/mesazhet | 401 A A 403 | test_biseda, test_biseda_ui, test_step36_ui | PASS · p95 31 ms |
+| POST /biseda/mesazhet | 401 A A 403 | test_biseda, test_biseda_ui, test_step36_ui | PASS · p95 19 ms |
+| DELETE /biseda/mesazhet/{mesazh_id} | 401 A A 403 | test_biseda, test_biseda_ui, test_step36_ui | PASS |
+| PATCH /biseda/mesazhet/{mesazh_id} | 401 A A 403 | test_biseda, test_biseda_ui, test_step36_ui | PASS |
+| DELETE /biseda/mesazhet/{mesazh_id}/ngulur | 401 403 A 403 | test_biseda, test_biseda_ui, test_step36_ui | PASS |
+| POST /biseda/mesazhet/{mesazh_id}/ngulur | 401 403 A 403 | test_biseda, test_biseda_ui, test_step36_ui | PASS |
+| GET /biseda/ngulura | 401 A A 403 | test_biseda | PASS · p95 7 ms |
+| GET /biseda/statusi | 401 A A 403 | test_biseda | PASS · p95 6 ms |
+| GET /biseda/te-reja | 401 A A 403 | test_biseda | PASS · p95 13 ms |
+| GET /procesverbal/{procesverbal_id}/vendim-gjobe | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | PASS · p95 8 ms |
+| POST /procesverbal/{procesverbal_id}/vendim-gjobe | 401 A A A | test_kerkesa_nenet, test_nenet_ui, test_procesverbal, test_procesverbal_konfigurimi … | PASS |
+| GET /vendim-gjobe/{vendim_id} | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | PASS · p95 10 ms |
+| GET /vendim-gjobe/{vendim_id}/pdf | 401 A A A | test_vendim_gjobe_pdf, test_role_matrix | NEW: the decision's PDF from the server · p95 47 ms |
+| PATCH /vendim-gjobe/{vendim_id} | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | PASS · p95 16 ms |
+| POST /vendim-gjobe/{vendim_id}/anulo | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | FIXED: the row locked like every state change (test_concurrency_step37) |
+| POST /vendim-gjobe/{vendim_id}/arsyetimi | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | PASS |
+| POST /vendim-gjobe/{vendim_id}/dorezimi | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | FIXED: the 8 / 15 day terms move past weekends and holidays (test_vendim_gjobe); two at once applied one after the other (test_concurrency_step37) |
+| POST /vendim-gjobe/{vendim_id}/lesho | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | FIXED: pressed twice at once, issued once — one number, one link, one audit (test_concurrency_step37) |
+| POST /vendim-gjobe/{vendim_id}/numri | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | PASS |
+| POST /vendim-gjobe/{vendim_id}/pagesa | 401 A A A | test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_spec_ui, test_vendim_gjobe_ui | FIXED: the 50 % rule counts to the moved term (test_vendim_gjobe); the row locked like every state change |
+| GET /vendimet-gjobe | 401 A A A | test_qa_step19, test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_ui | FIXED: 44 queries → 4 (test_perf_queries) · p95 28 ms |
+| GET /shablloni-vendimit | 401 A A A | test_qa_step19, test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_ui | PASS · p95 6 ms |
+| GET /admin/shablloni-vendimit | 401 403 403 A | test_qa_step19, test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_ui | PASS · p95 7 ms |
+| PUT /admin/shablloni-vendimit | 401 403 403 A | test_qa_step19, test_step36_ui, test_vendim_gjobe, test_vendim_gjobe_ui | PASS |
 
 TABLES (38) — rows in the real database: all / of them demo
+Every table: the database matches the models (alembic check clean, test_schema_drift) and
+scripts/check_integrity.py finds no orphan row, broken foreign key or impossible state (real
+database: 38 tables, 12 431 rows, 82 foreign keys, 0 problems).
+
 | Table | Rows | Demo | Status |
 |---|---|---|---|
-| ai_cache | 6 | 0 | TABLE |
-| ai_kuota_ditore | 1 | 0 | TABLE |
-| ankesat | 2 | 2 | TABLE |
-| arsyet_devijimit | 4 | 0 | TABLE |
-| attachments | 176 | 173 | TABLE |
-| audit_log | 2526 | 2434 | TABLE |
-| bazat_ligjore | 3 | 2 | TABLE |
-| biseda_lexuar | 9 | 9 | TABLE |
-| biseda_mesazhet | 49 | 49 | TABLE |
-| demo_te_dhena | 5779 | 0 | TABLE |
-| dokumentet_ligjore | 3 | 0 | TABLE |
-| kategorite | 14 | 0 | TABLE |
-| kerkesa_ai | 228 | 220 | TABLE |
-| kerkesa_inspektoret | 285 | 278 | TABLE |
-| kerkesa_nenet | 121 | 118 | TABLE |
-| kerkesat | 228 | 220 | TABLE |
-| llojet_inspektimit | 8 | 2 | TABLE |
-| llojet_mostrave | 6 | 0 | TABLE |
-| llojet_parashtreses | 8 | 0 | TABLE |
-| lokacionet | 228 | 220 | TABLE |
-| masat_shkallezimi | 4 | 0 | TABLE |
-| nenet_ligjore | 15 | 0 | TABLE |
-| njoftimet | 1024 | 978 | TABLE |
-| perdoruesit | 13 | 8 | TABLE |
-| procesverbal_bazat | 346 | 0 | TABLE |
-| procesverbal_inspektoret | 233 | 229 | TABLE |
-| procesverbal_mostrat | 172 | 0 | TABLE |
-| procesverbalet | 174 | 172 | TABLE |
-| pushimet | 13 | 10 | TABLE |
-| raport_rreshtat | 200 | 200 | TABLE |
-| raportet | 407 | 407 | TABLE |
-| refresh_tokens | 92 | 0 | TABLE |
-| shabllonet_vendimit | 1 | 0 | TABLE |
-| subjektet | 0 | 0 | TABLE |
-| titujt_pozites | 3 | 2 | TABLE |
-| vendet_e_mesuara | 5 | 5 | TABLE |
-| vendimet | 20 | 20 | TABLE |
-| vendimet_gjobe | 21 | 21 | TABLE |
+| ai_cache | 6 | 0 | PASS |
+| ai_kuota_ditore | 1 | 0 | PASS |
+| ankesat | 2 | 2 | PASS |
+| arsyet_devijimit | 4 | 0 | PASS |
+| attachments | 176 | 173 | PASS |
+| audit_log | 2526 | 2434 | PASS |
+| bazat_ligjore | 3 | 2 | PASS |
+| biseda_lexuar | 9 | 9 | PASS |
+| biseda_mesazhet | 49 | 49 | PASS |
+| demo_te_dhena | 5779 | 0 | PASS |
+| dokumentet_ligjore | 3 | 0 | PASS |
+| kategorite | 14 | 0 | PASS |
+| kerkesa_ai | 228 | 220 | FIXED: ix_kerkesa_ai_lloji_propozuar_id as the model declares it (0022, test_schema_drift) |
+| kerkesa_inspektoret | 285 | 278 | PASS |
+| kerkesa_nenet | 121 | 118 | PASS |
+| kerkesat | 228 | 220 | FIXED: ix_kerkesat_lloji_konfirmuar_nga as the model declares it (0022, test_schema_drift) |
+| llojet_inspektimit | 8 | 2 | PASS |
+| llojet_mostrave | 6 | 0 | PASS |
+| llojet_parashtreses | 8 | 0 | PASS |
+| lokacionet | 228 | 220 | PASS |
+| masat_shkallezimi | 4 | 0 | PASS |
+| nenet_ligjore | 15 | 0 | PASS |
+| njoftimet | 1024 | 978 | PASS |
+| perdoruesit | 13 | 8 | PASS |
+| procesverbal_bazat | 346 | 0 | PASS |
+| procesverbal_inspektoret | 233 | 229 | PASS |
+| procesverbal_mostrat | 172 | 0 | PASS |
+| procesverbalet | 174 | 172 | FIXED: kerkesa_id no longer indexed twice (0022, test_schema_drift) |
+| pushimet | 13 | 10 | PASS |
+| raport_rreshtat | 200 | 200 | PASS |
+| raportet | 407 | 407 | PASS |
+| refresh_tokens | 92 | 0 | PASS |
+| shabllonet_vendimit | 1 | 0 | PASS |
+| subjektet | 0 | 0 | PASS |
+| titujt_pozites | 3 | 2 | PASS |
+| vendet_e_mesuara | 5 | 5 | PASS |
+| vendimet | 20 | 20 | PASS |
+| vendimet_gjobe | 21 | 21 | PASS |
+
+
+=========================================================================
+WHAT WAS WRONG AND WHAT WAS FIXED (every fix has its own test)
+=========================================================================
+| # | Found | Fixed | Test |
+|---|---|---|---|
+| 1 | An inspector could open any assigned case by its id: the complainant's name, phone and e-mail, its articles, its type and deadline, the complainant's photos (the admin too, for the photos) | once assigned, only the director, the team (also former members) and the procesverbal's inspectors; an unassigned case stays open to every inspector; chat files follow chat membership | test_step37_object_access (every route with an id, for an outsider inspector) |
+| 2 | The database differed from the models in three indexes ("alembic check") | migration 0022 (round trip on a restored copy, applied to the real database) | test_schema_drift |
+| 3 | No limit on password guessing or on the public form | 5 wrong passwords per account and address in 15 minutes, 20 per address; 20 complaints an hour per address; 429 with Retry-After and a message with the minutes | test_rate_limits |
+| 4 | An unexpected error or a database outage gave a bare 500 without CORS headers: the browser said "no connection" | one middleware inside CORS: 503 db_unavailable / 500 server_error, readable, never a stack trace | test_server_errors |
+| 5 | The 8 and 15 day terms of a fine decision ended on weekends and holidays | the term moves to the next working day (the holiday calendar of STEP 30); the 50 % rule counts to the moved term | test_vendim_gjobe |
+| 6 | Pressing "Lësho" twice at the same moment (two tabs, two team members) issued a decision twice: two links, two audits, the directors notified twice; a procesverbal confirmed twice had two PDFs | the row is locked while it changes: the second request waits and is refused | test_concurrency_step37 |
+| 7 | The fine decision was split in two halves (form and preview) and had no PDF of its own | one full-screen document view with an action bar, a drawer for the fields, click-to-edit, the missing fields as a list that jumps to them; the server makes the PDF (the same blocks, DRAFT / I ANULUAR stamps) | test_step37_vendim_ui, test_vendim_gjobe_pdf |
+| 8 | The drawer's × sometimes did not close it: its tooltip pushed out of the window, a scrollbar appeared and the drawer moved 15 px between press and release | the tooltip opens towards the inside, the view clips its overflow | test_step37_vendim_ui (hovering never moves the view) |
+| 9 | On a phone the decision's action bar was wider than the screen | the buttons wrap to their own row, the missing list shows only its count | test_step37_vendim_ui |
+| 10 | The chat's token travelled in the WebSocket URL (server logs, the browser console); in development a second socket logged an error | the token goes in the Sec-WebSocket-Protocol header; the socket connects after the first render | test_biseda, test_step37_console |
+| 11 | The chat showed no sign of someone typing | "… po shkruan" (throttled, never stored), grouped messages, a "new messages" jump | test_biseda, helpers.test |
+| 12 | Accessibility (axe): low contrast of secondary text and the primary colour, a language button whose name did not match its text, form fields without a label, a scroll region the keyboard could not reach | darker tokens (light and dark), the label linked to its field by the shared Field, the names fixed | test_step37_a11y_ui |
+| 13 | The lists asked the database once or more per row: 333 queries for the director's assigned cases, 350 for the procesverbal list | everything a list shows loaded in a fixed number of queries | test_perf_queries |
+| 14 | The Evidenca PDF of 500 rows took 620 ms | one-line cells drawn as plain text | (measured: 345 → 143 ms p95 on the real data) |
+| 15 | Every visitor downloaded the whole staff app (965 kB); a plain lazy page would have cost 300 ms per page (React 19 keeps the fallback 300 ms) | the staff pages are one chunk loaded before the first render on a staff URL; citizens 965 → 652 kB | lazyPage.test, test_step37_perf_ui |
+| 16 | The demo procesverbale had no PDF ("Shiko PDF" never showed on the demo data) | seed_demo makes each one with the app's builder, in the demo folder (--remove deletes it) | test_seed_demo |
+| 17 | The maps opened on the municipality's centre point, "Hap në Google Maps" showed only the case | every map starts at the Komuna e Vushtrrisë building (local OSM data), "Qendro te Komuna", the route from the building to the case | test_step37_maps_ui |
+| 18 | Dark mode: white text on the fills that turn light (the chat's unread badge, the danger button, the step markers, every tooltip): 1.2–2.9:1 | those fills get dark text in dark mode (one rule) | test_step37_a11y_ui (with unread messages), test_step37_layout_ui (tooltip contrast) |
+| 19 | The chat's message list and members' list scrolled but the keyboard could not reach them | focusable, named regions (the list is a "log") | test_step37_a11y_ui, test_step37_layout_ui |
+| 20 | The new sticky header hid what the browser scrolled to (the next field on Tab, a jump): found when a click landed on the header | scroll-padding-top on the page: anything scrolled to stops below the header and the page's sticky bar | test_step37_layout_ui |
+| 21 | The click-through on a copy of the real data: the chat logged a React warning (two children with the same key). The demo seed wrote the director's announcement and file after the other messages with earlier dates; the chat is read in id order, so a day showed twice | the seed writes every message in time order; a day separator's key is its first message | test_seed_demo (dates never go back), helpers.test (unique keys) |
+| 22 | The screenshots (167, every page at every size, light/dark, three languages): on a tablet the inspector's dashboard was 42 px wider than the screen; its one column took the width of the widest "Rastet e mia" row | the column may shrink (minmax(0,1fr)), a row wraps: the button under the case on a narrow card, the badges under the number on a phone | test_step37_layout_ui (no sideways scroll at 820, 390 and 1366 px; fails without the fix) |
+
+=========================================================================
+PHASE 1 — LOGIC, PAGE BY PAGE
+=========================================================================
+- Buttons, forms, validation and the life cycle of a case: covered by the existing suites, re-run (all green
+  at the end) plus the new tests above. Every page of every role was opened by a crawler that fails on any
+  console error or unexpected 4xx/5xx (test_step37_console).
+- Legal deadlines: the complaint deadlines already counted working days (STEP 30); the fine decision's terms
+  did not (fix 5).
+- Permissions with changed ids: every route with an id was called by an inspector outside the case
+  (test_step37_object_access): fix 1. The admin is read-only on cases (unchanged, tested).
+- Concurrency: the numbers (tracking, protocol, procesverbal serial, decision number) were already unique
+  keys with a retry; a state change pressed twice was not (fix 6).
+- Maps: fix 17.
+
+=========================================================================
+PHASE 2 — CONTRACTS AND DATA
+=========================================================================
+- Frontend ↔ API: every call in frontend/src (136, static scan) has its method and path in the OpenAPI
+  schema (test_frontend_api).
+- Alembic: autogenerate found three index differences (fix 2); 0022 upgrades and downgrades on a restored
+  copy of the real database; "alembic check" is clean (test_schema_drift).
+- scripts/check_integrity.py (read only): orphan rows, foreign keys, impossible states (a closed case
+  without its procesverbal, a decision number twice, …). Real database: 0 problems.
+- No unexpected 4xx/5xx and no console error on any page (test_step37_console): fix 10.
+
+=========================================================================
+PHASE 3 — THE UI
+=========================================================================
+- Sizes 1920 / 1366 / tablet 820 / phone 390, light and dark, sq / en / sr: docs/37-screenshots
+  (test/e2e/screenshots_step37.py; findings.json next to the images lists what sticks out, raw translation
+  keys and errors — none).
+- Loading / empty / error states: the shared Loading, EmptyState and the error line of every page; the
+  database or the AI down: fix 4 and the AI's fallbacks below.
+- axe serious / critical: 0 on every page of every role, light and dark (fix 12); the keyboard: the first
+  Tab shows a focus ring on every page, the decision's scroll region is reachable.
+- A) The fine decision: fix 7, 8, 9.  B) The chat: fix 10, 11.  D) Tables: one blue frame and header for
+  every table (index.css .data-table / .table-card), light and dark (test_step37_layout_ui).
+- Dark mode: a toggle in the header (remembered), every colour a token.
+
+C) STICKY ELEMENTS — the decisions
+| Element | Decision | Why |
+|---|---|---|
+| Main header (topbar) | sticky top 0 on every page | navigation, language, theme and the user menu always at hand; it was scrolling away on long pages |
+| Sidebar | fixed full height, own scroll (unchanged) | long menus scroll without moving the page |
+| Table headers | sticky at the top of the table's own frame (unchanged) | the column names stay while the rows scroll |
+| Filter bars | NOT sticky | the tables scroll inside their frame under the filters already; a sticky filter bar would cost ~60 px of 768 |
+| Form action bars (procesverbal, report) | sticky under the header (top 64 px) | save state / Lësho / Dërgo stay visible on long forms |
+| Tab bars (Caktimi, Procesverbalet) | sticky under the header | switching lists without scrolling back up |
+| Calendar header | in the fill layout: the page itself never scrolls (unchanged) | month navigation always visible |
+| Report editor toolbar | = the report's action bar, sticky | see above |
+| Map controls | inside the map (fill layout), always visible (unchanged) | |
+| Chat top bars | static, the page fits the window; only the list scrolls | |
+| Decision view bar | fixed at the top of its full-screen view | |
+
+=========================================================================
+PHASE 4 — PERFORMANCE
+=========================================================================
+API: p50 / p95 of 20 runs (after 2 warm-ups) of every GET route of the role matrix and three writes, on a
+copy of the real database (scripts/perf_api.py; docs/37-perf/api_*.json). Targets: read < 200 ms, write
+< 500 ms. Before: 2 routes over the target; after: none. The routes that changed:
+
+| Endpoint | p50 before | p95 before | queries before | p50 after | p95 after | queries after |
+|---|---|---|---|---|---|---|
+| GET /admin/audit | 24.3 | 28.2 | 38 | 12.9 | 20.3 | 9 |
+| GET /admin/kategorite | 42.8 | 51.3 | 87 | 9.1 | 16.4 | 8 |
+| GET /admin/nenkategorite | 38.1 | 42.5 | 80 | 8.9 | 16.3 | 8 |
+| GET /admin/statistika | 25.3 | 29.4 | 41 | 9.7 | 26.6 | 8 |
+| GET /evidenca/eksport.pdf | 282.5 | 344.7 | 10 | 140.8 | 143.4 | 10 |
+| GET /kerkesa | 18.3 | 20.8 | 33 | 11.1 | 16.7 | 8 |
+| GET /kerkesa/anuluara | 42.0 | 45.6 | 83 | 12.2 | 27.4 | 9 |
+| GET /kerkesa/per-caktim | 29.4 | 31.9 | 53 | 13.1 | 15.2 | 12 |
+| GET /kerkesa/te-caktuara | 161.1 | 198.6 | 333 | 15.9 | 20.5 | 11 |
+| GET /kerkesa/te-miat | 87.6 | 90.4 | 170 | 15.5 | 19.0 | 11 |
+| GET /kerkesa/{kerkesa_id} | 13.6 | 14.7 | 18 | 14.4 | 22.1 | 17 |
+| GET /kerkesa/{kerkesa_id}/nenet | 120.5 | 179.5 | 10 | 113.3 | 136.5 | 10 |
+| GET /procesverbal/{procesverbal_id} | 13.9 | 15.1 | 16 | 14.2 | 19.2 | 17 |
+| GET /procesverbal/{procesverbal_id}/opsionet | 12.2 | 13.6 | 13 | 12.9 | 19.8 | 14 |
+| GET /procesverbalet | 244.1 | 272.2 | 350 | 14.8 | 21.3 | 4 |
+| GET /raportet | (422: the script sent no ?lloji) | | | 7.1 | 7.7 | 3 |
+| GET /vendimet-gjobe | 30.0 | 33.7 | 44 | 10.3 | 27.9 | 4 |
+| POST /kerkesa | (422: the script's form was incomplete) | | | 28.7 | 49.6 | 9 |
+
+Pages: the production build (vite preview), each page loaded 20 times after 2 warm-ups, until its data is
+on screen (test_step37_perf_ui, docs/37-perf/pages_*.json). Target: interactive < 1.5 s. All pages were and
+are under it; the case page waits for the legal suggestions (RAG), the map for MapLibre's software
+rendering in the headless browser.
+
+| Page | p50 before | p95 before | p50 after | p95 after |
+|---|---|---|---|---|
+| qytetar / | 24 | 27 | 24 | 29 |
+| qytetar /kerkese | 29 | 51 | 29 | 49 |
+| qytetar /gjurmo/{numri} | 26 | 41 | 26 | 41 |
+| inspektor /inspektor | 56 | 73 | 72 | 89 |
+| inspektor /inspektor/rastet | 55 | 96 | 55 | 101 |
+| inspektor /kerkesat/{id}/kategorizim | 742 | 814 | 779 | 814 |
+| inspektor /biseda | 56 | 87 | 64 | 125 |
+| inspektor /harta | 784 | 860 | 477 | 548 |
+| inspektor /procesverbal/{id} | 52 | 103 | 68 | 98 |
+| inspektor /vendim-gjobe/{id} | 48 | 92 | 65 | 70 |
+| inspektor /vendimet-gjobe | 53 | 55 | 71 | 73 |
+| drejtor /drejtor | 53 | 58 | 72 | 101 |
+| drejtor /drejtor/caktimi | 33 | 65 | 51 | 64 |
+| drejtor /drejtor/pushimet/kalendari | 54 | 95 | 71 | 87 |
+| drejtor /evidenca | 51 | 66 | 69 | 167 |
+| drejtor /raportet | 49 | 76 | 55 | 109 |
+| drejtor /raportet/{id} | 51 | 68 | 54 | 56 |
+| admin /admin | 30 | 40 | 36 | 58 |
+| admin /admin/perdoruesit | 31 | 38 | 35 | 54 |
+| admin /admin/audit | 53 | 80 | 54 | 83 |
+
+Bundle: the first chunk 965 kB → 652 kB (gzip 291 → 209 kB); the staff pages 287 kB in their own chunk
+(fix 15). Regression tests: test_perf_queries (a list never asks more for more rows) and test_step37_perf_ui
+(every page under the target).
+
+=========================================================================
+PHASE 5 — AI
+=========================================================================
+How the AI is called (checked, unchanged): every request goes through app/ai/gateway.py, the only code that
+talks to Gemini (test_ai_gateway: a scan finds no other caller; every feature is reached only through it).
+- Prompts: app/ai/prompt.py — fixed instructions, the 13 subcategories with their descriptions, few-shot
+  examples from catalog rows that are NOT in the evaluation set, the active submission types; the
+  complaint is data inside the request, never part of the instructions.
+- Strict JSON: response_mime_type application/json with a response_schema, temperature 0; the answer is
+  cleaned again (gemini.clean_result): an unknown subcategory → "Të tjera", an unknown urgency → none, the
+  confidence clipped to 0–1, every text cut to its column.
+- Retries: one more attempt after a timeout, a server error or broken JSON; a per-minute 429 waits the
+  seconds Google advises (at most 30) once; the daily 429 marks the day exhausted (no call until the reset).
+- Fallbacks: no answer → the complaint waits for the AI (ne_pritje, retried by the background job) and the
+  director categorizes it by hand; the report wording and the decision's reasoning come from the templates.
+- Budget: 20 requests per Google day (Pacific time), 3 kept for manual runs; automatic report wording stops
+  first, the categorization of new complaints last. A cache by the hash of the whole request: the same
+  request is never sent twice.
+
+Real calls in this step: 9 (budget: ~12; the day's counter: 9 of 20), all through the gateway as a manual run, the reserve
+left untouched; everything else used recorded or fake answers (the e2e backend is fake_ai_app, the
+integration tests swap the model).
+
+Categorization, before and after (the instructions changed since the last full run, so none of the eight
+came from the cache):
+| Run | Examples | Correct | Average confidence | Average time |
+|---|---|---|---|---|
+| 2026-11-14 (STEP 31), all 26 | 26 | 26/26 = 100 % | 0.937 | 24.3 s (with the free tier's pauses) |
+| 2026-12-24 (STEP 37), a stratified 8 (ids 1, 4, 6, 10, 13, 16, 22, 25, "Të tjera" included) | 8 | 8/8 = 100 % | 0.931 | 23.3 s (with the free tier's pauses; one 55 s with a retry) |
+Eight examples, not 26: the whole set would be 26+ calls, more than a free day. One Google timeout (504) was
+retried by the gateway (that retry is the ninth call). Urgency: 2 high, 6 medium. Results:
+backend/data/eval_results/2026-12-24_0918_gemini-3.{md,json}.
+
+Cache: the same 8 asked again: 8/8 from the cache, 0 requests, 0.0 s each (the eval's own file cache,
+2026-12-24_0923); and through the app's gateway with the key removed, so a miss could not call out: 8/8 from
+ai_cache, 0 requests, 17 ms each, ai_kuota_ditore of the day (calls, cache hits) (9, 0) → (9, 8). Hit rate on a
+repeated request: 100 %.
+
+Legal articles (RAG, offline — no Gemini): 26 examples (data/eval_rag.json), BAAI/bge-m3 over 343 enriched
+catalog rows: top-1 13/26 = 50 %, top-3 22/26 = 85 %, the article number right in the first answer 16/26 =
+62 %, 0.42 s each — the same as STEP 31 (2026-11-16). The inspector confirms the article (the suggestions
+are a list, not a decision), so top-3 is what counts.
+An experiment, not adopted: a hybrid ranking (BM25 over the catalog text + the dense scores, reciprocal
+rank fusion) moved top-1 to 14–16/26 but top-3 down to 21/26; for a list the inspector chooses from, top-3
+matters more, so the dense ranking stays.
+
+=========================================================================
+PHASE 6 — DEMO DATA
+=========================================================================
+Every page has demo data (STEP 36's seed_demo: 5 779 rows, idempotent, registered in demo_te_dhena,
+--remove exact, fictional people, no Gemini). The one thin part: the demo procesverbale had no PDF (fix 16).
+The subjektet table is not used by any page (its rows would be invisible), the appeals (ankesat, 2) are
+enough for the Evidenca's appeal columns.
+
+=========================================================================
+PHASE 7 — SECURITY
+=========================================================================
+- Auth (STEP 34, re-run): refresh rotation, a reused token ends every session, logout, expiry, several
+  tabs (one refresh at a time) — test_auth, test_auth_refresh_ui.
+- SQL injection: payloads in every filter and search parameter and in the login are inert, the answers
+  are 200/422, the tables intact (test_security_step37).
+- Stored HTML: a complaint text with <script> / <img onerror> comes back as JSON text and is never rendered
+  as HTML (no dangerouslySetInnerHTML / innerHTML with user data in frontend/src, a static scan).
+- Uploads: an 11 MB PDF and an executable renamed .jpg are refused (422, by content, not by name); a file
+  named "../../../../evil.jpg" is stored under a random name inside the upload folder, and a stored path
+  tampered to point outside it is never served (404) (test_security_step37).
+- Rate limits: fix 3. CORS: an unknown origin gets no Access-Control-Allow-Origin.
+- No stack trace, database down, Gemini down: fix 4; the AI falls back (phase 5).
+
+=========================================================================
+FINISH
+=========================================================================
+The full suites, at the end (2026-12-24):
+| Suite | Result |
+|---|---|
+| Backend (unit + integration, test database) | 1005 passed, 1 skipped (the live Gemini test, RUN_LIVE_AI=1) — 47 min |
+| Selenium (every e2e file, fake Gemini, test database) | 252 passed, 2 skipped (the live Gemini journey, E2E_LIVE=1) — 75 min |
+| Vitest | 26 files, 295 tests passed |
+| oxlint | clean |
+| Production build | passes; main bundle 652 kB (gzip 211), the staff chunk 288 kB (gzip 73) |
+
+New tests of STEP 37: test_step37_object_access, test_schema_drift, test_rate_limits, test_server_errors,
+test_concurrency_step37, test_security_step37, test_perf_queries, test_vendim_gjobe_pdf (backend);
+test_step37_console, test_step37_a11y_ui, test_step37_layout_ui, test_step37_maps_ui, test_step37_vendim_ui,
+test_step37_perf_ui (Selenium); lazyPage.test and new cases in helpers.test (Vitest).
+The Selenium clicks now scroll an element out from under the sticky header and a page's bar first (conftest):
+WebDriver itself clicks what is inside the window even when a sticky bar covers it, and aligns what is above
+the window with its top edge, under the header (two earlier full runs failed once each on this; a test in
+test_step37_layout_ui reproduces it). test_auth_refresh_ui waits for the renewal a page makes after its title.
+
+Click-through on the real setup: a copy of the real database (inspektorati_klik_37, ports 8003/5182, Gemini,
+e-mail and the background jobs off, a known password set only on the copy), as admin, director, inspector
+and citizen: 53 pages opened, no API error; one console warning, on the chat (fix 21). The flow submitted a
+complaint, assigned it, found it in the inspector's list and tracked it as a citizen. The copy and its
+uploads were dropped afterwards. No screenshot of real data was kept.
+
+Screenshots (docs/37-screenshots, from the demo data on the test database): 167 — every page of every role
+and the citizen pages at 1366×768 in light and dark, the busiest at 1920×1080, on a tablet and a phone, a
+few in English and Serbian. findings.json: after fix 22, nothing out of the screen, no sideways scroll, no
+raw translation key, no generic error.
+
+Left / for you:
+- The commits are on main locally; the push needs your GitHub sign-in (git push origin main).
+- Restart start.bat: the servers on 8000/5173 still run the code from before (migration 0022 is applied).
+- The demo data already in the real database was seeded before fixes 16 and 21: its procesverbale have no
+  PDF and its chat has two messages out of order (shown correctly now). To refresh only the demo rows:
+  backend\venv\Scripts\python.exe scripts\seed_demo.py --fresh (it removes and re-seeds the demo rows only;
+  real data is not touched).
+- The legal-article suggestions (RAG) stay at top-1 50 % / top-3 85 %: a better embedding or a reranker
+  is the next step, not done here (the hybrid BM25 did not help top-3).
+- The categorization was measured on 8 of the 26 examples (the free tier's day); the full 26 at another time
+  with --resume.

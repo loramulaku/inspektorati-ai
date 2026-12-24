@@ -73,6 +73,17 @@ def test_the_header_the_sidebar_and_the_action_bars_stay_in_view(app, api, seed_
     assert rect(app, "#pv-masa_id")["top"] < 56
     app.find("#pv-masa_id").click()
     assert app.driver.execute_script("return document.activeElement.id") == "pv-masa_id"
+    # and on what is above the window (WebDriver would align it with the top edge, under the header)
+    field_id = app.driver.execute_script("""
+        document.activeElement.blur();
+        window.scrollTo({top: document.documentElement.scrollHeight, behavior: 'instant'});
+        const above = [...document.querySelectorAll('main input[id], main select[id], main textarea[id]')]
+          .find(e => e.getBoundingClientRect().bottom < 0 && e.offsetParent && !e.disabled && !e.readOnly &&
+                     (e.tagName !== 'INPUT' || ['text', 'search', 'email', 'tel', 'number'].includes(e.type)));
+        return above && above.id""")
+    assert field_id, "no field above the window"
+    app.find(f"#{field_id}").click()
+    assert app.driver.execute_script("return document.activeElement.id") == field_id
 
 
 def test_every_table_has_the_blue_lines_in_light_and_dark(app, api, seed_users):

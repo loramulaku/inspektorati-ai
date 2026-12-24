@@ -46,10 +46,13 @@ from helpers import BACKEND_DIR, FRONTEND_DIR, PASSWORD, TEST_DB_NAME
 # STEP 37: WebDriver clicks an element that is inside the window as it is, even when the sticky header (or a
 # page's sticky bar) covers it, and fails "click intercepted" (the full run: a team row moved under the header
 # after the picker above it closed). A person scrolls it out first; so does every click here: only when a
-# sticky/fixed bar at the top covers the element's centre, the window scrolls it just below that bar.
-# Elements off-screen (WebDriver scrolls them itself), under a dialog's overlay or in an inner list: unchanged.
+# sticky/fixed bar at the top covers the element's centre (or it is above the window), it is scrolled just below
+# the bars. Elements below the window (WebDriver scrolls them itself) or under a dialog's overlay: unchanged.
 _UNCOVER = """
 const el = arguments[0];
+// above the window: WebDriver would align it with the top edge, under the header; this way the page's
+// scroll-padding (index.css) stops it below the header and the page's bar
+if (el.getBoundingClientRect().top < 0) el.scrollIntoView({block: 'nearest', behavior: 'instant'});
 for (let round = 0; round < 4; round++) {  // the header, then a page's bar under it
   const r = el.getBoundingClientRect();
   const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);

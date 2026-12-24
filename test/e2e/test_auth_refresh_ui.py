@@ -49,7 +49,10 @@ def refresh_calls(app):
 
 def assert_one_rotation(email, before, old_cookie, app):
     """Exactly one refresh: the login's token is revoked → replaced by the new one; the browser holds
-    the new cookie; a new access token is stored."""
+    the new cookie; a new access token is stored. A page may show its title before its first request (the
+    one that renews) has answered (the full run of STEP 37: /admin/titujt), so the refresh is waited for."""
+    app.wait(lambda d: len(tokens_of(email)[1]) > len(before), "no refresh reached the server")
+    app.wait(lambda d: app.local_storage(ACCESS_KEY), "no new access token stored")
     _, after = tokens_of(email)
     new_rows = after[len(before):]
     assert len(new_rows) == 1, f"{len(new_rows)} refreshes"
