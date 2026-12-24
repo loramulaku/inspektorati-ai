@@ -2,7 +2,8 @@ import { Crosshair, MapPin, Route, Search, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui'
-import { insideMunicipality, nearest, searchPlaces } from './geo'
+import { KOMUNA_ZOOM } from './constants'
+import { insideMunicipality, komuna, nearest, searchPlaces } from './geo'
 import { MapLoading, MapProblem } from './MapProblem'
 import MapView from './MapView'
 import { firstProblem } from './problem'
@@ -31,8 +32,8 @@ export function PickerModal({ value, onConfirm, onClose }) {
   const map = useRef(null)
   const dialog = useRef(null)
   const [chosen, setPoint] = useState(value)
-  // the pin starts on the chosen place, else on the town centre
-  const point = useMemo(() => chosen ?? (places ? { lng: places.qendra[0], lat: places.qendra[1] } : null), [chosen, places])
+  // the pin starts on the chosen place, else on the municipality building (STEP 37)
+  const point = useMemo(() => chosen ?? komuna(places), [chosen, places])
   const [query, setQuery] = useState('')
   const [results, setResults] = useState([])
   const [gps, setGps] = useState('') // '' | 'busy' | an error key
@@ -156,7 +157,7 @@ export function PickerModal({ value, onConfirm, onClose }) {
               theme="light"
               villages={NO_VILLAGES}
               label={label}
-              start={{ center: [point.lng, point.lat], zoom: value ? PICK_ZOOM : 14 }}
+              start={{ center: [point.lng, point.lat], zoom: value ? PICK_ZOOM : KOMUNA_ZOOM }}
               pin={point}
               pinDraggable
               onPin={(at) => setPoint({ lng: at.lng, lat: at.lat })}

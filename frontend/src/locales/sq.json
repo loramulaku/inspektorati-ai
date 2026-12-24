@@ -1730,7 +1730,7 @@
       "zoomOut": "Zvogëlo",
       "fullscreen": "Ekran i plotë",
       "exitFullscreen": "Dil nga ekrani i plotë",
-      "home": "Kthehu te Vushtrria",
+      "home": "Qendro te Komuna",
       "dark": "Harta e errët",
       "light": "Harta e çelët",
       "print": "Printo hartën"
@@ -1807,8 +1807,16 @@
       "title": "Vendndodhja në hartë",
       "none": "Pa vendndodhje në hartë.",
       "approximate": "Vendndodhje e përafërt: dihet vetëm fshati ose lagjja.",
-      "open": "Hap në hartë",
-      "navigate": "Hap navigimin"
+      "open": "Hap në hartë"
+    },
+    "komuna": {
+      "center": "Qendro te Komuna"
+    },
+    "directions": {
+      "open": "Hap në Google Maps",
+      "hint": "Rruga me makinë nga {{from}} deri te vendi i rastit",
+      "none": "Rasti nuk ka vendndodhje në hartë, prandaj nuk ka rrugë për të hapur.",
+      "loading": "Harta po ngarkohet…"
     },
     "unlocated": {
       "pill_one": "Pa vendndodhje ({{count}})",

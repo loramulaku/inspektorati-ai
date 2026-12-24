@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { markerId, statusGroup, subcategoryKey } from './constants'
-import { activeFilterCount, filterWords, navigationUrl } from './format'
+import { activeFilterCount, directionsUrl, filterWords } from './format'
 import {
   caseFeatures,
+  komuna,
   inBounds,
   insideMunicipality,
   nearest,
@@ -163,9 +164,23 @@ describe('the filters', () => {
   })
 })
 
-describe('navigation', () => {
-  it('Google Maps directions on a computer, the geo: link on Android', () => {
-    expect(navigationUrl({ lat: 42.8, lng: 20.9 }, 'Mozilla/5.0 (Windows NT 10.0)')).toBe('https://www.google.com/maps/dir/?api=1&destination=42.8,20.9')
-    expect(navigationUrl({ lat: 42.8, lng: 20.9 }, 'Mozilla/5.0 (Linux; Android 14)')).toBe('geo:42.8,20.9?q=42.8,20.9')
+describe('the municipality building and the route (STEP 37)', () => {
+  it('every route starts at the municipality building and ends at the case', () => {
+    expect(directionsUrl({ lat: 42.82199, lng: 20.96404 }, { lat: 42.8, lng: 20.9 }))
+      .toBe('https://www.google.com/maps/dir/?api=1&origin=42.82199,20.96404&destination=42.8,20.9&travelmode=driving')
+  })
+
+  it('the map data gives the building; an old answer without it falls back to the town centre', () => {
+    expect(komuna({ komuna: { emri: 'Komuna e Vushtrrisë', qendra: [20.96404, 42.82199] }, qendra: [20.9, 42.8] }))
+      .toEqual({ lng: 20.96404, lat: 42.82199, emri: 'Komuna e Vushtrrisë' })
+    expect(komuna({ qendra: [20.9, 42.8] })).toEqual({ lng: 20.9, lat: 42.8, emri: '' })
+    expect(komuna(null)).toBeNull()
+  })
+
+  it('the building comes from the local OSM data (the townhall), not typed in', () => {
+    const landmarks = JSON.parse(readFileSync(new URL('../../../../backend/data/harta/pikat_referimit.geojson', import.meta.url), 'utf-8'))
+    const building = landmarks.features.find((f) => f.properties.emri === 'Komuna e Vushtrrisë')
+    expect(building.properties.lloji).toBe('ndertese_publike')
+    expect(building.geometry.coordinates).toEqual([20.96404, 42.82199])
   })
 })

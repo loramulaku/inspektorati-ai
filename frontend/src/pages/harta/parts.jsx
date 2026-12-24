@@ -9,6 +9,7 @@ import { Alert, Button, Pill } from '../../components/ui'
 import { GROUPS, GROUP_TONE, HEAT_COLORS, LAYERS, PERIODS, SUBCATEGORIES, VILLAGE_SCALE, statusGroup } from './constants'
 import { activeFilterCount, day, locationSource, subcategoryText } from './format'
 import { clusterSvg, glyphUrl, markerUrl, subcategoryIconUrl, svgUrl } from './markers'
+import DirectionsButton from './Directions'
 
 /* The panels around the map of "Harta e ankesave" (STEP 32). */
 
@@ -431,7 +432,7 @@ export function CaseList({ cases, selectedId, onPick }) {
 
 /** The details of one case. Never the complainant's identity. The details scroll and the actions
     stay in view below them (on a 768 px screen the details are taller than the panel). */
-export function CaseDetails({ item, showInspector, onBack, onClose, backLabel, header = true, onCorrect }) {
+export function CaseDetails({ item, places, showInspector, onBack, onClose, backLabel, header = true, onCorrect }) {
   const { t } = useTranslation()
   const group = statusGroup(item.status)
   const row = 'flex items-center justify-between gap-3 py-2.5 text-meta'
@@ -492,6 +493,7 @@ export function CaseDetails({ item, showInspector, onBack, onClose, backLabel, h
       </div>
       <div className="flex shrink-0 flex-col gap-2 border-t border-line bg-white px-4 py-3" data-testid="drawer-actions">
         <Button to={`/kerkesat/${item.id}/kategorizim`} data-testid="drawer-open">{t('map.drawer.open')}</Button>
+        <DirectionsButton places={places} point={item.lat != null && item.lng != null ? item : null} size="md" full testid="drawer-directions" />
         {onCorrect && (
           <Button variant="secondary" onClick={() => onCorrect(item)} data-testid="drawer-correct">
             <Move size={15} aria-hidden="true" /> {t('map.correct.button')}

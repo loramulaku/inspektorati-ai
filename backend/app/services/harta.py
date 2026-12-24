@@ -27,6 +27,9 @@ from app.db.models import AuditLog, Kategori, Kerkese, KerkeseAI, Lokacion, Perd
 
 DATA_DIR = config.BACKEND_DIR / "data" / "harta"
 TOWN = "Vushtrri"
+# STEP 37: every map starts at the municipality building and every route starts there. Its point is
+# taken from the local OSM data (amenity=townhall), never typed in by hand.
+KOMUNA = "Komuna e Vushtrrisë"
 NEAR_STREET_METRES = 250
 FUZZY = 0.85
 MIN_NAME = 3
@@ -99,6 +102,16 @@ def landmarks():
 
 
 @lru_cache(maxsize=1)
+def komuna():
+    """The municipality building: {"emri", "qendra": [lng, lat]} from the OSM landmarks (the townhall);
+    the town centre only if the data has no such landmark."""
+    for landmark in landmarks():
+        if landmark["lloji"] == "ndertese_publike" and landmark["emri"] == KOMUNA:
+            return {"emri": KOMUNA, "qendra": landmark["qendra"]}
+    return {"emri": KOMUNA, "qendra": town_centre()}
+
+
+@lru_cache(maxsize=1)
 def addresses():
     """The house numbers (STEP 33): {street key: {village: {number key: (lng, lat)}}}."""
     index = {}
@@ -126,6 +139,7 @@ def public_payload():
         "fshatrat": _read("fshatrat.geojson"),
         "rruget": _read("rruget.geojson"),
         "qendra": town_centre(),
+        "komuna": komuna(),
         "kufijte": bbox(),
     }, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     return gzip.compress(body, 6), body, '"' + hashlib.sha256(body).hexdigest()[:20] + '"'

@@ -7,6 +7,7 @@ import { __iconData as construction } from 'lucide-react/icons/construction'
 import { __iconData as droplets } from 'lucide-react/icons/droplets'
 import { __iconData as flame } from 'lucide-react/icons/flame'
 import { __iconData as flower2 } from 'lucide-react/icons/flower-2'
+import { __iconData as landmark } from 'lucide-react/icons/landmark'
 import { __iconData as lightbulb } from 'lucide-react/icons/lightbulb'
 import { __iconData as megaphone } from 'lucide-react/icons/megaphone'
 import { __iconData as pawPrint } from 'lucide-react/icons/paw-print'
@@ -25,7 +26,7 @@ import { GROUPS, GROUP_COLOR, GROUP_GLYPH, SUBCATEGORIES, SUBCATEGORY_ICON, mark
 const ICONS = {
   'arrow-right': arrowRight, bus, check, 'circle-ellipsis': circleEllipsis, clock, construction, droplets,
   flame, 'flower-2': flower2, lightbulb, megaphone, 'paw-print': pawPrint, 'square-parking': squareParking,
-  store, 'trash-2': trash2, trees, x,
+  store, 'trash-2': trash2, trees, x, landmark,
 }
 
 export const MARKER_BOX = 36 // logical px: the 28 px circle + room for the badge and the shadow
@@ -123,6 +124,18 @@ export async function addMarkerImages(map) {
     }
   }
   await Promise.all(jobs)
+}
+
+/** The municipality building on every map (STEP 37): a navy square with the landmark icon. */
+export function komunaSvg(px = 30) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="0 0 30 30" aria-hidden="true">` +
+    '<rect x="2" y="2" width="26" height="26" rx="7" fill="#1e3a8a" stroke="#ffffff" stroke-width="2"/>' +
+    `${icon('landmark', 7, 7, 16, '#ffffff', 2)}</svg>`
+}
+
+/** The landmark icon alone (the "Qendro te Komuna" button). */
+export function komunaIconSvg(size = 16, color = 'currentColor') {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${icon('landmark', 0, 0, size, color, 2)}</svg>`
 }
 
 /** A cluster: a navy circle with the count and a thin ring split by the status mix. */

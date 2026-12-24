@@ -411,12 +411,12 @@ def test_case_page_mini_map_open_on_map_and_navigation(app, api, seed_users):
     assert app.find("[data-testid=mini-map-place]").text == "Vushtrri"
     app.find("[data-testid=mini-map] [data-testid=map]")
     map_settled(app)
-    # navigation leaves the app only on a click
+    # "Hap në Google Maps" leaves the app only on a click: the route from the municipality building
+    # (STEP 37; test_step37_maps_ui checks the exact origin and destination)
     app.driver.execute_script("window.__opened = []; window.open = (url) => { window.__opened.push(url) }")
     app.find("[data-testid=mini-map-navigate]").click()
     opened = app.driver.execute_script("return window.__opened")
-    assert opened == [f"https://www.google.com/maps/dir/?api=1&destination={point[1]},{point[0]}"] or \
-        opened[0].startswith("https://www.google.com/maps/dir/?api=1&destination=42.")
+    assert len(opened) == 1 and opened[0].startswith("https://www.google.com/maps/dir/?api=1&origin=42.82199,20.96404&destination=42.")
 
     app.find("[data-testid=mini-map-open]").click()
     app.wait_path("/harta")

@@ -3,9 +3,9 @@ import 'maplibre-gl/dist/maplibre-gl.css'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import { Protocol } from 'pmtiles'
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
-import { GROUPS, HEAT_COLORS, VILLAGE_SCALE } from './constants'
-import { addMarkerImages, clusterSvg } from './markers'
-import { caseFeatures, outsideMask, polygonsOf } from './geo'
+import { GROUPS, HEAT_COLORS, KOMUNA_ZOOM, VILLAGE_SCALE } from './constants'
+import { addMarkerImages, clusterSvg, komunaIconSvg, komunaSvg } from './markers'
+import { caseFeatures, komuna, outsideMask, polygonsOf } from './geo'
 import { MAP_TIMEOUT, webglSupported } from './problem'
 import { BASEMAP, MEDIUM, OVERLAY, REGULAR, basemapStyle } from './style'
 
@@ -32,10 +32,46 @@ function resetProtocol() {
   protocol = null
 }
 
-const HOME_ZOOM = 13.2
 const FOCUS_ZOOM = 15.5
 const EMPTY = { type: 'FeatureCollection', features: [] }
 const POINT_LAYERS = ['rastet', 'rastet-zgjedhur', 'grumbuj-pika']
+
+/** The municipality building on the map (STEP 37): a marker that never takes a click (a click
+    there still places a pin), with its name for a screen reader. */
+function addKomuna(map, seat) {
+  const element = document.createElement('div')
+  element.className = 'harta-komuna'
+  element.dataset.testid = 'komuna-marker'
+  element.setAttribute('role', 'img')
+  element.setAttribute('aria-label', seat.emri)
+  element.style.pointerEvents = 'none'
+  element.innerHTML = komunaSvg()
+  return new maplibregl.Marker({ element }).setLngLat([seat.lng, seat.lat]).addTo(map)
+}
+
+/** "Qendro te Komuna" (STEP 37): a map control that flies back to the municipality building. */
+function komunaControl(text, onClick) {
+  let box = null
+  return {
+    onAdd() {
+      box = document.createElement('div')
+      box.className = 'maplibregl-ctrl maplibregl-ctrl-group'
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.title = text
+      button.setAttribute('aria-label', text)
+      button.dataset.testid = 'komuna-center'
+      button.className = 'harta-komuna-button'
+      button.innerHTML = komunaIconSvg(16, '#1e3a8a')
+      button.addEventListener('click', onClick)
+      box.appendChild(button)
+      return box
+    },
+    onRemove() {
+      box?.remove()
+    },
+  }
+}
 
 function villageColor(index, count) {
   if (count <= 1) return VILLAGE_SCALE[0]
@@ -173,7 +209,9 @@ function tooltipNode(lines) {
  * describe(case) → tooltip lines, label(key) → aria text, onSelect(id|null), onView(bounds),
  * onVillage(name), placing (director placement mode: crosshair + onPlace(lngLat)), ref.
  * pin {lng, lat} (a teal pin; draggable with pinDraggable: onPin(lngLat, moving) while / after it
- * moves, also with the arrow keys), start {center, zoom} (the first view instead of the town).
+ * moves, also with the arrow keys), start {center, zoom} or {bounds, maxZoom} (the first view instead of the
+ * municipality building at KOMUNA_ZOOM; STEP 37). komunaButton: the "Qendro te Komuna" control (the map
+ * page has its own in its controls).
  * onStatus(status): 'loading', then 'ready' once the basemap and the first tiles are drawn, or the
  * problem: 'webgl' (the browser cannot draw it), 'tiles' (the basemap failed to load), 'timeout'
  * (not loaded within MAP_TIMEOUT, e.g. MapLibre's worker never started). Remount (a new key) to retry.
@@ -181,7 +219,7 @@ function tooltipNode(lines) {
 export default function MapView({
   ref, places, cases, mode, theme, selectedId, villages, describe, describeVillage, label, onSelect, onView,
   onVillage, onPlace, placing = false, interactive = true, padding, className = '',
-  pin = null, pinDraggable = false, onPin, start, onStatus,
+  pin = null, pinDraggable = false, onPin, start, onStatus, komunaButton = true,
 }) {
   const container = useRef(null)
   const mapRef = useRef(null)
@@ -203,13 +241,17 @@ export default function MapView({
     }
     addProtocol()
     const [west, south, east, north] = places.kufijte
+    const seat = komuna(places)
+    // the first view: the municipality building (STEP 37), or what the caller asks for
+    const view = start?.bounds
+      ? { bounds: start.bounds, fitBoundsOptions: { padding: 40, maxZoom: start.maxZoom ?? FOCUS_ZOOM } }
+      : { center: start?.center ?? [seat.lng, seat.lat], zoom: start?.zoom ?? KOMUNA_ZOOM }
     let map
     try {
       map = new maplibregl.Map({
         container: container.current,
         style: basemapStyle(latest.current.theme),
-        center: start?.center ?? places.qendra,
-        zoom: start?.zoom ?? HOME_ZOOM,
+        ...view,
         minZoom: 10.5,
         maxZoom: 18,
         maxBounds: bounds([west - 0.045, south - 0.035, east + 0.045, north + 0.035]),
@@ -249,6 +291,11 @@ export default function MapView({
       map.getContainer().dataset.idle = String(Date.now())
     })
     if (latest.current.padding) map.setPadding(latest.current.padding)
+    addKomuna(map, seat)
+    if (komunaButton) {
+      const text = label?.('komuna.center') ?? seat.emri
+      map.addControl(komunaControl(text, () => map.flyTo({ center: [seat.lng, seat.lat], zoom: KOMUNA_ZOOM, essential: true })), 'top-right')
+    }
     map.touchZoomRotate.disableRotation()
     map.keyboard.disableRotation?.()
     mapRef.current = map
@@ -482,8 +529,10 @@ export default function MapView({
       const at = mapRef.current?.getCenter()
       return at ? { lng: at.lng, lat: at.lat } : null
     },
+    /** "Qendro te Komuna": back to the municipality building at the town's zoom. */
     home() {
-      mapRef.current?.flyTo({ center: places.qendra, zoom: HOME_ZOOM, essential: true })
+      const seat = komuna(places)
+      mapRef.current?.flyTo({ center: [seat.lng, seat.lat], zoom: KOMUNA_ZOOM, essential: true })
     },
     zoomIn: () => mapRef.current?.zoomIn(),
     zoomOut: () => mapRef.current?.zoomOut(),

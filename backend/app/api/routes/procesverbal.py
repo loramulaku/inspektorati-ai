@@ -27,6 +27,7 @@ from app.db.models import (
     Kerkese,
     LlojInspektimi,
     LlojMostre,
+    Lokacion,
     MaseShkallezimi,
     Perdorues,
     Procesverbal,
@@ -45,6 +46,7 @@ from app.schemas.procesverbal import (
     ProcesverbalUpdate,
     PVInspektorOut,
 )
+from app.services import harta
 from app.services import procesverbal as service
 from app.services import vendim_gjobe
 
@@ -85,6 +87,8 @@ def _out(db, pv, user):
         "mund_ta_ndryshoje": service.can_edit(db, pv, user),
         "mund_ta_rihape": service.can_reopen(db, pv, user),
         "vendim_gjobe": vendim_gjobe.button_state(db, pv),
+        "vendndodhja": harta.case_location(db.get(Lokacion, kerkese.lokacion_id) if kerkese.lokacion_id else None),
+        "komuna": harta.komuna(),
     })
 
 

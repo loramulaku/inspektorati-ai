@@ -8,6 +8,10 @@ import { STATUS_TONES, SUBCATEGORY_KEYS } from '../../labels'
 
 export const GROUPS = ['pritje', 'proces', 'mbyllur', 'anuluar']
 
+/* STEP 37: every map starts at the municipality building (GET /harta/vendet → komuna, the OSM
+   townhall), at a zoom that shows the town; every route (Google Maps) starts there too. */
+export const KOMUNA_ZOOM = 14
+
 const GROUP_OF_TONE = { amber: 'pritje', teal: 'proces', green: 'mbyllur', neutral: 'anuluar', red: 'proces' }
 
 /** The map's status group of a request status (e_re → pritje, caktuar → proces, …). */

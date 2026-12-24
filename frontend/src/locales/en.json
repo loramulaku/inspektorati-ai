@@ -1733,7 +1733,7 @@
       "zoomOut": "Zoom out",
       "fullscreen": "Full screen",
       "exitFullscreen": "Exit full screen",
-      "home": "Back to Vushtrri",
+      "home": "Centre on the Municipality",
       "dark": "Dark map",
       "light": "Light map",
       "print": "Print the map"
@@ -1810,8 +1810,16 @@
       "title": "Location on the map",
       "none": "No location on the map.",
       "approximate": "Approximate location: only the village or neighbourhood is known.",
-      "open": "Open on the map",
-      "navigate": "Open directions"
+      "open": "Open on the map"
+    },
+    "komuna": {
+      "center": "Centre on the Municipality"
+    },
+    "directions": {
+      "open": "Open in Google Maps",
+      "hint": "The route by car from {{from}} to the case's location",
+      "none": "The case has no location on the map, so there is no route to open.",
+      "loading": "The map is loading…"
     },
     "unlocated": {
       "pill_one": "Without location ({{count}})",

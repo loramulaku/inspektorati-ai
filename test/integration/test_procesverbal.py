@@ -20,6 +20,7 @@ from app.db.models import (
     AuditLog,
     Kategori,
     Kerkese,
+    Lokacion,
     KerkeseAI,
     ArsyeDevijimi,
     LlojInspektimi,
@@ -140,6 +141,22 @@ def test_create_fills_every_default_it_can(client, db, team, pv):
     db.commit()
     assert pv["masa"] == "Afat" and db.get(MaseShkallezimi, pv["masa_id"]).rendi == 2  # the escalation step chosen
     assert pv["mund_ta_ndryshoje"] is True and pv["pdf_attachment_id"] is None
+
+
+def test_the_procesverbal_gives_the_route_from_the_municipality_building(client, db, team, pv):
+    """STEP 37: "Hap në Google Maps" on the procesverbal: the case's point and the route's origin (the
+    municipality building of the map data); no point → None (the button is disabled)."""
+    from app.services import harta
+    assert pv["komuna"] == harta.komuna() and pv["komuna"]["emri"] == "Komuna e Vushtrrisë"
+    kerkese = db.get(Kerkese, team["kerkesa_id"])
+    lokacion = db.get(Lokacion, kerkese.lokacion_id)
+    lokacion.latitude, lokacion.longitude, lokacion.saktesia, lokacion.vendbanimi = 42.83, 20.97, "e_perafert", "Vushtrri"
+    db.commit()
+    again = client.get(f"/procesverbal/{pv['id']}", headers=team["headers"]["first"]).json()
+    assert again["vendndodhja"] == {"lat": 42.83, "lng": 20.97, "perafert": True, "vendbanimi": "Vushtrri", "burimi": lokacion.burimi}
+    lokacion.saktesia = "pa_vendndodhje"
+    db.commit()
+    assert client.get(f"/procesverbal/{pv['id']}", headers=team["headers"]["first"]).json()["vendndodhja"] is None
 
 
 def test_only_the_inspected_object_is_ai_prefilled(pv):

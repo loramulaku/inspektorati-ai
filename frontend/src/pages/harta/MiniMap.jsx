@@ -1,25 +1,36 @@
-import { MapPinned, Move, Navigation } from 'lucide-react'
+import { MapPinned, Move } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api } from '../../api/client'
 import { Button, Card } from '../../components/ui'
 import { useToast } from '../../components/Toast'
 import { subcategoryKey } from './constants'
-import { insideMunicipality, nearest } from './geo'
-import { locationSource, navigationUrl, subcategoryText } from './format'
+import DirectionsButton from './Directions'
+import { insideMunicipality, komuna, nearest } from './geo'
+import { locationSource, subcategoryText } from './format'
 import { MapLoading, MapProblem } from './MapProblem'
 import MapView from './MapView'
 import { firstProblem, needsReload } from './problem'
 import { usePlaces } from './usePlaces'
 
 /* The case page's mini-map (STEP 32): the case's marker (dashed when the point is approximate),
-   "Hap në hartë" (the staff map with this case selected) and "Hap navigimin".
-   Navigation is the only link that leaves the app, and only when it is clicked.
+   "Hap në hartë" (the staff map with this case selected) and "Hap në Google Maps" (STEP 37: the route
+   from the municipality building; disabled, with the reason, when the case has no location).
+   The view shows both the municipality building and the case. Google Maps is the only link that
+   leaves the app, and only when it is clicked.
    STEP 33: where the point came from and how exact it is; the director and the case's primary
    inspector (detail.mund_korrigjoj_vendin) correct it by dragging the pin, or place a case that
    has none. onLocated(vendndodhja) gets the saved point. */
 
 const NO_VILLAGES = { counts: {}, ranges: [], classOf: () => 0 }
+
+/** The first view of a case's mini-map: the municipality building and the case, both in sight. */
+function komunaAndCase(places, point) {
+  const seat = komuna(places)
+  const lng = [seat.lng, point.lng]
+  const lat = [seat.lat, point.lat]
+  return { bounds: [[Math.min(...lng), Math.min(...lat)], [Math.max(...lng), Math.max(...lat)]], maxZoom: point.perafert ? 14.5 : 15.5 }
+}
 
 export default function MiniMap({ detail, onLocated }) {
   const { t } = useTranslation()
@@ -51,13 +62,9 @@ export default function MiniMap({ detail, onLocated }) {
     setAttempt((value) => value + 1)
   }
 
-  function navigate() {
-    window.open(navigationUrl(point), '_blank', 'noopener,noreferrer')
-  }
-
   function startEditing() {
-    const [lng, lat] = point ? [point.lng, point.lat] : places.qendra
-    setEditing({ lng, lat })
+    const seat = komuna(places)
+    setEditing(point ? { lng: point.lng, lat: point.lat } : { lng: seat.lng, lat: seat.lat })
     setState({ saving: false, error: '' })
   }
 
@@ -110,7 +117,7 @@ export default function MiniMap({ detail, onLocated }) {
               onPin={move}
               start={editing
                 ? { center: [editing.lng, editing.lat], zoom: 15.5 }
-                : { center: [point.lng, point.lat], zoom: point.perafert ? 14.5 : 15.5 }}
+                : komunaAndCase(places, point)}
             />
           )}
         </div>
@@ -137,15 +144,11 @@ export default function MiniMap({ detail, onLocated }) {
       ) : (
         <div className="flex flex-wrap gap-2">
           {point && (
-            <>
-              <Button variant="secondary" size="sm" to={`/harta?rasti=${detail.id}`} data-testid="mini-map-open">
-                <MapPinned size={15} aria-hidden="true" /> {t('map.mini.open')}
-              </Button>
-              <Button variant="secondary" size="sm" onClick={navigate} data-testid="mini-map-navigate">
-                <Navigation size={15} aria-hidden="true" /> {t('map.mini.navigate')}
-              </Button>
-            </>
+            <Button variant="secondary" size="sm" to={`/harta?rasti=${detail.id}`} data-testid="mini-map-open">
+              <MapPinned size={15} aria-hidden="true" /> {t('map.mini.open')}
+            </Button>
           )}
+          <DirectionsButton places={places} point={point} testid="mini-map-navigate" />
           {detail.mund_korrigjoj_vendin && places && (
             <Button variant="secondary" size="sm" onClick={startEditing} data-testid="mini-map-correct">
               <Move size={15} aria-hidden="true" /> {t(point ? 'map.correct.button' : 'map.correct.place')}

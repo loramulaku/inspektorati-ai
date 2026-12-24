@@ -182,6 +182,13 @@ export function villageClass(ranges, count) {
 }
 
 /** The cases as GeoJSON points, with the marker image of each. */
+/** The municipality building {lng, lat, emri} (STEP 37): where every map starts and every route
+    begins. From the map data (komuna, the OSM townhall); the town centre if an old answer lacks it. */
+export function komuna(places) {
+  const [lng, lat] = places?.komuna?.qendra ?? places?.qendra ?? []
+  return lng == null ? null : { lng, lat, emri: places?.komuna?.emri ?? '' }
+}
+
 export function caseFeatures(cases) {
   return {
     type: 'FeatureCollection',

@@ -11,11 +11,12 @@ export function subcategoryText(t, key) {
   return t(`subcategories.${key}`)
 }
 
-/** Directions to the point (only opened on a click): the phone's own map app on Android (geo:),
-    Google Maps elsewhere. */
-export function navigationUrl({ lat, lng }, userAgent = navigator.userAgent) {
-  if (/Android/i.test(userAgent)) return `geo:${lat},${lng}?q=${lat},${lng}`
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
+/** "Hap në Google Maps" (STEP 37): the route by car from the municipality building (origin) to the
+    case (destination, exact or approximate). Google Maps opens it in its app on a phone, too.
+    Only opened on a click: nothing is sent anywhere before that. */
+export function directionsUrl(origin, destination) {
+  const at = (point) => `${point.lat},${point.lng}`
+  return `https://www.google.com/maps/dir/?api=1&origin=${at(origin)}&destination=${at(destination)}&travelmode=driving`
 }
 
 /* STEP 33: where a case's point came from (lokacionet.burimi) and how exact it is. */

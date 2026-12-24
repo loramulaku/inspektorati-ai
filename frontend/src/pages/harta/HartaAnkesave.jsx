@@ -308,6 +308,7 @@ export default function HartaAnkesave() {
               key={mapKey}
               ref={map}
               onStatus={setMapStatus}
+              komunaButton={false} // its own "Qendro te Komuna" is in the controls
               places={places}
               cases={cases}
               mode={mode}
@@ -385,7 +386,7 @@ export default function HartaAnkesave() {
               )}
               {sheet === 'details' && selected && (
                 <BottomSheet title={`#${selected.numri}`} onClose={() => select(null)} testid="sheet-details" peek>
-                  <CaseDetails item={selected} showInspector onClose={() => select(null)} header={false} onCorrect={correct(selected)} />
+                  <CaseDetails item={selected} places={places} showInspector onClose={() => select(null)} header={false} onCorrect={correct(selected)} />
                 </BottomSheet>
               )}
               {sheet === 'unlocated' && (
@@ -402,7 +403,7 @@ export default function HartaAnkesave() {
         {!phone && (
           <aside className="flex w-[340px] shrink-0 flex-col border-l border-line bg-white" aria-label={t(panel === 'unlocated' && !selected ? 'map.unlocated.title' : 'map.list.title')}>
             {selected ? (
-              <CaseDetails item={selected} showInspector onBack={() => setSelectedId(null)} onClose={() => setSelectedId(null)} backLabel={t(panel === 'unlocated' ? 'map.unlocated.back' : 'map.drawer.back')} onCorrect={correct(selected)} />
+              <CaseDetails item={selected} places={places} showInspector onBack={() => setSelectedId(null)} onClose={() => setSelectedId(null)} backLabel={t(panel === 'unlocated' ? 'map.unlocated.back' : 'map.drawer.back')} onCorrect={correct(selected)} />
             ) : panel === 'unlocated' ? (
               unlocatedList(true)
             ) : (

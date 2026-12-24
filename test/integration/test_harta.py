@@ -9,6 +9,7 @@
 """
 
 import json
+from pathlib import Path
 from datetime import datetime, timedelta
 
 import pytest
@@ -334,6 +335,19 @@ def test_the_case_page_has_the_point(client, db, people, headers):
     assert detail["vendndodhja"] == {"lat": TOWN[0], "lng": TOWN[1], "perafert": False, "vendbanimi": "Vushtrri",
                                      "burimi": "qytetari"}
     assert client.get(f"/kerkesa/{unlocated.id}", headers=headers("first")).json()["vendndodhja"] is None
+
+
+def test_every_map_starts_at_the_municipality_building_of_the_osm_data(client):
+    """STEP 37: the map data names the municipality building (the OSM townhall of the local data, not
+    a point typed in by hand); it lies inside the municipality, in the town."""
+    body = client.get("/harta/vendet").json()
+    landmarks = json.loads((Path(harta.__file__).parents[2] / "data" / "harta" / "pikat_referimit.geojson").read_text(encoding="utf-8"))
+    townhall = next(f for f in landmarks["features"] if f["properties"]["emri"] == "Komuna e Vushtrrisë")
+    assert townhall["properties"]["lloji"] == "ndertese_publike"
+    assert body["komuna"] == {"emri": "Komuna e Vushtrrisë", "qendra": townhall["geometry"]["coordinates"]}
+    lng, lat = body["komuna"]["qendra"]
+    assert harta.inside_municipality(lat, lng)
+    assert harta.nearest(lat, lng)["fshati"] == "Vushtrri"
 
 
 def test_the_places_are_public_cached_and_gzipped(client):

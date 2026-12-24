@@ -1744,7 +1744,7 @@
       "zoomOut": "Umanji",
       "fullscreen": "Ceo ekran",
       "exitFullscreen": "Izađi iz celog ekrana",
-      "home": "Nazad na Vučitrn",
+      "home": "Centriraj na Opštinu",
       "dark": "Tamna mapa",
       "light": "Svetla mapa",
       "print": "Odštampaj mapu"
@@ -1822,8 +1822,16 @@
       "title": "Lokacija na mapi",
       "none": "Nema lokacije na mapi.",
       "approximate": "Približna lokacija: poznato je samo selo ili naselje.",
-      "open": "Otvori na mapi",
-      "navigate": "Otvori navigaciju"
+      "open": "Otvori na mapi"
+    },
+    "komuna": {
+      "center": "Centriraj na Opštinu"
+    },
+    "directions": {
+      "open": "Otvori u Google Maps",
+      "hint": "Ruta automobilom od {{from}} do lokacije slučaja",
+      "none": "Slučaj nema lokaciju na mapi, pa nema rute za otvaranje.",
+      "loading": "Mapa se učitava…"
     },
     "unlocated": {
       "pill_one": "Bez lokacije ({{count}})",

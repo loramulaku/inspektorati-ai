@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
-from app.schemas.kategorizim import PersonRef
+from app.schemas.kategorizim import PersonRef, Vendndodhja
 from app.schemas.ligji import NenKonfirmuar
 from app.schemas.users import CardNumber, Phone
 
@@ -222,6 +222,10 @@ class ProcesverbalOut(BaseModel):
     mund_ta_rihape: bool  # the current user may reopen it (director, finalized)
     # the fine decision (STEP 35): {vendim_id, statusi, numri, mungon: procesverbali | masa | neni}
     vendim_gjobe: dict | None = None
+    # STEP 37: the case's point on the map, for "Hap në Google Maps" (None: the case has no location)
+    vendndodhja: Vendndodhja | None = None
+    # where the route starts: the municipality building (harta.komuna, the OSM townhall)
+    komuna: dict | None = None
 
 
 class ProcesverbalListItem(BaseModel):

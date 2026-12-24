@@ -25,6 +25,7 @@ import {
 } from './helpers'
 import PdfShikuesi from './PdfShikuesi'
 import GjeneroVendim from '../vendim/GjeneroVendim'
+import DirectionsButton from '../harta/Directions'
 import { useToast } from '../../components/Toast'
 import { statusTone } from '../../labels'
 import { useAuth } from '../../auth/useAuth'
@@ -352,6 +353,11 @@ export default function Procesverbali() {
         <div className="grid gap-3.5 sm:grid-cols-2">
           {textField('udhehequr_nga', { max: 160 })}
           {textField('adresa')}
+        </div>
+        {/* STEP 37: the route from the municipality building to the case's point */}
+        <div className="flex flex-wrap items-center gap-2" data-testid="pv-vendndodhja">
+          <DirectionsButton origin={pv.komuna} point={pv.vendndodhja} testid="pv-directions" />
+          {pv.vendndodhja?.vendbanimi && <span className="text-caption text-ink-2">{pv.vendndodhja.vendbanimi}</span>}
         </div>
       </Section>
 
