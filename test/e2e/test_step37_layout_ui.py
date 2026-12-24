@@ -140,3 +140,27 @@ def test_the_chat_fits_the_window_and_groups_the_messages(app, api, seed_users):
         assert list_box["right"] - (bubbles[-1].rect["x"] + bubbles[-1].rect["width"]) < 40  # own messages on the right
     finally:
         app.viewport()
+
+
+def test_the_inspectors_dashboard_never_scrolls_sideways(app, api, seed_users):
+    """Found by the STEP 37 screenshots: on a tablet (820 px) the dashboard's one column took the width of its
+    widest row ("Rastet e mia": the case, two badges and "Krijo procesverbal" on one line), 42 px off the screen."""
+    inspector = api.create_user("inspektor", emri="Teuta")
+    for text in ("Gropë e madhe në rrugën kryesore pranë shkollës", "Ndriçimi publik nuk punon në lagje"):
+        api.assign(api.create_kerkesa(text), seed_users, inspector_id=inspector["id"])
+    app.login(inspector["email"], inspector["password"], expect_path="/inspektor")
+    try:
+        for width, height in ((820, 1180), (390, 844), (1366, 768)):
+            app.viewport(width, height)
+            app.open("/inspektor")
+            app.find("[data-testid=rastet-e-mia] [data-testid=krijo-procesverbal]")
+            sizes = app.driver.execute_script("""
+                const card = document.querySelector('[data-testid=rastet-e-mia]').getBoundingClientRect();
+                const buttons = [...document.querySelectorAll('[data-testid=rastet-e-mia] [data-testid=krijo-procesverbal]')]
+                  .map(b => b.getBoundingClientRect().right);
+                return {sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+                        card: card.right, view: document.documentElement.clientWidth, buttons}""")
+            assert sizes["sideways"] <= 0 and sizes["card"] <= sizes["view"], (width, sizes)
+            assert all(right <= sizes["card"] for right in sizes["buttons"]), (width, sizes)  # inside the card
+    finally:
+        app.viewport()

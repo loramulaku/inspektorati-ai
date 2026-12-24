@@ -44,9 +44,11 @@ export function ProcesverbalAction({ item, onError }) {
 function CaseRow({ item, onError }) {
   const { t } = useTranslation()
   return (
-    <li className="flex items-center gap-2 border-b border-line last:border-b-0" data-id={item.id}>
-      <Link to={`/kerkesat/${item.id}/kategorizim`} className="flex min-w-0 flex-1 items-center gap-3 py-3 hover:bg-sunken">
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+    // STEP 37: on a narrow card (a tablet) the button drops under the case, on a phone the badges under its number
+    <li className="flex flex-wrap items-center gap-x-3 border-b border-line last:border-b-0" data-id={item.id}>
+      <Link to={`/kerkesat/${item.id}/kategorizim`}
+        className="flex min-w-0 flex-[1_1_20rem] flex-wrap items-center gap-x-3 gap-y-1 py-3 hover:bg-sunken">
+        <span className="flex min-w-[9rem] flex-1 flex-col gap-0.5">
           <span className="text-body font-semibold text-ink">
             {item.numri_gjurmimit} · {t(`types.${item.lloji}`)}
           </span>
@@ -59,7 +61,7 @@ function CaseRow({ item, onError }) {
         <Pill tone={statusTone('kerkesa', item.status)}>{statusLabel(t, item.status)}</Pill>
         <ArrowRight size={16} className="text-ink-3" />
       </Link>
-      {onError && <ProcesverbalAction item={item} onError={onError} />}
+      {onError && <span className="py-2 empty:hidden"><ProcesverbalAction item={item} onError={onError} /></span>}
     </li>
   )
 }

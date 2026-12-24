@@ -1,0 +1,1338 @@
+{
+ "drita/qytetari--kreu": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/qytetari--kreu": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/qytetari--kerkese": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/qytetari--kerkese": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/qytetari--gjurmo": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/qytetari--gjurmo": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/qytetari--kycu": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/qytetari--kycu": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/qytetari--kreu--1920": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/qytetari--kreu--tablet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/qytetari--kreu--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/qytetari--kerkese--1920": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/qytetari--kerkese--tablet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/qytetari--kerkese--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "gjuhet/qytetari--kerkese--en": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "gjuhet/qytetari--kerkese--sr": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--admin": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--admin": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--admin-perdoruesit": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--admin-perdoruesit": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--admin-titujt": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--admin-titujt": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--admin-kategorite": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--admin-kategorite": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--admin-audit": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--admin-audit": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--admin-baza-ligjore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--admin-baza-ligjore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--admin-llojet-inspektimit": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--admin-llojet-inspektimit": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--admin-arsyet-devijimit": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--admin-arsyet-devijimit": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--admin-llojet-mostrave": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--admin-llojet-mostrave": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--admin-masat": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--admin-masat": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--admin-shablloni-vendimit": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--admin-shablloni-vendimit": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--evidenca": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--evidenca": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--raporti": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--raporti": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--raportet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--raportet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--llojet-parashtreses": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--llojet-parashtreses": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--vendimet-gjobe": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--vendimet-gjobe": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--report": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--report": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/admin--decision": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/admin--decision": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/admin--admin--1920": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/admin--admin--tablet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/admin--admin--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/admin--admin-perdoruesit--1920": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/admin--admin-perdoruesit--tablet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/admin--admin-perdoruesit--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/admin--admin-audit--1920": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/admin--admin-audit--tablet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/admin--admin-audit--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--drejtor": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--drejtor": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--drejtor-caktimi": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--drejtor-caktimi": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--drejtor-anuluara": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--drejtor-anuluara": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--drejtor-pushimet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--drejtor-pushimet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--drejtor-pushimet-kalendari": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--drejtor-pushimet-kalendari": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--drejtor-inspektore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--drejtor-inspektore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--drejtor-inspektore-regjistro": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--drejtor-inspektore-regjistro": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--drejtor-baza-ligjore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--drejtor-baza-ligjore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--harta-vendet-e-mesuara": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--harta-vendet-e-mesuara": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--case": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--case": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--pv": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--pv": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--baza-ligjore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--baza-ligjore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--njoftimet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--njoftimet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--procesverbalet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--procesverbalet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--biseda": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--biseda": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--harta": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--harta": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--evidenca": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--evidenca": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--raporti": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--raporti": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--raportet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--raportet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--report": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--report": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--llojet-parashtreses": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--llojet-parashtreses": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--vendimet-gjobe": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--vendimet-gjobe": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/drejtor--decision": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/drejtor--decision": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--drejtor--1920": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--drejtor--tablet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--drejtor--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--drejtor-caktimi--1920": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--drejtor-caktimi--tablet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--drejtor-caktimi--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--biseda--1920": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--biseda--tablet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--biseda--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--harta--1920": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--harta--tablet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--harta--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--evidenca--1920": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--evidenca--tablet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--evidenca--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--case--1920": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--case--tablet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--case--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--pv--1920": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--pv--tablet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--pv--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--decision--1920": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--decision--tablet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/drejtor--decision--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "gjuhet/drejtor--drejtor--en": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "gjuhet/drejtor--drejtor--sr": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "gjuhet/drejtor--drejtor-caktimi--en": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "gjuhet/drejtor--drejtor-caktimi--sr": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "gjuhet/drejtor--decision--en": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "gjuhet/drejtor--decision--sr": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "gjuhet/drejtor--biseda--en": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "gjuhet/drejtor--biseda--sr": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/inspektor--inspektor": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/inspektor--inspektor": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/inspektor--inspektor-rastet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/inspektor--inspektor-rastet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/inspektor--inspektor-pushimet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/inspektor--inspektor-pushimet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/inspektor--inspektor-raportet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/inspektor--inspektor-raportet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/inspektor--baza-ligjore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/inspektor--baza-ligjore": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/inspektor--njoftimet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/inspektor--njoftimet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/inspektor--procesverbalet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/inspektor--procesverbalet": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/inspektor--biseda": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/inspektor--biseda": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/inspektor--harta": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/inspektor--harta": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "drita/inspektor--vendimet-gjobe": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "erret/inspektor--vendimet-gjobe": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/inspektor--inspektor--1920": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/inspektor--inspektor--tablet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/inspektor--inspektor--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/inspektor--inspektor-rastet--1920": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/inspektor--inspektor-rastet--tablet": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "madhesite/inspektor--inspektor-rastet--telefoni": {
+  "generic": false,
+  "out": [],
+  "page": 0,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "gjuhet/inspektor--inspektor-rastet--en": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ },
+ "gjuhet/inspektor--inspektor-rastet--sr": {
+  "generic": false,
+  "out": [],
+  "page": -15,
+  "squeezed": false,
+  "text": false,
+  "keys": []
+ }
+}
