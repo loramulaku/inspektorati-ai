@@ -555,7 +555,8 @@ export default function VendimGjobe() {
       </header>
 
       <div className="flex min-h-0 flex-1">
-        <main className="min-w-0 flex-1 overflow-auto bg-sunken px-3 py-5 sm:px-6" data-testid="vendim-kanavaca">
+        {/* focusable: the paper scrolls with the arrow keys too (axe: scrollable-region-focusable) */}
+        <main tabIndex={0} aria-label={title} className="min-w-0 flex-1 overflow-auto bg-sunken px-3 py-5 focus-visible:outline-2 focus-visible:outline-primary sm:px-6" data-testid="vendim-kanavaca">
           <div className="mx-auto flex w-full max-w-[816px] flex-col gap-3 pb-4 print:hidden">
             {error && <Alert onClose={() => setError('')}>{error}</Alert>}
             {v.statusi === 'anuluar' && (

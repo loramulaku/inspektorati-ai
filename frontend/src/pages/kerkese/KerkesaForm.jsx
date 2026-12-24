@@ -356,6 +356,7 @@ export default function KerkesaForm() {
             <input
               ref={fileInput}
               id="files"
+              aria-label={t('form.s4')}
               type="file"
               multiple
               accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"

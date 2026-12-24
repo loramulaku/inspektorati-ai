@@ -50,7 +50,7 @@ export default function LanguageSwitcher({ tone = 'light' }) {
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={t('language.choose')}
+        aria-label={`${current.label}, ${t('language.choose')}`}
         data-testid="gjuha"
         className={`inline-flex h-9 items-center gap-1.5 rounded-sm border px-2.5 text-meta font-semibold ${styles.button}`}
       >

@@ -94,7 +94,7 @@ function Sidebar({ user, open, onClose, onLogout }) {
         {navFor(user.role).map((group, index) => (
           <div key={group.heading ?? index} className="flex flex-col gap-1">
             {group.heading && (
-              <span className="px-3 pb-1 text-eyebrow font-semibold tracking-wide text-on-dark-2/70 uppercase">{t(group.heading)}</span>
+              <span className="px-3 pb-1 text-eyebrow font-semibold tracking-wide text-on-dark-2 uppercase">{t(group.heading)}</span>
             )}
             <ul className="flex flex-col gap-1">
               {group.items.map((item) => (

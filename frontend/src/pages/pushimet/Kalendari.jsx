@@ -168,7 +168,7 @@ function MonthGrid({ month, leaves, today, onOpen, onMore }) {
     <Card className="hidden min-h-0 flex-1 gap-0 overflow-hidden p-0 md:flex" data-testid="kalendari" data-month={prefix}>
       <div className="grid shrink-0 grid-cols-7 border-b border-line bg-sunken">
         {weekdays.map((name, index) => (
-          <div key={name} className={`px-2.5 py-2 text-eyebrow font-bold uppercase ${index >= 5 ? 'text-ink-3' : 'text-ink-2'}`}>
+          <div key={name} className={`px-2.5 py-2 text-eyebrow font-bold uppercase ${index >= 5 ? 'text-ink-2' : 'text-ink'}`}>
             {name}
           </div>
         ))}
@@ -184,7 +184,7 @@ function MonthGrid({ month, leaves, today, onOpen, onMore }) {
                   const outside = !day.startsWith(prefix)
                   const isToday = day === today
                   const classes = `flex h-full flex-col items-start border-r border-line px-2 pt-1 text-left last:border-r-0
-                    ${isWeekend(day) ? 'bg-page/80' : 'bg-surface'} ${outside ? 'text-ink-3' : 'text-ink'}`
+                    ${isWeekend(day) ? 'bg-page/80' : 'bg-surface'} ${outside ? 'text-ink-2' : 'text-ink'}`
                   const number = (
                     <span
                       className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-meta font-semibold

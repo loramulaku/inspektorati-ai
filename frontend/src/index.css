@@ -7,8 +7,9 @@
   --font-sans: "Inter Variable", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   /* brand */
-  --color-primary: #0d9488;
-  --color-primary-hover: #0f766e;
+  /* STEP 37 (axe, WCAG AA): teal-700, 5.5:1 with white text and 4.8:1 on its tint (teal-600 was 3.7:1) */
+  --color-primary: #0f766e;
+  --color-primary-hover: #115e59;
   --color-primary-tint: #e0f5f3;
 
   /* surfaces (STEP 37: --color-surface = cards, panels, inputs; dark mode changes it) */
@@ -24,13 +25,13 @@
   --color-line: #e2e8f0;
   --color-line-strong: #cbd5e1;
   --color-ink: #0f172a;
-  --color-ink-2: #64748b;
+  --color-ink-2: #5f6b7e; /* STEP 37: 5.0:1 on the page (slate-500 was 4.4:1) */
   --color-ink-3: #9eaabd;
   --color-on-dark: #f1f5f9;
   --color-on-dark-2: #94a3b8;
 
   /* status */
-  --color-danger: #dc2626;
+  --color-danger: #c81e1e; /* STEP 37: 4.7:1 on its tint (red-600 was 4.0:1) */
   --color-danger-bg: #fee2e2;
   --color-warning: #b45309;
   --color-warning-bg: #fef3c7;
@@ -280,11 +281,14 @@
   --color-quote: #16213a;
   --color-neutral-tint: #1c2840;
   --color-primary-tint: #0f3533;
+  /* a light teal on the dark surfaces (7–10:1); the teal buttons get dark text (below) */
+  --color-primary: #2dd4bf;
+  --color-primary-hover: #5eead4;
   --color-line: #24324a;
   --color-line-strong: #33445f;
   --color-ink: #e6ebf2;
   --color-ink-2: #a3b0c2;
-  --color-ink-3: #75839a;
+  --color-ink-3: #8290a6;
   --color-danger: #f26d6d;
   --color-danger-bg: #3a1518;
   --color-warning: #f2b84b;
@@ -295,4 +299,10 @@
   --color-table-edge: #2c4a78;
   --color-table-head: #13233f;
   --color-table-hover: #172a4a;
+}
+
+/* dark mode: white text on the light teal would be 1.9:1, so the teal buttons and badges read dark (7.8:1) */
+:root[data-theme='dark'] .bg-primary,
+:root[data-theme='dark'] .bg-primary-hover {
+  color: #042f2e;
 }

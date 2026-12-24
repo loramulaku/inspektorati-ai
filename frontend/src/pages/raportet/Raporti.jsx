@@ -417,7 +417,7 @@ function FiguresTable({ rows, headers, testid }) {
               <tr key={row.kodi} data-kodi={row.kodi}>
                 <td className="px-3 py-1.5 text-ink">{figureLabel(t, row)}</td>
                 {row.vlerat.map((value, index) => (
-                  <td key={index} className={`num px-2 py-1.5 ${value ? 'text-ink' : 'text-ink-3'}`}>
+                  <td key={index} className={`num px-2 py-1.5 ${value ? 'text-ink' : 'text-ink-2'}`}>
                     {value}
                   </td>
                 ))}

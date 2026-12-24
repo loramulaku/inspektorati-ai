@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Children, cloneElement, isValidElement, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -65,16 +65,24 @@ export function Stema({ className = 'h-9' }) {
 }
 
 /** Form field: label above the control, optional hint or error below. */
+/* The controls a Field links its label to by itself when it is given no htmlFor (STEP 37, axe "label":
+   a label without htmlFor named nothing, so a screen reader read the field without its name). */
+const CONTROLS = new Set(['input', 'select', 'textarea'])
+
 export function Field({ label, optional, required, error, hint, htmlFor, children }) {
   const { t } = useTranslation()
+  const auto = useId()
+  const only = Children.count(children) === 1 && isValidElement(children) ? children : null
+  const linkable = !htmlFor && only && !only.props.id && (CONTROLS.has(only.type) || [Input, Select, Textarea].includes(only.type))
+  const target = htmlFor ?? (linkable ? auto : undefined)
   return (
     <div className="flex flex-col gap-[7px]">
-      <label htmlFor={htmlFor} className="text-meta font-semibold text-ink">
+      <label htmlFor={target} className="text-meta font-semibold text-ink">
         {label}
         {required && <span className="text-danger"> *</span>}
         {optional && <span className="font-normal text-ink-2"> {t('common.optional')}</span>}
       </label>
-      {children}
+      {linkable ? cloneElement(only, { id: auto }) : children}
       {error && <p className="text-caption font-medium text-danger">{error}</p>}
       {!error && hint && <p className="text-caption text-ink-2">{hint}</p>}
     </div>

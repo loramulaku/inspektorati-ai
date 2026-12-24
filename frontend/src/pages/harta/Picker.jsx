@@ -127,7 +127,7 @@ export function PickerModal({ value, onConfirm, onClose }) {
                   <button type="button" onClick={() => choose(result)} className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-meta hover:bg-neutral-tint">
                     {result.kind === 'rruga' ? <Route size={15} className="text-ink-3" aria-hidden="true" /> : <MapPin size={15} className="text-primary" aria-hidden="true" />}
                     <span className="font-semibold text-ink">{result.emri}</span>
-                    {result.fshati && <span className="text-ink-3">{result.fshati}</span>}
+                    {result.fshati && <span className="text-ink-2">{result.fshati}</span>}
                   </button>
                 </li>
               ))}

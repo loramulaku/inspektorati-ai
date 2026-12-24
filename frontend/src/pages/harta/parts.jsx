@@ -51,7 +51,7 @@ export function Filters({ filters, onChange, inspectors, villages, showInspector
   const { t } = useTranslation()
   const set = (patch) => onChange({ ...filters, ...patch })
   const flip = (list, value) => (list.includes(value) ? list.filter((v) => v !== value) : [...list, value])
-  const label = 'text-eyebrow font-semibold tracking-wide text-ink-3 uppercase'
+  const label = 'text-eyebrow font-semibold tracking-wide text-ink-2 uppercase'
   return (
     <div className="flex flex-col gap-4" data-testid="map-filters">
       <section className="flex flex-col gap-2">
@@ -283,7 +283,7 @@ function rangeText(t, range) {
 export function LegendContent({ mode, ranges, allIcons = false }) {
   const { t } = useTranslation()
   const [icons, setIcons] = useState(allIcons)
-  const heading = 'text-eyebrow font-semibold tracking-wide text-ink-3 uppercase'
+  const heading = 'text-eyebrow font-semibold tracking-wide text-ink-2 uppercase'
   return (
     <div className="flex flex-col gap-3" data-testid="legend">
       {mode === 'nxehtesia' && (
@@ -351,7 +351,7 @@ export function LegendContent({ mode, ranges, allIcons = false }) {
           type="button"
           onClick={() => setIcons((v) => !v)}
           aria-expanded={icons}
-          className={`flex items-center justify-between ${heading} hover:text-ink-2`}
+          className={`flex items-center justify-between ${heading} hover:text-ink`}
           data-testid="legend-icons"
         >
           {t('map.legend.subcategories')}
@@ -421,7 +421,7 @@ export function CaseList({ cases, selectedId, onPick }) {
             </span>
             <span className="flex flex-col items-end gap-1">
               <StatusPill status={c.status} />
-              <span className="text-micro text-ink-3">{day(c.data)}</span>
+              <span className="text-micro text-ink-2">{day(c.data)}</span>
             </span>
           </button>
         </li>
@@ -454,7 +454,7 @@ export function CaseDetails({ item, places, showInspector, onBack, onClose, back
         <div className="flex items-center gap-3">
           <img src={markerUrl(group, item.nenkategoria, item.perafert)} alt="" className="h-11 w-11" />
           <div className="flex flex-col">
-            <span className="text-eyebrow font-semibold tracking-wide text-ink-3 uppercase">{t('map.drawer.case')}</span>
+            <span className="text-eyebrow font-semibold tracking-wide text-ink-2 uppercase">{t('map.drawer.case')}</span>
             <span className="text-card-title font-bold text-ink" data-testid="drawer-number">#{item.numri}</span>
           </div>
         </div>
