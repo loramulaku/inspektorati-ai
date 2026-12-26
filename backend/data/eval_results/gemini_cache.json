@@ -606,5 +606,294 @@
    "numri": null,
    "pika_referimit": null
   }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:5b9bd73b9eac6851": {
+  "kategoria_propozuar": "Ujë & Kanalizim",
+  "lokacioni_nxjerre": "banesës sime",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": "tri ditë",
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Numri i banesës"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosriparimi i ujëmatësit të dëmtuar dhe rrjedhja e pamënjanuar e ujit.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": null
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:de391b852a8b1570": {
+  "kategoria_propozuar": "Gjelbërim & Parqe",
+  "lokacioni_nxjerre": "parkun e qytetit",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": "dy javësh",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Foto e vendit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Moslargimi i barit të kositur dhe mbetjeve bimore nga sipërfaqet dhe shtigjet e parqeve publike.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": "parkun e qytetit"
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:e7723a000d45c6ae": {
+  "kategoria_propozuar": "Gjelbërim & Parqe",
+  "lokacioni_nxjerre": "shesh",
+  "subjekti_nxjerre": "Një lokal",
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Emri i lokalit",
+   "Adresa ose lokacioni i saktë"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Dëmtimi i pemëve dhe sipërfaqeve të gjelbra publike përmes hedhjes së materialeve ndërtimore.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": "shesh"
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:9c7fc6ccc02b3a88": {
+  "kategoria_propozuar": "Kafshë & Qarkullim",
+  "lokacioni_nxjerre": "fushën e futbollit të lagjes",
+  "subjekti_nxjerre": "një fermer",
+  "kohezgjatja": "Çdo mëngjes",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Adresa ose lokacioni i saktë",
+   "Emri i subjekti/fermerit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Përdorimi i sipërfaqes publike për kullotjen e kafshëve shtëpiake në kundërshtim me rregulloren.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": "fushën e futbollit të lagjes"
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:d1aefbe3b0d5efd2": {
+  "kategoria_propozuar": "Parkim",
+  "lokacioni_nxjerre": "përballë shkollës",
+  "subjekti_nxjerre": "Makinat",
+  "kohezgjatja": "gjithë ditën",
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Emri i shkollës"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Parkimi i automjeteve në trotuare duke penguar lëvizjen e lirë dhe sigurinë e këmbësorëve.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": "shkolla"
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:365078efb6a60760": {
+  "kategoria_propozuar": "Parkim",
+  "lokacioni_nxjerre": "në rrugën tonë",
+  "subjekti_nxjerre": "Një kamion",
+  "kohezgjatja": "çdo natë",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Emri i rrugës",
+   "Targa e kamionit"
+  ],
+  "besueshmeria": 0.9,
+  "permbledhja": "Parkimi i mjeteve mbi pusetat e kanalizimit duke shkaktuar dëmtimin e tyre.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": null
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:35aa418dd5acceef": {
+  "kategoria_propozuar": "Transport publik",
+  "lokacioni_nxjerre": "lagjen Ilir Durmishi",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Vendndodhja e saktë e stacionit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosmirëmbajtja e stacioneve dhe vendqëndrimeve të autobusëve dhe sinjalistikës së tyre.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": "Ilir Durmishi",
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": "vendqëndrimi i autobusit urban"
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:5bd6480900b6676b": {
+  "kategoria_propozuar": "Reklama & Dekor",
+  "lokacioni_nxjerre": "murin e shkollës dhe në shtyllat e urës",
+  "subjekti_nxjerre": "Një dyqan i ri",
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "e_ulet",
+  "info_mungon": [
+   "Lokacioni i saktë",
+   "Emri i dyqanit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Vendosja e reklamave dhe shpalljeve në hapësira publike dhe objekte pa lejen e organit kompetent.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": null
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:77e83e03cc3731e6": {
+  "kategoria_propozuar": "Varreza",
+  "lokacioni_nxjerre": "Varrezat e qytetit",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": "me muaj",
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosmbajtja e pastërtisë dhe mosmirëmbajtja e rregullt e hapësirave në varreza.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": "Varrezat e qytetit"
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:35f9027de28d46d8": {
+  "kategoria_propozuar": "Varreza",
+  "lokacioni_nxjerre": "varrezave në fshatin Pantinë",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Foto e vendit",
+   "Lokacioni i saktë i dëmtimit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Dëmtimi dhe mosmirëmbajtja e rrethojës së varrezave publike.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": "Pantinë",
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": "varrezave"
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:777640bf804f269e": {
+  "kategoria_propozuar": "Ngrohje qendrore",
+  "lokacioni_nxjerre": "bllokun tonë",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": "prej tri ditësh",
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Emri i bllokut banesor"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosfurnizimi i vazhdueshëm i konsumatorëve me energji termike nga sistemi i ngrohjes qendrore.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": null
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:c21898f8a48a282f": {
+  "kategoria_propozuar": "Ngrohje qendrore",
+  "lokacioni_nxjerre": null,
+  "subjekti_nxjerre": "ngrohtorja",
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Adresa e saktë",
+   "Numri i banesës",
+   "Emri i palës"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Mosfurnizimi i vazhdueshëm i konsumatorit me energjinë termike të projektuar nga sistemi i ngrohjes qendrore.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": null
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:82dd1a138ea5b8f1": {
+  "kategoria_propozuar": "Ndriçim publik",
+  "lokacioni_nxjerre": "rrugën Dëshmorët",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": "prej një muaji",
+  "urgjenca_propozuar": "e_larte",
+  "info_mungon": [
+   "Numrat e shtyllave ose pozicioni i saktë"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Moszëvendësimi i llambave të djegura në rrjetin e ndriçimit publik.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": "Dëshmorët",
+   "numri": null,
+   "pika_referimit": null
+  }
+ },
+ "classify:gemini-3.6-flash:89dca913fdea5ce6:00b35fe287544273": {
+  "kategoria_propozuar": "Tregje",
+  "lokacioni_nxjerre": "tregut të gjelbër",
+  "subjekti_nxjerre": null,
+  "kohezgjatja": null,
+  "urgjenca_propozuar": "mesme",
+  "info_mungon": [
+   "Lokacioni i saktë i tregut",
+   "Foto e vendit"
+  ],
+  "besueshmeria": 0.95,
+  "permbledhja": "Moskujdesi për pastërtinë dhe higjienën komunale në tregun publik pas përfundimit të veprimtarisë tregtare.",
+  "lloji_parashtreses_propozuar": null,
+  "besueshmeria_llojit": 0.0,
+  "vendi": {
+   "fshati": null,
+   "rruga": null,
+   "numri": null,
+   "pika_referimit": "tregut të gjelbër"
+  }
  }
 }

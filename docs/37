@@ -303,6 +303,8 @@ WHAT WAS WRONG AND WHAT WAS FIXED (every fix has its own test)
 | 20 | The new sticky header hid what the browser scrolled to (the next field on Tab, a jump): found when a click landed on the header | scroll-padding-top on the page: anything scrolled to stops below the header and the page's sticky bar | test_step37_layout_ui |
 | 21 | The click-through on a copy of the real data: the chat logged a React warning (two children with the same key). The demo seed wrote the director's announcement and file after the other messages with earlier dates; the chat is read in id order, so a day showed twice | the seed writes every message in time order; a day separator's key is its first message | test_seed_demo (dates never go back), helpers.test (unique keys) |
 | 22 | The screenshots (167, every page at every size, light/dark, three languages): on a tablet the inspector's dashboard was 42 px wider than the screen; its one column took the width of the widest "Rastet e mia" row | the column may shrink (minmax(0,1fr)), a row wraps: the button under the case on a narrow card, the badges under the number on a phone | test_step37_layout_ui (no sideways scroll at 820, 390 and 1366 px; fails without the fix) |
+| 23 | The demo data shows complaints waiting for the AI; after each reset the app's re-analysis job sent every one of them to Gemini (6 of the free day's requests on 2026-12-23, 2 more on 2026-12-24 at the restart) | the job and its count leave out the complaints in the demo register: a demo one keeps showing the waiting state, a real one is analyzed as before | test_ai_gateway (a demo complaint: no request; fails without the fix) |
+| 24 | Gemini's free-tier answers take 13–25 s and at times more; at a 30 s timeout a slow one was cut off and asked again, and the abandoned request still counted (3 of 5 requests lost on 2026-12-24) | the timeout is 60 s (config default, .env.example, the real .env) | test_deps_and_config |
 
 =========================================================================
 PHASE 1 — LOGIC, PAGE BY PAGE
@@ -446,6 +448,7 @@ came from the cache):
 | Run | Examples | Correct | Average confidence | Average time |
 |---|---|---|---|---|
 | 2026-11-14 (STEP 31), all 26 | 26 | 26/26 = 100 % | 0.937 | 24.3 s (with the free tier's pauses) |
+| 2026-12-24 → 26 (STEP 37), all 26 | 24 answered | 24/24 = 100 % | 0.942 | 23.7 s |
 | 2026-12-24 (STEP 37), a stratified 8 (ids 1, 4, 6, 10, 13, 16, 22, 25, "Të tjera" included) | 8 | 8/8 = 100 % | 0.931 | 23.3 s (with the free tier's pauses; one 55 s with a retry) |
 Eight examples, not 26: the whole set would be 26+ calls, more than a free day. One Google timeout (504) was
 retried by the gateway (that retry is the ninth call). Urgency: 2 high, 6 medium. Results:
@@ -463,6 +466,15 @@ are a list, not a decision), so top-3 is what counts.
 An experiment, not adopted: a hybrid ranking (BM25 over the catalog text + the dense scores, reciprocal
 rank fusion) moved top-1 to 14–16/26 but top-3 down to 21/26; for a list the inspector chooses from, top-3
 matters more, so the dense ranking stays.
+A second experiment, not adopted (2026-12-26): the 20 nearest rows re-ordered by a local cross-encoder.
+| Re-ranker (local, free) | top-1 | top-3 | time per search (this computer, CPU) |
+|---|---|---|---|
+| none (the app today: bge-m3 dense) | 13/26 | 22/26 | 0.4 s |
+| cross-encoder/mmarco-mMiniLMv2-L12-H384-v1 | 13/26 | 19/26 | 2.3 s |
+| BAAI/bge-reranker-v2-m3, 20 rows | 15/26 | 22/26 | 74 s (max 153 s) |
+| BAAI/bge-reranker-v2-m3, 10 rows | 15/26 | 21/26 | 42 s |
+The large one puts the right article first twice more but top-3 stays the same, and on a CPU a search
+would take over a minute: not usable on the button the inspector presses. The dense ranking stays.
 
 =========================================================================
 PHASE 6 — DEMO DATA
@@ -519,14 +531,19 @@ and the citizen pages at 1366×768 in light and dark, the busiest at 1920×1080,
 few in English and Serbian. findings.json: after fix 22, nothing out of the screen, no sideways scroll, no
 raw translation key, no generic error.
 
+Done afterwards (2026-12-24 → 27, at your "do all"):
+- The demo data in the real database was refreshed (seed_demo --fresh, after a verified backup:
+  backend/backups/inspektorati_2026-12-24_1222_0022.sql): the demo procesverbale have their PDFs, the demo
+  chat is in time order. Real rows compared table by table before and after: unchanged; the 81 rows removed
+  were the trail of demo data (notifications the jobs sent to demo users about demo cases, demo users'
+  logins, audit lines about demo cases), removed with it by design.
+- The servers were restarted with start.bat (the new code; fixes 23 and 24 found on the way).
+- The full categorization: 24 of 26 answered, 24/24 correct (2026-12-24_1234_gemini-3.md); 2 left.
+- The re-ranker for the legal articles: tried, not adopted (above).
+
 Left / for you:
 - The commits are on main locally; the push needs your GitHub sign-in (git push origin main).
-- Restart start.bat: the servers on 8000/5173 still run the code from before (migration 0022 is applied).
-- The demo data already in the real database was seeded before fixes 16 and 21: its procesverbale have no
-  PDF and its chat has two messages out of order (shown correctly now). To refresh only the demo rows:
-  backend\venv\Scripts\python.exe scripts\seed_demo.py --fresh (it removes and re-seeds the demo rows only;
-  real data is not touched).
-- The legal-article suggestions (RAG) stay at top-1 50 % / top-3 85 %: a better embedding or a reranker
-  is the next step, not done here (the hybrid BM25 did not help top-3).
-- The categorization was measured on 8 of the 26 examples (the free tier's day); the full 26 at another time
-  with --resume.
+- The last 2 categorization examples, on another Gemini day (2 requests):
+  backend\venv\Scripts\python.exe scripts\eval_categorization.py --resume data\eval_results\2026-12-24_1234_gemini-3.json --max-calls 2
+- Better legal-article suggestions would need a GPU (for the large re-ranker) or more catalog text per
+  article; top-3 is 85 % today.
