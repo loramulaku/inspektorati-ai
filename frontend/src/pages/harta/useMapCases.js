@@ -20,13 +20,14 @@ export function mapQuery(filters) {
   }
   if (filters.inspektori) query.set('inspektori_id', filters.inspektori)
   if (filters.fshati) query.set('vendbanimi', filters.fshati)
+  if (filters.q?.trim()) query.set('q', filters.q.trim()) // STEP 39: the search, done by the server
   return query.toString()
 }
 
 /** { cases (null until the first answer), inspectors, unlocated, problem (see problem.js) | null,
     reload() } — reload() also clears a problem (it is the "Provo përsëri" of the cases). */
 export function useMapCases(filters) {
-  const [state, setState] = useState({ cases: null, inspectors: [], unlocated: 0, problem: null })
+  const [state, setState] = useState({ cases: null, inspectors: [], unlocated: 0, problem: null, loadedFor: null })
   const [version, setVersion] = useState(0)
   const latest = useRef(0)
   const loaded = useRef(false) // the first load is not delayed
@@ -39,7 +40,8 @@ export function useMapCases(filters) {
         const { data } = await api.get(`/harta/rastet${query ? `?${query}` : ''}`, { timeout: DATA_TIMEOUT })
         if (call !== latest.current) return
         loaded.current = true
-        setState({ cases: data.rastet, inspectors: data.inspektoret ?? [], unlocated: data.pa_vendndodhje ?? 0, problem: null })
+        // loadedFor: the query these cases answer (a search shows its results only once they are its own)
+        setState({ cases: data.rastet, inspectors: data.inspektoret ?? [], unlocated: data.pa_vendndodhje ?? 0, problem: null, loadedFor: query })
       } catch (error) {
         if (call === latest.current) setState((current) => ({ ...current, problem: requestProblem(error) }))
       }

@@ -53,5 +53,6 @@ export function filterWords(t, filters, inspectors) {
     words.push(`${t('map.filters.inspector')}: ${inspector?.emri ?? filters.inspektori}`)
   }
   if (filters.fshati) words.push(`${t('map.filters.village')}: ${filters.fshati}`)
+  if (filters.q) words.push(`${t('map.search.label')}: «${filters.q}»`)
   return words
 }

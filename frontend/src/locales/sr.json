@@ -445,6 +445,7 @@
     "raport_kthyer": "Vraćen je na ispravku {{llojiEmri}} izveštaj ({{nga}} – {{deri}}).",
     "biseda_permendje": "{{emri}} vas je pomenuo/la u Timskom četu",
     "vendim_gjobe_leshuar": "{{emri}} je izdao/la rešenje o kazni {{vendimi}} ({{shuma}} €) za predmet {{numri}}.",
+    "vendim_gjobe_korrigjuar": "{{emri}} je ispravio/la rešenje o kazni {{vendimi}} (verzija {{versioni}}) za predmet {{numri}}: {{arsyeja}}",
     "pushim_anuluar": "Vaše odsustvo {{fillimi}} – {{kthimi}} je otkazao direktor."
   },
   "pending": {
@@ -872,6 +873,7 @@
     "vendim_gjobe_ruajtur": "Rešenje o kazni sačuvano",
     "vendim_gjobe_arsyetimi": "Obrazloženje ponovo napisano",
     "vendim_gjobe_leshuar": "Rešenje o kazni izdato",
+    "vendim_gjobe_korrigjuar": "Rešenje o kazni ispravljeno",
     "vendim_gjobe_numri": "Broj rešenja upisan",
     "vendim_gjobe_dorezuar": "Rešenje uručeno strani",
     "vendim_gjobe_paguar": "Kazna plaćena",
@@ -1812,6 +1814,18 @@
       "empty": "Nema slučajeva u ovom prikazu",
       "emptyHint": "Pomerite ili umanjite mapu, ili promenite filtere."
     },
+    "search": {
+      "placeholder": "Pretraga: broj, podnosilac, adresa, selo, ulica…",
+      "label": "Pretraži mapu",
+      "cases": "Slučajevi",
+      "places": "Mesta",
+      "village": "Selo",
+      "street": "Ulica",
+      "noCases": "Nijedan slučaj ne odgovara.",
+      "more": "… još {{count}} na listi i na mapi",
+      "noResults": "Nijedan slučaj ne odgovara „{{q}}”.",
+      "noResultsHint": "Probajte drugu reč ili obrišite pretragu; filteri ostaju."
+    },
     "drawer": {
       "case": "Slučaj",
       "back": "Lista",
@@ -1969,6 +1983,44 @@
     "amountHint": "Raspon u katalogu: {{ranges}}",
     "manualNumber": "Popuniti ručno posle protokola (13 Nr. ___)",
     "reasoningHint": "Svaki pasus se može izmeniti. Predloženi tekst je označen dok ga ne izmenite.",
+    "textsHint": "Svaki pasus dokumenta može se drugačije formulisati za ovo rešenje. Pasus koji ne promenite ostaje kao u šablonu.",
+    "textOwn": "Sopstveni tekst rešenja",
+    "textReset": "Vrati tekst iz šablona",
+    "texts": {
+      "baza": "Pravni osnov (uvod)",
+      "pika-fuqia": "Stupanje na snagu",
+      "andaj": "Zaključak („Andaj…”)",
+      "fletepagesa": "Napomena o uplatnici",
+      "foto": "Priložene fotografije",
+      "keshilla": "Pravna pouka",
+      "verejtje": "Napomena"
+    },
+    "correction": {
+      "start": "Ispravi rešenje",
+      "banner": "Ispravljate izdato rešenje. Izmene se čuvaju samo sa „Sačuvaj ispravku”, uz razlog; prethodna verzija ostaje u istoriji.",
+      "save": "Sačuvaj ispravku",
+      "cancel": "Otkaži ispravku",
+      "reasonTitle": "Razlog ispravke",
+      "reasonLabel": "Zašto se rešenje ispravlja?",
+      "reasonHint": "Razlog se čuva u istoriji verzija i u reviziji.",
+      "saved": "Rešenje je ispravljeno: sada je verzija {{n}}.",
+      "nothing": "Niste ništa promenili u rešenju.",
+      "unsaved_one": "{{count}} nesačuvana izmena.",
+      "unsaved_other": "{{count}} nesačuvanih izmena."
+    },
+    "versions": {
+      "title": "Istorija verzija",
+      "pill": "Verzija {{n}}",
+      "issuedAs": "Kako je izdato",
+      "current": "Aktuelna",
+      "by": "{{name}} · {{date}}",
+      "changed": "Promenjeno: {{fields}}",
+      "view": "Prikaži",
+      "pdf": "PDF",
+      "reason": "Razlog: {{reason}}",
+      "viewing": "Gledate verziju {{n}} ({{date}}, {{name}}). Ispravka je zamenila ovu verziju.",
+      "backToCurrent": "Nazad na aktuelnu verziju"
+    },
     "rewrite": "Ponovo napiši obrazloženje",
     "rewritten": "Obrazloženje je ponovo napisano iz trenutnih polja.",
     "paragraph": "Pasus {{n}}",
@@ -2017,7 +2069,8 @@
       "fine": "Kazna",
       "basis": "Pravni osnov",
       "reasoning": "Obrazloženje",
-      "attachments": "Prilozi"
+      "attachments": "Prilozi",
+      "texts": "Tekstovi rešenja"
     },
     "fields": {
       "skenari": "Scenario",

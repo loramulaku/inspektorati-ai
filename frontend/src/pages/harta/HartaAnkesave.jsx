@@ -14,8 +14,10 @@ import { activeFilterCount, canCorrect, subcategoryText } from './format'
 import { BottomSheet, CaseDetails, CaseList, Controls, FilterCard, Filters, KpiChips, Legend, LegendContent } from './parts'
 import PrintSheet from './PrintSheet'
 import { PlacementBar, UnlocatedList, UnlocatedPill } from './Unlocated'
-import { useMapCases } from './useMapCases'
+import { mapQuery, useMapCases } from './useMapCases'
 import { usePlaces } from './usePlaces'
+import MapSearch from './MapSearch'
+import { withQuery } from '../../utils/search'
 
 /* "Harta e ankesave" (STEP 32): the director sees every case, an inspector only their own;
    citizens never. A full-height map with the filters on the left, the counts on top, the
@@ -75,7 +77,12 @@ export default function HartaAnkesave() {
   const [placeState, setPlaceState] = useState({ saving: false, error: '' })
   const [print, setPrint] = useState(null)
 
-  const { cases: loaded, inspectors, unlocated: unlocatedCount, problem: casesProblem, reload } = useMapCases(filters)
+  // STEP 39: the search (?q=) narrows the cases on the server, with the filters
+  const query = params.get('q') ?? ''
+  const search = useCallback((text) => setParams((current) => withQuery(current, text), { replace: true }), [setParams])
+  const searched = useMemo(() => ({ ...filters, q: query }), [filters, query])
+  const { cases: loaded, inspectors, unlocated: unlocatedCount, problem: casesProblem, reload, loadedFor } = useMapCases(searched)
+  const fresh = loaded !== null && loadedFor === mapQuery(searched) // the cases shown answer this very search
   // the map's own start: 'loading' → 'ready', or its problem (webgl / tiles / timeout)
   const [mapStatus, setMapStatus] = useState('loading')
   const [mapKey, setMapKey] = useState(0)
@@ -128,6 +135,17 @@ export default function HartaAnkesave() {
     }, 300)
     return () => clearTimeout(timer)
   }, [wanted, loaded, places, phone, setParams])
+
+  // a new search: once its results are here, the map shows them all (the list = the cases in view)
+  const fitted = useRef('')
+  useEffect(() => {
+    if (!query || !fresh || fitted.current === query || !loaded?.length || mapStatus !== 'ready') return
+    fitted.current = query
+    map.current?.fit(loaded)
+  }, [query, fresh, loaded, mapStatus])
+  useEffect(() => {
+    if (!query) fitted.current = ''
+  }, [query])
 
   // printing: the map image is captured first, then the browser's print dialog
   useEffect(() => {
@@ -291,11 +309,27 @@ export default function HartaAnkesave() {
         data-loaded={loaded ? 'true' : 'false'}
         data-problem={problem ?? ''}
       >
-        <div className="flex shrink-0 items-center gap-3 border-b border-line bg-surface px-3 py-2 max-md:px-2">
+        <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line bg-surface px-3 py-2 max-md:px-2">
           <KpiChips cases={inView} />
           {director && <UnlocatedPill count={unlocatedCount} onOpen={openUnlocated} />}
+          <MapSearch
+            query={query}
+            onSearch={search}
+            cases={fresh ? loaded : null}
+            places={places}
+            loading={!fresh}
+            onCase={(item) => {
+              fitted.current = query // the user's choice wins over the automatic view of the results
+              pick(item)
+            }}
+            onPlace={(place) => {
+              fitted.current = query
+              map.current?.flyTo(place, place.zoom, true)
+            }}
+            className="max-md:order-last max-md:w-full md:ml-auto md:w-[340px]"
+          />
           {director && (
-            <Button variant="secondary" size="sm" to="/harta/vendet-e-mesuara" className="ml-auto shrink-0" data-testid="open-learned">
+            <Button variant="secondary" size="sm" to="/harta/vendet-e-mesuara" className="shrink-0" data-testid="open-learned">
               <BookMarked size={15} aria-hidden="true" /> <span className="max-md:sr-only">{t('map.learned.open')}</span>
             </Button>
           )}
@@ -381,7 +415,7 @@ export default function HartaAnkesave() {
               )}
               {sheet === 'list' && (
                 <BottomSheet title={`${t('map.list.title')} (${inView.length})`} onClose={() => setSheet(null)} testid="sheet-list">
-                  <CaseList cases={inView} selectedId={selectedId} onPick={pick} />
+                  <CaseList cases={inView} selectedId={selectedId} onPick={pick} query={cases.length === 0 ? query : ''} onClear={() => search('')} />
                 </BottomSheet>
               )}
               {sheet === 'details' && selected && (
@@ -414,7 +448,7 @@ export default function HartaAnkesave() {
                 </header>
                 <div className="min-h-0 flex-1 overflow-y-auto">
                   {loaded ? (
-                    <CaseList cases={inView} selectedId={selectedId} onPick={pick} />
+                    <CaseList cases={inView} selectedId={selectedId} onPick={pick} query={cases.length === 0 ? query : ''} onClear={() => search('')} />
                   ) : problem ? (
                     <p className="px-4 py-6 text-meta text-ink-2" data-testid="list-error">{t('map.problem.list')}</p>
                   ) : (
@@ -431,7 +465,7 @@ export default function HartaAnkesave() {
         <PrintSheet
           image={print.image}
           printedAt={print.at}
-          filters={filters}
+          filters={searched}
           inspectors={inspectors}
           mode={mode}
           ranges={villages.ranges}

@@ -388,8 +388,23 @@ export function Legend({ mode, ranges }) {
 }
 
 /** "Rastet në pamje": the cases inside the visible map, synced with it. */
-export function CaseList({ cases, selectedId, onPick }) {
+export function CaseList({ cases, selectedId, onPick, query, onClear }) {
   const { t } = useTranslation()
+  if (cases.length === 0 && query) {
+    // STEP 39: a search that found nothing says so (not "nothing in this view")
+    return (
+      <div className="flex flex-col items-center gap-1.5 px-5 py-10 text-center" data-testid="list-no-results">
+        <MapPinOff size={20} className="text-ink-3" aria-hidden="true" />
+        <p className="text-body font-semibold text-ink">{t('map.search.noResults', { q: query })}</p>
+        <p className="text-meta text-ink-2">{t('map.search.noResultsHint')}</p>
+        {onClear && (
+          <button type="button" onClick={onClear} className="mt-1 text-meta font-semibold text-primary hover:underline" data-testid="list-clear-search">
+            {t('search.clear')}
+          </button>
+        )}
+      </div>
+    )
+  }
   if (cases.length === 0) {
     return (
       <div className="flex flex-col items-center gap-1.5 px-5 py-10 text-center" data-testid="list-empty">

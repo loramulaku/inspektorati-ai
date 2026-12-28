@@ -796,9 +796,11 @@ def _scope(query, user):
 
 
 def map_cases(db, user, *, subcategories=(), groups=(), period="", start=None, end=None, inspector_id=None,
-              village=None, now=None):
+              village=None, q=None, now=None):
     """The located cases for the map, filtered. ONLY the map's fields: never the complainant's
-    identity, contact, address, text or the location text."""
+    identity, contact, address, text or the location text. q (STEP 39): the same search as
+    "Caktimi i rasteve" (number, protocol, complainant, address / village, subcategory, inspector, party);
+    it only narrows the cases the user may see anyway (_scope)."""
     query = (select(Kerkese.id, Kerkese.numri_gjurmimit, Kerkese.status, Kerkese.created_at, Lokacion.latitude,
                     Lokacion.longitude, Lokacion.saktesia, Lokacion.vendbanimi, Kategori.emri, Kerkese.inspektori_id,
                     Perdorues.emri, Perdorues.mbiemri, Lokacion.burimi)
@@ -822,6 +824,12 @@ def map_cases(db, user, *, subcategories=(), groups=(), period="", start=None, e
         query = query.where(Kerkese.inspektori_id == inspector_id)
     if village:
         query = query.where(Lokacion.vendbanimi == village)
+    if q:
+        from app.services.caktimi_lista import search_condition  # it imports assignment → kategorizim → this module
+
+        search = search_condition(q)
+        if search is not None:
+            query = query.where(search)
     wanted = set(subcategories)
     result = []
     for (id_, number, status, created, lat, lng, precision, settlement, category, inspector, first, last,

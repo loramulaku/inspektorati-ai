@@ -445,6 +445,7 @@
     "raport_kthyer": "Raporti {{llojiEmri}} ({{nga}} – {{deri}}) u kthye për korrigjim.",
     "biseda_permendje": "{{emri}} ju përmendi në Bisedën e ekipit",
     "vendim_gjobe_leshuar": "{{emri}} lëshoi vendimin për gjobë {{vendimi}} ({{shuma}} €) për lëndën {{numri}}.",
+    "vendim_gjobe_korrigjuar": "{{emri}} korrigjoi vendimin për gjobë {{vendimi}} (versioni {{versioni}}) për lëndën {{numri}}: {{arsyeja}}",
     "pushim_anuluar": "Pushimi juaj {{fillimi}} – {{kthimi}} u anulua nga drejtori."
   },
   "pending": {
@@ -867,6 +868,7 @@
     "vendim_gjobe_ruajtur": "Vendimi për gjobë u ruajt",
     "vendim_gjobe_arsyetimi": "Arsyetimi i vendimit u rishkrua",
     "vendim_gjobe_leshuar": "Vendimi për gjobë u lëshua",
+    "vendim_gjobe_korrigjuar": "Vendimi për gjobë u korrigjua",
     "vendim_gjobe_numri": "Numri i vendimit u shënua",
     "vendim_gjobe_dorezuar": "Vendimi iu dorëzua palës",
     "vendim_gjobe_paguar": "Gjoba u pagua",
@@ -1798,6 +1800,18 @@
       "empty": "Asnjë rast në këtë pamje",
       "emptyHint": "Lëvizni ose zvogëloni hartën, ose ndryshoni filtrat."
     },
+    "search": {
+      "placeholder": "Kërko: numri, parashtruesi, adresa, fshati, rruga…",
+      "label": "Kërko në hartë",
+      "cases": "Rastet",
+      "places": "Vendet",
+      "village": "Fshat",
+      "street": "Rrugë",
+      "noCases": "Asnjë rast nuk përputhet.",
+      "more": "… edhe {{count}} në listë dhe në hartë",
+      "noResults": "Asnjë rast nuk përputhet me «{{q}}».",
+      "noResultsHint": "Provoni një fjalë tjetër ose pastroni kërkimin; filtrat mbeten."
+    },
     "drawer": {
       "case": "Rasti",
       "back": "Lista",
@@ -1951,6 +1965,44 @@
     "amountHint": "Intervali sipas katalogut: {{ranges}}",
     "manualNumber": "Plotëso me dorë pas protokollit (13 Nr. ___)",
     "reasoningHint": "Çdo paragraf mund të ndryshohet. Teksti i sugjeruar shënohet derisa ta ndryshoni.",
+    "textsHint": "Çdo paragraf i dokumentit mund të shkruhet ndryshe për këtë vendim. Paragrafi që nuk e ndryshoni mbetet si në shabllon.",
+    "textOwn": "Tekst i vetë vendimit",
+    "textReset": "Rikthe tekstin e shabllonit",
+    "texts": {
+      "baza": "Baza ligjore (hyrja)",
+      "pika-fuqia": "Hyrja në fuqi",
+      "andaj": "Përmbyllja (Andaj…)",
+      "fletepagesa": "Shënimi për fletëpagesën",
+      "foto": "Fotot e bashkëngjitura",
+      "keshilla": "Këshilla juridike",
+      "verejtje": "Vërejtja"
+    },
+    "correction": {
+      "start": "Korrigjo vendimin",
+      "banner": "Po korrigjoni një vendim të lëshuar. Ndryshimet ruhen vetëm me «Ruaj korrigjimin», bashkë me arsyen; versioni i mëparshëm mbetet në historik.",
+      "save": "Ruaj korrigjimin",
+      "cancel": "Anulo korrigjimin",
+      "reasonTitle": "Arsyeja e korrigjimit",
+      "reasonLabel": "Pse korrigjohet vendimi?",
+      "reasonHint": "Arsyeja ruhet në historikun e versioneve dhe në auditim.",
+      "saved": "Vendimi u korrigjua: tani është versioni {{n}}.",
+      "nothing": "Nuk keni ndryshuar asgjë në vendim.",
+      "unsaved_one": "{{count}} ndryshim pa ruajtur.",
+      "unsaved_other": "{{count}} ndryshime pa ruajtur."
+    },
+    "versions": {
+      "title": "Historiku i versioneve",
+      "pill": "Versioni {{n}}",
+      "issuedAs": "Siç u lëshua",
+      "current": "Aktual",
+      "by": "{{name}} · {{date}}",
+      "changed": "Ndryshuar: {{fields}}",
+      "view": "Shiko",
+      "pdf": "PDF",
+      "reason": "Arsyeja: {{reason}}",
+      "viewing": "Po shihni versionin {{n}} ({{date}}, {{name}}). Ky version është zëvendësuar nga një korrigjim.",
+      "backToCurrent": "Kthehu te versioni aktual"
+    },
     "rewrite": "Rishkruaj arsyetimin",
     "rewritten": "Arsyetimi u rishkrua nga fushat e tanishme.",
     "paragraph": "Paragrafi {{n}}",
@@ -1998,7 +2050,8 @@
       "fine": "Gjoba",
       "basis": "Baza ligjore",
       "reasoning": "Arsyetimi",
-      "attachments": "Bashkëngjitjet"
+      "attachments": "Bashkëngjitjet",
+      "texts": "Tekstet e vendimit"
     },
     "fields": {
       "skenari": "Skenari",

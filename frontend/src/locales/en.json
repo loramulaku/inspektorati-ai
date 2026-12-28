@@ -445,6 +445,7 @@
     "raport_kthyer": "The {{llojiEmri}} report ({{nga}} – {{deri}}) was returned for correction.",
     "biseda_permendje": "{{emri}} mentioned you in the Team chat",
     "vendim_gjobe_leshuar": "{{emri}} issued the fine decision {{vendimi}} ({{shuma}} €) for case {{numri}}.",
+    "vendim_gjobe_korrigjuar": "{{emri}} corrected the fine decision {{vendimi}} (version {{versioni}}) for case {{numri}}: {{arsyeja}}",
     "pushim_anuluar": "Your leave {{fillimi}} – {{kthimi}} was cancelled by the director."
   },
   "pending": {
@@ -867,6 +868,7 @@
     "vendim_gjobe_ruajtur": "Fine decision saved",
     "vendim_gjobe_arsyetimi": "Reasoning rewritten",
     "vendim_gjobe_leshuar": "Fine decision issued",
+    "vendim_gjobe_korrigjuar": "Fine decision corrected",
     "vendim_gjobe_numri": "Decision number entered",
     "vendim_gjobe_dorezuar": "Decision delivered to the party",
     "vendim_gjobe_paguar": "Fine paid",
@@ -1801,6 +1803,18 @@
       "empty": "No cases in this view",
       "emptyHint": "Move or zoom out the map, or change the filters."
     },
+    "search": {
+      "placeholder": "Search: number, complainant, address, village, street…",
+      "label": "Search the map",
+      "cases": "Cases",
+      "places": "Places",
+      "village": "Village",
+      "street": "Street",
+      "noCases": "No case matches.",
+      "more": "… {{count}} more in the list and on the map",
+      "noResults": "No case matches “{{q}}”.",
+      "noResultsHint": "Try another word or clear the search; the filters stay."
+    },
     "drawer": {
       "case": "Case",
       "back": "List",
@@ -1954,6 +1968,44 @@
     "amountHint": "Range in the catalog: {{ranges}}",
     "manualNumber": "Fill in by hand after the protocol (13 Nr. ___)",
     "reasoningHint": "Every paragraph can be edited. Suggested text stays marked until you edit it.",
+    "textsHint": "Every paragraph of the document can be worded differently for this decision. A paragraph you leave unchanged stays as in the template.",
+    "textOwn": "This decision's own text",
+    "textReset": "Back to the template's text",
+    "texts": {
+      "baza": "Legal basis (opening)",
+      "pika-fuqia": "Entry into force",
+      "andaj": "Closing (“Andaj…”)",
+      "fletepagesa": "Payment slip note",
+      "foto": "Attached photos",
+      "keshilla": "Legal advice",
+      "verejtje": "Note"
+    },
+    "correction": {
+      "start": "Correct the decision",
+      "banner": "You are correcting an issued decision. The changes are saved only with “Save the correction”, with a reason; the previous version stays in the history.",
+      "save": "Save the correction",
+      "cancel": "Cancel the correction",
+      "reasonTitle": "Reason for the correction",
+      "reasonLabel": "Why is the decision corrected?",
+      "reasonHint": "The reason is kept in the version history and in the audit log.",
+      "saved": "The decision was corrected: it is now version {{n}}.",
+      "nothing": "You have not changed anything in the decision.",
+      "unsaved_one": "{{count}} unsaved change.",
+      "unsaved_other": "{{count}} unsaved changes."
+    },
+    "versions": {
+      "title": "Version history",
+      "pill": "Version {{n}}",
+      "issuedAs": "As issued",
+      "current": "Current",
+      "by": "{{name}} · {{date}}",
+      "changed": "Changed: {{fields}}",
+      "view": "View",
+      "pdf": "PDF",
+      "reason": "Reason: {{reason}}",
+      "viewing": "You are viewing version {{n}} ({{date}}, {{name}}). A correction replaced this version.",
+      "backToCurrent": "Back to the current version"
+    },
     "rewrite": "Rewrite the reasoning",
     "rewritten": "The reasoning was rewritten from the current fields.",
     "paragraph": "Paragraph {{n}}",
@@ -2001,7 +2053,8 @@
       "fine": "Fine",
       "basis": "Legal basis",
       "reasoning": "Reasoning",
-      "attachments": "Attachments"
+      "attachments": "Attachments",
+      "texts": "The decision's texts"
     },
     "fields": {
       "skenari": "Scenario",

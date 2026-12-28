@@ -76,6 +76,7 @@ def cases(
     deri: date | None = None,
     inspektori_id: int | None = None,
     vendbanimi: str | None = None,
+    q: str = Query("", max_length=200),
     db: Session = Depends(get_db),
     user: Perdorues = Depends(staff),
 ):
@@ -83,7 +84,8 @@ def cases(
     the filter) and how many cases have no location yet."""
     geo.locate_missing(db)
     result = {"rastet": geo.map_cases(db, user, subcategories=nenkategoria, groups=statusi, period=periudha,
-                                      start=nga, end=deri, inspector_id=inspektori_id, village=vendbanimi or None)}
+                                      start=nga, end=deri, inspector_id=inspektori_id, village=vendbanimi or None,
+                                      q=q or None)}
     if user.role == "drejtor":
         inspectors = db.scalars(select(Perdorues).where(Perdorues.role == "inspektor", Perdorues.aktiv.is_(True))
                                 .order_by(Perdorues.emri, Perdorues.mbiemri)).all()

@@ -230,6 +230,25 @@ def test_filter_by_village_and_inspector(client, db, people, headers):
     assert map_ids(client, headers, inspektori_id=people["first"].id, vendbanimi="Pantinë") == set()
 
 
+def test_the_search_narrows_the_map_and_keeps_the_other_filters(client, db, people, headers):
+    """STEP 39: q = the search of "Caktimi i rasteve" (ë = e, ç = c, capitals do not matter)."""
+    people["first"].emri, people["first"].mbiemri = "Dritëro", "Çeku"
+    db.commit()
+    town = case(client, db, lat=TOWN[0], lng=TOWN[1], text="Rruga e Çarshisë", inspector=people["first"])
+    pantine = case(client, db, text="fshati Pantina", inspector=people["second"])
+    assert map_ids(client, headers, q="carshise") == {town.id}
+    assert map_ids(client, headers, q="CEKU") == {town.id}  # the inspector
+    assert map_ids(client, headers, q="pantine") == {pantine.id}  # the village (ë)
+    assert map_ids(client, headers, q=pantine.numri_gjurmimit.lower()) == {pantine.id}
+    assert map_ids(client, headers, q="carshise", vendbanimi="Pantinë") == set()  # with the other filters
+    assert map_ids(client, headers, q="asnjëgjë") == set()
+    assert map_ids(client, headers, q="") == {town.id, pantine.id}
+    # an inspector's search never reaches past their own cases
+    assert map_ids(client, headers, "second", q="carshise") == set()
+    response = client.get("/harta/rastet", headers=headers("director"), params={"q": "x" * 201})
+    assert response.status_code == 422
+
+
 # --- role scoping ---------------------------------------------------------------------------------------------------
 
 def test_an_inspector_sees_only_own_and_team_cases(client, db, people, headers):

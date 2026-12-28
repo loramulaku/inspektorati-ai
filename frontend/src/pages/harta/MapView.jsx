@@ -521,8 +521,22 @@ export default function MapView({
 
   useImperativeHandle(ref, () => ({
     map: () => mapRef.current,
-    flyTo(item, zoom = FOCUS_ZOOM) {
-      mapRef.current?.flyTo({ center: [item.lng, item.lat], zoom: Math.max(mapRef.current.getZoom(), zoom), essential: true })
+    /** `exact`: exactly this zoom (a searched village or street), else at least this zoom (a case). */
+    flyTo(item, zoom = FOCUS_ZOOM, exact = false) {
+      const map = mapRef.current
+      map?.flyTo({ center: [item.lng, item.lat], zoom: exact ? zoom : Math.max(map.getZoom(), zoom), essential: true })
+    },
+    /** STEP 39: every one of these cases in view (the results of a search). */
+    fit(items) {
+      const map = mapRef.current
+      if (!map || !items?.length) return
+      if (items.length === 1) {
+        map.flyTo({ center: [items[0].lng, items[0].lat], zoom: Math.max(map.getZoom(), FOCUS_ZOOM - 1), essential: true })
+        return
+      }
+      const xs = items.map((c) => c.lng)
+      const ys = items.map((c) => c.lat)
+      map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 60, maxZoom: FOCUS_ZOOM, essential: true })
     },
     /** The middle of the visible map (where a new pin starts). */
     centre() {
