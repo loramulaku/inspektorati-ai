@@ -86,8 +86,12 @@ def anuluara(db: Session = Depends(get_db), user: Perdorues = Depends(require_ro
 
 @router.get("/kerkesa/te-caktuara", response_model=list[RastItem])
 def te_caktuara(db: Session = Depends(get_db), user: Perdorues = Depends(director)):
-    """Assigned cases (pending cancellation requests first, then newest assignment)."""
-    rows = db.scalars(select(Kerkese).where(Kerkese.status == "caktuar")
+    """Assigned, still open cases (pending cancellation requests first, then newest assignment): the tabs
+    "assigned" and "requests" of GET /kerkesa/caktimi together (STEP 39: before, only status "caktuar")."""
+    from app.services import caktimi_lista
+
+    rows = db.scalars(select(Kerkese).where(or_(caktimi_lista.tab_condition("assigned"),
+                                                caktimi_lista.tab_condition("requests")))
                       .order_by(Kerkese.anulim_kerkuar_at.is_(None), Kerkese.caktuar_at.desc(), Kerkese.id.desc()))
     return rasts(db, rows)
 

@@ -86,6 +86,9 @@ LISTS = [
     ("/kerkesa/te-miat", "second"),
     ("/kerkesa/anuluara", "director"),
     ("/kerkesa/per-caktim", "director"),
+    ("/kerkesa/caktimi?tab=assigned", "director"),  # STEP 39: the five tabs and the search
+    ("/kerkesa/caktimi?tab=waiting", "director"),
+    ("/kerkesa/caktimi?tab=assigned&q=krasniqi+dardania", "director"),
     ("/kerkesa?status=e_re,ne_shqyrtim,e_caktuar,ne_proces", "director"),
     ("/procesverbalet", "director"),
     ("/procesverbalet", "first"),

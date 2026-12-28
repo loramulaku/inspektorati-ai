@@ -5,7 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, field_validator, model_validator
 
-from app.schemas.kategorizim import AnetarEkipi
+from app.schemas.kategorizim import AnetarEkipi, RastItem
 from app.schemas.users import CardNumber, Name, Phone, _check_password
 
 LEAVE_DATES_INVALID = "Data e parashikuar e kthimit duhet të jetë pas datës së fillimit"
@@ -41,6 +41,38 @@ class QueueOut(BaseModel):
     propozuar: InspektorShort | None
     te_lire: list[InspektorShort]  # who the director may pick ("Zgjidh tjetër")
     kerkesat: list[QueueItem]
+
+
+class AfatiShkurt(BaseModel):
+    afati_efektiv: date
+    dite_mbetur: int | None  # None once decided
+    gjendja_afatit: str | None  # ne_kohe / afer / kaluar
+
+
+class CaktimItem(RastItem):
+    """A case on the director's page "Caktimi i rasteve" (STEP 39), in any of its five tabs."""
+
+    numri_protokollit: str | None = None
+    aplikuesi: str | None = None  # the complainant (staff only)
+    afati: AfatiShkurt | None = None
+    data_perfundimit: date | None = None
+    ne_pushim: bool = False  # the primary inspector is on leave today
+    gati: bool = False  # may be assigned now (waiting for the director, not for the AI)
+    mund_hiqet: bool = False  # "Kthe në pritje": assigned, no procesverbal started
+    ai_deshtoi: bool = False
+    ai_ne_pritje: bool = False
+    besueshmeri_e_ulet: bool = False
+
+
+class CaktimiOut(BaseModel):
+    """One tab of the page, the counts of all five (the same search), and who may be picked."""
+
+    tab: str
+    q: str
+    numrat: dict[str, int]
+    rastet: list[CaktimItem]  # at most 500; numrat[tab] says how many there are
+    propozuar: InspektorShort | None
+    te_lire: list[InspektorShort]
 
 
 class CaktoIn(BaseModel):

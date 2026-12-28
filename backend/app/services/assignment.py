@@ -37,6 +37,8 @@ NOT_ASSIGNABLE = "Kjo kërkesë nuk pret caktim"
 INSPECTOR_NOT_FOUND = "Inspektori nuk u gjet"
 INSPECTOR_UNAVAILABLE = "Inspektori nuk është i disponueshëm (joaktiv ose në pushim)"
 ALREADY_ASSIGNED = "Kërkesa i është caktuar tashmë këtij inspektori"
+NOT_UNASSIGNABLE = "Vetëm një rast i caktuar, pa procesverbal, mund të kthehet në pritje"
+UNASSIGNED_TEXT = "Kërkesa {numri} u kthye në pritje për caktim: nuk është më e juaja."
 NO_INSPECTOR_TEXT = "Kërkesa {numri} pret caktim, por asnjë inspektor nuk është i disponueshëm."
 ASSIGNED_TEXT = "Ju është caktuar kërkesa {numri}."
 LEFT_TEXT = "Kërkesa {numri} iu caktua një inspektori tjetër."
@@ -54,15 +56,20 @@ def notify(db, user_id, kerkese, lloji, kodi, teksti, shenim=None):
 # work. A leave covers data_fillimit .. the day before it. A leave whose planned return has passed
 # without a recorded return no longer excludes the inspector (the calendar flags it as overdue).
 
-def on_leave_today(today=None):
-    """SQL condition: a leave that covers `today` (the inspector is not back yet)."""
+def leave_covers(today=None):
+    """The conditions of a leave that covers `today` (the inspector is not back yet)."""
     today = today or date.today()
-    return select(Pushim.inspektori_id).where(
+    return (
         Pushim.data_fillimit <= today,
         Pushim.data_parashikuar_kthimit > today,
         Pushim.data_reale_kthimit.is_(None),
         Pushim.anuluar_me.is_(None),
     )
+
+
+def on_leave_today(today=None):
+    """SQL: the inspectors on a leave that covers `today`."""
+    return select(Pushim.inspektori_id).where(*leave_covers(today))
 
 
 def complaint_sector_id(db: Session, kerkese):
@@ -184,6 +191,35 @@ def assign(db: Session, kerkese, inspector_id, director):
     db.refresh(kerkese)
     _email_inspector(db, kerkese, inspector)
     return kerkese, override
+
+
+def unassign(db: Session, kerkese, director, arsyeja=None):
+    """STEP 39 "Kthe në pritje": an assigned case on which no procesverbal was started goes back to the
+    director's queue. Its team leaves it (each member notified), a pending cancellation request is
+    cleared; the rotation pointer forgets it (caktuar_at). Audited."""
+    from app.db.models import KerkesaInspektor, Procesverbal
+
+    db.refresh(kerkese, with_for_update=True)  # two clicks at once: the second sees the first's result
+    started = db.scalar(select(Procesverbal.id).where(Procesverbal.kerkesa_id == kerkese.id).limit(1))
+    if kerkese.status != "caktuar" or started is not None:
+        raise ApiError(status.HTTP_409_CONFLICT, "cannot_unassign", NOT_UNASSIGNABLE)
+    note = " ".join(str(arsyeja or "").split())[:500] or None
+    rows = db.scalars(select(KerkesaInspektor).where(KerkesaInspektor.kerkesa_id == kerkese.id,
+                                                     KerkesaInspektor.aktiv.is_(True))).all()
+    members = {row.inspektori_id for row in rows} | ({kerkese.inspektori_id} if kerkese.inspektori_id else set())
+    old = {"status": kerkese.status, "inspektori_id": kerkese.inspektori_id, "ekipi": sorted(members)}
+    for row in rows:
+        row.aktiv = False
+        row.kryesor = False
+    kerkese.inspektori_id = kerkese.caktuar_nga = kerkese.caktuar_at = None
+    kerkese.anulim_kerkuar_nga = kerkese.anulim_kerkuar_arsyeja = kerkese.anulim_kerkuar_at = None
+    enter_queue(db, kerkese)
+    _audit(db, kerkese, "caktim_hequr", director, old=old, new={"status": "per_caktim", "arsyeja": note})
+    for member in sorted(members):
+        notify(db, member, kerkese, "ndryshim_statusi", "kerkesa_kthyer_ne_pritje", UNASSIGNED_TEXT, shenim=note)
+    db.commit()
+    db.refresh(kerkese)
+    return kerkese
 
 
 def _email_inspector(db, kerkese, inspector):

@@ -1,35 +1,53 @@
-import { Check, UserRound } from 'lucide-react'
-import { useCallback, useEffect, useState } from 'react'
+import { CalendarClock, Check, UserRound, Undo2 } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, EmptyState, Pill } from '../../components/ui'
+import SearchBox from '../../components/SearchBox'
+import { Alert, Button, Card, EmptyState, Pill, ReasonDialog } from '../../components/ui'
 import { subcategoryLabel } from '../../labels'
 import { dateTime } from '../../utils/date'
+import { withQuery } from '../../utils/search'
+import { deadlineTone } from '../evidenca/helpers'
 import { URGJENCA } from '../kategorizim/helpers'
 import CaseActions, { InspectorPicker } from './CaseActions'
 import Ekipi from './Ekipi'
-import { fullName } from './helpers'
+import { fullName, shortDate } from './helpers'
 import { useToast } from '../../components/Toast'
 
-/* "Caktimi i rasteve" (director). Tabs:
-   - Për caktim: round-robin PROPOSES the next inspector; nothing is assigned until
-     the director clicks "Konfirmo" or picks someone else ("Zgjidh tjetër").
-   - Të caktuara: assigned cases — the team (add / remove inspectors), "Ricakto", "Anulo rastin".
-   - Kërkesa për anulim: inspectors' requests — "Konfirmo anulimin" / "Refuzo". */
+/* "Caktimi i rasteve" (director), STEP 39: five tabs, every case in exactly ONE of them (the server decides,
+   GET /kerkesa/caktimi — backend/app/services/caktimi_lista.py):
+   - Për caktim: round-robin PROPOSES the next inspector; nothing is assigned until the director clicks
+     "Konfirmo" or picks someone else. Also an assigned case whose inspector is on leave today (nothing started).
+   - Të caktuara: every open assigned case, from "caktuar" to the measures — inspector(s), date, deadline;
+     the team, "Ricakto", "Kthe në pritje", "Anulo rastin".
+   - Kërkesa për anulim: inspectors' requests — "Konfirmo anulimin" / "Refuzo".
+   - Të anuluara, Të mbyllura.
+   The counts and the list follow every change at once (after an action) and within seconds when someone else
+   changes them (another director's browser): the page asks again every few seconds while it is visible and
+   whenever it gets the focus back. The search (?q=) is done on the server; it keeps the tab, and the tab keeps it. */
 
-const TABS = ['waiting', 'assigned', 'requests']
-const TAB_LABEL = { waiting: 'assignment.tabWaiting', assigned: 'assignment.tabAssigned', requests: 'assignment.tabRequests' }
+const TABS = ['waiting', 'assigned', 'requests', 'cancelled', 'closed']
+const TAB_LABEL = {
+  waiting: 'assignment.tabWaiting',
+  assigned: 'assignment.tabAssigned',
+  requests: 'assignment.tabRequests',
+  cancelled: 'assignment.tabCancelled',
+  closed: 'assignment.tabClosed',
+}
+const EMPTY = { waiting: 'assignment.empty', assigned: 'assignment.noAssigned', requests: 'assignment.noRequests', cancelled: 'assignment.noCancelled', closed: 'assignment.noClosed' }
+export const REFRESH_MS = 5000
 
 function CaseHeader({ item }) {
   const { t } = useTranslation()
   return (
     <>
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-card-title font-bold text-ink">
+        <span className="text-card-title font-bold text-ink" data-testid="numri">
           {item.numri_gjurmimit} · {t(`types.${item.lloji}`)}
         </span>
+        {!['per_caktim', 'caktuar'].includes(item.status) && <Pill tone={item.status === 'anuluar' ? 'red' : 'neutral'}>{t(`status.${item.status}`)}</Pill>}
         <div className="flex-1" />
         {item.kategoria ? (
           <Pill tone="teal">{subcategoryLabel(t, item.kategoria)}</Pill>
@@ -49,6 +67,8 @@ function CaseHeader({ item }) {
       </div>
       <p className="text-caption text-ink-2">
         {t('assignment.submitted', { date: dateTime(item.created_at) })}
+        {item.numri_protokollit ? ` · ${t('assignment.protocol', { numri: item.numri_protokollit })}` : ''}
+        {item.aplikuesi ? ` · ${t('assignment.applicant', { name: item.aplikuesi })}` : ''}
         {item.lokacioni ? ` · ${item.lokacioni}` : ''} ·{' '}
         <Link to={`/kerkesat/${item.id}/kategorizim`} className="font-semibold text-primary hover:underline">
           {t('assignment.open')}
@@ -58,31 +78,82 @@ function CaseHeader({ item }) {
   )
 }
 
+/** The legal deadline: the date, and how many days are left (amber near it, red past it). */
+function Deadline({ afati }) {
+  const { t } = useTranslation()
+  if (!afati) return null
+  const tone = deadlineTone(afati.gjendja_afatit)
+  return (
+    <span className="flex items-center gap-1.5 text-caption text-ink-2" data-testid="afati">
+      <CalendarClock size={14} aria-hidden />
+      {t('assignment.deadline', { date: shortDate(afati.afati_efektiv) })}
+      {afati.dite_mbetur !== null && afati.dite_mbetur !== undefined && (
+        <Pill tone={tone ?? 'neutral'}>
+          {afati.dite_mbetur < 0 ? t('register.overdueBy', { count: -afati.dite_mbetur }) : t('register.daysLeft', { count: afati.dite_mbetur })}
+        </Pill>
+      )}
+    </span>
+  )
+}
+
+/** Who has the case (the whole team), since when, and the deadline. */
+function Assignee({ item }) {
+  const { t } = useTranslation()
+  const team = item.ekipi?.length ? item.ekipi : item.inspektori ? [{ ...item.inspektori, kryesor: true }] : []
+  return (
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-body text-ink">
+      <span className="flex items-center gap-2">
+        <UserRound size={16} className="text-primary" />
+        <span className="text-ink-2">{t('assignment.assignedTo')}</span>
+        <span className="font-semibold" data-testid="inspektori">
+          {team.length ? team.map((m) => fullName(m)).join(', ') : t('cancellation.noInspector')}
+        </span>
+        {item.ne_pushim && <Pill tone="amber">{t('assignment.onLeaveShort')}</Pill>}
+      </span>
+      {item.caktuar_at && <span className="text-caption text-ink-2" data-testid="caktuar-me">{t('assignment.assignedAt', { date: dateTime(item.caktuar_at) })}</span>}
+      <Deadline afati={item.afati} />
+    </div>
+  )
+}
+
 function QueueCard({ item, proposed, available, busy, onAssign }) {
   const { t } = useTranslation()
   const [choosing, setChoosing] = useState(false)
+  const stranded = item.status === 'caktuar' // its inspector is on leave: assign someone else
+  const suggestion = proposed && proposed.id !== item.inspektori?.id ? proposed : null
+  const others = stranded ? available.filter((i) => i.id !== item.inspektori?.id) : available
   return (
     <Card data-testid="kerkesa-caktim" data-id={item.id}>
       <CaseHeader item={item} />
+      {stranded && (
+        <div data-testid="ne-pushim">
+          <Alert tone="amber">{t('assignment.onLeave', { name: fullName(item.inspektori) })}</Alert>
+        </div>
+      )}
       <div className="h-px bg-line" />
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="flex items-center gap-2 text-body text-ink" data-testid="propozuar">
-          <UserRound size={16} className="text-primary" />
-          <span className="text-ink-2">{t('assignment.proposed')}</span>
-          <span className="font-semibold">{proposed ? fullName(proposed) : t('assignment.noProposal')}</span>
-        </span>
-        <div className="flex-1" />
-        <Button size="sm" disabled={!proposed || busy} onClick={() => onAssign(item, proposed)}>
-          <Check size={14} strokeWidth={2.5} /> {t('assignment.confirm')}
-        </Button>
-        <Button size="sm" variant="secondary" disabled={available.length === 0 || busy} onClick={() => setChoosing((v) => !v)}>
-          {t('assignment.chooseOther')}
-        </Button>
-      </div>
+      {!item.gati ? (
+        <p className="text-meta text-ink-2" data-testid="pa-gati">{t('assignment.aiNotReady')}</p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="flex items-center gap-2 text-body text-ink" data-testid="propozuar">
+            <UserRound size={16} className="text-primary" />
+            <span className="text-ink-2">{t('assignment.proposed')}</span>
+            <span className="font-semibold">{suggestion ? fullName(suggestion) : t('assignment.noProposal')}</span>
+          </span>
+          <Deadline afati={item.afati} />
+          <div className="flex-1" />
+          <Button size="sm" disabled={!suggestion || busy} onClick={() => onAssign(item, suggestion)}>
+            <Check size={14} strokeWidth={2.5} /> {t('assignment.confirm')}
+          </Button>
+          <Button size="sm" variant="secondary" disabled={others.length === 0 || busy} onClick={() => setChoosing((v) => !v)}>
+            {t('assignment.chooseOther')}
+          </Button>
+        </div>
+      )}
       {choosing && (
         <InspectorPicker
-          options={available}
-          proposed={proposed}
+          options={others}
+          proposed={suggestion}
           busy={busy}
           confirmLabel={t('assignment.assign')}
           onPick={(inspector) => onAssign(item, inspector)}
@@ -93,56 +164,149 @@ function QueueCard({ item, proposed, available, busy, onAssign }) {
   )
 }
 
-function AssignedCard({ item, available, onChanged }) {
+/** "Kthe në pritje": the case goes back to the queue (assigned, no procesverbal started). */
+function Unassign({ item, onChanged }) {
   const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  async function confirm(arsyeja) {
+    setBusy(true)
+    setError('')
+    try {
+      await api.post(`/kerkesa/${item.id}/hiq-caktimin`, { arsyeja: arsyeja || null })
+      setOpen(false)
+      onChanged(t('assignment.unassigned', { numri: item.numri_gjurmimit }))
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setBusy(false)
+    }
+  }
   return (
-    <Card data-testid="rast-caktuar" data-id={item.id}>
+    <>
+      <Button size="sm" variant="secondary" onClick={() => setOpen(true)} data-testid="kthe-ne-pritje">
+        <Undo2 size={14} /> {t('assignment.unassign')}
+      </Button>
+      {open && (
+        <ReasonDialog
+          title={t('assignment.unassignTitle', { numri: item.numri_gjurmimit })}
+          hint={t('assignment.unassignHint')}
+          label={t('assignment.unassignReason')}
+          required={false}
+          confirmLabel={t('assignment.unassign')}
+          busy={busy}
+          error={error}
+          onConfirm={confirm}
+          onClose={() => setOpen(false)}
+        />
+      )}
+    </>
+  )
+}
+
+function AssignedCard({ item, available, onChanged }) {
+  return (
+    <Card data-testid="rast-caktuar" data-id={item.id} data-status={item.status}>
       <CaseHeader item={item} />
       <div className="h-px bg-line" />
-      <p className="flex items-center gap-2 text-body text-ink">
-        <UserRound size={16} className="text-primary" />
-        <span className="text-ink-2">{t('assignment.assignedTo')}</span>
-        <span className="font-semibold" data-testid="inspektori">{fullName(item.inspektori)}</span>
-        <span className="text-caption text-ink-2">· {t('assignment.assignedAt', { date: dateTime(item.caktuar_at) })}</span>
-      </p>
-      <Ekipi rast={item} editable onChanged={onChanged} />
-      <CaseActions rast={item} role="drejtor" available={available} onChanged={onChanged} />
+      <Assignee item={item} />
+      <Ekipi rast={item} editable={item.status === 'caktuar' && !item.anulim_kerkuar} onChanged={onChanged} />
+      <div className="flex flex-wrap items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <CaseActions rast={item} role="drejtor" available={available} onChanged={onChanged} />
+        </div>
+        {item.mund_hiqet && !item.anulim_kerkuar && <Unassign item={item} onChanged={onChanged} />}
+      </div>
     </Card>
   )
+}
+
+function ClosedCard({ item }) {
+  const { t } = useTranslation()
+  return (
+    <Card data-testid="rast-mbyllur" data-id={item.id} data-status={item.status}>
+      <CaseHeader item={item} />
+      <div className="h-px bg-line" />
+      <p className="flex flex-wrap items-center gap-2 text-body text-ink">
+        <UserRound size={16} className="text-primary" />
+        <span className="text-ink-2">{t('cancellation.inspector')}:</span>
+        <span className="font-semibold" data-testid="inspektori">{item.inspektori ? fullName(item.inspektori) : t('cancellation.noInspector')}</span>
+      </p>
+      {item.anulimi ? (
+        <p className="text-meta text-ink" data-testid="anulimi">
+          {t('cancellation.banner', { date: dateTime(item.anulimi.at), name: fullName(item.anulimi.nga), reason: item.anulimi.arsyeja })}
+        </p>
+      ) : (
+        item.data_perfundimit && <p className="text-meta text-ink-2">{t('assignment.closedOn', { date: shortDate(item.data_perfundimit) })}</p>
+      )}
+    </Card>
+  )
+}
+
+/** Ask for the list again every `ms` while the page is visible, and when it gets the focus back. */
+function useLive(reload, ms) {
+  useEffect(() => {
+    const again = () => {
+      if (document.visibilityState === 'visible') reload()
+    }
+    const timer = setInterval(again, ms)
+    window.addEventListener('focus', again)
+    document.addEventListener('visibilitychange', again)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', again)
+      document.removeEventListener('visibilitychange', again)
+    }
+  }, [reload, ms])
 }
 
 export default function Caktimi() {
   const { t } = useTranslation()
   const [params, setParams] = useSearchParams()
   const tab = TABS.includes(params.get('tab')) ? params.get('tab') : 'waiting'
-  const setTab = (name) => setParams({ tab: name })
-  const [queue, setQueue] = useState(null)
-  const [assigned, setAssigned] = useState([])
+  const q = params.get('q') ?? ''
+  const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  const [waitingTotal, setWaitingTotal] = useState(null)
   const toast = useToast()
   const [busy, setBusy] = useState(false)
+  const seq = useRef(0)
 
-  const load = useCallback(
-    () =>
-      Promise.all([api.get('/kerkesa/per-caktim'), api.get('/kerkesa/te-caktuara')])
-        .then(([q, a]) => {
-          setQueue(q.data)
-          setAssigned(a.data)
-        })
-        .catch((err) => setError(errorMessage(err))),
-    [],
-  )
+  const setTab = (name) => {
+    const next = new URLSearchParams(params)
+    next.set('tab', name) // the search stays
+    setParams(next)
+  }
+  const search = (text) => setParams(withQuery(params, text), { replace: true })
+
+  // the newest answer wins: an older one arriving late (a slow poll) is dropped
+  const load = useCallback(() => {
+    const mine = ++seq.current
+    return api
+      .get('/kerkesa/caktimi', { params: { tab, q } })
+      .then(({ data: body }) => {
+        if (mine !== seq.current) return
+        setData(body)
+        setError('')
+        if (!body.q) setWaitingTotal(body.numrat.waiting)
+      })
+      .catch((err) => {
+        if (mine === seq.current) setError(errorMessage(err))
+      })
+  }, [tab, q])
 
   useEffect(() => {
     load()
   }, [load])
+  useLive(load, REFRESH_MS)
 
   async function assign(item, inspector) {
     setError('')
     setBusy(true)
     try {
       await api.post(`/kerkesa/${item.id}/cakto`, { inspektori_id: inspector.id })
-      toast(t('assignment.assigned', { numri: item.numri_gjurmimit, name: fullName(inspector) }))
+      toast(t(item.inspektori ? 'assignment.reassigned' : 'assignment.assigned', { numri: item.numri_gjurmimit, name: fullName(inspector) }))
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -157,14 +321,18 @@ export default function Caktimi() {
     await load()
   }
 
-  const waiting = queue?.kerkesat ?? []
-  const requests = assigned.filter((k) => k.anulim_kerkuar)
-  const counts = { waiting: waiting.length, assigned: assigned.length, requests: requests.length }
-  const available = queue?.te_lire ?? []
+  const current = data && data.tab === tab ? data : null
+  const rows = current?.rastet ?? []
+  const counts = data?.numrat ?? {}
+  const available = data?.te_lire ?? []
 
   return (
-    <AppShell section="nav.assignment" title={t('assignment.title')} subtitle={queue ? t('assignment.subtitle', { count: waiting.length }) : ''}>
-      <div role="tablist" className="sticky top-14 z-10 -mx-1 flex gap-1.5 border-b border-line bg-page px-1 pt-1" data-testid="tabs">
+    <AppShell
+      section="nav.assignment"
+      title={t('assignment.title')}
+      subtitle={waitingTotal !== null ? t('assignment.subtitle', { count: waitingTotal }) : ''}
+    >
+      <div role="tablist" className="sticky top-14 z-10 -mx-1 flex gap-1.5 overflow-x-auto border-b border-line bg-page px-1 pt-1" data-testid="tabs">
         {TABS.map((name) => (
           <button
             key={name}
@@ -173,52 +341,70 @@ export default function Caktimi() {
             aria-selected={tab === name}
             data-tab={name}
             onClick={() => setTab(name)}
-            className={`-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-body font-semibold ${
+            className={`-mb-px flex shrink-0 items-center gap-2 border-b-2 px-3 py-2.5 text-body font-semibold whitespace-nowrap ${
               tab === name ? 'border-primary text-primary' : 'border-transparent text-ink-2 hover:text-ink'
             }`}
           >
             {t(TAB_LABEL[name])}
-            <span className={`rounded-pill px-2 py-0.5 text-caption ${name === 'requests' && counts.requests ? 'bg-warning-bg text-warning' : 'bg-neutral-tint text-ink-2'}`}>
-              {counts[name]}
+            <span
+              data-testid={`numri-${name}`}
+              className={`rounded-pill px-2 py-0.5 text-caption ${name === 'requests' && counts.requests ? 'bg-warning-bg text-warning' : 'bg-neutral-tint text-ink-2'}`}
+            >
+              {counts[name] ?? '…'}
             </span>
           </button>
         ))}
       </div>
 
-      {error && <Alert>{error}</Alert>}
-      {!queue && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}
+      <SearchBox value={q} onSearch={search} placeholder={t('assignment.searchPlaceholder')} label={t('assignment.searchLabel')} />
 
-      {queue && tab === 'waiting' && (
+      {error && <Alert>{error}</Alert>}
+      {!current && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}
+
+      {current && tab === 'waiting' && !q && (
         <>
           <p className="text-meta text-ink-2">{t('assignment.intro')}</p>
-          {!queue.propozuar && (
+          {!current.propozuar && (
             <div data-testid="pa-inspektor">
               <Alert tone="amber">{t('assignment.noInspector')}</Alert>
             </div>
           )}
-          {waiting.length === 0 && (
-            <Card>
-              <EmptyState title={t('assignment.empty')} hint={t('assignment.emptyHint')} />
-            </Card>
-          )}
-          {waiting.map((item) => (
-            <QueueCard key={item.id} item={item} proposed={queue.propozuar} available={available} busy={busy} onAssign={assign} />
-          ))}
         </>
       )}
 
-      {queue && tab !== 'waiting' && (
-        <>
-          {(tab === 'assigned' ? assigned : requests).length === 0 && (
-            <Card>
-              <p className="text-body text-ink-2">{tab === 'assigned' ? t('assignment.noAssigned') : t('assignment.noRequests')}</p>
-            </Card>
+      {current && rows.length === 0 && (
+        <Card data-testid="bosh">
+          {q ? (
+            <EmptyState
+              testid="pa-rezultate"
+              title={t('assignment.noResults', { q })}
+              hint={t('assignment.noResultsHint')}
+              action={
+                <Button size="sm" variant="secondary" onClick={() => search('')}>
+                  {t('search.clear')}
+                </Button>
+              }
+            />
+          ) : (
+            <EmptyState title={t(EMPTY[tab])} hint={tab === 'waiting' ? t('assignment.emptyHint') : undefined} />
           )}
-          {(tab === 'assigned' ? assigned : requests).map((item) => (
-            <AssignedCard key={item.id} item={item} available={available} onChanged={changed} />
-          ))}
-        </>
+        </Card>
       )}
+
+      {current && rows.length > 0 && counts[tab] > rows.length && (
+        <p className="text-meta text-ink-2" data-testid="me-shume">{t('assignment.showingFirst', { shown: rows.length, count: counts[tab] })}</p>
+      )}
+
+      {current &&
+        rows.map((item) =>
+          tab === 'waiting' ? (
+            <QueueCard key={item.id} item={item} proposed={current.propozuar} available={available} busy={busy} onAssign={assign} />
+          ) : tab === 'assigned' || tab === 'requests' ? (
+            <AssignedCard key={item.id} item={item} available={available} onChanged={changed} />
+          ) : (
+            <ClosedCard key={item.id} item={item} />
+          ),
+        )}
     </AppShell>
   )
 }

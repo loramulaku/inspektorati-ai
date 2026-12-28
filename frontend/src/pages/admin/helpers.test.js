@@ -79,7 +79,7 @@ describe('auditDetails (STEP 27)', () => {
 
   it('has a label for every audit action the backend records, in every language', () => {
     const actions = ['ai_kategorizim', 'ai_kategorizim_deshtoi', 'kategorizim_konfirmuar', 'kategorizim_korrigjuar',
-      'kategorizim_manual', 'rag_nenet', 'caktim_propozuar', 'caktim_ndryshuar', 'rikaktim', 'pushim_caktuar',
+      'kategorizim_manual', 'rag_nenet', 'caktim_propozuar', 'caktim_ndryshuar', 'rikaktim', 'caktim_hequr', 'pushim_caktuar',
       'pushim_kthim', 'anulim', 'anulim_kerkese', 'anulim_refuzuar', 'inspektor_shtuar', 'inspektor_hequr',
       'procesverbal_krijuar', 'procesverbal_ruajtur', 'procesverbal_perfunduar', 'procesverbal_rihapur',
       'lloji_konfirmuar', 'lloji_korrigjuar', 'lloji_manual', 'nenet_konfirmuar', 'nenet_hequr', 'evidenca_ndryshuar',

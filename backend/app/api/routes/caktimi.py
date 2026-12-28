@@ -6,8 +6,9 @@ and "Zgjidh tjetër" (another id); the server records which it was.
 """
 
 from types import SimpleNamespace
+from typing import Literal
 
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -17,6 +18,9 @@ from app.db.models import Kategori, Kerkese, KerkeseAI, Lokacion, Njoftim, Perdo
 from app.db.session import get_db
 from app.schemas.caktimi import (
     CaktoIn,
+    ArsyejaIn,
+    CaktimiOut,
+    CaktimItem,
     CaktoOut,
     EkipiOut,
     InspektorOut,
@@ -29,7 +33,7 @@ from app.schemas.caktimi import (
 )
 from app.schemas.users import UserOut
 from app.schemas.kategorizim import AnetarEkipi
-from app.services import anulimi, assignment, ekipi
+from app.services import anulimi, assignment, caktimi_lista, ekipi
 from app.services.kategorizim import low_confidence
 from app.services.users import create_user
 
@@ -75,6 +79,61 @@ def per_caktim(db: Session = Depends(get_db), user: Perdorues = Depends(director
         te_lire=[_short(i) for i in assignment.available_inspectors(db, sector_id)],
         kerkesat=[_queue_item(db, k, queue) for k in queue.kerkesat],
     )
+
+
+def caktim_item(db, kerkese, batch, deadlines, on_leave):
+    """A case of the page (CaseBatch: no query per case)."""
+    from app.api.routes.anulimi import rast  # anulimi's routes import this module's neighbours
+
+    ai = batch.ai.get(kerkese.id)
+    procesverbal = batch.procesverbals.get(kerkese.id)
+    applicant = " ".join(p for p in (kerkese.aplikuesi_emri, kerkese.aplikuesi_mbiemri) if p) or None
+    return CaktimItem(
+        **rast(db, kerkese, batch).model_dump(),
+        numri_protokollit=kerkese.numri_protokollit,
+        aplikuesi=applicant,
+        afati=deadlines.of(kerkese) if kerkese.status not in ("e_re", "kategorizuar") else None,
+        data_perfundimit=kerkese.data_perfundimit,
+        ne_pushim=bool(kerkese.inspektori_id and kerkese.inspektori_id in on_leave
+                       and kerkese.status not in caktimi_lista.CLOSED_STATUSES),
+        gati=kerkese.status in assignment.ASSIGNABLE_STATUSES and kerkese.anulim_kerkuar_nga is None,
+        mund_hiqet=kerkese.status == "caktuar" and procesverbal is None,
+        ai_deshtoi=bool(ai and ai.kategoria_propozuar is None and not ai.ne_pritje),
+        ai_ne_pritje=bool(ai and ai.ne_pritje),
+        besueshmeri_e_ulet=low_confidence(ai),
+    )
+
+
+@router.get("/kerkesa/caktimi", response_model=CaktimiOut)
+def caktimi(tab: Literal["waiting", "assigned", "requests", "cancelled", "closed"] = "waiting",
+            q: str = Query("", max_length=200), db: Session = Depends(get_db), user: Perdorues = Depends(director)):
+    """STEP 39: one tab of "Caktimi i rasteve" — every case is in exactly one tab
+    (app/services/caktimi_lista.py) — with the counts of all five, filtered by the search q."""
+    batch = anulimi.CaseBatch(db, caktimi_lista.rows(db, tab, q))
+    deadlines = caktimi_lista.Deadlines(db)
+    on_leave = caktimi_lista.on_leave_ids(db)
+    sector_id = assignment.complaint_sector_id(db, None)
+    proposed = assignment.propose(db, sector_id) if tab == "waiting" else None
+    return CaktimiOut(
+        tab=tab,
+        q=" ".join(caktimi_lista.words(q)),
+        numrat=caktimi_lista.counts(db, q),
+        rastet=[caktim_item(db, k, batch, deadlines, on_leave) for k in batch.kerkesat],
+        propozuar=_short(proposed) if proposed else None,
+        te_lire=[_short(i) for i in assignment.available_inspectors(db, sector_id)],  # also for "Ricakto"
+    )
+
+
+@router.post("/kerkesa/{kerkesa_id}/hiq-caktimin", response_model=CaktimItem)
+def hiq_caktimin(kerkesa_id: int, data: ArsyejaIn | None = None, db: Session = Depends(get_db),
+                 user: Perdorues = Depends(director)):
+    """STEP 39 "Kthe në pritje": the case goes back to the queue (assigned, no procesverbal started)."""
+    kerkese = db.get(Kerkese, kerkesa_id)
+    if kerkese is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "kerkesa_not_found", KERKESA_NOT_FOUND)
+    assignment.unassign(db, kerkese, user, data.arsyeja if data else None)
+    batch = anulimi.CaseBatch(db, [kerkese])
+    return caktim_item(db, kerkese, batch, caktimi_lista.Deadlines(db), caktimi_lista.on_leave_ids(db))
 
 
 @router.post("/kerkesa/{kerkesa_id}/cakto", response_model=CaktoOut)
