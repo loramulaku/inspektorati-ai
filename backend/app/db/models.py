@@ -706,8 +706,29 @@ class VendimGjobe(Base):
     anuluar_nga = fk_column("perdoruesit.id", "SET NULL")
     anuluar_at = mapped_column(DATETIME(fsp=6))
     arsyeja_anulimit = mapped_column(Text)
+    # STEP 39 (migration 0023): the decision's own wording of the fixed paragraphs ({"baza": "...", ...});
+    # a paragraph not in it keeps the template's text
+    tekste = mapped_column(JSON)
+    versioni = mapped_column(Integer, nullable=False, server_default="1")  # +1 with each correction
     created_at = created_at_column()
     updated_at = updated_at_column()
+
+
+class VendimGjobeVersion(Base):
+    """A version of a corrected fine decision (STEP 39, migration 0023): what it said (te_dhenat: the fields and
+    the template its document is built from), who made it, when and why ("Korrigjo vendimin"). Version 1 is
+    the decision as it was issued, written on its first correction."""
+
+    __tablename__ = "vendimet_gjobe_versionet"
+    __table_args__ = (UniqueConstraint("vendim_id", "versioni"), TABLE_OPTIONS)
+
+    id = id_column()
+    vendim_id = fk_column("vendimet_gjobe.id", "CASCADE", nullable=False, index=False)  # the UNIQUE's first column
+    versioni = mapped_column(Integer, nullable=False)
+    te_dhenat = mapped_column(JSON, nullable=False)
+    arsyeja = mapped_column(Text)  # NULL for version 1 (the issue)
+    ndryshuar_nga = fk_column("perdoruesit.id", "SET NULL")
+    ndryshuar_at = mapped_column(DATETIME(fsp=6), nullable=False)
 
 
 class Njoftim(Base):

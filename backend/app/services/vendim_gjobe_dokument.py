@@ -127,11 +127,35 @@ def party_runs(v):
                 ", në kundërshtim me Rregulloren për Shërbimet Publike Komunale Nr. 155/13.")
 
 
+def own_texts(template):
+    """The fixed paragraphs as the template words them: what a decision's own text (v["tekste"]) replaces
+    (STEP 39; tekst.js defaultTexts). keshilla / verejtje: the text after the bold label."""
+    tpl = template or {}
+    return {
+        "baza": fill_template(tpl.get("baza_ligjore"), tpl),
+        "pika-fuqia": TEXTS["inForce"],
+        "andaj": TEXTS["closing"],
+        "fletepagesa": TEXTS["paymentCopy"],
+        "foto": TEXTS["photos"],
+        "keshilla": fill_template(tpl.get("keshilla_juridike"), tpl),
+        "verejtje": fill_template(tpl.get("verejtja"), tpl),
+    }
+
+
 def build_document(v, template):
     """The blocks of the decision (see the module docstring), from decision_out's dict."""
     from app.services.vendim_gjobe_tekst import number_words
 
     tpl = template or {}
+    own = {k: t for k, t in (v.get("tekste") or {}).items() if filled(t)}
+    standard = own_texts(tpl)
+
+    def text_of(key, **style):
+        """A fixed paragraph: the decision's own wording (clickable: it opens its field) or the template's."""
+        if key in own:
+            return _run(own[key].strip(), field=f"tekste.{key}", **style)
+        return _run(standard[key], **style) if style else standard[key]
+
     is_d = v.get("skenari") == "D"
     amount = _amount(v["shuma"]) if filled(v.get("shuma")) else ""
     words = number_words(float(v["shuma"])) if amount else ""
@@ -142,7 +166,7 @@ def build_document(v, template):
         {"id": "inspektorati", "kind": "center", "text": TEXTS["inspectorate"], "size": 9},
         {"id": "numri", "kind": "number", "number": v.get("numri_shfaqur") or f"{tpl.get('prefiksi', '')} Nr. ___",
          "date": doc_date(v.get("data_vendimit"), "/")},
-        {"id": "baza", "kind": "para", "runs": runs(fill_template(tpl.get("baza_ligjore"), tpl))},
+        {"id": "baza", "kind": "para", "runs": runs(text_of("baza"))},
         {"id": "titulli", "kind": "title", "text": TEXTS["title"]},
         {"id": "nentitulli", "kind": "subtitle", "text": TEXTS["subtitle"]},
     ]
@@ -168,24 +192,22 @@ def build_document(v, template):
             "Bashkëngjitur këtij vendimi e keni: procesverbalin inspektues nr. ", (v.get("pv_meparshem_nr"), "pv_meparshem_nr"),
             " i dt. ", (doc_date(v.get("pv_meparshem_data")), "pv_meparshem_data"),
             " dhe foto." if v.get("foto_bashkangjitur") else ".")})
-    blocks.append({"id": "pika-fuqia", "kind": "point", "number": n, "runs": runs(TEXTS["inForce"])})
+    blocks.append({"id": "pika-fuqia", "kind": "point", "number": n, "runs": runs(text_of("pika-fuqia"))})
     blocks.append({"id": "arsyetim", "kind": "title", "text": TEXTS["reasoning"]})
     paragraphs = [p for p in (v.get("arsyetimi") or []) if filled(p)]
     if not paragraphs:
         blocks.append({"id": "arsyetimi-0", "kind": "para", "runs": [_value("", "arsyetimi")]})
     for index, text in enumerate(paragraphs):
         blocks.append({"id": f"arsyetimi-{index}", "kind": "para", "runs": runs(_run(text, field=f"arsyetimi.{index}"))})
-    blocks.append({"id": "andaj", "kind": "para", "runs": runs(TEXTS["closing"])})
-    blocks.append({"id": "fletepagesa", "kind": "para", "runs": runs(_run(TEXTS["paymentCopy"], i=True, u=True))})
+    blocks.append({"id": "andaj", "kind": "para", "runs": runs(text_of("andaj"))})
+    blocks.append({"id": "fletepagesa", "kind": "para", "runs": runs(text_of("fletepagesa", i=True, u=True))})
     if v.get("foto_bashkangjitur"):
-        blocks.append({"id": "foto", "kind": "para", "runs": runs(TEXTS["photos"])})
-    blocks.append({"id": "keshilla", "kind": "para", "runs": runs(
-        _run(TEXTS["advice"], b=True), f" {fill_template(tpl.get('keshilla_juridike'), tpl)}")})
+        blocks.append({"id": "foto", "kind": "para", "runs": runs(text_of("foto"))})
+    blocks.append({"id": "keshilla", "kind": "para", "runs": runs(_run(TEXTS["advice"], b=True), " ", text_of("keshilla"))})
     card = v.get("nr_karteles_nenshkrimi")
     blocks.append({"id": "nenshkrimi", "kind": "signature", "left": list(tpl.get("shperndarja") or []),
                    "right": [TEXTS["signature"], f"{card if filled(card) else ''}  {TEXTS['signLine']}".strip()]})
-    blocks.append({"id": "verejtje", "kind": "para", "runs": runs(
-        _run(TEXTS["note"], b=True, u=True), f" {fill_template(tpl.get('verejtja'), tpl)}")})
+    blocks.append({"id": "verejtje", "kind": "para", "runs": runs(_run(TEXTS["note"], b=True, u=True), " ", text_of("verejtje"))})
     return blocks
 
 

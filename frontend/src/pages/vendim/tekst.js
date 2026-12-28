@@ -175,9 +175,38 @@ export function partyRuns(v) {
 
 const D_ACTIONS = { nuk_ka_vepruar: 'nuk ka vepruar', pjeserisht: 'ka vepruar vetëm pjesërisht' }
 
+/** The fixed paragraphs a decision may word on its own (STEP 39; the server's TEXT_KEYS), in document order. */
+export const TEXT_BLOCKS = ['baza', 'pika-fuqia', 'andaj', 'fletepagesa', 'foto', 'keshilla', 'verejtje']
+
+/** What each fixed paragraph says until the decision words it itself (vendim_gjobe_dokument.own_texts);
+    keshilla / verejtje: the text after the bold label. */
+export function defaultTexts(template) {
+  const tpl = template ?? {}
+  return {
+    baza: fillTemplate(tpl.baza_ligjore, tpl),
+    'pika-fuqia': TEXTS.inForce,
+    andaj: TEXTS.closing,
+    fletepagesa: TEXTS.paymentCopy,
+    foto: TEXTS.photos,
+    keshilla: fillTemplate(tpl.keshilla_juridike, tpl),
+    verejtje: fillTemplate(tpl.verejtja, tpl),
+  }
+}
+
+/** The decision's own wordings that differ from the template's (an unchanged or empty one is not its own). */
+export function ownTexts(texts, standard) {
+  return Object.fromEntries(
+    Object.entries(texts ?? {}).filter(([key, text]) => filled(text) && TEXT_BLOCKS.includes(key) && String(text).trim() !== String(standard?.[key] ?? '').trim()),
+  )
+}
+
 /** Every block of the document, in the official order (a → p). */
 export function buildDocument(v, template) {
   const tpl = template ?? {}
+  const own = Object.fromEntries(Object.entries(v.tekste ?? {}).filter(([, text]) => filled(text)))
+  const standard = defaultTexts(tpl)
+  // a fixed paragraph: the decision's own wording (clickable: it opens its field) or the template's
+  const textOf = (key, style) => (key in own ? run(String(own[key]).trim(), { ...style, field: `tekste.${key}` }) : style ? run(standard[key], style) : standard[key])
   const isD = v.skenari === 'D'
   const amount = filled(v.shuma) ? String(v.shuma) : ''
   const words = amount ? numberWords(Number(v.shuma)) : ''
@@ -187,7 +216,7 @@ export function buildDocument(v, template) {
     { id: 'drejtoria', kind: 'center', text: TEXTS.directorate, size: 11 },
     { id: 'inspektorati', kind: 'center', text: TEXTS.inspectorate, size: 9 },
     { id: 'numri', kind: 'number', number: v.numri_shfaqur ?? `${tpl.prefiksi ?? ''} Nr. ___`, date: docDate(v.data_vendimit, '/') },
-    { id: 'baza', kind: 'para', runs: runs(fillTemplate(tpl.baza_ligjore, tpl)) },
+    { id: 'baza', kind: 'para', runs: runs(textOf('baza')) },
     { id: 'titulli', kind: 'title', text: TEXTS.title },
     { id: 'nentitulli', kind: 'subtitle', text: TEXTS.subtitle },
   ]
@@ -215,21 +244,21 @@ export function buildDocument(v, template) {
         ' i dt. ', [docDate(v.pv_meparshem_data), 'pv_meparshem_data'], v.foto_bashkangjitur ? ' dhe foto.' : '.'),
     })
   }
-  blocks.push({ id: 'pika-fuqia', kind: 'point', number: n++, runs: runs(TEXTS.inForce) })
+  blocks.push({ id: 'pika-fuqia', kind: 'point', number: n++, runs: runs(textOf('pika-fuqia')) })
   blocks.push({ id: 'arsyetim', kind: 'title', text: TEXTS.reasoning })
   const paragraphs = (v.arsyetimi ?? []).filter(filled)
   if (paragraphs.length === 0) blocks.push({ id: 'arsyetimi-0', kind: 'para', runs: [value('', 'arsyetimi')] })
   paragraphs.forEach((text, index) => blocks.push({ id: `arsyetimi-${index}`, kind: 'para', runs: runs(run(text, { field: `arsyetimi.${index}` })) }))
-  blocks.push({ id: 'andaj', kind: 'para', runs: runs(TEXTS.closing) })
-  blocks.push({ id: 'fletepagesa', kind: 'para', runs: runs(run(TEXTS.paymentCopy, { i: true, u: true })) })
-  if (v.foto_bashkangjitur) blocks.push({ id: 'foto', kind: 'para', runs: runs(TEXTS.photos) })
-  blocks.push({ id: 'keshilla', kind: 'para', runs: runs(run(TEXTS.advice, { b: true }), ` ${fillTemplate(tpl.keshilla_juridike, tpl)}`) })
+  blocks.push({ id: 'andaj', kind: 'para', runs: runs(textOf('andaj')) })
+  blocks.push({ id: 'fletepagesa', kind: 'para', runs: runs(textOf('fletepagesa', { i: true, u: true })) })
+  if (v.foto_bashkangjitur) blocks.push({ id: 'foto', kind: 'para', runs: runs(textOf('foto')) })
+  blocks.push({ id: 'keshilla', kind: 'para', runs: runs(run(TEXTS.advice, { b: true }), ' ', textOf('keshilla')) })
   blocks.push({
     id: 'nenshkrimi', kind: 'signature',
     left: tpl.shperndarja ?? [],
     right: [TEXTS.signature, `${filled(v.nr_karteles_nenshkrimi) ? v.nr_karteles_nenshkrimi : ''}  ${TEXTS.signLine}`.trim()],
   })
-  blocks.push({ id: 'verejtje', kind: 'para', runs: runs(run(TEXTS.note, { b: true, u: true }), ` ${fillTemplate(tpl.verejtja, tpl)}`) })
+  blocks.push({ id: 'verejtje', kind: 'para', runs: runs(run(TEXTS.note, { b: true, u: true }), ' ', textOf('verejtje')) })
   return blocks
 }
 

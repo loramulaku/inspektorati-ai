@@ -156,6 +156,14 @@
   background: rgba(37, 99, 235, 0.12);
   box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.35);
 }
+/* a fixed paragraph (STEP 39): its words are the decision's own too */
+.vendim-editable [data-text] {
+  cursor: pointer;
+  border-radius: 2px;
+}
+.vendim-editable [data-text]:hover {
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+}
 .vendim-editable .vendim-mungon:hover {
   background: #fcd34d;
 }

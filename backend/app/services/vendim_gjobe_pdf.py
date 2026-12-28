@@ -146,8 +146,13 @@ def _flowables(block, s, width):
     return [Paragraph(_markup(block["runs"]), s["body"])]
 
 
-def render(blocks, status="leshuar", title="Vendim për ndëshkim me gjobë"):
-    """The PDF bytes of the decision's blocks."""
+def replaced_mark(version):
+    """The stamp of an older version of a corrected decision (STEP 39): never mistaken for the one in force."""
+    return f"VERSIONI {version} — I ZËVENDËSUAR NGA NJË KORRIGJIM"
+
+
+def render(blocks, status="leshuar", title="Vendim për ndëshkim me gjobë", mark=None):
+    """The PDF bytes of the decision's blocks; mark: a stamp of its own (else from the status)."""
     fonts = _register()
     styles = _styles(fonts)
     buffer = BytesIO()
@@ -159,7 +164,7 @@ def render(blocks, status="leshuar", title="Vendim për ndëshkim me gjobë"):
         if block["id"] == "fletepagesa":
             story.append(BreakOnFirstPage())
         story.append(KeepTogether(_flowables(block, styles, width)))
-    mark = {"draft": "DRAFT — jo e lëshuar", "anuluar": "I ANULUAR"}.get(status)
+    mark = mark or {"draft": "DRAFT — jo e lëshuar", "anuluar": "I ANULUAR"}.get(status)
 
     def stamp(canvas, _document):
         if mark:

@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, Ban, CheckCircle2, ChevronDown, Download, PanelRightOpen, Printer, RefreshCw, Save, Sparkles, X } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, Ban, CheckCircle2, ChevronDown, Download, History, PanelRightOpen, PencilLine, Printer, RefreshCw, RotateCcw, Save, Sparkles, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -14,6 +14,8 @@ import {
   PARTY_BY_SCENARIO,
   STATUS_TONE,
   VEHICLE_FIELDS,
+  changedLabel,
+  changedPaths,
   hasVehicle,
   isRequired,
   isSuggested,
@@ -28,7 +30,7 @@ import {
   setPath,
   toForm,
 } from './helpers'
-import { SCENARIOS, amountAllowed, buildDocument, copiesNote, docDate, missingFields, rangeText } from './tekst'
+import { SCENARIOS, TEXT_BLOCKS, amountAllowed, buildDocument, copiesNote, docDate, missingFields, rangeText } from './tekst'
 import VendimDokument from './VendimDokument'
 
 /* "Vendim për ndëshkim me gjobë" (STEP 35, redesigned in STEP 37): ONE full-screen view of the decision —
@@ -150,6 +152,59 @@ function SaveState({ state }) {
   )
 }
 
+/** The versions of a corrected decision (STEP 39): who, when, why, what changed; each one viewable on the
+    page and as a PDF (an older one stamped as replaced). */
+function Versions({ v, viewing, onView, onError }) {
+  const { t } = useTranslation()
+  const [rows, setRows] = useState(null)
+  useEffect(() => {
+    let alive = true
+    api
+      .get(`/vendim-gjobe/${v.id}/versionet`)
+      .then(({ data }) => alive && setRows(data))
+      .catch((err) => alive && onError(errorMessage(err)))
+    return () => {
+      alive = false
+    }
+  }, [v.id, v.versioni, onError])
+  if (!rows?.length) return null
+  const name = (person) => (person ? `${person.emri} ${person.mbiemri}` : '—')
+  return (
+    <Section title={t('fineDecision.versions.title')} testid="versionet">
+      <ol className="flex flex-col gap-2.5">
+        {[...rows].reverse().map((row) => (
+          <li key={row.versioni} className={`flex flex-col gap-1 rounded-item border px-3 py-2.5 ${viewing === row.versioni ? 'border-primary bg-primary-tint/40' : 'border-line'}`} data-testid="versioni-rresht" data-versioni={row.versioni}>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-meta font-bold text-ink">{t('fineDecision.versions.pill', { n: row.versioni })}</span>
+              {row.aktual && <Pill tone="green">{t('fineDecision.versions.current')}</Pill>}
+              {row.versioni === 1 && <Pill tone="neutral">{t('fineDecision.versions.issuedAs')}</Pill>}
+              <div className="flex-1" />
+              <Button size="sm" variant="secondary" onClick={() => onView(row)} disabled={viewing === row.versioni} data-testid="shiko-versionin">
+                {t('fineDecision.versions.view')}
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => downloadFile(`/vendim-gjobe/${v.id}/versionet/${row.versioni}/pdf`, pdfName(v).replace(/(-anuluar)?\.pdf$/, `-v${row.versioni}.pdf`)).catch((err) => onError(errorMessage(err)))}
+                data-testid="pdf-versionit"
+              >
+                <Download size={14} aria-hidden="true" /> {t('fineDecision.versions.pdf')}
+              </Button>
+            </div>
+            <span className="text-caption text-ink-2">{t('fineDecision.versions.by', { name: name(row.ndryshuar_nga), date: dateTime(row.ndryshuar_at) })}</span>
+            {row.arsyeja && <span className="text-meta text-ink" data-testid="versioni-arsyeja">{t('fineDecision.versions.reason', { reason: row.arsyeja })}</span>}
+            {row.fushat.length > 0 && (
+              <span className="text-caption text-ink-2" data-testid="versioni-fushat">
+                {t('fineDecision.versions.changed', { fields: row.fushat.map((path) => changedLabel(t, path)).join(', ') })}
+              </span>
+            )}
+          </li>
+        ))}
+      </ol>
+    </Section>
+  )
+}
+
 function FollowUp({ v, role, onSaved, onError }) {
   const { t } = useTranslation()
   const today = localDay()
@@ -260,6 +315,10 @@ export default function VendimGjobe() {
   const [downloading, setDownloading] = useState(false)
   const [issuing, setIssuing] = useState(false)
   const [annulling, setAnnulling] = useState(false)
+  // STEP 39: "Korrigjo vendimin" (an issued decision edited here, saved once with a reason) and a version shown
+  const [correcting, setCorrecting] = useState(false)
+  const [askReason, setAskReason] = useState(false)
+  const [viewing, setViewing] = useState(null)
   const [drawer, setDrawer] = useState(false)
   const [target, setTarget] = useState(null)
   const pending = useRef(new Set())
@@ -268,6 +327,10 @@ export default function VendimGjobe() {
   const saving = useRef(Promise.resolve())
   const drawerRef = useRef(null)
   const opened = useRef(false)
+  const correctingRef = useRef(false)
+  useEffect(() => {
+    correctingRef.current = correcting
+  }, [correcting])
   const parent = user.role === 'admin' ? '/vendimet-gjobe' : v ? `/procesverbal/${v.procesverbal_id}` : '/vendimet-gjobe'
   const back = useBack(parent)
 
@@ -318,7 +381,7 @@ export default function VendimGjobe() {
       const paths = [...pending.current]
       const current = formRef.current
       if (!paths.length || !current) return
-      const body = patchBody(current, paths, rangesOf(vRef.current, current))
+      const body = patchBody(current, paths, rangesOf(vRef.current, current), vRef.current.tekste_standarde)
       pending.current = new Set()
       if (!Object.keys(body).length) {
         setSaveState('idle')
@@ -355,13 +418,13 @@ export default function VendimGjobe() {
 
   // Esc closes the drawer (not while a dialog is open: the dialog closes first)
   useEffect(() => {
-    if (!drawer || issuing || annulling) return undefined
+    if (!drawer || issuing || annulling || askReason) return undefined
     const escape = (event) => {
       if (event.key === 'Escape' && !event.defaultPrevented) setDrawer(false)
     }
     document.addEventListener('keydown', escape)
     return () => document.removeEventListener('keydown', escape)
-  }, [drawer, issuing, annulling])
+  }, [drawer, issuing, annulling, askReason])
 
   // a click on the document / a missing field: open the drawer at that field and focus it
   useEffect(() => {
@@ -387,6 +450,7 @@ export default function VendimGjobe() {
 
   function change(path, value) {
     setForm((current) => setPath(current, path, value))
+    if (correctingRef.current) return // a correction is saved once, with its reason ("Ruaj korrigjimin")
     pending.current.add(path)
     setSaveState('dirty')
     clearTimeout(timer.current)
@@ -417,6 +481,47 @@ export default function VendimGjobe() {
   async function save() {
     await flush()
     if (!pending.current.size) toast(t('fineDecision.view.savedToast'))
+  }
+
+  function startCorrecting() {
+    setViewing(null)
+    setForm(toForm(v))
+    setCorrecting(true)
+    setDrawer(true)
+  }
+
+  function stopCorrecting() {
+    setCorrecting(false)
+    setForm(toForm(v))
+  }
+
+  async function saveCorrection(reason) {
+    const paths = changedPaths(v, form)
+    if (!paths.length) {
+      setAskReason(false)
+      setError(t('fineDecision.correction.nothing'))
+      return
+    }
+    const body = patchBody(form, paths, ranges, v.tekste_standarde)
+    const data = await action(() => api.post(`/vendim-gjobe/${id}/korrigjo`, { arsyeja: reason, ndryshimet: body }), null)
+    if (data) {
+      setAskReason(false)
+      setCorrecting(false)
+      toast(t('fineDecision.correction.saved', { n: data.versioni }))
+    }
+  }
+
+  async function viewVersion(row) {
+    if (row.aktual) {
+      setViewing(null)
+      return
+    }
+    try {
+      const { data } = await api.get(`/vendim-gjobe/${id}/versionet/${row.versioni}`)
+      setViewing(data)
+    } catch (err) {
+      setError(errorMessage(err))
+    }
   }
 
   async function downloadPdf() {
@@ -451,9 +556,12 @@ export default function VendimGjobe() {
     )
   }
 
-  const editable = v.mund_ta_ndryshoje
+  const draftEditable = v.mund_ta_ndryshoje
+  const editable = draftEditable || correcting
   const preview = previewOf(v, form, ranges)
-  const blocks = buildDocument(preview, v.shablloni)
+  const blocks = viewing ? buildDocument(viewing.te_dhenat, viewing.te_dhenat.shablloni) : buildDocument(preview, v.shablloni)
+  const corrections = correcting ? changedPaths(v, form) : []
+  const standardTexts = v.tekste_standarde ?? {}
   const gaps = editable ? missingFields(preview) : []
   const invalid = (path) => editable && gaps.includes(path)
   const amountError = form.shuma !== '' && !amountAllowed(form.shuma, ranges)
@@ -500,7 +608,12 @@ export default function VendimGjobe() {
           <span data-testid="vendim-statusi" data-status={v.statusi}>
             <Pill tone={STATUS_TONE[v.statusi]}>{t(`fineDecision.status.${v.statusi}`)}</Pill>
           </span>
-          {editable && <SaveState state={saveState} />}
+          {draftEditable && <SaveState state={saveState} />}
+          {v.versioni > 1 && (
+            <span data-testid="versioni" data-versioni={v.versioni}>
+              <Pill tone="teal">{t('fineDecision.versions.pill', { n: v.versioni })}</Pill>
+            </span>
+          )}
         </div>
         {/* a phone: the actions get the second row to themselves, × stays next to the title */}
         <div className="flex min-w-0 flex-wrap items-center justify-end gap-1 max-sm:order-last max-sm:w-full sm:gap-1.5">
@@ -514,10 +627,26 @@ export default function VendimGjobe() {
             aria-controls="vendim-sirtari"
             testid="hap-fushat"
           />
-          {editable && (
+          {draftEditable && (
             <BarButton icon={Save} variant="secondary" label={t('fineDecision.view.save')} onClick={save} disabled={saveState === 'saving'} testid="ruaj" />
           )}
-          {editable && (
+          {v.mund_ta_korrigjoje && !correcting && !viewing && (
+            <BarButton icon={PencilLine} variant="secondary" label={t('fineDecision.correction.start')} onClick={startCorrecting} disabled={busy} testid="korrigjo" />
+          )}
+          {correcting && (
+            <>
+              <BarButton
+                icon={Save}
+                label={t('fineDecision.correction.save')}
+                hint={corrections.length ? t('fineDecision.correction.unsaved', { count: corrections.length }) : t('fineDecision.correction.nothing')}
+                onClick={() => setAskReason(true)}
+                disabled={busy || !corrections.length || amountError || gaps.length > 0}
+                testid="ruaj-korrigjimin"
+              />
+              <BarButton icon={RotateCcw} variant="secondary" label={t('fineDecision.correction.cancel')} onClick={stopCorrecting} disabled={busy} testid="anulo-korrigjimin" />
+            </>
+          )}
+          {draftEditable && (
             <BarButton
               icon={CheckCircle2}
               label={t('fineDecision.issue')}
@@ -533,7 +662,7 @@ export default function VendimGjobe() {
             label={t('procesverbal.print')}
             hint={issued ? copiesNote(v.shablloni) : t('fineDecision.view.printAfterIssue')}
             onClick={() => leave(() => window.print())}
-            disabled={!issued}
+            disabled={!issued || correcting || Boolean(viewing)}
             testid="printo"
           />
           <BarButton
@@ -572,10 +701,33 @@ export default function VendimGjobe() {
                 {issued && <span data-testid="kopjet">{copiesNote(v.shablloni)}</span>}
               </p>
             )}
-            {editable && <p className="text-caption text-ink-2">{t('fineDecision.view.clickHint')}</p>}
+            {correcting && (
+              <div data-testid="korrigjim-banner">
+                <Alert tone="amber">
+                  {t('fineDecision.correction.banner')}
+                  {corrections.length > 0 && ` ${t('fineDecision.correction.unsaved', { count: corrections.length })}`}
+                </Alert>
+              </div>
+            )}
+            {viewing && (
+              <div className="flex flex-wrap items-center gap-2 rounded-item bg-primary-tint px-4 py-3 text-meta text-ink" data-testid="po-shihet-versioni" data-versioni={viewing.versioni}>
+                <History size={16} className="text-primary" aria-hidden="true" />
+                <span className="flex-1">
+                  {t('fineDecision.versions.viewing', {
+                    n: viewing.versioni,
+                    date: dateTime(viewing.ndryshuar_at),
+                    name: viewing.ndryshuar_nga ? `${viewing.ndryshuar_nga.emri} ${viewing.ndryshuar_nga.mbiemri}` : '—',
+                  })}
+                </span>
+                <Button size="sm" variant="secondary" onClick={() => setViewing(null)} data-testid="versioni-aktual">
+                  {t('fineDecision.versions.backToCurrent')}
+                </Button>
+              </div>
+            )}
+            {editable && !viewing && <p className="text-caption text-ink-2">{t('fineDecision.view.clickHint')}</p>}
           </div>
           <div className="mx-auto w-full max-w-[816px]" data-testid="vendim-paraqitja">
-            <VendimDokument blocks={blocks} printable={issued} editable={editable} onField={jumpTo} />
+            <VendimDokument blocks={blocks} printable={issued && !correcting && !viewing} editable={editable && !viewing} onField={jumpTo} />
           </div>
         </main>
 
@@ -594,6 +746,7 @@ export default function VendimGjobe() {
               </IconButton>
             </div>
             <div className="vendim-editori min-h-0 flex-1 overflow-auto" data-testid="vendim-form">
+              {v.statusi !== 'draft' && <Versions v={v} viewing={viewing?.versioni ?? null} onView={viewVersion} onError={setError} />}
               {v.statusi !== 'draft' && <FollowUp key={`${v.updated_at}-${v.statusi}`} v={v} role={user.role} onSaved={(data, message) => { setV(data); setForm(toForm(data)); toast(message) }} onError={setError} />}
 
               <Section title={t('fineDecision.sections.scenario')} testid="seksioni-skenari">
@@ -692,7 +845,7 @@ export default function VendimGjobe() {
                   {text('data_vendimit', { type: 'date', required: true })}
                 </div>
                 <label className="flex items-center gap-2 text-meta text-ink">
-                  <input id="vg-numri_manual" type="checkbox" checked={Boolean(form.numri_manual)} onChange={onInput('numri_manual')} disabled={!editable} data-testid="numri-me-dore" />
+                  <input id="vg-numri_manual" type="checkbox" checked={Boolean(form.numri_manual)} onChange={onInput('numri_manual')} disabled={!draftEditable} data-testid="numri-me-dore" />
                   {t('fineDecision.manualNumber')}
                 </label>
                 <p className="text-caption text-ink-2">{t('fineDecision.view.templateField', { days: v.shablloni.dite_pagese, account: v.shablloni.llogaria })}</p>
@@ -720,7 +873,7 @@ export default function VendimGjobe() {
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-caption text-ink-2">{t('fineDecision.reasoningHint')}</span>
                   <div className="flex-1" />
-                  {editable && (
+                  {draftEditable && (
                     <Button size="sm" variant="soft" onClick={() => action(() => api.post(`/vendim-gjobe/${id}/arsyetimi`), t('fineDecision.rewritten'))} disabled={busy} data-testid="rishkruaj">
                       <RefreshCw size={14} aria-hidden="true" />
                       {t('fineDecision.rewrite')}
@@ -744,6 +897,29 @@ export default function VendimGjobe() {
                   {t('fineDecision.pvLine', { serial: v.procesverbali.numri_serik, date: docDate(v.procesverbali.data_fillimit) })}
                 </p>
               </Section>
+
+              <Section title={t('fineDecision.sections.texts')} testid="seksioni-tekstet">
+                <p className="text-caption text-ink-2">{t('fineDecision.textsHint')}</p>
+                {TEXT_BLOCKS.filter((key) => key !== 'foto' || form.foto_bashkangjitur).map((key) => {
+                  const value = form.tekste[key] ?? ''
+                  const own = value.trim() !== '' && value.trim() !== String(standardTexts[key] ?? '').trim()
+                  return (
+                    <Field key={key} label={t(`fineDecision.texts.${key}`)} htmlFor={`vg-tekste.${key}`}>
+                      {own && (
+                        <span className="text-caption font-semibold text-primary" data-testid="tekst-i-vete">
+                          {t('fineDecision.textOwn')}
+                        </span>
+                      )}
+                      <Textarea id={`vg-tekste.${key}`} value={value} onChange={onInput(`tekste.${key}`)} disabled={!editable} className="h-[110px]" maxLength={3000} data-testid={`tekst-${key}`} />
+                      {editable && own && (
+                        <button type="button" className="self-start text-caption font-semibold text-primary hover:underline" onClick={() => change(`tekste.${key}`, standardTexts[key] ?? '')} data-testid={`rikthe-${key}`}>
+                          {t('fineDecision.textReset')}
+                        </button>
+                      )}
+                    </Field>
+                  )
+                })}
+              </Section>
             </div>
           </aside>
         )}
@@ -762,6 +938,18 @@ export default function VendimGjobe() {
             setIssuing(false)
             if (data) toast(t('fineDecision.issued', { numri: data.numri }))
           }}
+        />
+      )}
+      {askReason && (
+        <ReasonDialog
+          title={t('fineDecision.correction.reasonTitle')}
+          label={t('fineDecision.correction.reasonLabel')}
+          hint={t('fineDecision.correction.reasonHint')}
+          confirmLabel={t('fineDecision.correction.save')}
+          busy={busy}
+          error={error}
+          onClose={() => setAskReason(false)}
+          onConfirm={saveCorrection}
         />
       )}
       {annulling && (

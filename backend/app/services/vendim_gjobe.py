@@ -16,6 +16,10 @@
 - After issuing: delivered to the party (→ the appeal and payment deadlines), paid (date + amount, the
   50 % rule), the appeals of the decision; unpaid past the payment deadline → the deadline alerts.
   Only the director annuls an issued decision, with a reason (audited).
+- STEP 39: every paragraph is the decision's own: the fixed ones too (tekste: the template's wording until
+  edited). "Korrigjo vendimin": the author (who issued or created it) or the director corrects an issued
+  decision, with a reason; each version is kept (vendimet_gjobe_versionet: what it said, who, when, why),
+  viewable and printable; the audit log has the change; the document and the PDF show the current version.
 - Access: the case team (create / edit / issue / delivered / paid), the director (sees all, annuls,
   delivered / paid), the admin (read-only); anyone else 403. Personal numbers and VIN are masked in
   lists, in full only inside the decision.
@@ -34,6 +38,8 @@ from app.ai import vendimi as ai
 from app.ai.catalog import load_catalog
 from app.core.errors import ApiError
 from app.core.festat import next_working_day
+from fastapi.encoders import jsonable_encoder
+
 from app.db.models import (
     Ankese,
     Attachment,
@@ -48,6 +54,7 @@ from app.db.models import (
     ShablloniVendimit,
     Vendim,
     VendimGjobe,
+    VendimGjobeVersion,
 )
 from app.services import ekipi, nenet
 from app.services import vendim_gjobe_tekst as tekst
@@ -82,6 +89,10 @@ PV_REOPEN_BLOCKED = "Procesverbali ka një vendim të lëshuar për gjobë: drej
 TEMPLATE_PLACEHOLDER = "Teksti ka fusha të panjohura: {fushat} (lejohen {{dite_pagese}} dhe {{dite_ankese}})"
 TEMPLATE_EMPTY = "Plotësoni të gjitha fushat e shabllonit"
 NO_PHOTOS = "Rasti nuk ka foto: vendimi nuk mund të thotë se i ka bashkëngjitur foto"
+CORRECT_FORBIDDEN = "Vendimin e lëshuar mund ta korrigjojë vetëm autori i tij ose drejtori"
+CORRECTION_REASON = "Shkruani arsyen e korrigjimit"
+NOTHING_CHANGED = "Korrigjimi nuk ndryshon asgjë në vendim"
+VERSION_NOT_FOUND = "Ky version i vendimit nuk ekziston"
 
 START_BY_SCENARIO = {"A": "detyre_zyrtare", "B": "detyre_zyrtare", "C": "informacion_foto", "D": "urdhrese"}
 PERSONAL = re.compile(r"^\d{10}$")
@@ -89,7 +100,16 @@ PENAL_FORMAT = re.compile(r"^\d{1,3}(?:\.\d{1,3}){0,3}$")
 EMPTY = "___"
 EDITABLE_FIELDS = ("skenari", "fillimi", "nr_katalogut", "neni_ndeshkues", "shuma", "pala", "automjeti", "mpb_data",
                    "d_veprimi", "d_pershkrimi", "pv_meparshem_nr", "pv_meparshem_data", "foto_bashkangjitur",
-                   "nr_fatures", "data_vendimit", "arsyetimi", "numri_manual")
+                   "nr_fatures", "data_vendimit", "arsyetimi", "numri_manual", "tekste")
+# the fixed paragraphs a decision may word on its own (the document's block ids; tekst.js TEXT_BLOCKS)
+TEXT_KEYS = ("baza", "pika-fuqia", "andaj", "fletepagesa", "foto", "keshilla", "verejtje")
+# a correction changes what the document says; never how it is numbered
+CORRECTION_FIELDS = tuple(f for f in EDITABLE_FIELDS if f != "numri_manual")
+# what a version keeps: everything the document is built from (vendim_gjobe_dokument.build_document)
+SNAPSHOT_FIELDS = ("skenari", "fillimi", "nr_katalogut", "neni_shkelur", "neni_ndeshkues", "shuma", "pala", "automjeti",
+                   "mpb_data", "d_veprimi", "d_pershkrimi", "pv_meparshem_nr", "pv_meparshem_data",
+                   "foto_bashkangjitur", "nr_fatures", "data_vendimit", "arsyetimi", "tekste", "numri", "nr_karteles",
+                   "shablloni_versioni", "versioni")
 
 
 # --- the template ---------------------------------------------------------------------------------------------
@@ -102,6 +122,14 @@ def template_values(db: Session):
     """(version, values) in effect: the latest version, or the defaults before any is stored."""
     row = template_row(db)
     return (row.versioni, {**tekst.DEFAULT_TEMPLATE, **row.vlerat}) if row else (0, dict(tekst.DEFAULT_TEMPLATE))
+
+
+def document_template(db: Session, decision):
+    """(version, values) the decision's document is built from: a draft follows the template in effect, an
+    issued decision keeps the one it was issued with."""
+    if decision.statusi == "draft":
+        return template_values(db)
+    return decision.shablloni_versioni, {**tekst.DEFAULT_TEMPLATE, **(decision.shablloni or {})}
 
 
 def template_versions(db: Session):
@@ -523,6 +551,46 @@ def update(db: Session, decision, changes, user):
     catalog's; a changed scenario keeps what was typed. Audited when something changed."""
     _check_edit(db, decision, user)
     pv = db.get(Procesverbal, decision.procesverbal_id)
+    changed = _apply(db, decision, changes)
+    if "arsyetimi" not in changed:
+        _refresh_template_reasoning(db, decision, pv)
+    if changed:
+        _audit(db, decision, "vendim_gjobe_ruajtur", user, new={"fushat": sorted(set(changed))})
+        decision.updated_at = datetime.now()
+    db.commit()
+    db.refresh(decision)
+    return decision
+
+
+def _own_texts(db, decision, sent):
+    """The decision's own wording of the fixed paragraphs: a text sent replaces the template's, an empty one
+    (or null), or one that says exactly what the template says, gives the paragraph back to the template.
+    Returns the keys that changed."""
+    from app.services.vendim_gjobe_dokument import own_texts
+
+    standard = own_texts(document_template(db, decision)[1])
+    current = dict(decision.tekste or {})
+    changed = []
+    for key, value in (sent or {}).items():
+        if key not in TEXT_KEYS:
+            continue
+        text = str(value or "").strip()[:3000]
+        if text == (standard.get(key) or "").strip():
+            text = ""
+        if text and current.get(key) != text:
+            current[key] = text
+            changed.append(f"tekste.{key}")
+        elif not text and key in current:
+            del current[key]
+            changed.append(f"tekste.{key}")
+    if changed:
+        decision.tekste = current or None
+    return changed
+
+
+def _apply(db: Session, decision, changes):
+    """The fields sent, checked and set (the draft's autosave and the issued decision's correction). Returns
+    the changed fields."""
     changed = []
     options = article_options(db, decision.kerkesa_id)
 
@@ -592,11 +660,93 @@ def update(db: Session, decision, changes, user):
         if getattr(decision, field) != value:
             setattr(decision, field, value)
             changed.append(field)
-    if "arsyetimi" not in changed:
-        _refresh_template_reasoning(db, decision, pv)
-    if changed:
-        _audit(db, decision, "vendim_gjobe_ruajtur", user, new={"fushat": sorted(set(changed))})
-        decision.updated_at = datetime.now()
+    if "tekste" in changes:
+        changed += _own_texts(db, decision, changes["tekste"])
+    return changed
+
+
+# --- correcting an issued decision (STEP 39) ----------------------------------------------------------------------
+
+def is_author(decision, user):
+    return user.id in {decision.leshuar_nga, decision.inspektori_id} - {None}
+
+
+def can_correct(db, decision, user):
+    """"Korrigjo vendimin": an issued decision, by its author (who issued or created it) or the director."""
+    return decision.statusi == "leshuar" and (user.role == "drejtor" or (user.role == "inspektor" and is_author(decision, user)))
+
+
+def snapshot(decision):
+    """What the decision says now: the fields and the template its document is built from (JSON)."""
+    values = {**tekst.DEFAULT_TEMPLATE, **(decision.shablloni or {})}
+    data = {field: getattr(decision, field) for field in SNAPSHOT_FIELDS}
+    data |= {"numri_shfaqur": number_preview(decision, values), "nr_karteles_nenshkrimi": decision.nr_karteles,
+             "shablloni": values}
+    return jsonable_encoder(data)
+
+
+def versions(db: Session, decision):
+    """The versions of a corrected decision, the first first ([] while never corrected)."""
+    return db.scalars(select(VendimGjobeVersion).where(VendimGjobeVersion.vendim_id == decision.id)
+                      .order_by(VendimGjobeVersion.versioni)).all()
+
+
+def version(db: Session, decision, number):
+    row = db.scalar(select(VendimGjobeVersion).where(VendimGjobeVersion.vendim_id == decision.id,
+                                                     VendimGjobeVersion.versioni == number))
+    if row is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "vendim_version_not_found", VERSION_NOT_FOUND)
+    return row
+
+
+def _diff(one, other):
+    """The values of `one` that differ in `other` (the version number aside)."""
+    return {k: one.get(k) for k in one if one.get(k) != other.get(k) and k != "versioni"}
+
+
+def correct(db: Session, decision, changes, reason, user):
+    """"Korrigjo vendimin": the changes checked as in the draft, the previous version kept (version 1 = as
+    issued, written now if this is the first correction), the new one numbered, audited, the weekly report's
+    line follows a new amount, the directors told (when the author corrects)."""
+    _lock(db, decision)
+    check_view(db, decision, user)
+    if decision.statusi != "leshuar":
+        raise ApiError(status.HTTP_409_CONFLICT, "vendim_not_issued", NOT_ISSUED)
+    if not can_correct(db, decision, user):
+        raise ApiError(status.HTTP_403_FORBIDDEN, "vendim_correct_forbidden", CORRECT_FORBIDDEN)
+    note = " ".join((reason or "").split())[:2000]
+    if not note:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "reason_required", CORRECTION_REASON)
+    before = snapshot(decision)
+    changed = _apply(db, decision, {k: v for k, v in changes.items() if k in CORRECTION_FIELDS})
+    if not changed:
+        db.rollback()
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "vendim_nothing_changed", NOTHING_CHANGED)
+    gaps = missing(decision)
+    if gaps:
+        db.rollback()
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "vendim_incomplete", INCOMPLETE, extra={"mungojne": gaps})
+    now = datetime.now()
+    if not versions(db, decision):
+        db.add(VendimGjobeVersion(vendim_id=decision.id, versioni=decision.versioni, te_dhenat=before, arsyeja=None,
+                                  ndryshuar_nga=decision.leshuar_nga, ndryshuar_at=decision.leshuar_at or now))
+    decision.versioni += 1
+    decision.updated_at = now
+    after = snapshot(decision)
+    db.add(VendimGjobeVersion(vendim_id=decision.id, versioni=decision.versioni, te_dhenat=after, arsyeja=note,
+                              ndryshuar_nga=user.id, ndryshuar_at=now))
+    if "shuma" in changed and decision.numri_rendor is not None:  # a number given: the line names it
+        _add_weekly_line(db, decision)
+    _audit(db, decision, "vendim_gjobe_korrigjuar", user, old=_diff(before, after), new={
+        **_diff(after, before), "versioni": decision.versioni, "fushat": sorted(set(changed)), "arsyeja": note})
+    if user.role != "drejtor":
+        kerkese = db.get(Kerkese, decision.kerkesa_id)
+        for director in db.scalars(select(Perdorues).where(Perdorues.role == "drejtor", Perdorues.aktiv.is_(True))):
+            db.add(Njoftim(perdoruesi_id=director.id, kerkesa_id=kerkese.id, lloji="vendim", kodi="vendim_gjobe_korrigjuar",
+                           teksti=(f"{user.emri} {user.mbiemri} korrigjoi vendimin për gjobë {decision.numri} "
+                                   f"(versioni {decision.versioni}): {note}")[:255],
+                           parametrat={"vendimi": decision.numri, "versioni": decision.versioni, "arsyeja": note[:200],
+                                       "emri": f"{user.emri} {user.mbiemri}", "vendim_id": decision.id}))
     db.commit()
     db.refresh(decision)
     return decision

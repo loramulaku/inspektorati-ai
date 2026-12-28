@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { paginate } from './tekst'
+import { TEXT_BLOCKS, paginate } from './tekst'
 import './vendim.css'
 
 /* The fine decision on US Letter paper (STEP 35): the blocks of tekst.buildDocument laid out exactly as
@@ -30,7 +30,8 @@ function Runs({ runs }) {
 }
 
 function Block({ block }) {
-  const part = { 'data-part': block.id }
+  // a fixed paragraph (STEP 39): a click anywhere on it opens its text in the drawer
+  const part = { 'data-part': block.id, 'data-text': TEXT_BLOCKS.includes(block.id) ? `tekste.${block.id}` : undefined }
   switch (block.kind) {
     case 'emblems':
       return (
@@ -164,7 +165,7 @@ export default function VendimDokument({ blocks, printable = true, editable = fa
   const [measure, pages] = usePages(blocks)
   const [frame, zoom] = useFit()
   const pick = (event) => {
-    const field = event.target.closest?.('[data-field]')?.dataset.field
+    const field = event.target.closest?.('[data-field]')?.dataset.field ?? event.target.closest?.('[data-text]')?.dataset.text
     if (field) onField?.(field)
   }
   return (

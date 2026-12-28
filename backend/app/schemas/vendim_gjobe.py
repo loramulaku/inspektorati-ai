@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field
 Skenari = Literal["A", "B", "C", "D"]
 Fillimi = Literal["detyre_zyrtare", "informacion_foto", "urdhrese"]
 DVeprimi = Literal["nuk_ka_vepruar", "pjeserisht"]
+# the fixed paragraphs a decision may word on its own (STEP 39; services.vendim_gjobe.TEXT_KEYS)
+TekstKey = Literal["baza", "pika-fuqia", "andaj", "fletepagesa", "foto", "keshilla", "verejtje"]
 
 
 class Pala(BaseModel):
@@ -69,6 +71,8 @@ class VendimPatch(BaseModel):
     # a paragraph sent as null is left as it is (the editor sends only the paragraphs typed)
     arsyetimi: list[Annotated[str, Field(max_length=3000)] | None] | None = Field(None, max_length=6)
     numri_manual: bool | None = None
+    # the decision's own wording of a fixed paragraph; "" or null gives it back to the template
+    tekste: dict[TekstKey, Annotated[str, Field(max_length=3000)] | None] | None = None
 
     def changes(self):
         data = self.model_dump(exclude_unset=True)
@@ -89,6 +93,15 @@ class PagesaIn(BaseModel):
 
 class AnulimiIn(BaseModel):
     arsyeja: str = Field(min_length=1, max_length=2000)
+
+
+class KorrigjimIn(BaseModel):
+    """"Korrigjo vendimin" (STEP 39): why, and what changes (the fields of the draft's autosave)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    arsyeja: str = Field(max_length=2000)
+    ndryshimet: VendimPatch
 
 
 class NumriIn(BaseModel):

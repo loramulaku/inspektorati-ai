@@ -164,6 +164,10 @@ EXPECTED = {
     'GET /vendim-gjobe/{vendim_id}/pdf': '401 A A A',
     'PATCH /vendim-gjobe/{vendim_id}': '401 A A A',
     'POST /vendim-gjobe/{vendim_id}/anulo': '401 A A A',
+    'POST /vendim-gjobe/{vendim_id}/korrigjo': '401 A A A',
+    'GET /vendim-gjobe/{vendim_id}/versionet': '401 A A A',
+    'GET /vendim-gjobe/{vendim_id}/versionet/{versioni}': '401 A A A',
+    'GET /vendim-gjobe/{vendim_id}/versionet/{versioni}/pdf': '401 A A A',
     'POST /vendim-gjobe/{vendim_id}/arsyetimi': '401 A A A',
     'POST /vendim-gjobe/{vendim_id}/dorezimi': '401 A A A',
     'POST /vendim-gjobe/{vendim_id}/lesho': '401 A A A',
@@ -177,7 +181,7 @@ EXPECTED = {
 
 IDS = ("kerkesa_id", "procesverbal_id", "user_id", "kategori_id", "title_id", "baza_id", "lloji_id", "entry_id",
        "type_id", "masa_id", "inspektori_id", "pushim_id", "attachment_id", "case_id", "nr", "raport_id", "row_id",
-       "mesazh_id", "vendim_id")
+       "mesazh_id", "vendim_id", "versioni")
 
 
 def concrete(path):

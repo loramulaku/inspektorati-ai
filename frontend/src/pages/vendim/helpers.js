@@ -1,7 +1,7 @@
 /* The fine decision's editor (STEP 35): the form state, the autosave body, the marks of what the
    system / AI filled. Pure functions (tested in helpers.test.js). */
 
-import { REQUIRED, VEHICLE_SCENARIOS, amountAllowed } from './tekst'
+import { REQUIRED, TEXT_BLOCKS, VEHICLE_SCENARIOS, amountAllowed, ownTexts } from './tekst'
 
 export const AUTOSAVE_DELAY_MS = 900
 export const STATUS_TONE = { draft: 'amber', leshuar: 'green', anuluar: 'neutral' }
@@ -29,6 +29,8 @@ export function toForm(v) {
   form.pala = Object.fromEntries(PARTY_FIELDS.map((key) => [key, v.pala?.[key] ?? '']))
   form.automjeti = Object.fromEntries(VEHICLE_FIELDS.map((key) => [key, v.automjeti?.[key] ?? '']))
   form.arsyetimi = [...(v.arsyetimi ?? [])]
+  // STEP 39: every fixed paragraph, as the decision words it (its own text, else the template's)
+  form.tekste = Object.fromEntries(TEXT_BLOCKS.map((key) => [key, v.tekste?.[key] ?? v.tekste_standarde?.[key] ?? '']))
   return form
 }
 
@@ -52,11 +54,13 @@ export function setPath(form, path, value) {
 
 /** The pending changes as the PATCH body: nested party / vehicle fields, the whole reasoning, the amount
     as a number — an amount outside the allowed ranges is not sent (the form shows why). */
-export function patchBody(form, paths, ranges) {
+export function patchBody(form, paths, ranges, standard = {}) {
   const body = {}
   for (const path of paths) {
     const [head, tail] = path.split('.')
     if (head === 'pala' || head === 'automjeti') body[head] = { ...body[head], [tail]: form[head][tail] }
+    // a paragraph typed back to the template's words (or emptied) is the template's again: ''
+    else if (head === 'tekste') body.tekste = { ...body.tekste, [tail]: ownTexts({ [tail]: form.tekste[tail] }, standard)[tail] ?? '' }
     else if (head === 'arsyetimi' && tail !== undefined) {
       // only the paragraphs typed here (null = unchanged): a colleague's edit of another paragraph stays
       body.arsyetimi = body.arsyetimi ?? form.arsyetimi.map(() => null)
@@ -101,7 +105,31 @@ export function previewOf(v, form, ranges) {
     ...form,
     nr_katalogut: form.nr_katalogut === '' ? null : form.nr_katalogut,
     shuma: amountAllowed(form.shuma, ranges) ? Number(form.shuma) : '',
+    tekste: ownTexts(form.tekste, v.tekste_standarde),
   }
+}
+
+/** The changes of a correction (STEP 39): every field whose value differs from the issued decision's, as the
+    PATCH body of the autosave (only those fields are sent). */
+export function changedPaths(v, form) {
+  const saved = toForm(v)
+  const paths = []
+  for (const [key, value] of Object.entries(form)) {
+    if (key === 'pala' || key === 'automjeti' || key === 'tekste') {
+      for (const [field, text] of Object.entries(value)) if (String(text ?? '') !== String(saved[key]?.[field] ?? '')) paths.push(`${key}.${field}`)
+    } else if (key === 'arsyetimi') {
+      const length = Math.max(value.length, saved.arsyetimi.length)
+      if (Array.from({ length }, (_, i) => value[i] ?? '').join('\u0000') !== Array.from({ length }, (_, i) => saved.arsyetimi[i] ?? '').join('\u0000')) paths.push('arsyetimi')
+    } else if (String(value ?? '') !== String(saved[key] ?? '')) paths.push(key)
+  }
+  return paths
+}
+
+/** A changed field in words (the version history): "Shuma (€)", "Rruga", "Andaj …" */
+export function changedLabel(t, path) {
+  if (path === 'arsyetimi') return t('fineDecision.sections.reasoning')
+  if (path.startsWith('tekste.')) return t(`fineDecision.texts.${path.slice(7)}`)
+  return t(`fineDecision.fields.${path}`)
 }
 
 const MISSING_ORDER = ['procesverbali', 'masa', 'neni']
@@ -131,6 +159,7 @@ const SECTION_OF = [
   [/^nr_katalogut$/, 'seksioni-baza'],
   [/^arsyetimi/, 'seksioni-arsyetimi'],
   [/^(skenari|fillimi)$/, 'seksioni-skenari'],
+  [/^tekste\./, 'seksioni-tekstet'],
 ]
 export function fieldTarget(path) {
   const section = SECTION_OF.find(([pattern]) => pattern.test(path))?.[1] ?? null

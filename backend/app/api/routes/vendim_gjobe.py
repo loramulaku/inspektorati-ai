@@ -13,6 +13,11 @@
     POST  /vendim-gjobe/{id}/dorezimi            team / director: delivered to the party on {data}
     POST  /vendim-gjobe/{id}/pagesa              team / director: paid {data, shuma}
     POST  /vendim-gjobe/{id}/anulo               director: annul an issued decision {arsyeja}
+    POST  /vendim-gjobe/{id}/korrigjo            the author / the director: correct an issued decision
+                                                 {arsyeja, ndryshimet} (STEP 39) — a new version
+    GET   /vendim-gjobe/{id}/versionet           who may see it: the versions (who, when, why, what changed)
+    GET   /vendim-gjobe/{id}/versionet/{n}       one version as it read (its fields and template)
+    GET   /vendim-gjobe/{id}/versionet/{n}/pdf   one version as a PDF (an older one stamped "zëvendësuar")
     GET   /vendimet-gjobe                        the list (personal numbers / VIN masked)
     GET   /shablloni-vendimit                    staff: the template in effect (the editor's preview)
     GET   /admin/shablloni-vendimit              admin: the template + its versions
@@ -28,7 +33,9 @@ from sqlalchemy.orm import Session
 from app.api.deps import require_role
 from app.db.models import Kerkese, Perdorues, Procesverbal
 from app.db.session import get_db
-from app.schemas.vendim_gjobe import AnulimiIn, DataIn, NumriIn, PagesaIn, ShablloniIn, VendimKrijo, VendimPatch
+from app.schemas.vendim_gjobe import (
+    AnulimiIn, DataIn, KorrigjimIn, NumriIn, PagesaIn, ShablloniIn, VendimKrijo, VendimPatch,
+)
 from app.services import procesverbal as minutes
 from app.services import vendim_gjobe as service
 from app.services import vendim_gjobe_dokument as dokument
@@ -49,10 +56,7 @@ def decision_out(db, decision, user):
     """Everything the editor / the document needs, in full (only the team, the director and the admin)."""
     pv = db.get(Procesverbal, decision.procesverbal_id)
     kerkese = db.get(Kerkese, decision.kerkesa_id)
-    if decision.statusi == "draft":
-        version, values = service.template_values(db)
-    else:
-        version, values = decision.shablloni_versioni, {**tekst.DEFAULT_TEMPLATE, **(decision.shablloni or {})}
+    version, values = service.document_template(db, decision)
     options = service.article_options(db, decision.kerkesa_id)
     option = next((o for o in options if o["nr"] == decision.nr_katalogut), None)
     penal = next((p for p in (option or {}).get("opsionet", []) if p["neni"] == decision.neni_ndeshkues), None)
@@ -83,6 +87,8 @@ def decision_out(db, decision, user):
         "mund_ta_ndryshoje": service.can_edit(db, decision, user),
         "mund_ta_ndjeke": service.can_follow_up(db, decision, user),
         "mund_ta_anuloje": user.role == "drejtor" and decision.statusi == "leshuar",
+        "mund_ta_korrigjoje": service.can_correct(db, decision, user),
+        "tekste_standarde": dokument.own_texts(values),  # what a paragraph says until the decision words it itself
     }
 
 
@@ -138,10 +144,70 @@ def download(vendim_id: int, db: Session = Depends(get_db), user: Perdorues = De
     decision = _visible(db, vendim_id, user)
     v = decision_out(db, decision, user)
     content = pdf.render(dokument.build_document(v, v["shablloni"]), decision.statusi)
-    name = re.sub(r"[^A-Za-z0-9]+", "-", v["numri_shfaqur"] or "").strip("-") or str(decision.id)
     suffix = {"draft": "-draft", "anuluar": "-anuluar"}.get(decision.statusi, "")
+    return _pdf_response(content, v["numri_shfaqur"], decision.id, suffix)
+
+
+def _pdf_response(content, number, decision_id, suffix):
+    name = re.sub(r"[^A-Za-z0-9]+", "-", number or "").strip("-") or str(decision_id)
     return Response(content, media_type="application/pdf", headers={
         "Content-Disposition": f'attachment; filename="Vendim-gjobe-{name}{suffix}.pdf"', "Cache-Control": "no-store"})
+
+
+@router.post("/vendim-gjobe/{vendim_id}/korrigjo")
+def correct(vendim_id: int, data: KorrigjimIn, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+    decision = service.correct(db, service.get(db, vendim_id), data.ndryshimet.changes(), data.arsyeja, user)
+    return decision_out(db, decision, user)
+
+
+FIELD_GROUPS = ("pala", "automjeti", "tekste")
+
+
+def _changed_fields(before, after):
+    """The fields a version changed ("shuma", "pala.emri", "tekste.baza", "arsyetimi", …)."""
+    fields = []
+    for key in service.SNAPSHOT_FIELDS:
+        if key in ("versioni", "numri", "nr_karteles", "shablloni_versioni"):
+            continue
+        old, new = before.get(key), after.get(key)
+        if key in FIELD_GROUPS:
+            old, new = old or {}, new or {}
+            fields += [f"{key}.{k}" for k in sorted(set(old) | set(new)) if (old.get(k) or "") != (new.get(k) or "")]
+        elif old != new:
+            fields.append(key)
+    return fields
+
+
+def version_out(db, row, previous, current):
+    return {"versioni": row.versioni, "arsyeja": row.arsyeja, "ndryshuar_nga": _person(db, row.ndryshuar_nga),
+            "ndryshuar_at": row.ndryshuar_at, "aktual": row.versioni == current,
+            "fushat": _changed_fields(previous.te_dhenat, row.te_dhenat) if previous else []}
+
+
+@router.get("/vendim-gjobe/{vendim_id}/versionet")
+def version_list(vendim_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+    decision = _visible(db, vendim_id, user)
+    rows = service.versions(db, decision)
+    return [version_out(db, row, rows[i - 1] if i else None, decision.versioni) for i, row in enumerate(rows)]
+
+
+@router.get("/vendim-gjobe/{vendim_id}/versionet/{versioni}")
+def version_detail(vendim_id: int, versioni: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+    decision = _visible(db, vendim_id, user)
+    row = service.version(db, decision, versioni)
+    previous = service.version(db, decision, versioni - 1) if versioni > 1 else None
+    return {**version_out(db, row, previous, decision.versioni), "te_dhenat": row.te_dhenat}
+
+
+@router.get("/vendim-gjobe/{vendim_id}/versionet/{versioni}/pdf")
+def version_pdf(vendim_id: int, versioni: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+    decision = _visible(db, vendim_id, user)
+    row = service.version(db, decision, versioni)
+    data = row.te_dhenat
+    # an older version is stamped as replaced; the current one as the decision is now (annulled: "I ANULUAR")
+    mark = None if versioni == decision.versioni else pdf.replaced_mark(versioni)
+    content = pdf.render(dokument.build_document(data, data["shablloni"]), decision.statusi, mark=mark)
+    return _pdf_response(content, data.get("numri_shfaqur"), decision.id, f"-v{versioni}")
 
 
 @router.patch("/vendim-gjobe/{vendim_id}")
