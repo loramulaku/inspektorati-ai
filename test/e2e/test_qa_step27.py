@@ -81,18 +81,19 @@ def test_back_with_history_returns_to_the_previous_page(app, api, seed_users):
     login(app, inspector, "/inspektor")
     assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=kthehu]") == []  # the dashboard has none
 
-    click(app, "[data-testid=shkurtore]")  # dashboard → Rastet e mia (the first shortcut)
-    app.wait_path("/inspektor/rastet")
+    click(app, "[data-testid=shkurtore]")  # dashboard → Kërkesat e mia (the first shortcut)
+    app.wait_path("/inspektor/kerkesat")
     click(app, f"[data-testid=aktive] li[data-id='{kerkesa_id}'] a")
     app.wait_path(f"/kerkesat/{kerkesa_id}/kategorizim")
-    back(app, "/inspektor/rastet")  # back where the user came from, not the logical parent
+    back(app, "/inspektor/kerkesat")  # back where the user came from, not the logical parent
     back(app, "/inspektor")
 
-    # Rastet e mia → create the procesverbal → Kthehu goes back to the list it was opened from
+    # Kërkesat e mia → create the procesverbal (no article yet: STEP 40 reminds first) → Kthehu goes back to the list
     click(app, "[data-testid=shkurtore]")
     click(app, f"[data-testid=aktive] li[data-id='{kerkesa_id}'] [data-testid=krijo-procesverbal]")
+    click(app, "[data-testid=pa-nen-dialog] [data-testid=krijo-pa-nen]")
     app.wait(lambda d: d.current_url.split("5180")[-1].startswith("/procesverbal/"), "the procesverbal page")
-    back(app, "/inspektor/rastet")
+    back(app, "/inspektor/kerkesat")
 
 
 def test_back_without_history_goes_to_the_logical_parent(app, api, seed_users):
@@ -103,8 +104,9 @@ def test_back_without_history_goes_to_the_logical_parent(app, api, seed_users):
 
     for opened, parent in [
         (f"/procesverbal/{pv_id}", f"/kerkesat/{kerkesa_id}/kategorizim"),  # the procesverbal → its request
-        (f"/kerkesat/{kerkesa_id}/kategorizim", "/inspektor/rastet"),  # the request → the inspector's cases
-        ("/procesverbalet", "/inspektor"),
+        (f"/kerkesat/{kerkesa_id}/kategorizim", "/inspektor/kerkesat"),  # the request → the inspector's cases
+        ("/inspektor/procesverbalet", "/inspektor"),
+        ("/inspektor/vendimet", "/inspektor"),
         ("/njoftimet", "/inspektor"),
     ]:
         app.open(opened)  # a direct link: a fresh page load, no in-app history
@@ -115,6 +117,7 @@ def test_back_without_history_goes_to_the_logical_parent(app, api, seed_users):
     for opened, parent in [
         (f"/kerkesat/{kerkesa_id}/kategorizim", "/drejtor/caktimi"),  # the director's list of cases
         ("/evidenca", "/drejtor"),
+        ("/drejtor/procesverbalet", "/drejtor"),
         (f"/baza-ligjore?kerkesa={kerkesa_id}", f"/kerkesat/{kerkesa_id}/kategorizim"),
     ]:
         app.open(opened)
@@ -162,7 +165,7 @@ def test_breadcrumb_shows_where_the_user_is_and_navigates(app, api, seed_users):
     app.wait_text(numri)
     assert crumbs(app) == [
         ("Paneli", "/inspektor", False),
-        ("Rastet e mia", "/inspektor/rastet", False),
+        ("Kërkesat e mia", "/inspektor/kerkesat", False),
         (numri, None, True),  # the current page: not a link
     ]
     nav = app.find("[data-testid=breadcrumb]")
@@ -171,7 +174,9 @@ def test_breadcrumb_shows_where_the_user_is_and_navigates(app, api, seed_users):
     app.open(f"/procesverbal/{pv_id}")
     app.wait_text(serial)
     trail = crumbs(app)
-    assert [c[0] for c in trail] == ["Paneli", "Rastet e mia", numri, f"Procesverbal {serial}"]
+    # STEP 40: a procesverbal sits under the inspector's "Procesverbalet", then its request
+    assert [c[0] for c in trail] == ["Paneli", "Procesverbalet", numri, f"Procesverbal {serial}"]
+    assert trail[1][1] == "/inspektor/procesverbalet"
     assert trail[2][1] == f"/kerkesat/{kerkesa_id}/kategorizim" and trail[3] == (f"Procesverbal {serial}", None, True)
     app.driver.find_element(By.XPATH, f"//*[@data-testid='breadcrumb']//a[normalize-space()='{numri}']").click()
     app.wait_path(f"/kerkesat/{kerkesa_id}/kategorizim")
@@ -182,7 +187,7 @@ def test_breadcrumb_shows_where_the_user_is_and_navigates(app, api, seed_users):
     login(app, seed_users["drejtor"], "/drejtor")
     app.open(f"/kerkesat/{kerkesa_id}/kategorizim")
     app.wait_text(numri)
-    assert [c[:2] for c in crumbs(app)] == [("Paneli", "/drejtor"), ("Caktimi i rasteve", "/drejtor/caktimi"), (numri, None)]
+    assert [c[:2] for c in crumbs(app)] == [("Paneli", "/drejtor"), ("Caktimi i kërkesave", "/drejtor/caktimi"), (numri, None)]
     app.open("/evidenca")
     assert crumbs(app) == [("Paneli", "/drejtor", False), ("Evidenca e lëndëve", None, True)]
 
@@ -198,8 +203,11 @@ def test_the_step_indicator_highlights_the_next_step(app, api, seed_users):
     current = app.find("[data-testid=hapat] li[aria-current=step]")
     assert current.get_attribute("data-step") == "nenet" and "Hapi i radhës" in current.text
 
-    # step 1's action opens the legal search for this case; "Kthehu te rasti" leads back
+    # step 1's action is "Gjej nenin" (STEP 40: the proposals in a dialog); its "Kërko vetë" opens the legal
+    # search for this case; "Kthehu te rasti" leads back
     click(app, "[data-testid=hapi-veprimi]")
+    app.find("[data-testid=gjej-nenin-dialog][data-loaded=true]")
+    click(app, "[data-testid=kerko-vete]")
     app.wait_path("/baza-ligjore")
     click(app, "[data-testid=kthehu-te-rasti]")
     app.wait_path(f"/kerkesat/{kerkesa_id}/kategorizim")
@@ -282,10 +290,11 @@ def test_main_pages_show_no_internal_codes(app, api, seed_users):
         assert not found, f"{path}: {sorted(set(found))}"
 
     login(app, seed_users["drejtor"], "/drejtor")
-    check("/drejtor/caktimi", "Caktimi i rasteve")
+    check("/drejtor/caktimi", "Caktimi i kërkesave")
     check(f"/kerkesat/{kerkesa_id}/kategorizim", "Hapat e inspektimit")
     check("/evidenca", "Evidenca e lëndëve")
-    check("/drejtor/anuluara", "Rastet e anuluara")
+    check("/drejtor/procesverbalet", "Procesverbalet e përfunduara")
+    check("/drejtor/vendimet", "Vendimet e përfunduara")
     app.logout()
 
     login(app, seed_users["admin"], "/admin")
@@ -294,5 +303,6 @@ def test_main_pages_show_no_internal_codes(app, api, seed_users):
     app.logout()
 
     login(app, inspector, "/inspektor")
-    check("/inspektor/rastet", "Rastet e mia")
-    check("/procesverbalet", "Procesverbalet")
+    check("/inspektor/kerkesat", "Kërkesat e mia")
+    check("/inspektor/procesverbalet", "Procesverbalet")
+    check("/inspektor/vendimet", "Vendimet")

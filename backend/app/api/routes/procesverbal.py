@@ -24,6 +24,7 @@ from app.core.errors import ApiError
 from app.db.models import (
     ArsyeDevijimi,
     BazaLigjore,
+    Kategori,
     Kerkese,
     LlojInspektimi,
     LlojMostre,
@@ -48,6 +49,7 @@ from app.schemas.procesverbal import (
     PVInspektorOut,
 )
 from app.services import harta
+from app.services.anulimi import CaseBatch
 from app.services import procesverbal as service
 from app.services import vendim_gjobe
 
@@ -87,7 +89,7 @@ def _out(db, pv, user):
         "perfunduar_nga": _person(db, pv.perfunduar_nga),
         "mund_ta_ndryshoje": service.can_edit(db, pv, user),
         "mund_ta_rihape": service.can_reopen(db, pv, user),
-        "vendim_gjobe": vendim_gjobe.button_state(db, pv),
+        "vendim_gjobe": vendim_gjobe.button_state(db, pv, viewer=user),
         "vendndodhja": harta.case_location(db.get(Lokacion, kerkese.lokacion_id) if kerkese.lokacion_id else None),
         "komuna": harta.komuna(),
     })
@@ -115,20 +117,30 @@ def list_all(statusi: Literal["draft", "perfunduar"] | None = Query(None, alias=
     if statusi:
         query = query.where(Procesverbal.status == statusi)
     rows = db.scalars(query.order_by(Procesverbal.updated_at.desc(), Procesverbal.id.desc())).unique().all()
-    # the case numbers and the teams of every row in two queries (STEP 37: two per row before, 350 for 174)
+    # the cases, their subcategories, measures and decisions in a fixed number of queries (anulimi.CaseBatch;
+    # STEP 37: two per row before, 350 for 174)
     ids = [pv.id for pv in rows]
-    numbers = dict(db.execute(select(Kerkese.id, Kerkese.numri_gjurmimit)
-                              .where(Kerkese.id.in_({pv.kerkesa_id for pv in rows}))).all()) if rows else {}
+    batch = CaseBatch(db, db.scalars(select(Kerkese).where(Kerkese.id.in_({pv.kerkesa_id for pv in rows}))).all()
+                      if rows else [])
+    cases = {k.id: k for k in batch.kerkesat}
     teams = {}
     if ids:
         for member in db.scalars(select(ProcesverbalInspektor).where(ProcesverbalInspektor.procesverbal_id.in_(ids))
                                  .order_by(ProcesverbalInspektor.renditja, ProcesverbalInspektor.id)):
             teams.setdefault(member.procesverbal_id, []).append(member.emri_plote)
-    return [ProcesverbalListItem(
-        id=pv.id, kerkesa_id=pv.kerkesa_id, numri_gjurmimit=numbers[pv.kerkesa_id], numri_serik=pv.numri_serik,
-        status=pv.status, subjekti=pv.subjekti, data_fillimit=pv.data_fillimit, inspektoret=teams.get(pv.id, []),
-        updated_at=pv.updated_at, perfunduar_at=pv.perfunduar_at,
-    ) for pv in rows]
+    def item(pv):
+        case = cases[pv.kerkesa_id]
+        kategori = db.get(Kategori, case.kategori_id) if case.kategori_id else None
+        masa = db.get(MaseShkallezimi, pv.masa_id) if pv.masa_id else None
+        return ProcesverbalListItem(
+            id=pv.id, kerkesa_id=pv.kerkesa_id, numri_gjurmimit=case.numri_gjurmimit, numri_serik=pv.numri_serik,
+            status=pv.status, subjekti=pv.subjekti, data_fillimit=pv.data_fillimit, inspektoret=teams.get(pv.id, []),
+            updated_at=pv.updated_at, perfunduar_at=pv.perfunduar_at, kategoria=kategori.emri if kategori else None,
+            status_rastit=case.status, masa=masa.emri if masa else None,
+            vendim_gjobe=vendim_gjobe.button_state(db, pv, batch, viewer=user),
+        )
+
+    return [item(pv) for pv in rows]
 
 
 @router.get("/procesverbal/{procesverbal_id}", response_model=ProcesverbalOut)

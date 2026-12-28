@@ -42,7 +42,7 @@ def test_admin_creates_a_director_who_can_log_in(app, seed_users):
 
     app.logout()
     app.login(email, "Valbona!123", expect_path="/drejtor")
-    app.wait_text("Caktimi i rasteve")  # the director's menu
+    app.wait_text("Caktimi i kërkesave")  # the director's menu
 
 
 def test_delete_is_refused_for_a_user_with_history(app, api, seed_users):

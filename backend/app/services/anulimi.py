@@ -14,7 +14,7 @@ from collections import defaultdict
 from datetime import datetime
 
 from fastapi import status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import ApiError
@@ -54,10 +54,10 @@ def _person(db, user_id):
     return PersonRef(id=user.id, emri=user.emri, mbiemri=user.mbiemri) if user else None
 
 
-def _fine_state(db, procesverbal, batch=None):
+def _fine_state(db, procesverbal, batch=None, viewer=None):
     from app.services import vendim_gjobe  # STEP 35
 
-    return vendim_gjobe.button_state(db, procesverbal, batch) if procesverbal else None
+    return vendim_gjobe.button_state(db, procesverbal, batch, viewer=viewer) if procesverbal else None
 
 
 class CaseBatch:
@@ -69,14 +69,16 @@ class CaseBatch:
     def __init__(self, db, kerkesat):
         self.kerkesat = list(kerkesat)
         ids = [k.id for k in self.kerkesat]
-        self.procesverbals, self.team, self.ai, self.decisions, self.confirmed, self._keep = {}, defaultdict(list), {}, {}, set(), []
+        self.procesverbals, self.team, self.ai, self.decisions, self.articles, self._keep = {}, defaultdict(list), {}, {}, {}, []
         if not ids:
             return
         self.procesverbals = {pv.kerkesa_id: pv for pv in db.scalars(select(Procesverbal).where(Procesverbal.kerkesa_id.in_(ids)))}
         for row in db.scalars(select(KerkesaInspektor).where(KerkesaInspektor.kerkesa_id.in_(ids))):
             self.team[row.kerkesa_id].append(row)
         self.ai = {row.kerkesa_id: row for row in db.scalars(select(KerkeseAI).where(KerkeseAI.kerkesa_id.in_(ids)))}
-        self.confirmed = set(db.scalars(select(KerkeseNen.kerkesa_id).where(KerkeseNen.kerkesa_id.in_(ids)).distinct()))
+        # STEP 40: how many articles each case has confirmed ("Gjej nenin" on the inspector's list)
+        self.articles = dict(db.execute(select(KerkeseNen.kerkesa_id, func.count()).where(KerkeseNen.kerkesa_id.in_(ids))
+                                        .group_by(KerkeseNen.kerkesa_id)).all())
         pv_ids = [pv.id for pv in self.procesverbals.values()]
         if pv_ids:
             self.decisions = {d.procesverbal_aktiv: d for d in
@@ -91,12 +93,15 @@ class CaseBatch:
                 self._keep += db.scalars(select(model).where(model.id.in_(wanted))).all()
 
     def has_articles(self, kerkesa_id):
-        return kerkesa_id in self.confirmed
+        return kerkesa_id in self.articles
+
+    def article_count(self, kerkesa_id):
+        return self.articles.get(kerkesa_id, 0)
 
 
-def case_fields(db, kerkese, batch=None):
+def case_fields(db, kerkese, batch=None, viewer=None):
     """Who has the case, and its cancellation request / cancellation (for the staff screens). With a CaseBatch
-    (a list of cases) nothing is asked case by case."""
+    (a list of cases) nothing is asked case by case. viewer: the director gets no draft decision to open (STEP 40)."""
     if batch is not None:
         procesverbal = batch.procesverbals.get(kerkese.id)
     else:
@@ -108,7 +113,9 @@ def case_fields(db, kerkese, batch=None):
                for u, kryesor in team],
         procesverbal_id=procesverbal.id if procesverbal else None,
         procesverbal_status=procesverbal.status if procesverbal else None,
-        vendim_gjobe=_fine_state(db, procesverbal, batch),
+        vendim_gjobe=_fine_state(db, procesverbal, batch, viewer),
+        nenet_numri=batch.article_count(kerkese.id) if batch is not None else db.scalar(
+            select(func.count()).select_from(KerkeseNen).where(KerkeseNen.kerkesa_id == kerkese.id)),
         caktuar_at=kerkese.caktuar_at,
         anulim_kerkuar=AnulimKerkuar(
             nga=_person(db, kerkese.anulim_kerkuar_nga), arsyeja=kerkese.anulim_kerkuar_arsyeja,

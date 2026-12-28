@@ -29,7 +29,7 @@ describe('the top bar trail', () => {
   it('the breadcrumb is one line; on a phone only the last two crumbs are shown, the whole trail is the tooltip', () => {
     const markup = html(<Breadcrumb crumbs={CRUMBS} />)
     expect(markup).toContain('flex-nowrap')
-    expect(markup).toContain('title="Paneli › Caktimi i rasteve › VU-2026-0001 › Procesverbali"')
+    expect(markup).toContain('title="Paneli › Caktimi i kërkesave › VU-2026-0001 › Procesverbali"')
     const items = [...markup.matchAll(/<li class="([^"]*)" data-crumb="(\d)"/g)].map(([, cls, index]) => [Number(index), cls.includes('max-sm:hidden')])
     expect(items).toEqual([[0, true], [1, true], [2, false], [3, false]])
     expect(markup).toContain('aria-current="page"') // the last crumb is the current page

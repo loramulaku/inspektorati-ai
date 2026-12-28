@@ -131,10 +131,8 @@ def test_the_whole_cycle_from_the_citizen_to_the_report(app, api, seed_users, tm
 
         # --- 4. the procesverbal --------------------------------------------------------------------------
         app.login(arta["email"], arta["password"], expect_path="/inspektor")
-        app.open("/inspektor/rastet")
-        app.find(f"[data-testid=aktive] li[data-id='{kerkesa_id}'] [data-testid=krijo-procesverbal]").click()
-        app.wait(lambda d: "/procesverbal/" in d.current_url, "the editor never opened")
-        pv_id = int(app.path.rsplit("/", 1)[1])
+        app.open("/inspektor/kerkesat")
+        pv_id = app.create_procesverbal(kerkesa_id)
         serial = app.find("[data-testid=numri-serik]").get_attribute("value")
         # the confirmed articles, from the request; no AI findings; no penalty
         recorded = app.find("[data-testid=nenet-pv]")

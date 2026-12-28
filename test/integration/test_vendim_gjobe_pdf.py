@@ -82,7 +82,12 @@ def test_an_annulled_decision_says_so(client, db, case):  # noqa: F811
 
 
 def test_who_may_download_it(client, db, case):  # noqa: F811
-    v = generate(client, case, procesverbal(client, db, case)).json()
+    pv_id = procesverbal(client, db, case)
+    v = generate(client, case, pv_id).json()
+    # STEP 40: a draft is not the director's; once issued it is
+    for who, code in (("first", 200), ("second", 200), ("director", 403), ("admin", 200), ("outsider", 403)):
+        assert download(client, case, v["id"], who).status_code == code, who
+    v = issued(client, case, pv_id)
     for who, code in (("first", 200), ("second", 200), ("director", 200), ("admin", 200), ("outsider", 403)):
         assert download(client, case, v["id"], who).status_code == code, who
     assert client.get(f"/vendim-gjobe/{v['id']}/pdf").status_code == 401

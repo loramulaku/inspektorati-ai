@@ -45,10 +45,10 @@ ORDER_A = [
 
 # --- data -----------------------------------------------------------------------------------------------------
 
-def confirmed_procesverbal(api, seed_users, *, subjekti="Kafe Bar Dardania", fine=True, confirm=True):
+def confirmed_procesverbal(api, seed_users, *, subjekti="Kafe Bar Dardania", fine=True, confirm=True, emri="Blerim"):
     """A case for a fresh team inspector (card KVU 0019), the article confirmed, the procesverbal filled
     with the measure Gjobë and confirmed. Returns (inspector, kerkesa_id, procesverbal id)."""
-    inspector = api.create_user("inspektor", emri="Blerim")
+    inspector = api.create_user("inspektor", emri=emri)
     status, body = api._call("PATCH", f"/admin/perdorues/{inspector['id']}", {"nr_karteles": "KVU 0019"}, token=api.admin_token())
     assert status == 200, body
     kerkesa_id = api.create_kerkesa(f"Mbeturina pranë tregut çdo natë (rasti {uuid.uuid4().hex[:6]}).", lokacioni="Rruga Dëshmorët")

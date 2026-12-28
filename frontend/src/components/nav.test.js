@@ -23,25 +23,30 @@ describe('sidebar per role', () => {
     }
   })
 
-  it('drejtor: Paneli · Caktimi i rasteve (3 tabs) · Harta e ankesave · Procesverbalet · Baza ligjore · Evidenca (3) · Biseda e ekipit · Inspektorët · Pushimet · Raportet e punës · Rastet e anuluara · Njoftimet', () => {
+  it('drejtor (STEP 40): Paneli · Caktimi i kërkesave (4 tabs) · Procesverbalet e përfunduara · Vendimet e përfunduara · Harta · Baza ligjore · Evidenca (3) · Ekipi (4) · Njoftimet', () => {
     expect(labels('drejtor')).toEqual([
-      'Paneli', 'Caktimi i rasteve', 'Harta e ankesave', 'Procesverbalet', 'Vendimet për gjobë', 'Baza ligjore', 'Evidenca e lëndëve', 'Raporti statistikor',
-      'Llojet e parashtresës', 'Biseda e ekipit', 'Inspektorët', 'Pushimet', 'Raportet e punës', 'Rastet e anuluara',
+      'Paneli', 'Caktimi i kërkesave', 'Procesverbalet e përfunduara', 'Vendimet e përfunduara', 'Harta e ankesave', 'Baza ligjore',
+      'Evidenca e lëndëve', 'Raporti statistikor', 'Llojet e parashtresës', 'Biseda e ekipit', 'Inspektorët', 'Pushimet', 'Raportet e punës',
       'Njoftimet',
     ])
     const assignment = navFor('drejtor')[0].items[1]
-    expect(assignment.children.map((c) => i18n.getFixedT('sq')(c.label))).toEqual(['Për caktim', 'Të caktuara', 'Kërkesa për anulim'])
+    expect(assignment.children.map((c) => i18n.getFixedT('sq')(c.label))).toEqual(['Për caktim', 'Të caktuara', 'Kërkesa për anulim', 'Të anuluara'])
+    expect(navLinks('drejtor').some((l) => l.to === '/drejtor/anuluara')).toBe(false) // a tab of "Caktimi" now
   })
 
-  it('inspektor: Paneli · Rastet e mia · Harta e ankesave · Procesverbalet · Raportet e mia · Pushimet e mia · Biseda e ekipit · Njoftimet', () => {
+  it('inspektor (STEP 40): Paneli · Kërkesat e mia · Procesverbalet · Vendimet · Harta · Raportet e mia · Pushimet e mia · Biseda e ekipit · Njoftimet', () => {
     expect(labels('inspektor')).toEqual([
-      'Paneli', 'Rastet e mia', 'Harta e ankesave', 'Procesverbalet', 'Vendimet për gjobë', 'Raportet e mia', 'Pushimet e mia', 'Biseda e ekipit', 'Njoftimet',
+      'Paneli', 'Kërkesat e mia', 'Procesverbalet', 'Vendimet', 'Harta e ankesave', 'Raportet e mia', 'Pushimet e mia', 'Biseda e ekipit', 'Njoftimet',
     ])
+    expect(navLinks('inspektor').slice(1, 4).map((l) => l.to)).toEqual(['/inspektor/kerkesat', '/inspektor/procesverbalet', '/inspektor/vendimet'])
   })
 
-  it('"Vendimet për gjobë" (STEP 35) for every staff role; the template for the admin only', () => {
-    for (const role of ['admin', 'drejtor', 'inspektor']) {
-      expect(navLinks(role).filter((l) => l.to === '/vendimet-gjobe'), role).toHaveLength(1)
+  it('the decisions: the admin\'s "Vendimet për gjobë", the inspector\'s "Vendimet", the director\'s finished ones; the template for the admin only', () => {
+    expect(navLinks('admin').filter((l) => l.to === '/vendimet-gjobe')).toHaveLength(1)
+    expect(navLinks('inspektor').filter((l) => l.to === '/inspektor/vendimet')).toHaveLength(1)
+    expect(navLinks('drejtor').filter((l) => l.to === '/drejtor/vendimet')).toHaveLength(1)
+    for (const role of ['drejtor', 'inspektor']) {
+      expect(navLinks(role).some((l) => l.to === '/vendimet-gjobe' || l.to === '/procesverbalet'), role).toBe(false)
     }
     expect(navLinks('admin').some((l) => l.to === '/admin/shablloni-vendimit')).toBe(true)
     for (const role of ['drejtor', 'inspektor']) {

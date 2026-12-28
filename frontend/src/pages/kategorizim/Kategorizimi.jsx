@@ -382,7 +382,7 @@ export default function Kategorizimi() {
     >
       {error && <Alert>{error}</Alert>}
       {showsInspectorSteps(detail) && (
-        <HapatInspektorit detail={detail} canAct={onTeam} onError={setError} />
+        <HapatInspektorit detail={detail} canAct={onTeam} onError={setError} onChanged={() => caseChanged(t('work.articles.saved'))} />
       )}
       <ArticlesCard detail={detail} />
 

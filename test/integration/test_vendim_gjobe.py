@@ -405,7 +405,8 @@ def test_roles(client, db, case):
     assert generate(client, case, pv_id, who="outsider").status_code == 403
     v = generate(client, case, pv_id, who="second").json()  # any inspector of the team
     url = f"/vendim-gjobe/{v['id']}"
-    for who, code in (("first", 200), ("second", 200), ("director", 200), ("admin", 200), ("outsider", 403)):
+    # STEP 40: the director sees a decision only once it is issued (a draft is the inspectors' work in progress)
+    for who, code in (("first", 200), ("second", 200), ("director", 403), ("admin", 200), ("outsider", 403)):
         assert client.get(url, headers=h[who]).status_code == code, who
     for who, code in (("director", 403), ("admin", 403), ("outsider", 403)):
         assert client.patch(url, headers=h[who], json={"shuma": 100}).status_code == code, who
@@ -413,6 +414,10 @@ def test_roles(client, db, case):
     admin_view = client.get(url, headers=h["admin"]).json()
     assert admin_view["mund_ta_ndryshoje"] is False and admin_view["mund_ta_anuloje"] is False
     assert client.get(url).status_code == 401
+    fill_a(client, case, v["id"])
+    assert client.post(f"{url}/lesho", headers=h["second"]).status_code == 200
+    director_view = client.get(url, headers=h["director"])
+    assert director_view.status_code == 200 and director_view.json()["mund_ta_anuloje"] is True
 
 
 def test_the_list_masks_personal_numbers_and_vin(client, db, case):
@@ -420,6 +425,11 @@ def test_the_list_masks_personal_numbers_and_vin(client, db, case):
     v = generate(client, case, pv_id, skenari="C").json()
     client.patch(f"/vendim-gjobe/{v['id']}", headers=case["headers"]["first"],
                  json={"pala": {"nr_personal": "1006543229"}, "automjeti": {"vin": "WVWZZZ1JZXW000001"}})
+    assert client.get("/vendimet-gjobe", headers=case["headers"]["director"]).json() == []  # a draft: not the director's (STEP 40)
+    fill_a(client, case, v["id"], automjeti={"lloji": "Veturë", "marka": "VW Golf", "ngjyra": "e zezë", "targat": "01-123-AB",
+                                            "vin": "WVWZZZ1JZXW000001", "regjistrim_deri": "2027-03-15"})
+    response = client.post(f"/vendim-gjobe/{v['id']}/lesho", headers=case["headers"]["first"])
+    assert response.status_code == 200, response.text
     for who in ("first", "director", "admin"):
         items = client.get("/vendimet-gjobe", headers=case["headers"][who]).json()
         assert [(i["nr_personal"], i["vin"]) for i in items] == [("10065****29", "WVWZZ****01")], who

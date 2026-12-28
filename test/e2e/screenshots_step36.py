@@ -28,7 +28,7 @@ PHONE_PAGES = {
     "admin": ["/admin/perdoruesit", "/admin/audit", "/evidenca"],
     "drejtor": ["/drejtor", "/drejtor/caktimi", "/drejtor/pushimet", "/drejtor/pushimet/kalendari", "/evidenca",
                 "/raporti", "/raportet", "REPORT", "/biseda", "/harta", "CASE", "DECISION"],
-    "inspektor": ["/inspektor", "/inspektor/rastet", "/inspektor/raportet", "/biseda"],
+    "inspektor": ["/inspektor", "/inspektor/kerkesat", "/inspektor/raportet", "/biseda"],
 }
 
 

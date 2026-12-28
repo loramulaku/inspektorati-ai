@@ -23,8 +23,8 @@ ACCESS_KEY = "inspektorati.accessToken"
 HOME = {"admin": "/admin", "drejtor": "/drejtor", "inspektor": "/inspektor"}
 # a page of each role that calls the API (two parallel calls for the director)
 PAGE = {"admin": ("/admin/perdoruesit", "Përdoruesit & rolet"),
-        "drejtor": ("/drejtor/caktimi", "Caktimi i rasteve"),
-        "inspektor": ("/inspektor/rastet", "Rastet e mia")}
+        "drejtor": ("/drejtor/caktimi", "Caktimi i kërkesave"),
+        "inspektor": ("/inspektor/kerkesat", "Kërkesat e mia")}
 
 
 def refresh_cookie(app):
@@ -104,7 +104,7 @@ def test_parallel_expired_requests_cause_one_refresh(app, seed_users):
     user_id, before = tokens_of(director["email"])
     set_access(app, expired_access_token(user_id, "drejtor"))
     app.find("[data-testid=sidebar] a[data-nav='/drejtor/caktimi']").click()  # in-app navigation, no reload
-    wait_heading(app, "Caktimi i rasteve")
+    wait_heading(app, "Caktimi i kërkesave")
     app.wait(lambda d: d.find_elements(By.CSS_SELECTOR, "[role=tab][data-tab='waiting']"))
     app.wait_text_gone("Duke u ngarkuar")
     _, after = tokens_of(director["email"])
@@ -121,6 +121,6 @@ def test_a_revoked_refresh_cookie_sends_the_user_to_login(app, seed_users):
             row.revoked = True
         db.commit()
     set_access(app, expired_access_token(user_id, "inspektor"))
-    app.open("/inspektor/rastet")
+    app.open("/inspektor/kerkesat")
     app.wait_path("/kycu")
     assert app.local_storage(ACCESS_KEY) is None

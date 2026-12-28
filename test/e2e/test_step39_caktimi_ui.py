@@ -1,4 +1,4 @@
-"""Selenium tests (STEP 39): "Caktimi i rasteve" — a case moves between the five tabs at once, the counts
+"""Selenium tests (STEP 39): "Caktimi i kërkesave" — a case moves between the five tabs at once, the counts
 follow without a reload (also in a second director's browser), and the search works on every tab.
 
 Before STEP 39 "Të caktuarat" listed only status "caktuar" (a case vanished once its procesverbal was

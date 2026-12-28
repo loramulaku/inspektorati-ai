@@ -24,14 +24,17 @@ CATALOG = load_catalog()
 REGISTER = ["/evidenca", "/raporti", "/llojet-parashtreses"]
 # STEP 23 the admin's "Procesverbali" group: the lists behind the procesverbal dropdowns
 PV_CONFIG = ["/admin/llojet-inspektimit", "/admin/arsyet-devijimit", "/admin/llojet-mostrave", "/admin/masat"]
-# STEP 35: "Vendimet për gjobë" for the three staff roles; the admin's template page in the procesverbal group
+# STEP 35: "Vendimet për gjobë"; the admin's template page in the procesverbal group
 FINES = "/vendimet-gjobe"
+# STEP 40: the main flow's pages — the inspector's three lists, the director's two of finished work
+INSPECTOR_FLOW = ["/inspektor/kerkesat", "/inspektor/procesverbalet", "/inspektor/vendimet"]
+DIRECTOR_FLOW = ["/drejtor/caktimi", "/drejtor/procesverbalet", "/drejtor/vendimet"]
 EXPECTED_NAV = {
     "admin": ["/admin", "/admin/perdoruesit", "/admin/titujt", "/admin/kategorite", "/admin/audit",
               "/admin/baza-ligjore", *PV_CONFIG, FINES, "/admin/shablloni-vendimit", *REGISTER, "/raportet"],
-    "drejtor": ["/drejtor", "/drejtor/caktimi", "/harta", "/procesverbalet", FINES, "/drejtor/baza-ligjore", *REGISTER,
-                "/biseda", "/drejtor/inspektore", "/drejtor/pushimet", "/raportet", "/drejtor/anuluara", "/njoftimet"],
-    "inspektor": ["/inspektor", "/inspektor/rastet", "/harta", "/procesverbalet", FINES, "/inspektor/raportet", "/inspektor/pushimet",
+    "drejtor": ["/drejtor", *DIRECTOR_FLOW, "/harta", "/drejtor/baza-ligjore", *REGISTER,
+                "/biseda", "/drejtor/inspektore", "/drejtor/pushimet", "/raportet", "/njoftimet"],
+    "inspektor": ["/inspektor", *INSPECTOR_FLOW, "/harta", "/inspektor/raportet", "/inspektor/pushimet",
                   "/biseda", "/njoftimet"],
 }
 HOME = {"admin": "/admin", "drejtor": "/drejtor", "inspektor": "/inspektor"}
@@ -78,9 +81,11 @@ def test_qa_c1_each_role_sees_exactly_its_sidebar(app, seed_users):
 def test_qa_c2_every_link_opens_its_page_and_becomes_active(app, seed_users):
     titles = {
         "/admin/perdoruesit": "Përdoruesit & rolet", "/admin/titujt": "Titujt e pozitës", "/admin/kategorite": "Kategoritë",
-        "/admin/audit": "Auditimi", "/drejtor/caktimi": "Caktimi i rasteve", "/drejtor/inspektore": "Inspektorët",
-        "/drejtor/pushimet": "Pushimet", "/drejtor/anuluara": "Rastet e anuluara", "/njoftimet": "Njoftimet",
-        "/inspektor/rastet": "Rastet e mia", "/procesverbalet": "Procesverbalet", "/inspektor/pushimet": "Pushimet e mia",
+        "/admin/audit": "Auditimi", "/drejtor/caktimi": "Caktimi i kërkesave", "/drejtor/inspektore": "Inspektorët",
+        "/drejtor/pushimet": "Pushimet", "/njoftimet": "Njoftimet",
+        "/inspektor/kerkesat": "Kërkesat e mia", "/inspektor/procesverbalet": "Procesverbalet", "/inspektor/vendimet": "Vendimet",
+        "/drejtor/procesverbalet": "Procesverbalet e përfunduara", "/drejtor/vendimet": "Vendimet e përfunduara",
+        "/inspektor/pushimet": "Pushimet e mia",
         "/admin/baza-ligjore": "Baza ligjore e inspektimit", "/drejtor/baza-ligjore": "Baza ligjore e inspektimit",
         "/evidenca": "Evidenca e lëndëve", "/raporti": "Raporti statistikor", "/llojet-parashtreses": "Llojet e parashtresës",
         "/admin/llojet-inspektimit": "Llojet e inspektimit", "/admin/arsyet-devijimit": "Arsyet e devijimit",
@@ -130,8 +135,8 @@ def test_qa_c5_inspector_pages_my_cases_and_notifications(app, api, seed_users):
     kerkesa_id = api.create_kerkesa(f"Ujë në rrugë (rasti {uuid.uuid4().hex[:6]}).")
     api.assign(kerkesa_id, seed_users, inspector_id=inspector["id"])
     login(app, inspector, "/inspektor")
-    app.find("[data-testid=sidebar] a[data-nav='/inspektor/rastet']").click()
-    app.find(f"[data-testid=rastet-e-mia] li[data-id='{kerkesa_id}']")
+    app.find("[data-testid=sidebar] a[data-nav='/inspektor/kerkesat']").click()
+    app.find(f"[data-testid=kerkesat-e-mia] li[data-id='{kerkesa_id}']")
     app.find("[data-testid=sidebar] a[data-nav='/njoftimet']").click()
     app.wait(lambda d: "Ju është caktuar kërkesa" in d.find_element(By.CSS_SELECTOR, "[data-testid=njoftimet]").text)
 
@@ -143,7 +148,7 @@ def test_qa_c6_roles_cannot_open_other_roles_pages(app, seed_users):
         app.wait_path("/inspektor")
     app.logout()
     login(app, seed_users["admin"], "/admin")
-    for path in ("/njoftimet", "/drejtor/pushimet", "/inspektor/rastet"):
+    for path in ("/njoftimet", "/drejtor/pushimet", "/inspektor/kerkesat"):
         app.open(path)
         app.wait_path("/admin")
 

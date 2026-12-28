@@ -184,10 +184,11 @@ def active_of(db: Session, pv_id):
     return db.scalar(select(VendimGjobe).where(VendimGjobe.procesverbal_aktiv == pv_id))
 
 
-def button_state(db: Session, pv, batch=None):
+def button_state(db: Session, pv, batch=None, viewer=None):
     """{"vendim_id", "statusi", "numri", "mungon": ["procesverbali" | "masa" | "neni"]} — mungon empty =
     "Gjenero vendim për gjobë" is enabled (or the existing decision opens). batch: a list's preloaded rows
-    (anulimi.CaseBatch), so nothing is asked per case."""
+    (anulimi.CaseBatch), so nothing is asked per case. viewer: the director is told a draft exists ("në punim")
+    but gets no id to open it (STEP 40: the director sees only finished work)."""
     if batch is not None and pv is not None:
         decision = batch.decisions.get(pv.id)
     else:
@@ -202,7 +203,8 @@ def button_state(db: Session, pv, batch=None):
         pv is not None and bool(nenet.confirmed_of(db, pv.kerkesa_id)))
     if not has_articles:
         missing.append("neni")
-    return {"vendim_id": decision.id if decision else None, "statusi": decision.statusi if decision else None,
+    hidden = decision is not None and decision.statusi == "draft" and getattr(viewer, "role", None) == "drejtor"
+    return {"vendim_id": decision.id if decision and not hidden else None, "statusi": decision.statusi if decision else None,
             "numri": decision.numri if decision else None, "mungon": missing}
 
 
@@ -220,7 +222,10 @@ def on_team(db, decision, user):
 
 
 def can_view(db, decision, user):
-    return user.role in ("drejtor", "admin") or on_team(db, decision, user)
+    """The case team; the admin; the director once it is issued (STEP 40: never a draft)."""
+    if user.role == "drejtor":
+        return decision.statusi != "draft"
+    return user.role == "admin" or on_team(db, decision, user)
 
 
 def check_view(db, decision, user):
@@ -1047,7 +1052,10 @@ def party_name(decision):
 
 
 def lists_visible(db: Session, user):
+    """The team's decisions for an inspector; the issued (and annulled) ones for the director; all for the admin."""
     query = select(VendimGjobe)
+    if user.role == "drejtor":
+        query = query.where(VendimGjobe.statusi != "draft")
     if user.role == "inspektor":
         query = query.join(Kerkese, Kerkese.id == VendimGjobe.kerkesa_id).where(
             (Kerkese.inspektori_id == user.id) | Kerkese.id.in_(ekipi.member_case_ids(user.id)))

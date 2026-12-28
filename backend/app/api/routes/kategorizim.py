@@ -90,7 +90,7 @@ def _detail(db, kerkese, user):
     files = db.scalars(select(Attachment).where(Attachment.kerkesa_id == kerkese.id).order_by(Attachment.id)).all()
     return KerkesaDetail(
         **_list_item(db, kerkese),
-        **case_fields(db, kerkese),
+        **case_fields(db, kerkese, viewer=user),
         teksti_origjinal=kerkese.teksti_origjinal,
         kategori_id=kerkese.kategori_id,
         shkallezim_nivel=kerkese.shkallezim_nivel,

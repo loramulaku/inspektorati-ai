@@ -34,7 +34,7 @@
     "staffLogin": "Kyçu si zyrtar",
     "panel": "Paneli",
     "users": "Përdoruesit",
-    "assignment": "Caktimi i rasteve",
+    "assignment": "Caktimi i kërkesave",
     "leave": "Pushimet",
     "myLeave": "Pushimet e mia",
     "logout": "Dil",
@@ -45,6 +45,10 @@
     "overview": "Përmbledhja",
     "inspectors": "Inspektorët",
     "myCases": "Rastet e mia",
+    "myRequests": "Kërkesat e mia",
+    "decisions": "Vendimet",
+    "procesverbalsDone": "Procesverbalet e përfunduara",
+    "decisionsDone": "Vendimet e përfunduara",
     "notifications": "Njoftimet",
     "menu": "Menyja",
     "closeMenu": "Mbyll menynë",
@@ -571,7 +575,7 @@
     "search": "Kërko sipas emrit ose email-it"
   },
   "assignment": {
-    "title": "Caktimi i rasteve",
+    "title": "Caktimi i kërkesave",
     "subtitle_one": "Caktoni inspektorin për çdo kërkesë të re · {{count}} kërkesë pret caktim",
     "subtitle_other": "Caktoni inspektorin për çdo kërkesë të re · {{count}} kërkesa presin caktim",
     "intro": "Algoritmi i rotacionit propozon inspektorin e radhës; caktimi bëhet vetëm me konfirmimin tuaj.",
@@ -2168,6 +2172,110 @@
       "keshilla_juridike": "Këshilla juridike",
       "verejtja": "Vërejtja",
       "shperndarja": "Shpërndarja"
+    }
+  },
+  "work": {
+    "view": "Shiko",
+    "print": "Printo",
+    "download": "Shkarko PDF",
+    "team": "Ekip me {{count}}",
+    "assignedOn": "Caktuar më {{date}}",
+    "filters": {
+      "all": "Të gjitha",
+      "from": "Nga",
+      "to": "Deri",
+      "clear": "Pastro filtrat",
+      "inspector": "Inspektori",
+      "subcategory": "Nënkategoria",
+      "status": "Statusi",
+      "caseStatus": "Statusi i kërkesës"
+    },
+    "requests": {
+      "title": "Kërkesat e mia",
+      "subtitle": "Kërkesat që ju ka caktuar drejtori. Për secilën: gjeni nenin, pastaj krijoni procesverbalin.",
+      "search": "Kërko: numri, adresa, përshkrimi…",
+      "openAll": "Të gjitha kërkesat",
+      "tabs": {
+        "aktive": "Aktive",
+        "anuluara": "Të anuluara"
+      },
+      "empty": {
+        "aktive": "Nuk keni kërkesa aktive.",
+        "anuluara": "Asnjë kërkesë e anuluar."
+      },
+      "emptyHint": {
+        "aktive": "Kërkesat që ju cakton drejtori shfaqen këtu menjëherë.",
+        "anuluara": "Kërkesat që anulon drejtori shfaqen këtu."
+      }
+    },
+    "articles": {
+      "find": "Gjej nenin",
+      "title": "Gjej nenin",
+      "fromAi": "Kërkuar me përmbledhjen e AI-së",
+      "fromText": "Kërkuar me tekstin e qytetarit",
+      "inSubcategory": "në nënkategorinë «{{name}}»",
+      "wholeCatalog": "në gjithë katalogun",
+      "locked": "Procesverbali është konfirmuar: nenet nuk ndryshohen më.",
+      "readOnly": "Vetëm inspektorët e ekipit i zgjedhin nenet.",
+      "none": "Nuk u gjet asnjë nen. Provoni «Kërko vetë në bazën ligjore».",
+      "confirmed": "I zgjedhur",
+      "weak": "Përputhje e dobët",
+      "searchMyself": "Kërko vetë në bazën ligjore",
+      "save_one": "Ruaj ({{count}} nen)",
+      "save_other": "Ruaj ({{count}} nene)",
+      "count_one": "{{count}} nen",
+      "count_other": "{{count}} nene",
+      "noneYet": "Pa nen",
+      "saved": "Nenet u ruajtën.",
+      "confirmedEarlier": "Zgjedhur më parë për këtë kërkesë",
+      "sameSubcategory": "E njëjta nënkategori si kërkesa",
+      "subject": "Vlen për: {{subject}}",
+      "fine": "Gjoba: {{fine}}",
+      "fineUncertain": "Gjoba: {{fine}} (verifikoni)",
+      "strong": "Përputhet mirë me përshkrimin",
+      "weakHint": "Përputhje e dobët: verifikoni para se ta zgjidhni"
+    },
+    "procesverbal": {
+      "continue": "Vazhdo procesverbalin",
+      "noArticleTitle": "Ende pa nen",
+      "noArticleText": "Nuk keni zgjedhur ende asnjë nen për këtë kërkesë. Përdorni «Gjej nenin» më parë — ose krijoni procesverbalin dhe zgjidhni nenin brenda tij.",
+      "createAnyway": "Krijo pa nen"
+    },
+    "procesverbals": {
+      "subtitle": "Procesverbalet tuaja: draftet në punim dhe të konfirmuarat. Nga një i konfirmuar me gjobë: «Krijo vendim».",
+      "doneTitle": "Procesverbalet e përfunduara",
+      "doneSubtitle": "Vetëm procesverbalet e konfirmuara nga inspektorët — për t'u lexuar, printuar dhe shkarkuar.",
+      "doneEmpty": "Ende asnjë procesverbal i përfunduar.",
+      "doneEmptyHint": "Një procesverbal shfaqet këtu sapo inspektori ta konfirmojë."
+    },
+    "decision": {
+      "create": "Krijo vendim",
+      "continue": "Vazhdo",
+      "state": "Vendimi: {{state}}",
+      "inProgress": "Vendimi në punim te inspektori",
+      "statuses": {
+        "leshuar": "Të lëshuara",
+        "paguar": "Të paguara",
+        "anuluar": "Të anuluara"
+      }
+    },
+    "decisions": {
+      "title": "Vendimet",
+      "subtitle": "Vendimet për gjobë të ekipit tuaj: draftet ndryshohen lirisht, të lëshuarat me «Korrigjo vendimin».",
+      "doneTitle": "Vendimet e përfunduara",
+      "doneSubtitle": "Vetëm vendimet e lëshuara (dhe të anuluarat) — për t'u lexuar, printuar dhe shkarkuar.",
+      "doneEmpty": "Ende asnjë vendim i lëshuar.",
+      "doneEmptyHint": "Një vendim shfaqet këtu sapo inspektori ta lëshojë.",
+      "tabs": {
+        "draft": "Draft",
+        "leshuar": "Të lëshuara",
+        "anuluar": "Të anuluara"
+      },
+      "empty": {
+        "draft": "Asnjë vendim në punim.",
+        "leshuar": "Ende asnjë vendim i lëshuar.",
+        "anuluar": "Asnjë vendim i anuluar."
+      }
     }
   }
 }

@@ -1,7 +1,9 @@
 import { Check, FileText, Scale } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, Card } from '../../components/ui'
 import { ProcesverbalAction } from '../RastetEMia'
+import NenetDialog from '../puna/NenetDialog'
 import GjeneroVendim from '../vendim/GjeneroVendim'
 import { inspectorSteps } from './helpers'
 
@@ -22,24 +24,25 @@ const DOT = {
   upcoming: 'bg-neutral-tint text-ink-2',
 }
 
-export default function HapatInspektorit({ detail, canAct, onError }) {
+export default function HapatInspektorit({ detail, canAct, onError, onChanged }) {
   const { t } = useTranslation()
   const steps = inspectorSteps(detail)
+  const [findingArticles, setFindingArticles] = useState(false) // STEP 40: the same "Gjej nenin" as the list
 
   function action(step) {
     if (!canAct) return null
     if (step === 'nenet') {
       return (
-        <Button size="sm" variant="soft" to={`/baza-ligjore?kerkesa=${detail.id}`} data-testid="hapi-veprimi">
+        <Button size="sm" variant="soft" onClick={() => setFindingArticles(true)} data-testid="hapi-veprimi">
           <Scale size={14} aria-hidden="true" />
-          {t('steps.nenet.action')}
+          {t('work.articles.find')}
         </Button>
       )
     }
     if (step === 'procesverbal') {
       return (
         <span data-testid="hapi-veprimi">
-          <ProcesverbalAction item={detail} onError={onError} />
+          <ProcesverbalAction item={{ ...detail, nenet_numri: detail.nenet_konfirmuara?.length ?? detail.nenet_numri }} onError={onError} onFindArticles={() => setFindingArticles(true)} />
         </span>
       )
     }
@@ -88,6 +91,7 @@ export default function HapatInspektorit({ detail, canAct, onError }) {
           <GjeneroVendim procesverbalId={detail.procesverbal_id} state={detail.vendim_gjobe} canCreate={canAct} articles={detail.nenet_konfirmuara ?? []} />
         </div>
       )}
+      {findingArticles && <NenetDialog kerkesaId={detail.id} onClose={() => setFindingArticles(false)} onSaved={() => onChanged?.()} />}
     </Card>
   )
 }

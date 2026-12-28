@@ -1,27 +1,54 @@
 import { Gavel } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
-import { Alert, Button, Field, Select } from '../../components/ui'
+import { Alert, Button, Field, Pill, Select } from '../../components/ui'
 import { missingText } from './helpers'
 import { SCENARIOS } from './tekst'
 
 /* "Gjenero vendim për gjobë" (STEP 35) on a confirmed procesverbal and on its case page. Enabled only
    with a confirmed procesverbal, the measure "Gjobë" and a confirmed article; otherwise disabled, and
    its tooltip says exactly what is missing. An existing decision opens instead (one per procesverbal).
-   Only an inspector of the case team generates it; the others see it once it exists. */
+   Only an inspector of the case team generates it; the others see it once it exists. STEP 40: on a list
+   (`articles` null) the procesverbal's articles are read when the dialog opens; the director is told a draft
+   is under way but never opens one (the server names no id). */
 
-export default function GjeneroVendim({ procesverbalId, state, canCreate, articles = [] }) {
+export default function GjeneroVendim({ procesverbalId, state, canCreate, articles: given = [], label }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const [scenario, setScenario] = useState('A')
-  const [article, setArticle] = useState(articles[0]?.nr_katalogut ?? '')
+  const [loaded, setLoaded] = useState(null)
+  const articles = given ?? loaded ?? []
+  const [article, setArticle] = useState(given?.[0]?.nr_katalogut ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
+  useEffect(() => {
+    if (!open || given !== null || loaded) return undefined
+    let alive = true
+    api
+      .get(`/procesverbal/${procesverbalId}`)
+      .then(({ data }) => {
+        if (!alive) return
+        setLoaded(data.nenet ?? [])
+        setArticle((current) => current || (data.nenet?.[0]?.nr_katalogut ?? ''))
+      })
+      .catch((err) => alive && setError(errorMessage(err)))
+    return () => {
+      alive = false
+    }
+  }, [open, given, loaded, procesverbalId])
+
   if (!state) return null
+  if (!state.vendim_id && state.statusi === 'draft') {
+    return (
+      <span data-testid="vendim-ne-punim">
+        <Pill tone="amber">{t('work.decision.inProgress')}</Pill>
+      </span>
+    )
+  }
   if (state.vendim_id) {
     return (
       // ONE button (STEP 37): it opens the decision's full-screen view; the state is a quiet suffix
@@ -54,7 +81,7 @@ export default function GjeneroVendim({ procesverbalId, state, canCreate, articl
       <span title={tooltip} data-testid="gjenero-wrap" className="inline-flex">
         <Button size="sm" onClick={() => setOpen(true)} disabled={missing.length > 0} data-testid="gjenero-vendim" data-mungon={missing.join(' ')} aria-description={tooltip}>
           <Gavel size={15} aria-hidden="true" />
-          {t('fineDecision.button.generate')}
+          {label ?? t('fineDecision.button.generate')}
         </Button>
       </span>
       {open && (

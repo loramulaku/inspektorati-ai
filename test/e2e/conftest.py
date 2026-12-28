@@ -332,6 +332,17 @@ class App:
         self.find("[data-testid=confirm-dialog] [data-testid=confirm-ok]").click()
         self.wait(lambda d: not d.find_elements(By.CSS_SELECTOR, "[data-testid=confirm-dialog]"), "confirm dialog stayed open")
 
+    def create_procesverbal(self, kerkesa_id):
+        """"Krijo procesverbal" on a request of "Kërkesat e mia". Without a chosen article the app reminds to use
+        "Gjej nenin" first (STEP 40); these tests go on without one ("Krijo pa nen"). Returns the procesverbal id."""
+        self.find(f"[data-testid=aktive] li[data-id='{kerkesa_id}'] [data-testid=krijo-procesverbal]").click()
+        self.wait(lambda d: "/procesverbal/" in d.current_url or d.find_elements(By.CSS_SELECTOR, "[data-testid=pa-nen-dialog]"),
+                  "neither the procesverbal nor the reminder")
+        if "/procesverbal/" not in self.driver.current_url:
+            self.find("[data-testid=pa-nen-dialog] [data-testid=krijo-pa-nen]").click()
+        self.wait(lambda d: "/procesverbal/" in d.current_url, "the editor never opened")
+        return int(self.path.rsplit("/", 1)[1])
+
     def local_storage(self, key):
         return self.driver.execute_script("return window.localStorage.getItem(arguments[0])", key)
 

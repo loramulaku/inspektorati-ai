@@ -2,6 +2,7 @@ import { CalendarClock, Check, UserRound, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
+import useLive from '../../utils/useLive'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import SearchBox from '../../components/SearchBox'
@@ -242,23 +243,6 @@ function ClosedCard({ item }) {
       )}
     </Card>
   )
-}
-
-/** Ask for the list again every `ms` while the page is visible, and when it gets the focus back. */
-function useLive(reload, ms) {
-  useEffect(() => {
-    const again = () => {
-      if (document.visibilityState === 'visible') reload()
-    }
-    const timer = setInterval(again, ms)
-    window.addEventListener('focus', again)
-    document.addEventListener('visibilitychange', again)
-    return () => {
-      clearInterval(timer)
-      window.removeEventListener('focus', again)
-      document.removeEventListener('visibilitychange', again)
-    }
-  }, [reload, ms])
 }
 
 export default function Caktimi() {

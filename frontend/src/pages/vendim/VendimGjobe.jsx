@@ -331,7 +331,8 @@ export default function VendimGjobe() {
   useEffect(() => {
     correctingRef.current = correcting
   }, [correcting])
-  const parent = user.role === 'admin' ? '/vendimet-gjobe' : v ? `/procesverbal/${v.procesverbal_id}` : '/vendimet-gjobe'
+  // STEP 40: back to the list the decision belongs to (the director's finished decisions), else its procesverbal
+  const parent = { admin: '/vendimet-gjobe', drejtor: '/drejtor/vendimet' }[user.role] ?? (v ? `/procesverbal/${v.procesverbal_id}` : '/inspektor/vendimet')
   const back = useBack(parent)
 
   useEffect(() => {

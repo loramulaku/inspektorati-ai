@@ -119,7 +119,7 @@ function CaseArticles({ complaint, role, busy, onRemove, onError }) {
         </Button>
         {nextStep && (
           <ProcesverbalAction
-            item={{ id: complaint.kerkesa_id, status: complaint.status, procesverbal_id: complaint.procesverbal_id }}
+            item={{ id: complaint.kerkesa_id, status: complaint.status, procesverbal_id: complaint.procesverbal_id, nenet_numri: rows.length }}
             onError={onError}
           />
         )}

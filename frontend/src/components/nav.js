@@ -1,5 +1,4 @@
 import {
-  Ban,
   BadgeCheck,
   BarChart3,
   Bell,
@@ -46,7 +45,8 @@ const WORK_REPORTS = { label: 'nav.workReports', to: '/raportet', icon: Notebook
 // "Harta e ankesave": the offline map of the cases (STEP 32): the director sees all, an inspector their own
 const MAP = { label: 'nav.map', to: '/harta', icon: MapIcon }
 
-// "Vendimet për gjobë": the fine decisions (STEP 35): the case team, the director, the admin read-only
+// "Vendimet për gjobë": the fine decisions (STEP 35), the admin's read-only list. STEP 40: the inspector has
+// "Vendimet" (their team's) and the director "Vendimet e përfunduara" (issued only) in the main flow below.
 const FINE_DECISIONS = { label: 'nav.fineDecisions', to: '/vendimet-gjobe', icon: Receipt }
 
 // "Biseda e ekipit": the group chat of the director and the inspectors (STEP 31)
@@ -84,6 +84,7 @@ export const NAV = {
     {
       items: [
         { label: 'nav.panel', to: '/drejtor', icon: LayoutDashboard },
+        // STEP 40, the main flow: assign the requests; see the finished procesverbale and decisions
         {
           label: 'nav.assignment',
           to: '/drejtor/caktimi',
@@ -92,18 +93,16 @@ export const NAV = {
             { label: 'assignment.tabWaiting', to: '/drejtor/caktimi?tab=waiting', tab: 'waiting' },
             { label: 'assignment.tabAssigned', to: '/drejtor/caktimi?tab=assigned', tab: 'assigned' },
             { label: 'assignment.tabRequests', to: '/drejtor/caktimi?tab=requests', tab: 'requests' },
+            { label: 'assignment.tabCancelled', to: '/drejtor/caktimi?tab=cancelled', tab: 'cancelled' },
           ],
         },
+        { label: 'nav.procesverbalsDone', to: '/drejtor/procesverbalet', icon: FileText },
+        { label: 'nav.decisionsDone', to: '/drejtor/vendimet', icon: Receipt },
       ],
     },
     {
       heading: 'nav.groups.inspection',
-      items: [
-        MAP,
-        { label: 'nav.procesverbals', to: '/procesverbalet', icon: FileText },
-        FINE_DECISIONS,
-        { label: 'nav.legalBases', to: '/drejtor/baza-ligjore', icon: Scale },
-      ],
+      items: [MAP, { label: 'nav.legalBases', to: '/drejtor/baza-ligjore', icon: Scale }],
     },
     REGISTER_GROUP,
     {
@@ -115,22 +114,17 @@ export const NAV = {
         WORK_REPORTS,
       ],
     },
-    {
-      heading: 'nav.groups.other',
-      items: [
-        { label: 'nav.cancelled', to: '/drejtor/anuluara', icon: Ban },
-        { label: 'nav.notifications', to: '/njoftimet', icon: Bell },
-      ],
-    },
+    { heading: 'nav.groups.other', items: [{ label: 'nav.notifications', to: '/njoftimet', icon: Bell }] },
   ],
   inspektor: [
     {
       items: [
         { label: 'nav.panel', to: '/inspektor', icon: LayoutDashboard },
-        { label: 'nav.myCases', to: '/inspektor/rastet', icon: Briefcase },
+        // STEP 40, the main flow: the request → its procesverbal → its decision
+        { label: 'nav.myRequests', to: '/inspektor/kerkesat', icon: Briefcase },
+        { label: 'nav.procesverbals', to: '/inspektor/procesverbalet', icon: FileText },
+        { label: 'nav.decisions', to: '/inspektor/vendimet', icon: Receipt },
         MAP,
-        { label: 'nav.procesverbals', to: '/procesverbalet', icon: FileText },
-        FINE_DECISIONS,
         { label: 'nav.myReports', to: '/inspektor/raportet', icon: NotebookPen },
         { label: 'nav.myLeave', to: '/inspektor/pushimet', icon: CalendarDays },
         TEAM_CHAT,

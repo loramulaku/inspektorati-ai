@@ -36,9 +36,8 @@ def test_qa_step24_from_the_confirmed_article_to_the_printed_procesverbal(app, a
     neni = row.neni
 
     # --- 2. the procesverbal records it; no AI findings; no penalty -----------------------------------
-    app.open("/inspektor/rastet")
-    app.find(f"[data-testid=aktive] li[data-id='{kerkesa_id}'] [data-testid=krijo-procesverbal]").click()
-    app.wait(lambda d: "/procesverbal/" in d.current_url, "the editor never opened")
+    app.open("/inspektor/kerkesat")
+    app.create_procesverbal(kerkesa_id)
     serial = app.find("[data-testid=numri-serik]").get_attribute("value")
     articles = app.find("[data-testid=nenet-pv]")
     assert articles.find_element(By.CSS_SELECTOR, f"li[data-nr='{nr}']").text.startswith(neni)

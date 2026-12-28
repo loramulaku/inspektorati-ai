@@ -34,7 +34,7 @@
     "staffLogin": "Prijava za službenike",
     "panel": "Kontrolna tabla",
     "users": "Korisnici",
-    "assignment": "Dodela predmeta",
+    "assignment": "Dodela zahteva",
     "leave": "Odsustva",
     "myLeave": "Moja odsustva",
     "logout": "Odjava",
@@ -45,6 +45,10 @@
     "overview": "Pregled",
     "inspectors": "Inspektori",
     "myCases": "Moji predmeti",
+    "myRequests": "Moji zahtevi",
+    "decisions": "Rešenja",
+    "procesverbalsDone": "Završeni zapisnici",
+    "decisionsDone": "Završena rešenja",
     "notifications": "Obaveštenja",
     "menu": "Meni",
     "closeMenu": "Zatvori meni",
@@ -572,7 +576,7 @@
     "search": "Pretraga po imenu ili e-pošti"
   },
   "assignment": {
-    "title": "Dodela predmeta",
+    "title": "Dodela zahteva",
     "subtitle_one": "Dodelite inspektora svakom novom zahtevu · {{count}} zahtev čeka dodelu",
     "subtitle_few": "Dodelite inspektora svakom novom zahtevu · {{count}} zahteva čekaju dodelu",
     "subtitle_other": "Dodelite inspektora svakom novom zahtevu · {{count}} zahteva čeka dodelu",
@@ -2187,6 +2191,112 @@
       "keshilla_juridike": "Pravna pouka",
       "verejtja": "Napomena",
       "shperndarja": "Dostavljanje"
+    }
+  },
+  "work": {
+    "view": "Pregledaj",
+    "print": "Štampaj",
+    "download": "Preuzmi PDF",
+    "team": "Tim od {{count}}",
+    "assignedOn": "Dodeljeno {{date}}",
+    "filters": {
+      "all": "Sve",
+      "from": "Od",
+      "to": "Do",
+      "clear": "Obriši filtere",
+      "inspector": "Inspektor",
+      "subcategory": "Podkategorija",
+      "status": "Status",
+      "caseStatus": "Status zahteva"
+    },
+    "requests": {
+      "title": "Moji zahtevi",
+      "subtitle": "Zahtevi koje vam je dodelio direktor. Za svaki: pronađite član, zatim kreirajte zapisnik.",
+      "search": "Pretraga: broj, adresa, opis…",
+      "openAll": "Svi zahtevi",
+      "tabs": {
+        "aktive": "Aktivni",
+        "anuluara": "Otkazani"
+      },
+      "empty": {
+        "aktive": "Nemate aktivnih zahteva.",
+        "anuluara": "Nema otkazanih zahteva."
+      },
+      "emptyHint": {
+        "aktive": "Zahtevi koje vam direktor dodeli pojavljuju se ovde odmah.",
+        "anuluara": "Zahtevi koje direktor otkaže pojavljuju se ovde."
+      }
+    },
+    "articles": {
+      "find": "Pronađi član",
+      "title": "Pronađi član",
+      "fromAi": "Pretraženo pomoću AI rezimea",
+      "fromText": "Pretraženo tekstom građanina",
+      "inSubcategory": "u podkategoriji „{{name}}”",
+      "wholeCatalog": "u celom katalogu",
+      "locked": "Zapisnik je potvrđen: članovi se više ne menjaju.",
+      "readOnly": "Samo inspektori tima biraju članove.",
+      "none": "Nijedan član nije pronađen. Probajte „Pretraži pravnu bazu sam”.",
+      "confirmed": "Izabran",
+      "weak": "Slabo podudaranje",
+      "searchMyself": "Pretraži pravnu bazu sam",
+      "save_one": "Sačuvaj ({{count}} član)",
+      "save_few": "Sačuvaj ({{count}} člana)",
+      "save_other": "Sačuvaj ({{count}} članova)",
+      "count_one": "{{count}} član",
+      "count_few": "{{count}} člana",
+      "count_other": "{{count}} članova",
+      "noneYet": "Bez člana",
+      "saved": "Članovi su sačuvani.",
+      "confirmedEarlier": "Ranije izabran za ovaj zahtev",
+      "sameSubcategory": "Ista podkategorija kao zahtev",
+      "subject": "Važi za: {{subject}}",
+      "fine": "Kazna: {{fine}}",
+      "fineUncertain": "Kazna: {{fine}} (proverite)",
+      "strong": "Dobro odgovara opisu",
+      "weakHint": "Slabo podudaranje: proverite pre izbora"
+    },
+    "procesverbal": {
+      "continue": "Nastavi zapisnik",
+      "noArticleTitle": "Još nema člana",
+      "noArticleText": "Još niste izabrali član za ovaj zahtev. Prvo koristite „Pronađi član” — ili kreirajte zapisnik i izaberite član u njemu.",
+      "createAnyway": "Kreiraj bez člana"
+    },
+    "procesverbals": {
+      "subtitle": "Vaši zapisnici: nacrti u radu i potvrđeni. Iz potvrđenog sa kaznom: „Kreiraj rešenje”.",
+      "doneTitle": "Završeni zapisnici",
+      "doneSubtitle": "Samo zapisnici koje su inspektori potvrdili — za čitanje, štampu i preuzimanje.",
+      "doneEmpty": "Još nema završenih zapisnika.",
+      "doneEmptyHint": "Zapisnik se pojavljuje ovde čim ga inspektor potvrdi."
+    },
+    "decision": {
+      "create": "Kreiraj rešenje",
+      "continue": "Nastavi",
+      "state": "Rešenje: {{state}}",
+      "inProgress": "Rešenje u izradi kod inspektora",
+      "statuses": {
+        "leshuar": "Izdata",
+        "paguar": "Plaćena",
+        "anuluar": "Poništena"
+      }
+    },
+    "decisions": {
+      "title": "Rešenja",
+      "subtitle": "Rešenja o kazni vašeg tima: nacrti se slobodno menjaju, izdata kroz „Ispravi rešenje”.",
+      "doneTitle": "Završena rešenja",
+      "doneSubtitle": "Samo izdata (i poništena) rešenja — za čitanje, štampu i preuzimanje.",
+      "doneEmpty": "Još nema izdatih rešenja.",
+      "doneEmptyHint": "Rešenje se pojavljuje ovde čim ga inspektor izda.",
+      "tabs": {
+        "draft": "Nacrti",
+        "leshuar": "Izdata",
+        "anuluar": "Poništena"
+      },
+      "empty": {
+        "draft": "Nema rešenja u izradi.",
+        "leshuar": "Još nema izdatih rešenja.",
+        "anuluar": "Nema poništenih rešenja."
+      }
     }
   }
 }

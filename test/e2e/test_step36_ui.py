@@ -266,12 +266,12 @@ PAGES = {
               "/admin/baza-ligjore", "/admin/llojet-inspektimit", "/admin/arsyet-devijimit", "/admin/llojet-mostrave",
               "/admin/masat", "/admin/shablloni-vendimit", "/evidenca", "/raporti", "/raportet", "/llojet-parashtreses",
               "/vendimet-gjobe", "REPORT", "DECISION"],
-    "drejtor": ["/drejtor", "/drejtor/caktimi", "/drejtor/anuluara", "/drejtor/pushimet", "/drejtor/pushimet/kalendari",
+    "drejtor": ["/drejtor", "/drejtor/caktimi", "/drejtor/caktimi?tab=cancelled", "/drejtor/pushimet", "/drejtor/pushimet/kalendari",
                 "/drejtor/inspektore", "/drejtor/inspektore/regjistro", "/drejtor/baza-ligjore", "/harta/vendet-e-mesuara",
-                "CASE", "PV", "/baza-ligjore", "/njoftimet", "/procesverbalet", "/biseda", "/harta", "/evidenca",
-                "/raporti", "/raportet", "REPORT", "/llojet-parashtreses", "/vendimet-gjobe", "DECISION"],
-    "inspektor": ["/inspektor", "/inspektor/rastet", "/inspektor/pushimet", "/inspektor/raportet", "/baza-ligjore",
-                  "/njoftimet", "/procesverbalet", "/biseda", "/harta", "/vendimet-gjobe"],
+                "CASE", "PV", "/baza-ligjore", "/njoftimet", "/drejtor/procesverbalet", "/biseda", "/harta", "/evidenca",
+                "/raporti", "/raportet", "REPORT", "/llojet-parashtreses", "/drejtor/vendimet", "DECISION"],
+    "inspektor": ["/inspektor", "/inspektor/kerkesat", "/inspektor/pushimet", "/inspektor/raportet", "/baza-ligjore",
+                  "/njoftimet", "/inspektor/procesverbalet", "/biseda", "/harta", "/inspektor/vendimet"],
 }
 
 # what sticks out of the screen without being inside something that scrolls or clips it

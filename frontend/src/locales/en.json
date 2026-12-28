@@ -34,7 +34,7 @@
     "staffLogin": "Staff login",
     "panel": "Dashboard",
     "users": "Users",
-    "assignment": "Case assignment",
+    "assignment": "Request assignment",
     "leave": "Leave",
     "myLeave": "My leave",
     "logout": "Log out",
@@ -45,6 +45,10 @@
     "overview": "Overview",
     "inspectors": "Inspectors",
     "myCases": "My cases",
+    "myRequests": "My requests",
+    "decisions": "Decisions",
+    "procesverbalsDone": "Finished minutes",
+    "decisionsDone": "Finished decisions",
     "notifications": "Notifications",
     "menu": "Menu",
     "closeMenu": "Close menu",
@@ -571,7 +575,7 @@
     "search": "Search by name or email"
   },
   "assignment": {
-    "title": "Case assignment",
+    "title": "Request assignment",
     "subtitle_one": "Assign an inspector to each new request · {{count}} request awaiting assignment",
     "subtitle_other": "Assign an inspector to each new request · {{count}} requests awaiting assignment",
     "intro": "The rotation algorithm proposes the next inspector in turn; a case is assigned only when you confirm.",
@@ -2171,6 +2175,110 @@
       "keshilla_juridike": "Legal advice",
       "verejtja": "Note",
       "shperndarja": "Distribution"
+    }
+  },
+  "work": {
+    "view": "View",
+    "print": "Print",
+    "download": "Download PDF",
+    "team": "Team of {{count}}",
+    "assignedOn": "Assigned on {{date}}",
+    "filters": {
+      "all": "All",
+      "from": "From",
+      "to": "To",
+      "clear": "Clear filters",
+      "inspector": "Inspector",
+      "subcategory": "Subcategory",
+      "status": "Status",
+      "caseStatus": "Request status"
+    },
+    "requests": {
+      "title": "My requests",
+      "subtitle": "The requests the director assigned to you. For each: find the article, then create the inspection minutes.",
+      "search": "Search: number, address, description…",
+      "openAll": "All requests",
+      "tabs": {
+        "aktive": "Active",
+        "anuluara": "Cancelled"
+      },
+      "empty": {
+        "aktive": "You have no active requests.",
+        "anuluara": "No cancelled requests."
+      },
+      "emptyHint": {
+        "aktive": "Requests the director assigns to you appear here right away.",
+        "anuluara": "Requests the director cancels appear here."
+      }
+    },
+    "articles": {
+      "find": "Find the article",
+      "title": "Find the article",
+      "fromAi": "Searched with the AI summary",
+      "fromText": "Searched with the citizen's text",
+      "inSubcategory": "in the subcategory “{{name}}”",
+      "wholeCatalog": "in the whole catalogue",
+      "locked": "The minutes are confirmed: the articles can no longer change.",
+      "readOnly": "Only the team's inspectors choose the articles.",
+      "none": "No article found. Try “Search the legal base myself”.",
+      "confirmed": "Chosen",
+      "weak": "Weak match",
+      "searchMyself": "Search the legal base myself",
+      "save_one": "Save ({{count}} article)",
+      "save_other": "Save ({{count}} articles)",
+      "count_one": "{{count}} article",
+      "count_other": "{{count}} articles",
+      "noneYet": "No article",
+      "saved": "The articles were saved.",
+      "confirmedEarlier": "Chosen earlier for this request",
+      "sameSubcategory": "Same subcategory as the request",
+      "subject": "Applies to: {{subject}}",
+      "fine": "Fine: {{fine}}",
+      "fineUncertain": "Fine: {{fine}} (verify)",
+      "strong": "Matches the description well",
+      "weakHint": "Weak match: verify before choosing it"
+    },
+    "procesverbal": {
+      "continue": "Continue the minutes",
+      "noArticleTitle": "No article yet",
+      "noArticleText": "You have not chosen an article for this request yet. Use “Find the article” first — or create the minutes and choose the article inside them.",
+      "createAnyway": "Create without"
+    },
+    "procesverbals": {
+      "subtitle": "Your minutes: drafts in progress and confirmed ones. From a confirmed one with a fine: “Create decision”.",
+      "doneTitle": "Finished minutes",
+      "doneSubtitle": "Only the minutes the inspectors confirmed — to read, print and download.",
+      "doneEmpty": "No finished minutes yet.",
+      "doneEmptyHint": "Minutes appear here as soon as the inspector confirms them."
+    },
+    "decision": {
+      "create": "Create decision",
+      "continue": "Continue",
+      "state": "Decision: {{state}}",
+      "inProgress": "Decision in progress (inspector)",
+      "statuses": {
+        "leshuar": "Issued",
+        "paguar": "Paid",
+        "anuluar": "Annulled"
+      }
+    },
+    "decisions": {
+      "title": "Decisions",
+      "subtitle": "Your team's fine decisions: drafts are edited freely, issued ones through “Correct the decision”.",
+      "doneTitle": "Finished decisions",
+      "doneSubtitle": "Only issued (and annulled) decisions — to read, print and download.",
+      "doneEmpty": "No issued decisions yet.",
+      "doneEmptyHint": "A decision appears here as soon as the inspector issues it.",
+      "tabs": {
+        "draft": "Drafts",
+        "leshuar": "Issued",
+        "anuluar": "Annulled"
+      },
+      "empty": {
+        "draft": "No decision in progress.",
+        "leshuar": "No issued decision yet.",
+        "anuluar": "No annulled decision."
+      }
     }
   }
 }

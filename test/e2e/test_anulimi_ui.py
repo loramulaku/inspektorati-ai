@@ -81,9 +81,10 @@ def test_director_cancels_a_case_with_a_reason(app, api, seed_users):
     assert row.status == "anuluar" and row.arsyeja_anulimit == "Kërkesë e dyfishtë me një rast tjetër"
     assert last_action(kerkesa_id) == "anulim"
 
-    app.click_text("Rastet e anuluara", "a")
-    listed = app.find(f"[data-testid=te-anuluarat] tr[data-id='{kerkesa_id}']")
-    assert "Kërkesë e dyfishtë me një rast tjetër" in listed.text
+    # STEP 40: the cancelled cases are the "Të anuluara" tab of "Caktimi i kërkesave" (no page of their own)
+    app.open("/drejtor/caktimi?tab=cancelled")
+    listed = app.find(f"[data-testid=rast-mbyllur][data-id='{kerkesa_id}']")
+    assert "Kërkesë e dyfishtë me një rast tjetër" in listed.find_element(By.CSS_SELECTOR, "[data-testid=anulimi]").text
     # the case screen shows the cancellation
     app.open(f"/kerkesat/{kerkesa_id}/kategorizim")
     assert "Kërkesë e dyfishtë me një rast tjetër" in app.find("[data-testid=anuluar-banner]").text
@@ -148,4 +149,5 @@ def test_switching_language_translates_the_new_labels(app, api, seed_users):
     app.find("[data-testid=gjuha]").click()
     app.find("[data-lang=sr]").click()
     app.wait_text("Ponovo dodeli")
-    app.wait_text("Otkazani predmeti")  # the menu entry for cancelled cases
+    # the cancelled cases: a tab of "Caktimi" (STEP 40), shown under it in the menu and on the page
+    app.wait(lambda d: "Otkazani" in d.find_element(By.CSS_SELECTOR, "[role=tab][data-tab=cancelled]").text)

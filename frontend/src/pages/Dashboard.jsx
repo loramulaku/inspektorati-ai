@@ -1,4 +1,4 @@
-import { BarChart3, BookOpenCheck, Briefcase, ClipboardList, FileText } from 'lucide-react'
+import { BarChart3, BookOpenCheck, Briefcase, ClipboardList, FileText, Receipt } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../auth/useAuth'
@@ -13,11 +13,14 @@ import RastetEMia from './RastetEMia'
 // STEP 27: what each role does here, and shortcuts to its main pages
 const SHORTCUTS = {
   inspektor: [
-    { to: '/inspektor/rastet', label: 'nav.myCases', icon: Briefcase },
-    { to: '/procesverbalet', label: 'nav.procesverbals', icon: FileText },
+    { to: '/inspektor/kerkesat', label: 'nav.myRequests', icon: Briefcase },
+    { to: '/inspektor/procesverbalet', label: 'nav.procesverbals', icon: FileText },
+    { to: '/inspektor/vendimet', label: 'nav.decisions', icon: Receipt },
   ],
   drejtor: [
     { to: '/drejtor/caktimi', label: 'nav.assignment', icon: ClipboardList },
+    { to: '/drejtor/procesverbalet', label: 'nav.procesverbalsDone', icon: FileText },
+    { to: '/drejtor/vendimet', label: 'nav.decisionsDone', icon: Receipt },
     { to: '/evidenca', label: 'nav.register', icon: BookOpenCheck },
     { to: '/raporti', label: 'nav.report', icon: BarChart3 },
   ],

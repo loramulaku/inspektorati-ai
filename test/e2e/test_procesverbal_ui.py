@@ -2,7 +2,7 @@
 end to end (browser -> API -> database -> PDF).
 
 The director adds a second inspector to a case and uploads a legal basis; the
-primary inspector creates the procesverbal from "Rastet e mia", fills it mostly
+primary inspector creates the procesverbal from "Kërkesat e mia", fills it mostly
 with dropdowns and toggles, it autosaves, survives a reload, is confirmed and the
 PDF is downloaded and checked.
 """
@@ -97,12 +97,10 @@ def test_team_legal_basis_and_procesverbal_end_to_end(app, api, seed_users, tmp_
     assert baza.aktiv and baza.attachment_id
     app.logout()
 
-    # --- the primary inspector creates the procesverbal from "Rastet e mia" --------------------------
+    # --- the primary inspector creates the procesverbal from "Kërkesat e mia" --------------------------
     app.login(first["email"], first["password"], expect_path="/inspektor")
-    app.open("/inspektor/rastet")
-    app.find(f"[data-testid=aktive] li[data-id='{kerkesa_id}'] [data-testid=krijo-procesverbal]").click()
-    app.wait(lambda d: "/procesverbal/" in d.current_url, "the editor never opened")
-    pv_id = int(app.path.rsplit("/", 1)[1])
+    app.open("/inspektor/kerkesat")
+    pv_id = app.create_procesverbal(kerkesa_id)
     serial = app.find("[data-testid=numri-serik]").get_attribute("value")
     assert serial.startswith(f"PV-{date.today().year}-")
 
@@ -148,7 +146,7 @@ def test_team_legal_basis_and_procesverbal_end_to_end(app, api, seed_users, tmp_
     assert app.find("#pv-ora_fillimit").get_attribute("value") == "09:30"
     assert Select(app.find("#pv-devijimi_arsyeja")).first_selected_option.text == "Mbrojtja e sigurisë publike"
     assert title in app.find("[data-testid=bazat-zgjedhura]").text
-    app.open("/procesverbalet?tab=draft")
+    app.open("/inspektor/procesverbalet?tab=draft")
     app.find(f"[data-testid=procesverbalet] li[data-id='{pv_id}']").click()
     app.wait_path(f"/procesverbal/{pv_id}")
 
@@ -172,7 +170,7 @@ def test_team_legal_basis_and_procesverbal_end_to_end(app, api, seed_users, tmp_
     print_and_close(app, downloads)
 
     # it is listed under the finalized ones
-    app.open("/procesverbalet?tab=perfunduar")
+    app.open("/inspektor/procesverbalet?tab=perfunduar")
     assert serial in app.find(f"[data-testid=procesverbalet] li[data-id='{pv_id}']").text
 
 

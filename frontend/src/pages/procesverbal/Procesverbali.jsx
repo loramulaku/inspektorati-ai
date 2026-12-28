@@ -1,7 +1,7 @@
 import { CheckCircle2, Eye, FileText, RotateCcw, Save, Scale, Sparkles, X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import { Alert, Button, Card, Field, Input, Loading, Pill, Select, Textarea } from '../../components/ui'
@@ -29,7 +29,8 @@ import DirectionsButton from '../harta/Directions'
 import { useToast } from '../../components/Toast'
 import { statusTone } from '../../labels'
 import { useAuth } from '../../auth/useAuth'
-import { caseCrumbs, panelPath } from '../../nav/back'
+import { procesverbalCrumbs } from '../../nav/back'
+import NenetDialog from '../puna/NenetDialog'
 
 /* The procesverbal editor: the two pages of the official template as sections.
    Defaults and AI suggestions are already filled by the server; the inspector
@@ -120,6 +121,8 @@ export default function Procesverbali() {
   const [busy, setBusy] = useState(false)
   const [otherReason, setOtherReason] = useState(false) // "Tjetër" chosen, its text not written yet
   const [viewing, setViewing] = useState(false) // the PDF in the in-app viewer
+  const [findingArticles, setFindingArticles] = useState(false) // STEP 40: "Gjej nenin" inside the procesverbal
+  const navigate = useNavigate()
   const savedRef = useRef(null) // the form as last saved
   const formRef = useRef(null)
   const savingRef = useRef(false)
@@ -145,6 +148,7 @@ export default function Procesverbali() {
   }, [id])
 
   const editable = Boolean(pv?.mund_ta_ndryshoje)
+  const listPath = user.role === 'drejtor' ? '/drejtor/procesverbalet' : '/inspektor/procesverbalet'
 
   const save = useCallback(async () => {
     if (savingRef.current) return false
@@ -223,8 +227,13 @@ export default function Procesverbali() {
     setBusy(true)
     try {
       const { data } = await api.post(`/procesverbal/${id}/rihap`)
-      setPv(data)
       toast(t('procesverbal.reopened'))
+      // STEP 40: a reopened procesverbal is a draft again, the inspector's work: the director goes back to the list
+      if (user.role === 'drejtor') {
+        navigate('/drejtor/procesverbalet', { replace: true })
+        return
+      }
+      setPv(data)
     } catch (err) {
       setError(errorMessage(err))
     } finally {
@@ -237,8 +246,8 @@ export default function Procesverbali() {
     // while it loads, its case (the "←" target) is not known yet: no "←" until then (a quick click went to
     // the list of procesverbals instead of the case); after an error, the list
     return (
-      <AppShell title={t('procesverbal.title')} back={pv ? `/kerkesat/${pv.kerkesa_id}/kategorizim` : error ? '/procesverbalet' : false}
-        crumbs={[{ key: 'nav.panel', to: panelPath(user.role) }, { key: 'nav.procesverbals', to: '/procesverbalet' }, { key: 'procesverbal.title' }]}>
+      <AppShell title={t('procesverbal.title')} back={pv ? `/kerkesat/${pv.kerkesa_id}/kategorizim` : error ? listPath : false}
+        crumbs={procesverbalCrumbs(user.role, null, { key: 'procesverbal.title' })}>
         {error ? <Alert>{error}</Alert> : <Loading />}
       </AppShell>
     )
@@ -277,8 +286,8 @@ export default function Procesverbali() {
     <AppShell
       title={t('procesverbal.titleWithSerial', { serial: pv.numri_serik })}
       subtitle={t('procesverbal.subtitle', { numri: pv.numri_gjurmimit })}
-      back={`/kerkesat/${pv.kerkesa_id}/kategorizim`}
-      crumbs={caseCrumbs(user.role, { id: pv.kerkesa_id, numri: pv.numri_gjurmimit }, { text: t('procesverbal.titleWithSerial', { serial: pv.numri_serik }) })}
+      back={user.role === 'drejtor' ? listPath : `/kerkesat/${pv.kerkesa_id}/kategorizim`}
+      crumbs={procesverbalCrumbs(user.role, { id: pv.kerkesa_id, numri: pv.numri_gjurmimit }, { text: t('procesverbal.titleWithSerial', { serial: pv.numri_serik }) })}
     >
       <div className="sticky top-16 z-10 -mx-1 flex flex-wrap items-center gap-2.5 rounded-card border border-line bg-surface/95 px-4 py-3 backdrop-blur print:static" data-testid="pv-toolbar">
         <Pill tone={statusTone('procesverbal', pv.status)}>{t(`procesverbal.status.${pv.status}`)}</Pill>
@@ -605,10 +614,20 @@ export default function Procesverbali() {
             <Scale size={15} className="text-primary" aria-hidden="true" />
             <span className="text-meta font-semibold text-ink">{t('procesverbal.confirmedArticles')}</span>
             <div className="flex-1" />
+            {editable && (
+              <Button size="sm" variant="secondary" onClick={() => setFindingArticles(true)} data-testid="gjej-nenin">
+                <Scale size={14} aria-hidden="true" />
+                {t('work.articles.find')}
+              </Button>
+            )}
             <Link to={`/kerkesat/${pv.kerkesa_id}/kategorizim`} className="text-meta font-semibold text-primary hover:underline" data-testid="nenet-kerkesa">
               {t('procesverbal.articlesOnRequest')}
             </Link>
           </div>
+          {findingArticles && (
+            <NenetDialog kerkesaId={pv.kerkesa_id} onClose={() => setFindingArticles(false)}
+              onSaved={(nenet) => setPv((current) => ({ ...current, nenet }))} />
+          )}
           {pv.nenet.length === 0 ? (
             <p className="text-caption text-ink-2">{t('procesverbal.noConfirmedArticles')}</p>
           ) : (

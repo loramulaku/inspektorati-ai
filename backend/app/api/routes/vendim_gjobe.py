@@ -31,7 +31,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import require_role
-from app.db.models import Kerkese, Perdorues, Procesverbal
+from app.db.models import Kategori, Kerkese, Perdorues, Procesverbal
 from app.db.session import get_db
 from app.schemas.vendim_gjobe import (
     AnulimiIn, DataIn, KorrigjimIn, NumriIn, PagesaIn, ShablloniIn, VendimKrijo, VendimPatch,
@@ -105,7 +105,26 @@ def list_item(db, decision):
         "procesverbal_id": pv.id, "numri_serik": pv.numri_serik, "kerkesa_id": kerkese.id,
         "numri_gjurmimit": kerkese.numri_gjurmimit, "dorezuar_data": decision.dorezuar_data,
         "paguar_data": decision.paguar_data, **service.deadlines(decision), "updated_at": decision.updated_at,
+        # STEP 40: the lists' filters — the case's subcategory, who wrote and who issued the decision
+        "kategoria": _category_name(db, kerkese.kategori_id),
+        "inspektoret": _names(db, decision.inspektori_id, decision.leshuar_nga),
+        "leshuar_at": decision.leshuar_at,
     }
+
+
+def _category_name(db, kategori_id):
+    kategori = db.get(Kategori, kategori_id) if kategori_id else None
+    return kategori.emri if kategori else None
+
+
+def _names(db, *user_ids):
+    names = []
+    for user_id in user_ids:
+        user = db.get(Perdorues, user_id) if user_id else None
+        name = f"{user.emri} {user.mbiemri}" if user else None
+        if name and name not in names:
+            names.append(name)
+    return names
 
 
 def _pv(db, procesverbal_id, user):
@@ -122,7 +141,7 @@ def _visible(db, vendim_id, user):
 
 @router.get("/procesverbal/{procesverbal_id}/vendim-gjobe")
 def button(procesverbal_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
-    return service.button_state(db, _pv(db, procesverbal_id, user))
+    return service.button_state(db, _pv(db, procesverbal_id, user), viewer=user)
 
 
 @router.post("/procesverbal/{procesverbal_id}/vendim-gjobe")
@@ -253,6 +272,12 @@ def list_all(db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
     loaded = [db.scalars(select(model).where(model.id.in_(ids))).all()
               for model, ids in ((Procesverbal, {d.procesverbal_id for d in decisions}),
                                  (Kerkese, {d.kerkesa_id for d in decisions})) if ids]
+    # their subcategories and people too (STEP 40: the filters), still a fixed number of queries
+    categories = {k.kategori_id for k in (loaded[1] if len(loaded) > 1 else [])} - {None}
+    people = {d.inspektori_id for d in decisions} | {d.leshuar_nga for d in decisions}
+    people.discard(None)
+    loaded += [db.scalars(select(model).where(model.id.in_(ids))).all()
+               for model, ids in ((Kategori, categories), (Perdorues, people)) if ids]
     rows = [list_item(db, d) for d in decisions]
     del loaded
     return rows

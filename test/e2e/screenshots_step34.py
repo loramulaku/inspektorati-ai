@@ -56,11 +56,11 @@ STAFF = {
                 "/drejtor/inspektore", "/drejtor/baza-ligjore", "/harta/vendet-e-mesuara", "CASE", "/baza-ligjore",
                 "/njoftimet", "/procesverbalet", "/biseda", "/harta", "/evidenca", "/raporti", "/raportet",
                 "/llojet-parashtreses"],
-    "inspektor": ["/inspektor", "/inspektor/rastet", "/inspektor/pushimet", "/inspektor/raportet", "CASE",
+    "inspektor": ["/inspektor", "/inspektor/kerkesat", "/inspektor/pushimet", "/inspektor/raportet", "CASE",
                   "/baza-ligjore", "/njoftimet", "/procesverbalet", "/biseda", "/harta"],
 }
 PUBLIC = ["/", "/kerkese", "/gjurmo", "/kycu"]
-PHONE_PAGES = {"drejtor": ["/biseda", "/drejtor/caktimi", "CASE"], "inspektor": ["/inspektor/rastet"]}
+PHONE_PAGES = {"drejtor": ["/biseda", "/drejtor/caktimi", "CASE"], "inspektor": ["/inspektor/kerkesat"]}
 
 
 def viewport(app, size):

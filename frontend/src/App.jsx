@@ -25,7 +25,6 @@ const ListaEmrave = staffPage('ListaEmrave')
 const LlojetInspektimit = staffPage('LlojetInspektimit')
 const Masat = staffPage('Masat')
 const Dashboard = staffPage('Dashboard')
-const Anuluara = staffPage('Anuluara')
 const Caktimi = staffPage('Caktimi')
 const Pushimet = staffPage('Pushimet')
 const Kalendari = staffPage('Kalendari')
@@ -35,12 +34,15 @@ const Kategorizimi = staffPage('Kategorizimi')
 const BazaLigjore = staffPage('BazaLigjore')
 const LlojetParashtreses = staffPage('LlojetParashtreses')
 const NjoftimetPage = staffPage('NjoftimetPage')
-const RastetEMiaPage = staffPage('RastetEMiaPage')
 const Procesverbali = staffPage('Procesverbali')
-const Procesverbalet = staffPage('Procesverbalet')
 const ShablloniVendimit = staffPage('ShablloniVendimit')
 const VendimGjobe = staffPage('VendimGjobe')
-const VendimetGjobe = staffPage('VendimetGjobe')
+// STEP 40: the main flow — Kërkesat e mia → Procesverbalet → Vendimet; the director's finished work
+const KerkesatEMia = staffPage('KerkesatEMia')
+const ProcesverbaletLista = staffPage('ProcesverbaletLista')
+const VendimetLista = staffPage('VendimetLista')
+const LegacyRedirect = staffPage('LegacyRedirect')
+const DecisionsForRole = staffPage('DecisionsForRole')
 const Raporti = staffPage('Raporti')
 const RaportiPunes = staffPage('RaportiPunes')
 const RaportetDrejtori = staffPage('RaportetDrejtori')
@@ -69,14 +71,19 @@ function App() {
             {/* staff, by role */}
             <Route element={<ProtectedRoute roles={['inspektor']} />}>
               <Route path="/inspektor" element={<Dashboard role="inspektor" />} />
-              <Route path="/inspektor/rastet" element={<RastetEMiaPage />} />
+              <Route path="/inspektor/kerkesat" element={<KerkesatEMia />} />
+              <Route path="/inspektor/procesverbalet" element={<ProcesverbaletLista />} />
+              <Route path="/inspektor/vendimet" element={<VendimetLista />} />
+              <Route path="/inspektor/rastet" element={<LegacyRedirect page="kerkesat" />} />
               <Route path="/inspektor/pushimet" element={<Kalendari mine />} />
               <Route path="/inspektor/raportet" element={<RaportetEMia />} />
             </Route>
             <Route element={<ProtectedRoute roles={['drejtor']} />}>
               <Route path="/drejtor" element={<Dashboard role="drejtor" />} />
               <Route path="/drejtor/caktimi" element={<Caktimi />} />
-              <Route path="/drejtor/anuluara" element={<Anuluara />} />
+              <Route path="/drejtor/procesverbalet" element={<ProcesverbaletLista director />} />
+              <Route path="/drejtor/vendimet" element={<VendimetLista director />} />
+              <Route path="/drejtor/anuluara" element={<LegacyRedirect page="anuluara" />} />
               <Route path="/drejtor/pushimet" element={<Pushimet />} />
               <Route path="/drejtor/pushimet/kalendari" element={<Kalendari />} />
               <Route path="/drejtor/inspektore" element={<Inspektoret />} />
@@ -88,7 +95,7 @@ function App() {
               <Route path="/kerkesat/:id/kategorizim" element={<Kategorizimi />} />
               <Route path="/baza-ligjore" element={<BazaLigjore />} />
               <Route path="/njoftimet" element={<NjoftimetPage />} />
-              <Route path="/procesverbalet" element={<Procesverbalet />} />
+              <Route path="/procesverbalet" element={<LegacyRedirect page="procesverbalet" />} />
               <Route path="/procesverbal/:id" element={<Procesverbali />} />
               <Route path="/biseda" element={<Biseda />} />
               <Route path="/harta" element={<LazyPart fallback={<Loading className="m-auto mt-24" />}><HartaAnkesave /></LazyPart>} />
@@ -101,7 +108,7 @@ function App() {
             </Route>
             <Route element={<ProtectedRoute roles={['inspektor', 'drejtor', 'admin']} />}>
               <Route path="/raportet/:id" element={<RaportiPunes />} />
-              <Route path="/vendimet-gjobe" element={<VendimetGjobe />} />
+              <Route path="/vendimet-gjobe" element={<DecisionsForRole />} />
               <Route path="/vendim-gjobe/:id" element={<VendimGjobe />} />
             </Route>
             <Route element={<ProtectedRoute roles={['admin']} />}>

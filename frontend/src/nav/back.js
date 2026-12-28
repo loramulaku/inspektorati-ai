@@ -33,14 +33,25 @@ export function panelPath(role) {
   return { inspektor: '/inspektor', drejtor: '/drejtor', admin: '/admin' }[role] ?? '/'
 }
 
-/** The list a case belongs to: the inspector's cases, the director's assignment page. */
+/** The list a case belongs to: the inspector's requests, the director's assignment page (STEP 40). */
 export function caseListPath(role) {
-  return role === 'drejtor' ? '/drejtor/caktimi' : '/inspektor/rastet'
+  return role === 'drejtor' ? '/drejtor/caktimi' : '/inspektor/kerkesat'
 }
 
 /** The i18n key of that list (for the breadcrumb). */
 export function caseListLabel(role) {
-  return role === 'drejtor' ? 'nav.assignment' : 'nav.myCases'
+  return role === 'drejtor' ? 'nav.assignment' : 'nav.myRequests'
+}
+
+/** Breadcrumb of a procesverbal (STEP 40): Paneli › Procesverbalet (the director: "… e përfunduara") › VU-… › PV-…. */
+export function procesverbalCrumbs(role, kerkesa, last) {
+  const list = role === 'drejtor' ? { key: 'nav.procesverbalsDone', to: '/drejtor/procesverbalet' } : { key: 'nav.procesverbals', to: '/inspektor/procesverbalet' }
+  return [
+    { key: 'nav.panel', to: panelPath(role) },
+    list,
+    kerkesa ? { text: kerkesa.numri, to: `/kerkesat/${kerkesa.id}/kategorizim` } : null,
+    last,
+  ].filter(Boolean)
 }
 
 /** Breadcrumb trail of a case page: Paneli › (list) › VU-… [› more]. Labels are i18n keys or text. */

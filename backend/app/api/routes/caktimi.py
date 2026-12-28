@@ -81,7 +81,7 @@ def per_caktim(db: Session = Depends(get_db), user: Perdorues = Depends(director
     )
 
 
-def caktim_item(db, kerkese, batch, deadlines, on_leave):
+def caktim_item(db, kerkese, batch, deadlines, on_leave, viewer=None):
     """A case of the page (CaseBatch: no query per case)."""
     from app.api.routes.anulimi import rast  # anulimi's routes import this module's neighbours
 
@@ -89,7 +89,7 @@ def caktim_item(db, kerkese, batch, deadlines, on_leave):
     procesverbal = batch.procesverbals.get(kerkese.id)
     applicant = " ".join(p for p in (kerkese.aplikuesi_emri, kerkese.aplikuesi_mbiemri) if p) or None
     return CaktimItem(
-        **rast(db, kerkese, batch).model_dump(),
+        **rast(db, kerkese, batch, viewer).model_dump(exclude={"afati"}),
         numri_protokollit=kerkese.numri_protokollit,
         aplikuesi=applicant,
         afati=deadlines.of(kerkese) if kerkese.status not in ("e_re", "kategorizuar") else None,
@@ -118,7 +118,7 @@ def caktimi(tab: Literal["waiting", "assigned", "requests", "cancelled", "closed
         tab=tab,
         q=" ".join(caktimi_lista.words(q)),
         numrat=caktimi_lista.counts(db, q),
-        rastet=[caktim_item(db, k, batch, deadlines, on_leave) for k in batch.kerkesat],
+        rastet=[caktim_item(db, k, batch, deadlines, on_leave, user) for k in batch.kerkesat],
         propozuar=_short(proposed) if proposed else None,
         te_lire=[_short(i) for i in assignment.available_inspectors(db, sector_id)],  # also for "Ricakto"
     )
@@ -133,7 +133,7 @@ def hiq_caktimin(kerkesa_id: int, data: ArsyejaIn | None = None, db: Session = D
         raise ApiError(status.HTTP_404_NOT_FOUND, "kerkesa_not_found", KERKESA_NOT_FOUND)
     assignment.unassign(db, kerkese, user, data.arsyeja if data else None)
     batch = anulimi.CaseBatch(db, [kerkese])
-    return caktim_item(db, kerkese, batch, caktimi_lista.Deadlines(db), caktimi_lista.on_leave_ids(db))
+    return caktim_item(db, kerkese, batch, caktimi_lista.Deadlines(db), caktimi_lista.on_leave_ids(db), user)
 
 
 @router.post("/kerkesa/{kerkesa_id}/cakto", response_model=CaktoOut)

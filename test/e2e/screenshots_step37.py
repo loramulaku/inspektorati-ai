@@ -30,10 +30,10 @@ BUSY = {
     "qytetari": ["/", "/kerkese"],
     "admin": ["/admin", "/admin/perdoruesit", "/admin/audit"],
     "drejtor": ["/drejtor", "/drejtor/caktimi", "/biseda", "/harta", "/evidenca", "CASE", "PV", "DECISION"],
-    "inspektor": ["/inspektor", "/inspektor/rastet"],
+    "inspektor": ["/inspektor", "/inspektor/kerkesat"],
 }
 LANGUAGES = {"qytetari": ["/kerkese"], "drejtor": ["/drejtor", "/drejtor/caktimi", "DECISION", "/biseda"],
-             "inspektor": ["/inspektor/rastet"]}
+             "inspektor": ["/inspektor/kerkesat"]}
 # a translation key left in the text: two or more dot-separated lowercase words with no space, e.g. "nav.back"
 RAW_KEY = r"return [...document.body.innerText.matchAll(/(?<![\w@/.-])[a-z]+(?:\.[a-zA-Z_]+){1,3}(?![\w@/.-])/g)]" \
           r".map((m) => m[0]).filter((k) => !/\.(pdf|xlsx|jpg|png|com|net|org)$/.test(k)).slice(0, 5)"

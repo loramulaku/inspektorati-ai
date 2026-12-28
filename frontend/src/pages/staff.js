@@ -2,7 +2,6 @@
    pages never load it; a staff URL loads it before the first render (one request, not 31). The map
    pages stay their own chunks (MapLibre). */
 
-export { default as Anuluara } from './caktimi/Anuluara'
 export { default as Audit } from './admin/Audit'
 export { default as BazaLigjore } from './ligji/BazaLigjore'
 export { default as BazatLigjore } from './bazat/BazatLigjore'
@@ -20,7 +19,6 @@ export { default as LlojetParashtreses } from './llojet/LlojetParashtreses'
 export { default as Masat } from './konfigurimi/Masat'
 export { default as Overview } from './admin/Overview'
 export { default as Perdoruesit } from './admin/Perdoruesit'
-export { default as Procesverbalet } from './procesverbal/Procesverbalet'
 export { default as Procesverbali } from './procesverbal/Procesverbali'
 export { default as Pushimet } from './caktimi/Pushimet'
 export { default as RaportetDrejtori } from './raportet/RaportetDrejtori'
@@ -30,5 +28,9 @@ export { default as RaportiPunes } from './raportet/Raporti'
 export { default as ShablloniVendimit } from './vendim/ShablloniVendimit'
 export { default as Titujt } from './admin/Titujt'
 export { default as VendimGjobe } from './vendim/VendimGjobe'
-export { default as VendimetGjobe } from './vendim/VendimetGjobe'
-export { NjoftimetPage, RastetEMiaPage } from './MyPages'
+export { NjoftimetPage } from './MyPages'
+// STEP 40: the pages of the main flow, and the old addresses that lead to them
+export { default as KerkesatEMia } from './puna/KerkesatEMia'
+export { default as ProcesverbaletLista } from './puna/ProcesverbaletLista'
+export { default as VendimetLista } from './puna/VendimetLista'
+export { DecisionsForRole, LegacyRedirect } from './puna/Redirects'

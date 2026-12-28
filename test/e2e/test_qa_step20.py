@@ -177,12 +177,10 @@ def test_qa2_fill_strategy_sessions_confirm_reopen_and_pdf(app, api, seed_users,
     app.wait_text("Baza ligjore u çaktivizua.")
     app.logout()
 
-    # inspector A creates the draft from "Rastet e mia"
+    # inspector A creates the draft from "Kërkesat e mia"
     app.login(a["email"], a["password"], expect_path="/inspektor")
-    app.open("/inspektor/rastet")
-    app.find(f"[data-testid=aktive] li[data-id='{kerkesa_id}'] [data-testid=krijo-procesverbal]").click()
-    app.wait(lambda d: "/procesverbal/" in d.current_url)
-    pv_id = int(app.path.rsplit("/", 1)[1])
+    app.open("/inspektor/kerkesat")
+    pv_id = app.create_procesverbal(kerkesa_id)
     serial = app.find("[data-testid=numri-serik]").get_attribute("value")
 
     # --- SYSTEM / AI defaults ------------------------------------------------------------------------
@@ -217,7 +215,8 @@ def test_qa2_fill_strategy_sessions_confirm_reopen_and_pdf(app, api, seed_users,
     assert len(options(app, "#pv-masa_id")) == 5                                       # "Zgjidhni…" + 4 measures
     # the AI suggestion (the inspected object), marked until edited; STEP 24: the findings are the
     # inspector's own text, no article / penalty field (the articles are confirmed on the request)
-    assert app.find("#pv-objekti_inspektuar").get_attribute("value") == "Firmë ndërtimi, Lagjja e re"
+    # STEP 40: then what the request is about (the AI's summary)
+    assert app.find("#pv-objekti_inspektuar").get_attribute("value") == f"Firmë ndërtimi, Lagjja e re — {SUMMARY}"
     assert app.find("#pv-gjetjet").get_attribute("value") == ""
     assert len(app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=ai-sugjerim]")) == 1
     for gone in ("#pv-vendimi_neni", "#pv-vendimi_gjoba", "[data-testid=neni-ai]", "[data-testid=duhet-verifikuar]"):
@@ -265,7 +264,7 @@ def test_qa2_fill_strategy_sessions_confirm_reopen_and_pdf(app, api, seed_users,
 
     # --- another session, another team member: the same open draft ----------------------------------
     app.login(b["email"], b["password"], expect_path="/inspektor")
-    app.open("/procesverbalet?tab=draft")
+    app.open("/inspektor/procesverbalet?tab=draft")
     app.find(f"[data-testid=procesverbalet] li[data-id='{pv_id}']").click()
     app.wait_path(f"/procesverbal/{pv_id}")
     assert app.find("#pv-ora_fillimit").get_attribute("value") == "08:45"

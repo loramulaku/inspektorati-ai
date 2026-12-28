@@ -160,7 +160,7 @@ def test_the_chat_fits_the_window_and_groups_the_messages(app, api, seed_users):
 
 def test_the_inspectors_dashboard_never_scrolls_sideways(app, api, seed_users):
     """Found by the STEP 37 screenshots: on a tablet (820 px) the dashboard's one column took the width of its
-    widest row ("Rastet e mia": the case, two badges and "Krijo procesverbal" on one line), 42 px off the screen."""
+    widest row ("Kërkesat e mia": the case, two badges and "Krijo procesverbal" on one line), 42 px off the screen."""
     inspector = api.create_user("inspektor", emri="Teuta")
     for text in ("Gropë e madhe në rrugën kryesore pranë shkollës", "Ndriçimi publik nuk punon në lagje"):
         api.assign(api.create_kerkesa(text), seed_users, inspector_id=inspector["id"])

@@ -68,10 +68,10 @@ def pages(ids):
     title = "h1"
     return [
         ("qytetar", "/", title), ("qytetar", "/kerkese", "form"), ("qytetar", f"/gjurmo/{ids['numri']}", title),
-        ("inspektor", "/inspektor", title), ("inspektor", "/inspektor/rastet", title),
+        ("inspektor", "/inspektor", title), ("inspektor", "/inspektor/kerkesat", title),
         ("inspektor", f"/kerkesat/{ids['kerkesa']}/kategorizim", title), ("inspektor", "/biseda", "[data-testid=chat-list]"),
         ("inspektor", "/harta", ".maplibregl-canvas"), ("inspektor", f"/procesverbal/{ids['pv']}", title),
-        ("inspektor", f"/vendim-gjobe/{ids['vendim']}", "[data-testid=vendim-faqe]"), ("inspektor", "/vendimet-gjobe", title),
+        ("inspektor", f"/vendim-gjobe/{ids['vendim']}", "[data-testid=vendim-faqe]"), ("inspektor", "/inspektor/vendimet", title),
         ("drejtor", "/drejtor", title), ("drejtor", "/drejtor/caktimi", title), ("drejtor", "/drejtor/pushimet/kalendari", title),
         ("drejtor", "/evidenca", title), ("drejtor", "/raportet", title), ("drejtor", f"/raportet/{ids['raport']}", title),
         ("admin", "/admin", title), ("admin", "/admin/perdoruesit", title), ("admin", "/admin/audit", title),

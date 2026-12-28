@@ -270,7 +270,7 @@ def test_the_back_button_is_a_real_button_and_works_with_and_without_history(app
     back_button().click()
     app.wait_path(request)
 
-    app.open("/inspektor/rastet")  # with history: to the page the user came from
+    app.open("/inspektor/kerkesat")  # with history: to the page the user came from
     app.find(f"[data-testid=aktive] li[data-id='{kerkesa_id}'] a").click()
     app.wait_path(request)
     app.find("[data-testid=gjej-nenin]").click()
@@ -278,7 +278,7 @@ def test_the_back_button_is_a_real_button_and_works_with_and_without_history(app
     back_button().click()
     app.wait_path(request)
     back_button().click()
-    app.wait_path("/inspektor/rastet")
+    app.wait_path("/inspektor/kerkesat")
 
 
 # --- the pages on a phone ---------------------------------------------------------------------------

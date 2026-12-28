@@ -78,7 +78,7 @@ def test_screenshots(app, api, seed_users):
     app.login(inspector["email"], inspector["password"], expect_path="/inspektor")
     wait_loaded(app)
     shot(app, "05-inspektor-paneli")
-    app.open("/inspektor/rastet")
+    app.open("/inspektor/kerkesat")
     wait_loaded(app)
     shot(app, "06-rastet-e-mia")
     app.open(f"/kerkesat/{main_id}/kategorizim")

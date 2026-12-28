@@ -1,0 +1,162 @@
+STEP 40 — the main flow made simple: from the complaint to the printed decision
+
+=========================================================================
+THE FLOW
+=========================================================================
+One path, the same for every case. Each box is one screen; the arrow says who acts and what moves on.
+The images are in docs/40-screenshots (taken by test/e2e/screenshots_step40.py on the tests' own
+database, never on real data).
+
+  CITIZEN                    DIRECTOR                         INSPECTOR
+  ───────                    ────────                         ─────────
+  /kerkese
+  the form ──────────────┐
+  (01, 02)               │
+                         ▼
+              AI analysis (Gemini; or "Në pritje të analizës AI")
+                         │
+                         ▼
+             /drejtor/caktimi
+             "Caktimi i kërkesave"
+             tab "Për caktim" (03)
+             → Cakto / Zgjidh tjetër / ekip
+             → tab "Të caktuara" (04) ──── live, + notification ──► /inspektor/kerkesat
+                                                                 "Kërkesat e mia" (05)
+                                                                 each row: [Gjej nenin] [Krijo procesverbal]
+                                                                   │            │
+                                                                   │            └─ no article yet? a reminder (06):
+                                                                   │               "Gjej nenin" or "Krijo pa nen"
+                                                                   ▼
+                                                                 "Gjej nenin" (07): the closest articles,
+                                                                 each with why; tick, "Ruaj" (08)
+                                                                   │
+                                                                   ▼
+                                                                 /procesverbal/:id (09, 10)
+                                                                 prefilled: party, place, description,
+                                                                 the chosen articles ("Gjej nenin" here too)
+                                                                 → fill → "Konfirmo" (11)
+                                                                   │
+                                                                   ▼
+                                                                 /inspektor/procesverbalet
+                                                                 "Procesverbalet" (12): drafts | confirmed
+                                                                 confirmed + measure "Gjobë": [Krijo vendim]
+                                                                   │  scenario A/B/C/D (13)
+                                                                   ▼
+                                                                 /vendim-gjobe/:id (14, 15)
+                                                                 draft: edit freely → "Lësho"
+                                                                 issued: "Korrigjo vendimin" (reason + versions)
+                                                                 → Printo / Shkarko PDF
+                                                                   │
+                                                                   ▼
+                                                                 /inspektor/vendimet
+                                                                 "Vendimet" (16): drafts | issued | annulled
+             /drejtor/procesverbalet ◄───────── only when confirmed ──┘
+             "Procesverbalet e përfunduara" (17)
+             /drejtor/vendimet ◄─────────────── only when issued
+             "Vendimet e përfunduara" (18, 19)
+             read-only: Shiko · Printo · Shkarko PDF,
+             search + inspector, subcategory, status, dates
+
+The director never sees a draft: not in a list, not by its address, not through the API (the server
+leaves drafts out; a draft decision's id is hidden from the director, who sees only "Vendimi në punim te
+inspektori" on the confirmed procesverbal).
+
+=========================================================================
+NAVIGATION
+=========================================================================
+Inspector sidebar: Paneli · Kërkesat e mia · Procesverbalet · Vendimet · Harta e ankesave · Raportet e mia ·
+Pushimet e mia · Biseda e ekipit · Njoftimet.
+
+Director sidebar: Paneli · Caktimi i kërkesave (Për caktim, Të caktuara, Kërkesa për anulim, Të anuluara) ·
+Procesverbalet e përfunduara · Vendimet e përfunduara · Harta e ankesave · Baza ligjore · Evidenca (3) ·
+Ekipi (4) · Njoftimet.
+
+The admin keeps "Vendimet për gjobë" (all decisions, read-only) and the decision template.
+
+Removed, because they repeated another page or mixed two jobs:
+| Old page | Was | Now |
+|---|---|---|
+| /inspektor/rastet "Rastet e mia" | the inspector's cases | /inspektor/kerkesat "Kërkesat e mia" |
+| /drejtor/anuluara "Rastet e anuluara" | the cancelled cases, a second time | the tab "Të anuluara" of /drejtor/caktimi |
+| /procesverbalet "Procesverbalet" | one list for both roles, drafts included | /inspektor/procesverbalet; the director's /drejtor/procesverbalet (confirmed only) |
+| /vendimet-gjobe "Vendimet për gjobë" | one list for every role | /inspektor/vendimet; the director's /drejtor/vendimet (issued only); the admin keeps it |
+
+Every old address still works: it leads to the new page (the search is kept; the director's old "draft"
+tab is dropped, since the director has no drafts).
+
+Every list has the same parts: tabs with their counts, a search bar, filters kept in the address (a reload
+or a shared link shows the same list), a status badge on each row, the next action on each row, a clear
+empty state ("no requests yet" differs from "nothing matches your search"), and the breadcrumb + back
+button in the header. "Kërkesat e mia" and the director's lists refresh on their own while open.
+
+=========================================================================
+WHAT CHANGED IN THE CODE
+=========================================================================
+Frontend (frontend/src/pages/puna/, new):
+- KerkesatEMia.jsx — "Kërkesat e mia": the row with the article count, the deadline, the team badge and the
+  two buttons; the reminder when there is no article; a double click creates one procesverbal.
+- NenetDialog.jsx — "Gjej nenin": the closest articles from the local search (asked with the AI's summary,
+  in the request's subcategory first), each with a short why (same subcategory, who it applies to, the fine,
+  how well it matches); ticked = confirmed; also inside the procesverbal.
+- ProcesverbaletLista.jsx, VendimetLista.jsx — one component each for the inspector's list and the
+  director's finished list.
+- ListToolbar.jsx, filters.js, work.js, routes.js, Redirects.jsx — the shared search/filters, the "next step"
+  rules, the addresses and the redirects of the old ones (all with Vitest tests).
+Removed: pages/caktimi/Anuluara.jsx, pages/procesverbal/Procesverbalet.jsx.
+
+Backend:
+- the director gets no draft procesverbal and no draft decision (lists, by id, PDF, the decision button);
+- an inspector sees only their own or their team's requests, procesverbale and decisions;
+- the procesverbal list says what comes next (subcategory, case status, measure, decision state);
+- "Kërkesat e mia" carries the number of chosen articles and the deadline;
+- a new procesverbal is prefilled with the request's description (the AI summary, else the citizen's text,
+  cut at a word).
+
+Found and fixed while testing:
+- for the director, a confirmed procesverbal whose decision was still a hidden draft offered "Krijo vendim"
+  (the director cannot create one): it now says "Vendimi në punim te inspektori" (work.test.js);
+- a request waiting for the director's answer to a cancellation request still offered "Krijo procesverbal":
+  hidden until the director decides, like "Gjej nenin" (work.test.js; test_step40_flow_ui);
+- on the director's lists the "Deri" date wrapped alone onto a second line: the two dates now wrap together;
+- on the legal-search page ("Baza ligjore" opened for a request), "Krijo procesverbal" did not know the chosen
+  articles, so it showed the "find the article first" reminder even with articles chosen, and the reminder's
+  "Gjej nenin" had nothing to open there: the page now passes the count, and the reminder offers "Gjej nenin"
+  only where it can open (test_nenet_ui);
+- found by the full accessibility run, from STEP 39's map search: the search field on "Harta e ankesave" had
+  aria-expanded without a role that allows it (axe: critical). It is now a combobox whose results panel is a
+  dialog (test_step37_a11y_ui).
+
+=========================================================================
+TESTS
+=========================================================================
+Selenium, real browsers, a fake Gemini (test/e2e/test_step40_flow_ui.py) — two browsers at once:
+| Test | What it proves |
+|---|---|
+| the flow, scenario A, B, C, D | citizen form → AI → director assigns → the inspector's list shows it live + notification → reminder → "Gjej nenin" → article saved → reload → "Krijo procesverbal" double-clicked: one, prefilled, the article in it → the director sees no draft (page + API) → filled, reload, confirmed → "Krijo vendim" double-clicked: one decision → the director sees the procesverbal, not the draft decision (page + API) → edited, reload, issued → printed (PDF text: the number, the party, every fixed text in order) → "Vendimet" → the director views, prints and downloads both |
+| a team case | the director adds a member; the member's list gets it live ("Ekip me 2"), the member finds the article, writes and confirms the procesverbal, creates the decision; the primary sees it all; an inspector outside the team sees none of it (API) |
+| no fine | no "Krijo vendim"; still printable; the director sees it with no decision state |
+| reassignment | the first inspector's list loses it and the second's gains it, live; the first can no longer change it |
+| cancellation | one approved (moves to "Të anuluara"), one refused (work again), both lists live, reload keeps the tab |
+| old addresses | every old address leads to its new page, per role; the sidebars |
+| director search + filters | search kept in the address across a reload, inspector filter, date filter with the "no matches" state, clear |
+
+Backend (test/integration/test_step40_rrjedha.py and the updated test_procesverbal.py): the director never
+gets a draft (every endpoint and button state), an inspector only their own work, the article count and the
+deadline, a second "Krijo procesverbal" answers 409 with the existing one, the list's next step, no decision
+without a fine.
+
+Older browser tests updated to the new names and addresses: test_admin_ui, test_anulimi_ui,
+test_auth_refresh_ui, test_auth_tokens_ui, test_caktimi_ui, test_nenet_ui, test_offline_ui,
+test_procesverbal_ui, test_qa_full_flow, test_qa_step18/19/20/23/24/27, test_step36_ui,
+test_step37_console (its sample decision is now issued: the director's page of a draft answers 403),
+test_step37_layout_ui, test_step37_perf_ui, test_vendim_gjobe_ui; conftest got App.create_procesverbal.
+
+RESULTS
+| Check | Result |
+|---|---|
+| Selenium, STEP 40 flow (test_step40_flow_ui) | 10 passed |
+| Selenium, the full suite | 267 passed, 5 failed, 2 skipped (1 h 27 min); the 5: two old labels in tests and the two bugs above (fixed), and a calendar test whose "today" was fixed before the run crossed midnight; all 26 tests of those files then passed |
+| Backend, related suites (procesverbal, decisions, cancellation, assignment, team, articles, legal search, roles, query counts, STEP 40) | 288 passed (3 older decision tests changed: the director reads a decision once it is issued) |
+| Vitest | 331 passed |
+| oxlint | 0 warnings, 0 errors |
+| Build | OK |

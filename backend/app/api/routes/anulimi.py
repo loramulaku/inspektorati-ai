@@ -35,7 +35,7 @@ def _get(db, kerkesa_id):
     return kerkese
 
 
-def rast(db, kerkese, batch=None):
+def rast(db, kerkese, batch=None, viewer=None, deadlines=None):
     kategori = db.get(Kategori, kerkese.kategori_id) if kerkese.kategori_id else None
     lokacion = db.get(Lokacion, kerkese.lokacion_id) if kerkese.lokacion_id else None
     ai = batch.ai.get(kerkese.id) if batch is not None else db.scalar(select(KerkeseAI).where(KerkeseAI.kerkesa_id == kerkese.id))
@@ -50,14 +50,18 @@ def rast(db, kerkese, batch=None):
         lokacioni=lokacion.pershkrimi if lokacion else None,
         teksti=kerkese.teksti_origjinal[:280],
         permbledhja=ai.permbledhja if ai else None,
-        **anulimi.case_fields(db, kerkese, batch),
+        afati=deadlines.of(kerkese) if deadlines is not None else None,
+        **anulimi.case_fields(db, kerkese, batch, viewer),
     )
 
 
-def rasts(db, rows):
+def rasts(db, rows, viewer=None, deadlines=False):
     """A list of cases: everything loaded in a fixed number of queries (anulimi.CaseBatch)."""
+    from app.services.caktimi_lista import Deadlines
+
     batch = anulimi.CaseBatch(db, rows)
-    return [rast(db, k, batch) for k in batch.kerkesat]
+    days = Deadlines(db) if deadlines else None
+    return [rast(db, k, batch, viewer, days) for k in batch.kerkesat]
 
 
 @router.post("/kerkesa/{kerkesa_id}/anulo", response_model=RastItem)
@@ -93,7 +97,7 @@ def te_caktuara(db: Session = Depends(get_db), user: Perdorues = Depends(directo
     rows = db.scalars(select(Kerkese).where(or_(caktimi_lista.tab_condition("assigned"),
                                                 caktimi_lista.tab_condition("requests")))
                       .order_by(Kerkese.anulim_kerkuar_at.is_(None), Kerkese.caktuar_at.desc(), Kerkese.id.desc()))
-    return rasts(db, rows)
+    return rasts(db, rows, viewer=user)
 
 
 @router.get("/kerkesa/te-miat", response_model=list[RastItem])
@@ -102,4 +106,4 @@ def te_miat(db: Session = Depends(get_db), user: Perdorues = Depends(inspector))
     mine = or_(Kerkese.inspektori_id == user.id, Kerkese.id.in_(ekipi.member_case_ids(user.id)))
     rows = db.scalars(select(Kerkese).where(mine, Kerkese.status.not_in(CLOSED))
                       .order_by(Kerkese.caktuar_at.desc(), Kerkese.id.desc()))
-    return rasts(db, rows)
+    return rasts(db, rows, viewer=user, deadlines=True)

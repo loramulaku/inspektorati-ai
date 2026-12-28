@@ -63,7 +63,7 @@ def test_director_confirms_the_proposed_inspector(app, api, seed_users):
     kerkesa_id = api.create_kerkesa(unique_text())
     proposed = queue(api, seed_users)["propozuar"]
     login(app, seed_users["drejtor"], "/drejtor")
-    app.click_text("Caktimi i rasteve", "a")
+    app.click_text("Caktimi i kërkesave", "a")
     app.wait_path("/drejtor/caktimi")
 
     box = card(app, kerkesa_id)
@@ -211,7 +211,7 @@ def test_director_registers_an_inspector(app, api, seed_users):
 
 def test_inspectors_cannot_open_the_directors_pages(app, seed_users):
     login(app, seed_users["inspektor"], "/inspektor")
-    assert "Caktimi i rasteve" not in app.find("aside").text
+    assert "Caktimi i kërkesave" not in app.find("aside").text
     app.open("/drejtor/caktimi")
     app.wait_path("/inspektor")
 
@@ -226,13 +226,13 @@ def test_language_switch_changes_the_ui_and_is_remembered(app, seed_users):
 
     login(app, seed_users["drejtor"], "/drejtor")
     nav = app.find("aside")
-    app.wait(lambda d: "Case assignment" in nav.text and "Leave" in nav.text)
+    app.wait(lambda d: "Request assignment" in nav.text and "Leave" in nav.text)  # STEP 40: "requests"
     app.driver.refresh()  # the choice survives a reload
-    app.wait(lambda d: "Case assignment" in d.find_element(By.TAG_NAME, "aside").text)
+    app.wait(lambda d: "Request assignment" in d.find_element(By.TAG_NAME, "aside").text)
 
     app.find("[data-testid=gjuha]").click()
     app.find("[data-lang=sr]").click()
-    app.wait(lambda d: "Dodela predmeta" in d.find_element(By.TAG_NAME, "aside").text)
+    app.wait(lambda d: "Dodela zahteva" in d.find_element(By.TAG_NAME, "aside").text)
     app.open("/drejtor/caktimi")
     app.wait_text("Algoritam rotacije predlaže")
     assert app.driver.find_element(By.TAG_NAME, "html").get_attribute("lang") == "sr"

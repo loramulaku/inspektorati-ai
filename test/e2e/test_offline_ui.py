@@ -41,7 +41,7 @@ def test_public_pages_use_nothing_from_the_internet(app, path, ready):
 def test_staff_pages_use_nothing_from_the_internet(app, seed_users):
     director = seed_users["drejtor"]
     app.login(director["email"], director["password"], expect_path="/drejtor")
-    check_page(app, "/drejtor/caktimi", "Caktimi i rasteve")
+    check_page(app, "/drejtor/caktimi", "Caktimi i kërkesave")
     check_page(app, "/baza-ligjore", "Baza ligjore")
 
 

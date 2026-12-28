@@ -105,7 +105,7 @@ def test_qa_1_admin_creates_a_director_who_logs_in(app, seed_users):
 
     app.logout()
     app.login(email, "Qendresa!123", expect_path="/drejtor")
-    app.wait_text("Caktimi i rasteve")
+    app.wait_text("Caktimi i kërkesave")
 
 
 # --- 2. the director registers an inspector (with a title) who can log in -----------------------------
@@ -127,7 +127,7 @@ def test_qa_2_director_registers_an_inspector_who_logs_in(app, api, seed_users):
 
     app.logout()
     app.login(email, "Arton!12345", expect_path="/inspektor")
-    app.wait_text("Rastet e mia")
+    app.wait_text("Kërkesat e mia")
 
 
 # --- 3. queue → proposal → Konfirmo / Zgjidh tjetër → notification + email ------------------------------
@@ -167,7 +167,7 @@ def test_qa_3_complaint_is_proposed_assigned_and_the_inspector_is_told(app, api,
     assert audit_actions(case2.id)[-1] in ("caktim_ndryshuar", "caktim_propozuar")
     assert emails()[-1]["to"] == chosen["email"]
 
-    # the inspector sees it: notification + "Rastet e mia"
+    # the inspector sees it: notification + "Kërkesat e mia"
     app.logout()
     login(app, chosen, "/inspektor")
     app.wait(lambda d: f"Ju është caktuar kërkesa {numri2}." in d.find_element(By.CSS_SELECTOR, "[data-testid=njoftimet]").text)
@@ -262,11 +262,10 @@ def test_qa_5_cancellation_both_paths_and_what_each_side_sees(app, api, seed_use
     assert kerkese(refused).status == "caktuar" and kerkese(refused).anulim_kerkuar_nga is None
     assert note_codes(inspector["id"], refused)[-1] == "anulim_refuzuar"
 
-    # "Rastet e anuluara" lists both cancelled cases
-    app.click_text("Rastet e anuluara", "a")
-    table = app.find("[data-testid=te-anuluarat]")
+    # the "Të anuluara" tab of "Caktimi i kërkesave" lists both cancelled cases (STEP 40: no page of its own)
+    app.open("/drejtor/caktimi?tab=cancelled")
     for kerkesa_id in (direct, confirmed):
-        table.find_element(By.CSS_SELECTOR, f"tr[data-id='{kerkesa_id}']")
+        app.find(f"[data-testid=rast-mbyllur][data-id='{kerkesa_id}']")
 
     # the inspector sees them as "Anuluar", out of active work; the refused one stays active
     app.logout()

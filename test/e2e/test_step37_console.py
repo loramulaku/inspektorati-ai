@@ -30,15 +30,15 @@ ALLOWED_CONSOLE = [
 
 
 def pages(ids):
-    inspector = ["/inspektor", "/inspektor/rastet", "/inspektor/pushimet", "/inspektor/raportet",
-                 f"/kerkesat/{ids['kerkesa']}/kategorizim", "/baza-ligjore", "/njoftimet", "/procesverbalet",
-                 f"/procesverbal/{ids['pv']}", "/biseda", "/harta", f"/raportet/{ids['raport']}", "/vendimet-gjobe",
+    inspector = ["/inspektor", "/inspektor/kerkesat", "/inspektor/pushimet", "/inspektor/raportet",
+                 f"/kerkesat/{ids['kerkesa']}/kategorizim", "/baza-ligjore", "/njoftimet", "/inspektor/procesverbalet",
+                 f"/procesverbal/{ids['pv']}", "/biseda", "/harta", f"/raportet/{ids['raport']}", "/inspektor/vendimet",
                  f"/vendim-gjobe/{ids['vendim']}"]
-    director = ["/drejtor", "/drejtor/caktimi", "/drejtor/anuluara", "/drejtor/pushimet", "/drejtor/pushimet/kalendari",
+    director = ["/drejtor", "/drejtor/caktimi", "/drejtor/caktimi?tab=cancelled", "/drejtor/pushimet", "/drejtor/pushimet/kalendari",
                 "/drejtor/inspektore", "/drejtor/baza-ligjore", "/harta/vendet-e-mesuara",
-                f"/kerkesat/{ids['kerkesa']}/kategorizim", "/baza-ligjore", "/njoftimet", "/procesverbalet",
+                f"/kerkesat/{ids['kerkesa']}/kategorizim", "/baza-ligjore", "/njoftimet", "/drejtor/procesverbalet",
                 f"/procesverbal/{ids['pv']}", "/biseda", "/harta", "/evidenca", "/raporti", "/raportet",
-                "/llojet-parashtreses", f"/raportet/{ids['raport']}", "/vendimet-gjobe", f"/vendim-gjobe/{ids['vendim']}"]
+                "/llojet-parashtreses", f"/raportet/{ids['raport']}", "/drejtor/vendimet", f"/vendim-gjobe/{ids['vendim']}"]
     admin = ["/admin", "/admin/perdoruesit", "/admin/titujt", "/admin/kategorite", "/admin/audit", "/admin/baza-ligjore",
              "/admin/llojet-inspektimit", "/admin/arsyet-devijimit", "/admin/llojet-mostrave", "/admin/masat",
              "/admin/shablloni-vendimit", "/evidenca", "/raporti", "/raportet", "/llojet-parashtreses", "/vendimet-gjobe",
@@ -91,6 +91,12 @@ def test_no_page_logs_an_error_or_gets_an_unexpected_error_answer(logged_driver,
     token = api.token(inspector)
     status, vendim = api._call("POST", f"/procesverbal/{pv_id}/vendim-gjobe", {"skenari": "A"}, token=token)
     assert status in (200, 201), vendim
+    # issued: the director never sees a draft decision (STEP 40), so its page would answer 403
+    status, body = api._call("PATCH", f"/vendim-gjobe/{vendim['id']}",
+                             {"pala": {"nr_personal": "1006543229", "vendbanimi": "Vushtrri", "rruga": "Dëshmorët"}}, token=token)
+    assert status == 200, body
+    status, body = api._call("POST", f"/vendim-gjobe/{vendim['id']}/lesho", token=token)
+    assert status == 200, body
     status, report = api._call("POST", "/raportet", {"lloji": "javor", "data": MONDAY.isoformat()}, token=token)
     assert status in (200, 201), report
     status, body = api._call("GET", f"/kerkesa/{kerkesa_id}", token=token)

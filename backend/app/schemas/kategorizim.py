@@ -105,6 +105,8 @@ class CaseFields(BaseModel):
     procesverbal_status: str | None = None
     # the fine decision of the procesverbal (STEP 35): {vendim_id, statusi, numri, mungon}
     vendim_gjobe: dict | None = None
+    # STEP 40: the articles confirmed on the request ("Gjej nenin"; 0 = "Krijo procesverbal" reminds first)
+    nenet_numri: int = 0
     caktuar_at: datetime | None = None
     anulim_kerkuar: AnulimKerkuar | None = None
     anulimi: Anulimi | None = None
@@ -115,6 +117,8 @@ class RastItem(KerkesaListItem, CaseFields):
 
     teksti: str
     permbledhja: str | None
+    # STEP 40, "Kërkesat e mia": the legal deadline {afati_efektiv, dite_mbetur, gjendja_afatit}
+    afati: dict | None = None
 
 
 class NenKonfirmuar(BaseModel):

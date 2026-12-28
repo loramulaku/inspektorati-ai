@@ -98,13 +98,28 @@ def next_serial(db: Session, year):
 
 # --- defaults -------------------------------------------------------------------------------------
 
+DESCRIPTION_LIMIT = 400
+
+
+def request_description(kerkese, ai=None):
+    """What the request is about, for "Është inspektuar" (STEP 40): the AI's formal summary, else the citizen's
+    own words; at most DESCRIPTION_LIMIT characters, cut at a word."""
+    text = " ".join(((ai.permbledhja if ai else None) or kerkese.teksti_origjinal or "").split())
+    if len(text) <= DESCRIPTION_LIMIT:
+        return text
+    return text[:DESCRIPTION_LIMIT].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+
+
 def suggestions(db: Session, kerkese):
     """{"fushat": {field: value}} the AI suggests, or None without AI data. Only the inspected
-    object (the subject + location the AI extracted): the findings are the inspector's own text
-    and the legal article is confirmed on the request (STEP 24)."""
+    object (the subject + location the AI extracted, then what the request is about — STEP 40): the
+    findings are the inspector's own text and the legal article is confirmed on the request (STEP 24)."""
     ai = ai_row(db, kerkese)
-    objekt = ", ".join(v for v in ((ai.subjekti_nxjerre, ai.lokacioni_nxjerre) if ai else ()) if v)
-    return {"fushat": {"objekti_inspektuar": objekt}} if objekt else None
+    if ai is None:
+        return None
+    objekt = ", ".join(v for v in (ai.subjekti_nxjerre, ai.lokacioni_nxjerre) if v)
+    text = " — ".join(v for v in (objekt, request_description(kerkese, ai) if ai.permbledhja else "") if v)
+    return {"fushat": {"objekti_inspektuar": text}} if text else None
 
 
 def measure_for_level(db: Session, level):
@@ -163,7 +178,11 @@ def acting_ids(db: Session, pv):
 
 
 def can_view(db: Session, pv, user):
-    if user.role in ("drejtor", "admin"):
+    """STEP 40: the director sees only finished work — a confirmed procesverbal, never a draft (the inspector's
+    work in progress); the admin reads every one."""
+    if user.role == "drejtor":
+        return pv.status == "perfunduar"
+    if user.role == "admin":
         return True
     kerkese = db.get(Kerkese, pv.kerkesa_id)
     return (ekipi.is_member(db, kerkese, user.id) or pv.inspektori_id == user.id
@@ -221,6 +240,8 @@ def create(db: Session, kerkese, user, attempts=5):
     ai = suggestions(db, kerkese)
     if ai:
         values.update(ai["fushat"])
+    else:  # STEP 40: without the AI, the request's own words (not marked as an AI suggestion)
+        values["objekti_inspektuar"] = request_description(kerkese) or None
     team = team_rows(db, kerkese)
     for attempt in range(attempts):
         pv = Procesverbal(kerkesa_id=kerkese.id, inspektori_id=user.id, status="draft", ai_sugjerime=ai,
@@ -502,9 +523,11 @@ def latest_pdf(db: Session, pv):
 # --- lists ---------------------------------------------------------------------------------------------------
 
 def visible_query(user):
-    """The procesverbals the user may see: all for director / admin; the inspector's
-    team cases, the ones they created and the ones they are listed on."""
+    """The procesverbals the user may see: the confirmed ones for the director (STEP 40), all for the admin;
+    the inspector's team cases, the ones they created and the ones they are listed on."""
     query = select(Procesverbal).join(Kerkese, Kerkese.id == Procesverbal.kerkesa_id)
+    if user.role == "drejtor":
+        query = query.where(Procesverbal.status == "perfunduar")
     if user.role == "inspektor":
         listed = select(ProcesverbalInspektor.procesverbal_id).where(ProcesverbalInspektor.inspektori_id == user.id)
         query = query.where(or_(Kerkese.inspektori_id == user.id, Kerkese.id.in_(ekipi.member_case_ids(user.id)),

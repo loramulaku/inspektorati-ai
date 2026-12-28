@@ -160,8 +160,10 @@ def test_the_procesverbal_gives_the_route_from_the_municipality_building(client,
 
 
 def test_only_the_inspected_object_is_ai_prefilled(pv):
-    assert pv["objekti_inspektuar"] == "Ndriçimi publik, Rruga Dëshmorët"
-    assert pv["ai_sugjerime"] == {"fushat": {"objekti_inspektuar": "Ndriçimi publik, Rruga Dëshmorët"}}
+    # the object and place the AI extracted, then what the request is about (STEP 40: its AI summary)
+    expected = f"Ndriçimi publik, Rruga Dëshmorët — {SUMMARY}"
+    assert pv["objekti_inspektuar"] == expected
+    assert pv["ai_sugjerime"] == {"fushat": {"objekti_inspektuar": expected}}
     # the findings are the inspector's own text (STEP 24): no AI summary, no "Shkelja e mundshme"
     assert pv["gjetjet"] is None
     # no penalty and no AI-suggested article in the procesverbal: the articles come from the request
@@ -221,8 +223,19 @@ def test_without_ai_data_only_the_system_defaults_are_filled(client, db, team, m
     inspector = make_user("inspektor")
     kerkesa_id = _new_case(client, db, team["headers"]["director"], inspector.id, ai=False)
     body = client.post(f"/kerkesa/{kerkesa_id}/procesverbal", headers=_headers(client, inspector.email)).json()
-    assert body["ai_sugjerime"] is None and body["gjetjet"] is None and body["objekti_inspektuar"] is None
+    assert body["ai_sugjerime"] is None and body["gjetjet"] is None
+    # STEP 40: what the request is about, in the citizen's own words (not marked as an AI suggestion)
+    assert body["objekti_inspektuar"] == FORM["pershkrimi"]
     assert body["subjekti"] is None and body["adresa"] == "Rruga Dëshmorët"
+
+
+def test_a_long_request_is_cut_at_a_word():
+    from types import SimpleNamespace
+    words = "Uji rrjedh në rrugë prej disa ditësh dhe askush nuk e ndal " * 20
+    text = service.request_description(SimpleNamespace(teksti_origjinal=words))
+    assert len(text) <= service.DESCRIPTION_LIMIT + 1 and text.endswith("…") and not text[:-1].endswith(" ")
+    assert words.startswith(text[:-1])
+    assert service.request_description(SimpleNamespace(teksti_origjinal="  Dy   fjalë "), None) == "Dy fjalë"
 
 
 def test_serial_numbers_are_sequential(client, db, team, pv, make_user):
@@ -342,7 +355,8 @@ def test_only_team_inspectors_may_edit(client, team, pv):
     response = patch(client, team, pv["id"], who="outsider", gjetjet="x")
     assert response.status_code == 403
     response = patch(client, team, pv["id"], who="director", gjetjet="x")
-    assert response.status_code == 403 and response.json()["code"] == "pv_not_in_team"
+    # STEP 40: the director does not even see a draft
+    assert response.status_code == 403 and response.json()["code"] == "forbidden"
 
 
 def test_a_removed_team_member_can_no_longer_edit(client, team, pv):
@@ -456,14 +470,20 @@ def test_the_director_may_reopen_and_the_inspector_confirms_again(client, db, te
 # --- lists, access, options ---------------------------------------------------------------------------------
 
 def test_list_by_role_and_status(client, team, pv):
-    for who in ("first", "second", "director"):
+    for who in ("first", "second"):
         assert [p["id"] for p in client.get("/procesverbalet", headers=team["headers"][who]).json()] == [pv["id"]], who
+    # STEP 40: the director sees only finished work, never a draft
+    assert client.get("/procesverbalet", headers=team["headers"]["director"]).json() == []
+    assert client.get("/procesverbalet?status=draft", headers=team["headers"]["director"]).json() == []
     assert client.get("/procesverbalet", headers=team["headers"]["outsider"]).json() == []
     assert len(client.get("/procesverbalet?status=draft", headers=team["headers"]["first"]).json()) == 1
     assert client.get("/procesverbalet?status=perfunduar", headers=team["headers"]["first"]).json() == []
     item = client.get("/procesverbalet", headers=team["headers"]["first"]).json()[0]
     assert item["numri_serik"] == pv["numri_serik"] and item["inspektoret"] == [
         r["emri_plote"] for r in pv["inspektoret"]]
+    # STEP 40: what the lists filter by and show
+    assert (item["kategoria"], item["status_rastit"], item["masa"]) == ("Ndriçim publik", "caktuar", "Afat")
+    assert item["vendim_gjobe"]["vendim_id"] is None and "procesverbali" in item["vendim_gjobe"]["mungon"]
     assert client.get("/procesverbalet?status=tjeter", headers=team["headers"]["first"]).status_code == 422
 
 

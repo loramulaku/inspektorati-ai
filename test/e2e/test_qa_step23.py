@@ -63,10 +63,8 @@ def test_qa_step23_the_new_procesverbal_fields_end_to_end(app, api, seed_users, 
 
         # --- 2. the inspector fills the procesverbal ---------------------------------------------------
         app.login(inspector["email"], inspector["password"], expect_path="/inspektor")
-        app.open("/inspektor/rastet")
-        app.find(f"[data-testid=aktive] li[data-id='{kerkesa_id}'] [data-testid=krijo-procesverbal]").click()
-        app.wait(lambda d: "/procesverbal/" in d.current_url, "the editor never opened")
-        pv_id = int(app.path.rsplit("/", 1)[1])
+        app.open("/inspektor/kerkesat")
+        pv_id = app.create_procesverbal(kerkesa_id)
         serial = app.find("[data-testid=numri-serik]").get_attribute("value")
 
         assert "Shënim për devijimin" not in app.text()

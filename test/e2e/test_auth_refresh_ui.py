@@ -25,7 +25,7 @@ HOME = {"admin": "/admin", "drejtor": "/drejtor", "inspektor": "/inspektor"}
 # a page of each role that loads data, and a sidebar link from it to another such page
 PAGE = {"admin": ("/admin/perdoruesit", "/admin/titujt"),
         "drejtor": ("/drejtor/caktimi", "/drejtor/pushimet"),
-        "inspektor": ("/inspektor/rastet", "/inspektor/pushimet")}
+        "inspektor": ("/inspektor/kerkesat", "/inspektor/pushimet")}
 PUBLIC = ["/", "/kerkese", "/gjurmo", "/gjurmo/VU-2026-9999"]
 
 

@@ -239,6 +239,12 @@ class ProcesverbalListItem(BaseModel):
     inspektoret: list[str]
     updated_at: datetime | None
     perfunduar_at: datetime | None
+    # STEP 40: what the lists filter and show — the case's subcategory and status, the measure, and the fine
+    # decision's state (vendim_gjobe.button_state: "Krijo vendim" / "Hap vendimin")
+    kategoria: str | None = None
+    status_rastit: str | None = None
+    masa: str | None = None
+    vendim_gjobe: dict | None = None
 
 
 class InspektorOpsion(BaseModel):

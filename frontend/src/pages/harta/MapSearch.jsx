@@ -47,11 +47,15 @@ export default function MapSearch({ query, onSearch, cases, places, loading, onC
         placeholder={t('map.search.placeholder')}
         label={t('map.search.label')}
         testid="harta-kerko"
+        // a combobox whose popup holds buttons (cases, places): a dialog, not a listbox (axe: aria-expanded
+        // is allowed only with a role that has it)
+        role="combobox"
+        aria-haspopup="dialog"
         aria-expanded={open && Boolean(query)}
         aria-controls="harta-kerko-lista"
       />
       {open && query && (
-        <div id="harta-kerko-lista" className="absolute top-full right-0 left-0 mt-1.5 max-h-[60vh] overflow-auto rounded-card border border-line bg-surface py-1.5 shadow-xl max-md:fixed max-md:inset-x-2 max-md:top-[7.5rem]" data-testid="harta-kerko-lista">
+        <div id="harta-kerko-lista" role="dialog" aria-label={t('map.search.label')} className="absolute top-full right-0 left-0 mt-1.5 max-h-[60vh] overflow-auto rounded-card border border-line bg-surface py-1.5 shadow-xl max-md:fixed max-md:inset-x-2 max-md:top-[7.5rem]" data-testid="harta-kerko-lista">
           <p className="px-3.5 pt-1 pb-1 text-caption font-semibold tracking-wide text-ink-2 uppercase">
             {t('map.search.cases')} {cases ? `(${cases.length})` : ''}
           </p>
