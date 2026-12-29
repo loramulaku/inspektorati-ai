@@ -7,14 +7,10 @@
 5. /raporti prints cleanly ("Printo"): no menu or buttons, a header with the Komuna and the period, page numbers;
 6. the leave calendar never scrolls the page, draws every leave that fits and "+N të tjerë" only when one does not;
 7. the inspector (and the director) see the complaint's uploaded photos: thumbnails, the full viewer, download;
-8. the "Lloji dhe miratimi" box: cards, the suggestion and its reason, a status badge, one save, read-only for the director;
-9. the decisions are the inspector's: "Gjenero vendim" after the procesverbal; the director only views, and the API
-   refuses the director's writes; the old decision address leads the director to the read-only view.
+(8 and 9 — the "Lloji dhe miratimi" box and the decisions — were changed again in STEP 43: test_step43_ui.py.)
 """
 
 import base64
-import time
-import urllib.request
 import uuid
 from datetime import date, timedelta
 from io import BytesIO
@@ -24,13 +20,11 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from sqlalchemy import select
 
-from app.db.models import KerkesaInspektor, Kerkese, VendimGjobe
+from app.db.models import KerkesaInspektor, Kerkese
 from app.db.session import SessionLocal
 from leave_calendar import CALENDAR, add_leave, open_calendar
 from step42_data import create_kerkesa_with_files, make_files, many_on_leave
 from test_step39_vendim_ui import catch_downloads
-from test_step40_flow_ui import create_decision_from_list
-from test_vendim_gjobe_ui import confirmed_procesverbal
 
 NAVY = "rgb(11, 17, 32)"  # --color-civic-night, the landing / submission page's bar
 
@@ -346,123 +340,3 @@ def test_the_inspector_and_the_director_see_the_uploaded_photos(app, api, seed_u
         app.wait(lambda d: not d.find_elements(By.CSS_SELECTOR, "[data-testid=foto-shikuesi]"), "Esc did not close the viewer")
         assert viewer is not None
         app.logout()
-
-
-# --- 8. "Lloji dhe miratimi" ---------------------------------------------------------------------------------------
-
-def test_the_lloji_dhe_miratimi_box(app, api, seed_users):
-    inspector, kerkesa_id, pv_id = confirmed_procesverbal(api, seed_users, confirm=False, emri="Lloji")
-    login(app, inspector, "/inspektor")
-    app.open(f"/procesverbal/{pv_id}")
-    box = app.find("[data-testid=seksioni-lloji]")
-    assert box.find_element(By.TAG_NAME, "h2").text == "Lloji dhe miratimi"
-    # the suggestion (a complaint → "sipas ankesës"), preselected, with its reason
-    suggested = box.find_element(By.CSS_SELECTOR, "[data-testid=lloji-sugjeruar]")
-    card = suggested.find_element(By.XPATH, "ancestor::button[@role='radio']")
-    assert card.get_attribute("aria-checked") == "true" and "ankes" in card.text
-    assert "ankes" in box.find_element(By.CSS_SELECTOR, "[data-testid=lloji-arsyeja]").text
-    status = box.find_element(By.CSS_SELECTOR, "[data-testid=lloji-statusi]")
-    assert status.get_attribute("data-status") == "approved"
-    # every choice has a one-line explanation
-    for option in box.find_elements(By.CSS_SELECTOR, "[data-testid=lloji-opsion]"):
-        assert option.find_elements(By.CSS_SELECTOR, "span.line-clamp-1"), option.text
-    # the approval: "Pa miratim" asks for the reason; the badge follows
-    save = box.find_element(By.CSS_SELECTOR, "[data-testid=ruaj-llojin]")
-    assert not save.is_enabled()  # nothing changed yet
-    without = box.find_element(By.CSS_SELECTOR, "#pv-me_miratim button[data-value='false']")
-    app.driver.execute_script("arguments[0].scrollIntoView({block: 'center'})", without)
-    without.click()
-    app.wait(lambda d: status.get_attribute("data-status") == "reasonMissing")
-    app.find("#pv-arsyeja_pa_miratim").send_keys("Rrezik i menjëhershëm")
-    app.wait(lambda d: status.get_attribute("data-status") == "withoutApproval")
-    # the keyboard moves through the types
-    app.driver.execute_script("arguments[0].focus()", card)
-    card.send_keys(Keys.ARROW_RIGHT)
-    app.wait(lambda d: card.get_attribute("aria-checked") == "false", "the arrow key did not move the choice")
-    chosen = app.driver.switch_to.active_element
-    assert chosen.get_attribute("aria-checked") == "true"
-    chosen_id = int(chosen.get_attribute("data-value"))
-    app.wait(lambda d: save.is_enabled(), "the save stayed disabled")
-    save.click()
-    app.wait(lambda d: not save.is_enabled(), "not saved")
-    status_code, pv = api._call("GET", f"/procesverbal/{pv_id}", token=api.token(inspector))
-    assert pv["lloji_inspektimit_id"] == chosen_id and pv["me_miratim"] is False and pv["arsyeja_pa_miratim"] == "Rrezik i menjëhershëm"
-
-    # confirmed → the director reads it, locked, with the badge, and no save
-    status_code, body = api._call("PATCH", f"/procesverbal/{pv_id}", {"me_miratim": True}, token=api.token(inspector))
-    assert status_code == 200, body
-    status_code, body = api._call("POST", f"/procesverbal/{pv_id}/perfundo", token=api.token(inspector))
-    assert status_code == 200, body
-    app.logout()
-    login(app, seed_users["drejtor"], "/drejtor")
-    app.open(f"/procesverbal/{pv_id}")
-    box = app.find("[data-testid=seksioni-lloji]")
-    assert box.find_element(By.CSS_SELECTOR, "[data-testid=lloji-vetem-lexim]").is_displayed()
-    assert not box.find_elements(By.CSS_SELECTOR, "[data-testid=ruaj-llojin]")
-    assert all(not b.is_enabled() for b in box.find_elements(By.CSS_SELECTOR, "button[role=radio]"))
-    assert box.find_element(By.CSS_SELECTOR, "[data-testid=lloji-statusi]").get_attribute("data-status") == "approved"
-
-
-# --- 9. the decisions are the inspector's ---------------------------------------------------------------------------
-
-def test_the_inspector_generates_the_decision_and_the_director_only_reads(app, api, seed_users):
-    inspector, kerkesa_id, pv_id = confirmed_procesverbal(api, seed_users, emri="Vendimtar")
-    director = api.token(seed_users["drejtor"])
-    # the director: no "Gjenero vendim" on the finished procesverbal, and the API refuses
-    login(app, seed_users["drejtor"], "/drejtor")
-    app.open(f"/procesverbal/{pv_id}")
-    app.find("[data-testid=seksioni-lloji]")
-    assert not app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=gjenero-vendim]")
-    app.open("/drejtor/procesverbalet")
-    row = app.find(f"[data-testid=procesverbal-rresht][data-id='{pv_id}']")
-    assert not row.find_elements(By.CSS_SELECTOR, "[data-testid=gjenero-vendim]")
-    assert row.find_element(By.CSS_SELECTOR, "[data-testid=printo-rresht]") and row.find_element(By.CSS_SELECTOR, "[data-testid=shkarko-rresht]")
-    status, body = api._call("POST", f"/procesverbal/{pv_id}/vendim-gjobe", {"skenari": "A"}, token=director)
-    assert status == 403, body
-    app.logout()
-
-    # the inspector: "Gjenero vendim" on the finished procesverbal, then edit, issue, correct, print on "Vendimet"
-    login(app, inspector, "/inspektor")
-    vendim_id = create_decision_from_list(app, pv_id, "A")
-    token = api.token(inspector)
-    status, body = api._call("PATCH", f"/vendim-gjobe/{vendim_id}",
-                             {"pala": {"nr_personal": "1006543229", "vendbanimi": "Vushtrri", "rruga": "Dëshmorët"}}, token=token)
-    assert status == 200, body
-    status, body = api._call("POST", f"/vendim-gjobe/{vendim_id}/lesho", token=token)
-    assert status == 200, body
-    app.open("/inspektor/vendimet?tab=leshuar")
-    row = app.find(f"[data-testid=vendim-rresht][data-id='{vendim_id}']")
-    row.find_element(By.CSS_SELECTOR, "[data-testid=shiko]").click()
-    app.wait_path(f"/vendim-gjobe/{vendim_id}")
-    for testid in ("korrigjo", "printo", "anulo"):
-        app.find(f"[data-testid={testid}]")
-    app.logout()
-
-    # the director: only views and prints; every write refused; the old address → the read-only view
-    login(app, seed_users["drejtor"], "/drejtor")
-    app.open(f"/vendim-gjobe/{vendim_id}?nga=lista")
-    app.wait_path(f"/drejtor/vendimet/{vendim_id}")
-    assert "nga=lista" in app.driver.current_url
-    app.find("[data-testid=vendim-preview]")
-    app.find("[data-testid=printo]")
-    for testid in ("korrigjo", "anulo", "lesho", "ruaj-dorezimin", "ruaj-pagesen", "numri-me-dore"):
-        assert not app.driver.find_elements(By.CSS_SELECTOR, f"[data-testid={testid}]"), testid
-    for method, path, payload in [
-        ("PATCH", f"/vendim-gjobe/{vendim_id}", {"pala": {"rruga": "x"}}),
-        ("POST", f"/vendim-gjobe/{vendim_id}/korrigjo", {"arsyeja": "x", "ndryshimet": {"pala": {"rruga": "x"}}}),
-        ("POST", f"/vendim-gjobe/{vendim_id}/anulo", {"arsyeja": "x"}),
-        ("POST", f"/vendim-gjobe/{vendim_id}/dorezimi", {"data": date.today().isoformat()}),
-        ("POST", f"/vendim-gjobe/{vendim_id}/pagesa", {"data": date.today().isoformat(), "shuma": 100}),
-    ]:
-        status, body = api._call(method, path, payload, token=director)
-        assert status == 403, (path, body)
-    pdf = urllib.request.Request(api.base + f"/vendim-gjobe/{vendim_id}/pdf", headers={"Authorization": f"Bearer {director}"})
-    with urllib.request.urlopen(pdf, timeout=20) as response:  # the director downloads the issued decision
-        assert response.status == 200 and response.read(5) == b"%PDF-"
-    with SessionLocal() as db:
-        assert db.get(VendimGjobe, vendim_id).statusi == "leshuar"
-    app.open("/drejtor/vendimet")
-    row = app.find(f"[data-testid=vendim-rresht][data-id='{vendim_id}']")
-    row.find_element(By.CSS_SELECTOR, "[data-testid=shiko]").click()
-    app.wait_path(f"/drejtor/vendimet/{vendim_id}")
-    time.sleep(0.2)

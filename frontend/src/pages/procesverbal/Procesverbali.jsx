@@ -9,10 +9,11 @@ import { dateTime } from '../../utils/date'
 import { openFile } from '../../utils/download'
 import {
   AUTOSAVE_DELAY_MS,
-  TYPE_BOX_FIELDS,
+  OTHER_REASON,
   addableInspectors,
   byId,
   changedFields,
+  deviationChange,
   deviationChoice,
   inspectorRow,
   isAiSuggestion,
@@ -22,7 +23,7 @@ import {
   toggleId,
 } from './helpers'
 import PdfShikuesi from './PdfShikuesi'
-import LlojiMiratimi from './LlojiMiratimi'
+import Circumstances from './Rrethanat'
 import GjeneroVendim from '../vendim/GjeneroVendim'
 import DirectionsButton from '../harta/Directions'
 import { useToast } from '../../components/Toast'
@@ -477,26 +478,63 @@ export default function Procesverbali() {
         )}
       </Section>
 
-      {/* STEP 42: redesigned — choices as cards, the suggestion with its reason, the state as a badge */}
-      <LlojiMiratimi
-        pv={pv}
-        form={form}
-        options={options}
-        editable={editable}
-        invalid={invalid}
-        label={label}
-        set={set}
-        setMany={setMany}
-        textField={textField}
-        Toggle={Toggle}
-        deviation={deviation}
-        setOtherReason={setOtherReason}
-        inspectionType={inspectionType}
-        openDocument={openDocument}
-        onSave={saveNow}
-        saving={saveState.state === 'saving'}
-        dirty={Object.keys(changedFields(toForm(pv), form)).some((field) => TYPE_BOX_FIELDS.includes(field))}
-      />
+      <Section title={t('procesverbal.sections.type')} page={1} testid="seksioni-lloji">
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <Field
+            label={label('lloji_inspektimit_id')}
+            htmlFor="pv-lloji_inspektimit"
+            error={invalid('lloji_inspektimit_id') ? t('procesverbal.required') : undefined}
+            hint={inspectionType?.pershkrimi || undefined}
+          >
+            <Select id="pv-lloji_inspektimit" value={form.lloji_inspektimit_id} onChange={onInput('lloji_inspektimit_id')} disabled={disabled} invalid={invalid('lloji_inspektimit_id')}>
+              <option value="">{t('procesverbal.choose')}</option>
+              {options.llojet_inspektimit.map((type) => (
+                <option key={type.id} value={String(type.id)}>
+                  {type.titulli}
+                </option>
+              ))}
+            </Select>
+            {inspectionType?.attachment_id && (
+              <button
+                type="button"
+                onClick={() => openDocument(inspectionType.attachment_id)}
+                className="inline-flex items-center gap-1 self-start text-meta font-semibold text-primary hover:underline"
+                data-testid="lloji-dokumenti"
+              >
+                <FileText size={14} aria-hidden="true" />
+                {t('procesverbal.viewDocument')}
+              </button>
+            )}
+          </Field>
+          <Field label={label('me_miratim')}>
+            <Toggle id="pv-me_miratim" value={form.me_miratim} onChange={set('me_miratim')} disabled={disabled} yes={t('procesverbal.withApproval')} no={t('procesverbal.withoutApproval')} />
+          </Field>
+        </div>
+        {!form.me_miratim && textField('arsyeja_pa_miratim', { area: true })}
+        <Circumstances form={form} disabled={disabled} label={label} set={set} setMany={setMany} textField={textField} />
+        <div className="grid gap-3.5 sm:grid-cols-2">
+          <Field label={label('devijimi_arsyeja_id')} htmlFor="pv-devijimi_arsyeja">
+            <Select
+              id="pv-devijimi_arsyeja"
+              value={deviation}
+              onChange={(event) => {
+                setOtherReason(event.target.value === OTHER_REASON)
+                setMany(deviationChange(event.target.value))
+              }}
+              disabled={disabled}
+            >
+              <option value="">{t('procesverbal.noDeviation')}</option>
+              {options.arsyet.map((reason) => (
+                <option key={reason.id} value={String(reason.id)}>
+                  {reason.emri}
+                </option>
+              ))}
+              <option value={OTHER_REASON}>{t('procesverbal.otherReason')}</option>
+            </Select>
+          </Field>
+          {deviation === OTHER_REASON && textField('devijimi_tjeter')}
+        </div>
+      </Section>
 
       <Section title={t('procesverbal.sections.object')} page={1} testid="seksioni-objekti">
         {textField('objekti_inspektuar', { area: true })}

@@ -1199,26 +1199,13 @@
     "articlesOnRequest": "Otvori zahtev",
     "noConfirmedArticles": "Na zahtevu još nije potvrđen nijedan član.",
     "articlesHint": "Članovi se biraju i potvrđuju na stranici „Pronađi član u pravnoj bazi” zahteva; ovde se beleže kako su potvrđeni.",
-    "typeBox": {
-      "suggested": "Predloženo",
-      "status": {
-        "waiting": "Na čekanju: izaberite vrstu",
-        "approved": "Sa odobrenjem",
-        "reasonMissing": "Bez odobrenja: nedostaje razlog",
-        "withoutApproval": "Bez odobrenja, uz razlog"
-      },
-      "readOnly": "Samo za čitanje",
-      "help": "Izaberite kako je inspekcija pokrenuta i da li je obavljena uz odobrenje. Predlog sistema je unapred izabran; promenite ga ako ne odgovara.",
-      "helpReadOnly": "Izbori inspektora; ovde se samo prikazuju.",
-      "approval": "Odobrenje",
-      "withHint": "Inspekcija je obavljena uz potrebno odobrenje.",
-      "withoutHint": "Bez prethodnog odobrenja; upišite razlog ispod.",
-      "circumstances": "Okolnosti inspekcije",
-      "reason": {
-        "ankese": "Predloženo „{{type}}”: zahtev {{numri}} je žalba građanina (Zakon 08/L-067, član 25)."
-      },
-      "saved": "Izbori su sačuvani",
-      "save": "Sačuvaj vrstu i odobrenje"
+    "circumstances": {
+      "title": "Okolnosti inspekcije",
+      "help": "Obično „Ne“. Izaberite „Da“ samo ako se to desilo.",
+      "hint": {
+        "munguar_perfaqesuesi": "Navedite pod „{{field}}“ ko je bio prisutan umesto njega.",
+        "miratimi_fizikisht": "Navedite pod „{{field}}“ gde je odobrenje postavljeno."
+      }
     }
   },
   "results": {

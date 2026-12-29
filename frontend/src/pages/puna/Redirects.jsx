@@ -1,9 +1,8 @@
 import { Navigate, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from '../../auth/useAuth'
 import { panelPath } from '../../nav/back'
-import VendimGjobe from '../vendim/VendimGjobe'
 import VendimetGjobe from '../vendim/VendimetGjobe'
-import { decisionPath, legacyTarget } from './routes'
+import { legacyTarget } from './routes'
 
 /* STEP 40: the old addresses of the flow lead to the new pages (a bookmark, a link in a notification, an old
    tab): /inspektor/rastet, /procesverbalet, /vendimet-gjobe, /drejtor/anuluara. The search and the filters
@@ -22,12 +21,11 @@ export function DecisionsForRole() {
   return <LegacyRedirect page="vendimet" />
 }
 
-/** STEP 42: /vendim-gjobe/:id — the decision for the inspector and the admin; the director's old address of a
-    decision leads to their read-only view /drejtor/vendimet/:id (the search and the hash come along). */
-export function DecisionForRole() {
-  const { user } = useAuth()
+/** STEP 43: STEP 42 gave the director's decision its own address, /drejtor/vendimet/:id; the decision is again one
+    page for everyone, /vendim-gjobe/:id (read-only for the director: the server gives them no action), and a link
+    to the old address still opens it. */
+export function DirectorDecisionRedirect() {
   const { id } = useParams()
   const location = useLocation()
-  if (user?.role === 'drejtor') return <Navigate to={`${decisionPath('drejtor', id)}${location.search}${location.hash}`} replace />
-  return <VendimGjobe />
+  return <Navigate to={`/vendim-gjobe/${id}${location.search}${location.hash}`} replace />
 }

@@ -428,7 +428,7 @@ def test_from_the_complaint_to_the_printed_decision(app, api, seed_users, tmp_pa
         name, pdf = downloaded(app, f"[data-testid=vendim-rresht][data-id='{vendim_id}'] [data-testid=shkarko-rresht]")
         assert name.endswith(".pdf") and number in " ".join(p.extract_text() for p in pdf.pages)
         app.find(f"[data-testid=vendim-rresht][data-id='{vendim_id}'] [data-testid=shiko]").click()
-        app.wait_path(f"/drejtor/vendimet/{vendim_id}")  # STEP 42: the director's read-only view
+        app.wait_path(f"/vendim-gjobe/{vendim_id}")  # STEP 43: the same page, read-only for the director
         app.find("[data-testid=vendim-preview]")
         for testid in ("lesho", "korrigjo", "anulo", "ruaj-dorezimin", "ruaj-pagesen"):
             assert app.driver.find_elements(By.CSS_SELECTOR, f"[data-testid={testid}]") == [], testid
@@ -494,7 +494,7 @@ def test_a_team_case_is_in_both_inspectors_lists(app, api, seed_users):
         other.driver.quit()
 
 
-# --- no fine: no "Gjenero vendim" ------------------------------------------------------------------------------------
+# --- no fine: "Gjenero vendim" is there but disabled (STEP 43: on every procesverbal; only a fine has a decision) ------
 
 def test_a_case_without_a_fine_has_no_krijo_vendim(app, api, seed_users):
     inspector, kerkesa_id, pv_id = confirmed_procesverbal(api, seed_users, fine=False)
@@ -502,7 +502,9 @@ def test_a_case_without_a_fine_has_no_krijo_vendim(app, api, seed_users):
     app.open("/inspektor/procesverbalet?tab=perfunduar")
     row = pv_row(app, pv_id)
     assert row.get_attribute("data-decision") == ""
-    assert row.find_elements(By.CSS_SELECTOR, "[data-testid=gjenero-vendim]") == []
+    button = row.find_element(By.CSS_SELECTOR, "[data-testid=gjenero-vendim]")
+    assert not button.is_enabled() and "masa" in button.get_attribute("data-mungon").split()
+    assert row.find_element(By.CSS_SELECTOR, "[data-testid=gjenero-wrap]").get_attribute("title") == "Zgjidh masën Gjobë"
     assert row.find_elements(By.CSS_SELECTOR, "[data-testid=printo-rresht]")  # it can still be printed
     open_requests(app)
     assert request_row(app, kerkesa_id).get_attribute("data-step") == "done"

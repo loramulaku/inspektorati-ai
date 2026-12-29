@@ -1,0 +1,73 @@
+STEP 43 — Quick fixes: "Lloji dhe miratimi" back as it was, "Rrethanat e inspektimit" redesigned, the
+decisions as before STEP 42 but only on the inspector's side
+
+=========================================================================
+WHAT CHANGED
+=========================================================================
+1) "Lloji dhe miratimi" — back as before STEP 42
+   - The box is again the one from before STEP 42 (commit eae4968): the inspection type as a dropdown with
+     its description and "Shiko dokumentin", "Me miratim / Pa miratim", the reason when there is no
+     approval, and the deviation reason. The autosave works as before.
+   - The STEP 42 version is removed: the cards, the status badge, the box's own "Ruaj", the suggestion
+     line (LlojiMiratimi.jsx, the helpers TYPE_BOX_FIELDS / typeBoxStatus, the locale keys
+     procesverbal.typeBox.*, and the API field lloji_sugjeruar that only it used).
+
+2) "Rrethanat e inspektimit" — redesigned (inside "Lloji dhe miratimi", under the approval)
+   - Before: three tall Po/Jo blocks side by side, with "Jo" a large filled dark-teal block.
+   - Now: a small heading with one line of help ("Zakonisht «Jo». Zgjidhni «Po» vetëm nëse ndodhi
+     kështu."), then one compact row per question: the question on the left and a small Jo/Po switch on
+     the right.
+     · "Jo" is the calm default: a white pill on a light grey track, with no colour.
+     · "Po" is the exception: the pill turns amber and the row gets a light amber background and border.
+   - When "Po" is chosen, what goes with it opens right under the question:
+     · "Pranimi i inspektimit u refuzua" → the existing field "Refuzimi i pranimit (deklarata e subjektit
+       / kush refuzoi)". Going back to "Jo" clears it, as before.
+     · "Ka munguar përfaqësuesi i subjektit" and "Miratimi u vendos fizikisht" have no field of their own
+       in the procesverbal. Following "no data/logic change", they open a short note instead, which says
+       to write it under "Gjetjet" (who was present / where the approval was placed). The note is not
+       shown on a read-only procesverbal.
+   - The saved values are the same as before (true / false, and the refusal's description). The rows are
+     as wide as the form's other fields.
+   - Keyboard: each switch is one tab stop, and the arrow keys move between Jo and Po (a radiogroup named
+     by its question, with aria-checked). The focus ring is visible.
+   - The same ids and data-value attributes as the form's other toggles, so the old tests still work.
+   - Light and dark mode (the warning tokens), 1366×768 and phone width (the rows wrap and never scroll
+     sideways).
+   - Texts in sq/en/sr: procesverbal.circumstances.{title, help, hint.*}.
+
+3) The decisions — as before STEP 42, only on the inspector's side
+   - The decision pages are again the pre-STEP-42 ones (GjeneroVendim, VendimGjobe, VendimetLista,
+     App routes, AfatetCard). The decision is again one page for everyone, /vendim-gjobe/:id. It is
+     read-only for the director because the server gives the director no action; the director can view
+     and print it.
+   - STEP 42's separate address /drejtor/vendimet/:id now only redirects to /vendim-gjobe/:id, so old
+     links still work.
+   - "Gjenero vendim" is on every confirmed procesverbal, on its page and on its row in the inspector's
+     "Procesverbalet". It opens the generator for that procesverbal. Without the measure "Gjobë" it is
+     disabled and says why ("Zgjidh masën Gjobë"): the decision logic is unchanged, and only a fine has a
+     decision.
+   - Unchanged from STEP 42: the inspector generates, edits, corrects, issues, annuls and prints. The
+     server refuses every decision or procesverbal write by the director (403). The templates and the
+     validation are untouched.
+
+4) Found while testing: the report printed yesterday's date just after midnight
+   - /raporti used the UTC day for "today": from 00:00 to 01:00 in Kosovo, the printed header said
+     yesterday and the default period ended a day early. It now uses the local day (localDay, moved to
+     utils/date.js and shared with the decision page), with a Vitest test. The STEP 42 print test caught
+     it when the run crossed midnight.
+
+=========================================================================
+TESTS (targeted, as asked; not the full suite)
+=========================================================================
+   - test/e2e/test_step43_ui.py (new), one test per item:
+     · the "Lloji dhe miratimi" box is back (dropdown, Me/Pa miratim, reason, deviation, saved);
+     · the Rrethanat rows (Jo by default, Po amber, the detail field opens and saves, the keyboard,
+       phone width);
+     · the inspector: procesverbal → "Gjenero vendim" → decision → issued → printed;
+     · the director: read-only procesverbal and decision, print and download, the API refuses.
+   - The older Selenium files that used the STEP 42 box or the STEP 42 director address were brought back
+     to the old dropdown and address, and rerun.
+   - Vitest (a new test for the circumstances list), oxlint, build.
+
+Screenshots (tests' own database): docs/43-screenshots/para (before, STEP 42) and pas (after):
+1 all "Jo", 2 the refusal "Po" with its description, 3 dark mode, 4 phone width.

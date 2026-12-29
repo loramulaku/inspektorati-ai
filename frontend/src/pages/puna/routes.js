@@ -32,9 +32,3 @@ export function legacyTarget(page, role, search = '') {
   const rest = params.toString()
   return rest ? `${path}?${rest}` : path
 }
-
-/** STEP 42: the address of one decision — the director's read-only view is /drejtor/vendimet/:id (their old
-    /vendim-gjobe/:id leads there); the inspector and the admin open /vendim-gjobe/:id. */
-export function decisionPath(role, id) {
-  return role === 'drejtor' ? `/drejtor/vendimet/${id}` : `/vendim-gjobe/${id}`
-}

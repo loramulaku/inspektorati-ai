@@ -17,9 +17,9 @@ import ListToolbar, { ListTabs } from './ListToolbar'
 import { decisionStep } from './work'
 
 /* "Procesverbalet" (STEP 40).
-   - The inspector: their procesverbale, drafts and confirmed ones (tabs). A draft: "Vazhdo". A confirmed one
-     with the measure Gjobë: "Krijo vendim" (the STEP 35 generator) or "Hap vendimin"; without a fine, no
-     decision button.
+   - The inspector: their procesverbale, drafts and confirmed ones (tabs). A draft: "Vazhdo". A confirmed one:
+     "Gjenero vendim" (the STEP 35 generator) or "Hap vendimin"; STEP 43: on every confirmed one — without the
+     measure Gjobë it is disabled and says so (the decision logic is unchanged: only a fine has a decision).
    - The director ("Procesverbalet e përfunduara"): the confirmed ones only (the server sends no draft),
      read-only — view, print, download — with the search and the filters. */
 
@@ -104,7 +104,7 @@ function Row({ row, director, onError }) {
           </Button>
         )}
         {row.status === 'perfunduar' && <PdfActions path={pdfPath(row)} name={`${row.numri_serik}.pdf`} title={row.numri_serik} onError={onError} />}
-        {!director && (step === 'create' || step === 'blocked' || step === 'open') && (
+        {!director && row.status === 'perfunduar' && fine && step !== 'inProgress' && (
           <GjeneroVendim procesverbalId={row.id} state={fine} canCreate articles={null} label={t('work.decision.create')} />
         )}
       </span>

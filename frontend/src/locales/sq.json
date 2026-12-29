@@ -1192,26 +1192,13 @@
     "articlesOnRequest": "Hap kërkesën",
     "noConfirmedArticles": "Ende nuk është konfirmuar asnjë nen në kërkesë.",
     "articlesHint": "Nenet zgjidhen dhe konfirmohen te “Gjej nenin në bazën ligjore” e kërkesës; këtu shënohen ashtu siç janë konfirmuar.",
-    "typeBox": {
-      "suggested": "Sugjeruar",
-      "status": {
-        "waiting": "Në pritje: zgjidhni llojin",
-        "approved": "Me miratim",
-        "reasonMissing": "Pa miratim: mungon arsyeja",
-        "withoutApproval": "Pa miratim, me arsye"
-      },
-      "readOnly": "Vetëm për lexim",
-      "help": "Zgjidhni si u nis inspektimi dhe nëse u krye me miratim. Sugjerimi i sistemit është zgjedhur paraprakisht; ndryshojeni nëse nuk përputhet.",
-      "helpReadOnly": "Zgjedhjet e inspektorit; këtu vetëm shihen.",
-      "approval": "Miratimi",
-      "withHint": "Inspektimi u krye me miratimin e nevojshëm.",
-      "withoutHint": "Pa miratim paraprak; shkruani arsyen më poshtë.",
-      "circumstances": "Rrethanat e inspektimit",
-      "reason": {
-        "ankese": "Sugjeruar «{{type}}»: kërkesa {{numri}} është ankesë e qytetarit (Ligji 08/L-067, neni 25)."
-      },
-      "saved": "Zgjedhjet janë ruajtur",
-      "save": "Ruaj llojin dhe miratimin"
+    "circumstances": {
+      "title": "Rrethanat e inspektimit",
+      "help": "Zakonisht «Jo». Zgjidhni «Po» vetëm nëse ndodhi kështu.",
+      "hint": {
+        "munguar_perfaqesuesi": "Shënoni te «{{field}}» kush ishte i pranishëm në vend të tij.",
+        "miratimi_fizikisht": "Shënoni te «{{field}}» ku u vendos miratimi."
+      }
     }
   },
   "results": {

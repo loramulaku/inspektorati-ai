@@ -4,8 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import { Alert, Button, Field, Pill, Select } from '../../components/ui'
-import { useAuth } from '../../auth/useAuth'
-import { decisionPath } from '../puna/routes'
 import { missingText } from './helpers'
 import { SCENARIOS } from './tekst'
 
@@ -19,7 +17,6 @@ import { SCENARIOS } from './tekst'
 export default function GjeneroVendim({ procesverbalId, state, canCreate, articles: given = [], label }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { user } = useAuth()
   const [open, setOpen] = useState(false)
   const [scenario, setScenario] = useState('A')
   const [loaded, setLoaded] = useState(null)
@@ -55,7 +52,7 @@ export default function GjeneroVendim({ procesverbalId, state, canCreate, articl
   if (state.vendim_id) {
     return (
       // ONE button (STEP 37): it opens the decision's full-screen view; the state is a quiet suffix
-      <Button size="sm" variant="secondary" to={decisionPath(user?.role, state.vendim_id)} data-testid="hap-vendimin" data-status={state.statusi}>
+      <Button size="sm" variant="secondary" to={`/vendim-gjobe/${state.vendim_id}`} data-testid="hap-vendimin" data-status={state.statusi}>
         <Gavel size={15} aria-hidden="true" />
         {t('fineDecision.button.view')}
         <span className="font-medium text-ink-2">· {state.numri ?? t(`fineDecision.status.${state.statusi}`)}</span>

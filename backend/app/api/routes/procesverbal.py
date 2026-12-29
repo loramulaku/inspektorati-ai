@@ -79,7 +79,6 @@ def _out(db, pv, user):
         "bazat": [BazaShort(id=b.id, titulli=b.titulli, attachment_id=b.attachment_id, aktiv=b.aktiv)
                   for b in service.bazat_of(db, pv)],
         "lloji_inspektimit": LlojInspektimiShort.model_validate(kind) if kind else None,
-        "lloji_sugjeruar": service.suggested_type(db, kerkese),
         "devijimi_arsyeja": EmerShort.model_validate(reason) if reason else None,
         "mostrat": [EmerShort.model_validate(m) for m in service.mostrat_of(db, pv)],
         "nenet": confirmed_out(db, pv.kerkesa_id),

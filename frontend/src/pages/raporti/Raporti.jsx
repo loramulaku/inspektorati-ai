@@ -5,6 +5,7 @@ import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import { TABLE } from '../../components/table'
 import { Alert, Button, Card, Field, Input, ScrollX, Stema } from '../../components/ui'
+import { localDay } from '../../utils/date'
 import { downloadFile } from '../../utils/download'
 import { bucketLabel, exportName, filterParams, shortDate } from '../evidenca/helpers'
 
@@ -15,7 +16,9 @@ import { bucketLabel, exportName, filterParams, shortDate } from '../evidenca/he
    and the page numbers at the foot of each page. */
 
 const yearStart = () => `${new Date().getFullYear()}-01-01`
-const today = () => new Date().toISOString().slice(0, 10)
+// STEP 43: the local day — the UTC one (toISOString) printed yesterday's date and ended the period a day early
+// between midnight and 01:00 in Kosovo
+const today = () => localDay()
 
 function periodText(t, { nga, deri }) {
   if (nga && deri) return `${shortDate(nga)} – ${shortDate(deri)}`

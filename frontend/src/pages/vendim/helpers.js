@@ -139,11 +139,8 @@ export function missingText(t, missing) {
   return MISSING_ORDER.filter((m) => missing.includes(m)).map((m) => t(`fineDecision.button.missing.${m}`)).join(' · ')
 }
 
-/** The day in the user's time zone as YYYY-MM-DD (toISOString is UTC: just after midnight in Kosovo it
-    would still say yesterday, and the date pickers' max would refuse today). */
-export function localDay(now = new Date()) {
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-}
+/** The day in the user's time zone (the date pickers' max would otherwise refuse today just after midnight). */
+export { localDay } from '../../utils/date'
 
 /** The case register (where the appeals are handled) is the director's and the admin's page only. */
 export function opensRegister(role) {

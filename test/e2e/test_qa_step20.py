@@ -32,7 +32,6 @@ from app.db.models import (
 from app.db.session import SessionLocal
 from pdf_view import open_viewer, print_and_close
 from test_procesverbal_ui import PDF, db_get, set_value, wait_saved
-from type_box import chosen_type, choose_type, type_titles
 
 SUMMARY = "Zënia e trotuarit me materiale ndërtimore pa lejen e organit kompetent."  # the fake AI's
 
@@ -198,11 +197,11 @@ def test_qa2_fill_strategy_sessions_confirm_reopen_and_pdf(app, api, seed_users,
         f"KA-{suffix}", f"KB-{suffix}"]                                                # card numbers
     contact = [i.get_attribute("value") for i in rows[0].find_elements(By.CSS_SELECTOR, "input")]
     assert a["email"] in contact                                                       # contact of the first
-    assert chosen_type(app) == "Inspektim sipas ankesës/parashtresës"
+    assert Select(app.find("#pv-lloji_inspektimit")).first_selected_option.text == "Inspektim sipas ankesës/parashtresës"
     # the admin's list (STEP 23): the seeded inspection types, in order (other tests may add more)
     seeded = ["Inspektim i planifikuar", "Inspektim i paplanifikuar (ex officio)", "Inspektim sipas ankesës/parashtresës",
               "Riinspektim", "Inspektim i përbashkët", "Inspektim i jashtëzakonshëm/urgjent"]
-    assert [t for t in type_titles(app) if t in seeded] == seeded
+    assert [t for t in option_texts(app, "#pv-lloji_inspektimit") if t in seeded] == seeded
     assert checked(app, "pv-me_miratim") == "true"
     for toggle in ("pv-pranimi_refuzuar", "pv-munguar_perfaqesuesi", "pv-miratimi_fizikisht"):
         assert checked(app, toggle) == "false", toggle
@@ -233,7 +232,7 @@ def test_qa2_fill_strategy_sessions_confirm_reopen_and_pdf(app, api, seed_users,
     app.find("#pv-arsyeja_pa_miratim").send_keys("Rrezik i menjëhershëm për këmbësorët")
     click(app, "#pv-pranimi_refuzuar button[data-value='true']")
     Select(app.find("#pv-devijimi_arsyeja")).select_by_visible_text("Mbrojtja e shëndetit publik")
-    choose_type(app, "Inspektim i jashtëzakonshëm/urgjent")
+    Select(app.find("#pv-lloji_inspektimit")).select_by_visible_text("Inspektim i jashtëzakonshëm/urgjent")
     assert f"{titles[2]}" not in " ".join(o.text for o in Select(app.find("#pv-bazat")).options)  # inactive: not offered
     Select(app.find("#pv-bazat")).select_by_visible_text(titles[0])
     Select(app.find("#pv-bazat")).select_by_visible_text(titles[1])
@@ -300,7 +299,7 @@ def test_qa2_fill_strategy_sessions_confirm_reopen_and_pdf(app, api, seed_users,
     app.find("[data-testid=konfirmo-po]").click()
     app.wait_text(f"Procesverbali {serial} u përfundua.")
     assert app.find("#pv-data_perfundimit").get_attribute("value") == date.today().isoformat()
-    for css in ("#pv-subjekti", "#pv-gjetjet", "#pv-lloji_inspektimit button[role=radio]", "#pv-masa_id",
+    for css in ("#pv-subjekti", "#pv-gjetjet", "#pv-lloji_inspektimit", "#pv-masa_id",
                 "#pv-me_miratim button[data-value='true']"):
         assert not app.find(css).is_enabled(), css
     assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=ruaj-draft]") == []
@@ -315,7 +314,7 @@ def test_qa2_fill_strategy_sessions_confirm_reopen_and_pdf(app, api, seed_users,
     # --- the director only reads (STEP 42); A reopens, sets an earlier end date and confirms again --
     app.login(director["email"], director["password"], expect_path="/drejtor")
     app.open(f"/procesverbal/{pv_id}")
-    app.find("[data-testid=lloji-vetem-lexim]")
+    assert not app.find("#pv-lloji_inspektimit").is_enabled()
     assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=konfirmo]") == []
     assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=rihap]") == []
     assert not app.find("#pv-subjekti").is_enabled()                                  # the director does not edit

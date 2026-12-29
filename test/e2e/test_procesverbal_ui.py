@@ -28,7 +28,6 @@ from app.db.models import (
 )
 from app.db.session import SessionLocal
 from pdf_view import open_viewer, pages_text, print_and_close
-from type_box import chosen_type, choose_type, type_titles
 
 PDF = b"%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n"
 
@@ -111,7 +110,7 @@ def test_team_legal_basis_and_procesverbal_end_to_end(app, api, seed_users, tmp_
     rows = app.find("[data-testid=inspektoret-pv]")
     assert [li.get_attribute("data-id") for li in rows.find_elements(By.CSS_SELECTOR, "li")] == [str(first["id"]), str(second["id"])]
     assert rows.find_element(By.CSS_SELECTOR, "[data-field=nr_karteles]").get_attribute("value") == card
-    assert chosen_type(app) == "Inspektim sipas ankesës/parashtresës"
+    assert Select(app.find("#pv-lloji_inspektimit")).first_selected_option.text == "Inspektim sipas ankesës/parashtresës"
 
     # confirming too early lists what is missing
     app.find("[data-testid=konfirmo]").click()

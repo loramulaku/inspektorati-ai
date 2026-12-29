@@ -137,14 +137,6 @@ def complaint_type(db: Session):
                                                   LlojInspektimi.aktiv.is_(True)).order_by(LlojInspektimi.id).limit(1))
 
 
-def suggested_type(db: Session, kerkese):
-    """STEP 42: the inspection type the system suggests for the case, with the reason's code — a citizen's
-    complaint → "Inspektim sipas ankesës/parashtresës" (Law 08/L-067, art. 25); the same one defaults() fills in.
-    None when there is no suggestion (a request for a service, or the type is inactive / missing)."""
-    kind = complaint_type(db) if kerkese.lloji == "ankese" else None
-    return {"id": kind.id, "arsyeja": "ankese"} if kind else None
-
-
 def defaults(db: Session, kerkese):
     """Every field the system can fill from the case (subject, address, team, type, measure)."""
     subjekt = db.get(Subjekt, kerkese.subjekt_id) if kerkese.subjekt_id else None

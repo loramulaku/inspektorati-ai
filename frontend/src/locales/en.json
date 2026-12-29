@@ -1192,26 +1192,13 @@
     "articlesOnRequest": "Open the request",
     "noConfirmedArticles": "No article has been confirmed on the request yet.",
     "articlesHint": "The articles are selected and confirmed on the request's “Find the article in the legal database”; they are recorded here as confirmed.",
-    "typeBox": {
-      "suggested": "Suggested",
-      "status": {
-        "waiting": "Waiting: choose the type",
-        "approved": "With approval",
-        "reasonMissing": "Without approval: reason missing",
-        "withoutApproval": "Without approval, reason given"
-      },
-      "readOnly": "Read-only",
-      "help": "Choose how the inspection started and whether it was done with approval. The system's suggestion is preselected; change it if it does not fit.",
-      "helpReadOnly": "The inspector's choices; here they are only shown.",
-      "approval": "Approval",
-      "withHint": "The inspection was done with the required approval.",
-      "withoutHint": "No prior approval; write the reason below.",
-      "circumstances": "Circumstances of the inspection",
-      "reason": {
-        "ankese": "Suggested “{{type}}”: request {{numri}} is a citizen's complaint (Law 08/L-067, art. 25)."
-      },
-      "saved": "The choices are saved",
-      "save": "Save the type and approval"
+    "circumstances": {
+      "title": "Inspection circumstances",
+      "help": "Usually “No”. Choose “Yes” only if it happened.",
+      "hint": {
+        "munguar_perfaqesuesi": "Note under “{{field}}” who was present instead.",
+        "miratimi_fizikisht": "Note under “{{field}}” where the approval was placed."
+      }
     }
   },
   "results": {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dateTime, longDate } from './date'
+import { dateTime, localDay, longDate } from './date'
 
 describe('longDate', () => {
   it('writes weekday, day and month in Albanian, lowercase', () => {
@@ -19,5 +19,12 @@ describe('dateTime', () => {
   it('shows a dash when there is no date', () => {
     expect(dateTime(null)).toBe('—')
     expect(dateTime(undefined)).toBe('—')
+  })
+})
+
+describe('localDay', () => {
+  it('is the day on the user\'s clock, also just after midnight (not the UTC day)', () => {
+    expect(localDay(new Date(2026, 11, 30, 0, 30))).toBe('2026-12-30')
+    expect(localDay(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
   })
 })

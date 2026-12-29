@@ -330,7 +330,6 @@ def test_scenario_d_order_not_complied_with_then_annulled(app, api, seed_users, 
     row = app.find(f"[data-testid=vendimet-gjobe] [data-id='{vendim_id}']")
     assert "10065****29" in row.text and "1006543229" not in app.text()
     app.open(f"/vendim-gjobe/{vendim_id}")
-    app.wait_path(f"/drejtor/vendimet/{vendim_id}")
     app.find("[data-testid=printo]")
     assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=anulo]") == []
     app.logout()

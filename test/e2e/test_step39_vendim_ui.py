@@ -191,11 +191,10 @@ def test_only_the_author_and_the_case_team_can_correct(app, api, seed_users):
     assert ids(app, "[data-testid=korrigjo]") == []
     app.logout()
 
-    # the director only reads (STEP 42): the old address leads to the read-only view, and the API refuses
+    # the director only reads (STEP 42; STEP 43: the same page, read-only for them), and the API refuses
     director = seed_users["drejtor"]
     app.login(director["email"], director["password"], expect_path="/drejtor")
     app.open(f"/vendim-gjobe/{vendim_id}")
-    app.wait_path(f"/drejtor/vendimet/{vendim_id}")
     app.find("[data-testid=vendim-statusi][data-status=leshuar]")
     assert ids(app, "[data-testid=korrigjo]") == []
     status, body = api._call("POST", f"/vendim-gjobe/{vendim_id}/korrigjo",

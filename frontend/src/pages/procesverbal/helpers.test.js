@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import i18n from '../../i18n'
 import {
+  CIRCUMSTANCES,
+  circumstanceDetail,
   EDITABLE_FIELDS,
   OTHER_REASON,
   addableInspectors,
@@ -18,8 +20,6 @@ import {
   toForm,
   toggleId,
   viewerUrl,
-  TYPE_BOX_FIELDS,
-  typeBoxStatus,
 } from './helpers'
 
 const PV = {
@@ -234,17 +234,11 @@ describe('small helpers', () => {
   })
 })
 
-describe('the "Lloji dhe miratimi" badge (STEP 42)', () => {
-  it('says what the box still needs, or how it was done', () => {
-    expect(typeBoxStatus({ lloji_inspektimit_id: '', me_miratim: true })).toEqual({ key: 'waiting', tone: 'amber' })
-    expect(typeBoxStatus({ lloji_inspektimit_id: '3', me_miratim: true })).toEqual({ key: 'approved', tone: 'green' })
-    expect(typeBoxStatus({ lloji_inspektimit_id: '3', me_miratim: false, arsyeja_pa_miratim: '  ' }).key).toBe('reasonMissing')
-    expect(typeBoxStatus({ lloji_inspektimit_id: '3', me_miratim: false, arsyeja_pa_miratim: 'Rrezik' }).key).toBe('withoutApproval')
-  })
-
-  it('the box\'s own "Ruaj" follows its fields only', () => {
-    expect(TYPE_BOX_FIELDS).toContain('lloji_inspektimit_id')
-    expect(TYPE_BOX_FIELDS).toContain('me_miratim')
-    expect(TYPE_BOX_FIELDS).not.toContain('gjetjet')
+describe('the inspection circumstances (STEP 43)', () => {
+  it('are the three yes/no fields, the refusal opening its own description', () => {
+    expect(CIRCUMSTANCES).toEqual(['pranimi_refuzuar', 'munguar_perfaqesuesi', 'miratimi_fizikisht'])
+    expect(circumstanceDetail('pranimi_refuzuar')).toEqual({ field: 'pranimi_refuzuar_pershkrimi' })
+    expect(circumstanceDetail('munguar_perfaqesuesi')).toEqual({ note: 'munguar_perfaqesuesi' })
+    expect(circumstanceDetail('miratimi_fizikisht')).toEqual({ note: 'miratimi_fizikisht' })
   })
 })
