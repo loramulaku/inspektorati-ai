@@ -5,6 +5,7 @@ import {
   cellMark,
   figureGroups,
   figureLabel,
+  figureTableRows,
   missingByInspector,
   periodDay,
   periodText,
@@ -46,6 +47,24 @@ describe('the figures', () => {
 
   it('are grouped as on the printed report', () => {
     expect(figureGroups(rows).map((g) => [g.code, g.rows.length])).toEqual([['llojet', 2], ['lendet', 1], ['masat', 1]])
+  })
+
+  it('give the table one unique key per line, even when a group and its row share a code (STEP 42)', () => {
+    // as the server sends them: the group "procesverbale" holds the row "procesverbale"
+    const real = [
+      { kodi: 'inspektime', grupi_kodi: 'llojet' },
+      { kodi: 'procesverbale', grupi_kodi: 'procesverbale' },
+      { kodi: 'masa:1', grupi_kodi: 'masat' },
+    ]
+    const lines = figureTableRows(real)
+    expect(lines.map((l) => [l.kind, l.code ?? l.row.kodi])).toEqual([
+      ['group', 'llojet'], ['row', 'inspektime'], ['group', 'procesverbale'], ['row', 'procesverbale'], ['group', 'masat'], ['row', 'masa:1'],
+    ])
+    const keys = lines.map((l) => l.key)
+    expect(new Set(keys).size).toBe(keys.length)
+    // a group that comes back later (rows out of order) is a second heading with its own key
+    const again = figureTableRows([...real, { kodi: 'urdhera', grupi_kodi: 'llojet' }]).map((l) => l.key)
+    expect(new Set(again).size).toBe(again.length)
   })
 
   it('translate the fixed rows and show the names from the database as they are', () => {

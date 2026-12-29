@@ -5,6 +5,7 @@ Before STEP 39 "Të caktuarat" listed only status "caktuar" (a case vanished onc
 confirmed) and a case with a cancellation request was in two tabs at once.
 """
 
+import time
 import uuid
 from datetime import date, timedelta
 from urllib.parse import parse_qs, urlparse
@@ -221,3 +222,26 @@ def test_a_case_whose_inspector_is_on_leave_waits_for_another(app, api, seed_use
     finally:  # back at work: the other tests' rotation stays as it was
         api._call("PATCH", f"/pushim/{body['id']}/kthim", {"data_reale_kthimit": date.today().isoformat()},
                   token=api.token(seed_users["drejtor"]))
+
+
+def test_a_tab_clicked_while_the_search_waits_for_the_typing_to_pause_is_kept(app, api, seed_users):
+    """STEP 42 (found on the real setup): the search box searched 300 ms after the last key with the page's handler
+    of THAT moment, which still knew the old tab; a tab clicked within the pause jumped back to the old one."""
+    word = tag()
+    waiting_id = api.create_kerkesa(f"Ndriçimi i rrugës nuk punon (rasti {word}).", lokacioni=f"Rruga Ylli {word}")
+    open_page(app, seed_users, "?tab=assigned")
+    for target in ("waiting", "requests", "cancelled", "closed", "assigned"):
+        box = app.find("[data-testid=kerko]")
+        box.send_keys(Keys.CONTROL, "a")
+        box.send_keys(f"ylli {word} {target}")
+        app.find(f"[role=tab][data-tab='{target}']").click()  # at once: within the pause
+        time.sleep(0.8)  # the pause is over: the search went out
+        assert app.find(f"[role=tab][data-tab='{target}']").get_attribute("aria-selected") == "true", target
+        assert query_of(app) == {"tab": [target], "q": [f"ylli {word} {target}"]}, query_of(app)
+    # and the search itself still works on the tab it ended on
+    box = app.find("[data-testid=kerko]")
+    box.send_keys(Keys.CONTROL, "a")
+    box.send_keys(f"ylli {word}")
+    tab(app, "waiting")
+    app.wait(lambda d: [c.get_attribute("data-id") for c in d.find_elements(By.CSS_SELECTOR, "[data-testid=kerkesa-caktim]")]
+             == [str(waiting_id)], "the waiting tab did not filter")

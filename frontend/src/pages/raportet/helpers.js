@@ -54,6 +54,17 @@ export function figureGroups(rows) {
   return groups
 }
 
+/** The figures table's body in order: each group's heading, then its rows, each with its own React key. A group
+    and a row may share a code (the group "procesverbale" holds the row "procesverbale"), so the two kinds keep
+    their keys apart: one key space made React warn of two children with the same key on every half-year and
+    year report (STEP 42). */
+export function figureTableRows(rows) {
+  return figureGroups(rows).flatMap((group, index) => [
+    { kind: 'group', key: `grupi-${index}-${group.code}`, code: group.code },
+    ...group.rows.map((row) => ({ kind: 'row', key: `rreshti-${row.kodi}`, row })),
+  ])
+}
+
 /** The missing weekly reports, per inspector: [{ name, weeks: [{nga, deri}] }]. */
 export function missingByInspector(missing) {
   const people = []

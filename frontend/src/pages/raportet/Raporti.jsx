@@ -13,7 +13,7 @@ import { panelPath } from '../../nav/back'
 import { dateTime } from '../../utils/date'
 import { shortDate } from '../caktimi/helpers'
 import PdfShikuesi from '../procesverbal/PdfShikuesi'
-import { CELLS, MANUAL_TYPES, addDaysIso, canEditRows, cellMark, figureGroups, figureLabel, missingByInspector, periodText } from './helpers'
+import { CELLS, MANUAL_TYPES, addDaysIso, canEditRows, cellMark, figureLabel, figureTableRows, missingByInspector, periodText } from './helpers'
 
 /* A work report (STEP 30): the weekly table of the official template, or the six-month / annual
    report (summary, figures from the system, main activities, challenges). Every text is editable
@@ -407,14 +407,15 @@ function FiguresTable({ rows, headers, testid }) {
           </tr>
         </thead>
         <tbody>
-          {figureGroups(rows).map((group) => [
-            <tr key={group.code}>
-              <th colSpan={headers.length + 2} className="bg-page px-3 py-1.5 text-caption font-semibold text-ink">
-                {t(`reports.groups.${group.code}`)}
-              </th>
-            </tr>,
-            ...group.rows.map((row) => (
-              <tr key={row.kodi} data-kodi={row.kodi}>
+          {figureTableRows(rows).map(({ kind, key, code, row }) =>
+            kind === 'group' ? (
+              <tr key={key}>
+                <th colSpan={headers.length + 2} className="bg-page px-3 py-1.5 text-caption font-semibold text-ink">
+                  {t(`reports.groups.${code}`)}
+                </th>
+              </tr>
+            ) : (
+              <tr key={key} data-kodi={row.kodi}>
                 <td className="px-3 py-1.5 text-ink">{figureLabel(t, row)}</td>
                 {row.vlerat.map((value, index) => (
                   <td key={index} className={`num px-2 py-1.5 ${value ? 'text-ink' : 'text-ink-2'}`}>
@@ -425,8 +426,8 @@ function FiguresTable({ rows, headers, testid }) {
                   {row.gjithsej}
                 </td>
               </tr>
-            )),
-          ])}
+            ),
+          )}
         </tbody>
       </table>
     </div>
@@ -459,8 +460,18 @@ function PeriodSections({ report, editable, onSave }) {
       )}
 
       <Card>
-        <h2 className="text-card-title font-bold text-ink">{t('reports.sections.summary')}</h2>
-        <EditableText id="raport-permbledhja" value={report.permbledhja} editable={editable} onSave={(value) => onSave({ permbledhja: value })} rows={5} />
+        {/* STEP 42: the section's title names its text box (axe: a form field without a label) */}
+        <h2 id="raport-permbledhja-titulli" className="text-card-title font-bold text-ink">
+          {t('reports.sections.summary')}
+        </h2>
+        <EditableText
+          id="raport-permbledhja"
+          aria-labelledby="raport-permbledhja-titulli"
+          value={report.permbledhja}
+          editable={editable}
+          onSave={(value) => onSave({ permbledhja: value })}
+          rows={5}
+        />
       </Card>
 
       <Card>
@@ -491,8 +502,17 @@ function PeriodSections({ report, editable, onSave }) {
       </Card>
 
       <Card>
-        <h2 className="text-card-title font-bold text-ink">{t('reports.sections.challenges')}</h2>
-        <EditableText id="raport-sfidat" value={report.sfidat} editable={editable} onSave={(value) => onSave({ sfidat: value })} rows={4} />
+        <h2 id="raport-sfidat-titulli" className="text-card-title font-bold text-ink">
+          {t('reports.sections.challenges')}
+        </h2>
+        <EditableText
+          id="raport-sfidat"
+          aria-labelledby="raport-sfidat-titulli"
+          value={report.sfidat}
+          editable={editable}
+          onSave={(value) => onSave({ sfidat: value })}
+          rows={4}
+        />
       </Card>
     </>
   )

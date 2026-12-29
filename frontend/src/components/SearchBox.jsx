@@ -1,16 +1,26 @@
 import { Search, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { searchSender } from '../utils/search'
 
 /* The search field (STEP 39): a magnifier, the text, × to clear. The typed text shows at once; onSearch is
    called once the typing pauses (`delay` ms), so a list is asked for once per pause, not per key. The value
-   comes from outside (the URL's ?q=) and follows it when it changes there (back / forward). Escape clears. */
+   comes from outside (the URL's ?q=) and follows it when it changes there (back / forward). Escape clears.
+   STEP 42: the pause ends in the newest onSearch (searchSender), so a tab clicked meanwhile is kept. */
 
 export default function SearchBox({ value, onSearch, placeholder, label, delay = 300, testid = 'kerko', className = '', children, ...props }) {
   const { t } = useTranslation()
   const [text, setText] = useState(value ?? '')
-  const timer = useRef(null)
   const sent = useRef(value ?? '')
+  const sender = useRef(null)
+  if (sender.current === null) sender.current = searchSender(delay, onSearch)
+  // every render's onSearch: it knows the URL as it is now (a tab clicked during the pause included)
+  useLayoutEffect(() => {
+    sender.current.update((next) => {
+      sent.current = next
+      onSearch(next)
+    })
+  })
 
   // the URL changed by itself (back / forward, a link): show what it says
   useEffect(() => {
@@ -20,18 +30,15 @@ export default function SearchBox({ value, onSearch, placeholder, label, delay =
     }
   }, [value])
 
-  useEffect(() => () => clearTimeout(timer.current), [])
+  useEffect(() => () => sender.current.cancel(), [])
 
   function send(next) {
-    clearTimeout(timer.current)
-    sent.current = next
-    onSearch(next)
+    sender.current.send(next)
   }
 
   function change(next) {
     setText(next)
-    clearTimeout(timer.current)
-    timer.current = setTimeout(() => send(next), delay)
+    sender.current.change(next)
   }
 
   function clear() {

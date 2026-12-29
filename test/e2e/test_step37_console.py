@@ -32,19 +32,33 @@ ALLOWED_CONSOLE = [
 def pages(ids):
     inspector = ["/inspektor", "/inspektor/kerkesat", "/inspektor/pushimet", "/inspektor/raportet",
                  f"/kerkesat/{ids['kerkesa']}/kategorizim", "/baza-ligjore", "/njoftimet", "/inspektor/procesverbalet",
-                 f"/procesverbal/{ids['pv']}", "/biseda", "/harta", f"/raportet/{ids['raport']}", "/inspektor/vendimet",
+                 f"/procesverbal/{ids['pv']}", "/biseda", "/harta", f"/raportet/{ids['raport']}",
+                 f"/raportet/{ids['raport_gjashtemujor']}", "/inspektor/vendimet",
                  f"/vendim-gjobe/{ids['vendim']}"]
     director = ["/drejtor", "/drejtor/caktimi", "/drejtor/caktimi?tab=cancelled", "/drejtor/pushimet", "/drejtor/pushimet/kalendari",
                 "/drejtor/inspektore", "/drejtor/baza-ligjore", "/harta/vendet-e-mesuara",
                 f"/kerkesat/{ids['kerkesa']}/kategorizim", "/baza-ligjore", "/njoftimet", "/drejtor/procesverbalet",
                 f"/procesverbal/{ids['pv']}", "/biseda", "/harta", "/evidenca", "/raporti", "/raportet",
-                "/llojet-parashtreses", f"/raportet/{ids['raport']}", "/drejtor/vendimet", f"/vendim-gjobe/{ids['vendim']}"]
+                "/llojet-parashtreses", f"/raportet/{ids['raport']}", f"/raportet/{ids['raport_vjetor']}", "/drejtor/vendimet",
+                f"/vendim-gjobe/{ids['vendim']}"]
     admin = ["/admin", "/admin/perdoruesit", "/admin/titujt", "/admin/kategorite", "/admin/audit", "/admin/baza-ligjore",
              "/admin/llojet-inspektimit", "/admin/arsyet-devijimit", "/admin/llojet-mostrave", "/admin/masat",
              "/admin/shablloni-vendimit", "/evidenca", "/raporti", "/raportet", "/llojet-parashtreses", "/vendimet-gjobe",
              f"/vendim-gjobe/{ids['vendim']}"]
     public = ["/", "/kerkese", "/gjurmo", f"/gjurmo/{ids['numri']}", f"/kerkese/konfirmim/{ids['numri']}", "/kycu"]
     return {"inspektor": inspector, "drejtor": director, "admin": admin, "qytetar": public}
+
+
+def periodic_reports(api, inspector_token, seed_users):
+    """STEP 42: an inspector's half-year report and the director's year report — they have the table of figures
+    (its groups and rows once shared React keys: "two children with the same key" on every such report; the weekly
+    one has no such table). The ids for pages()."""
+    status, half = api._call("POST", "/raportet", {"lloji": "gjashtemujor", "data": MONDAY.isoformat()}, token=inspector_token)
+    assert status in (200, 201), half
+    status, year = api._call("POST", "/raportet/drejtoria", {"lloji": "vjetor", "data": MONDAY.isoformat()},
+                             token=api.token(seed_users["drejtor"]))
+    assert status in (200, 201), year
+    return {"raport_gjashtemujor": half["raport"]["id"], "raport_vjetor": year["raport"]["id"]}
 
 
 @pytest.fixture
@@ -101,6 +115,7 @@ def test_no_page_logs_an_error_or_gets_an_unexpected_error_answer(logged_driver,
     assert status in (200, 201), report
     status, body = api._call("GET", f"/kerkesa/{kerkesa_id}", token=token)
     ids = {"kerkesa": kerkesa_id, "pv": pv_id, "vendim": vendim["id"], "raport": report["raport"]["id"],
+           **periodic_reports(api, token, seed_users),
            "numri": body["numri_gjurmimit"]}
     app = App(logged_driver, servers["web"])
     accounts = {"inspektor": inspector, "drejtor": seed_users["drejtor"], "admin": seed_users["admin"]}

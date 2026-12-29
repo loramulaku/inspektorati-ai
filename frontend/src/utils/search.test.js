@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { fold, matchesAll, matchRank, searchWords, withQuery } from './search'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fold, matchesAll, matchRank, searchSender, searchWords, withQuery } from './search'
 
 describe('search helpers (STEP 39)', () => {
   it('folds the Albanian letters and capitals: ë = e, ç = c', () => {
@@ -36,5 +36,37 @@ describe('search helpers (STEP 39)', () => {
     expect(withQuery(params, ' gashi ').toString()).toBe('tab=requests&q=gashi')
     expect(withQuery(params, '').toString()).toBe('tab=requests')
     expect(params.toString()).toBe('tab=requests&q=old') // not changed in place
+  })
+})
+
+describe('the search box pause (STEP 42)', () => {
+  afterEach(() => vi.useRealTimers())
+
+  it('searches once the typing pauses, with the handler of NOW, not of the render the key was typed in', () => {
+    vi.useFakeTimers()
+    const calls = []
+    const sender = searchSender(300, (text) => calls.push(['old tab', text]))
+    sender.change('ura')
+    sender.change('ura e')
+    // a tab clicked during the pause: a new render, a new handler (it knows the new tab)
+    sender.update((text) => calls.push(['new tab', text]))
+    vi.advanceTimersByTime(299)
+    expect(calls).toEqual([])
+    vi.advanceTimersByTime(1)
+    expect(calls).toEqual([['new tab', 'ura e']]) // once, the last text, the new tab kept
+  })
+
+  it('Enter / × send at once and drop the pending search; cancel drops it too', () => {
+    vi.useFakeTimers()
+    const calls = []
+    const sender = searchSender(300, (text) => calls.push(text))
+    sender.change('ura')
+    sender.send('')
+    vi.advanceTimersByTime(1000)
+    expect(calls).toEqual([''])
+    sender.change('lumi')
+    sender.cancel()
+    vi.advanceTimersByTime(1000)
+    expect(calls).toEqual([''])
   })
 })

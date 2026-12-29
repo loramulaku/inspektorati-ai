@@ -44,3 +44,35 @@ export function withQuery(params, query) {
   else next.delete('q')
   return next
 }
+
+/** The search box's pause before it searches (STEP 39), now with the NEWEST handler (STEP 42). The box gives
+    the handler of each render (`update`); when the typing pauses the text goes to the one current then, never
+    to the one of the render the key was typed in. Before, a tab clicked within the pause (Caktimi, the lists)
+    was undone: the old handler wrote the search into the URL as it was before the click, with the old tab. */
+export function searchSender(delay, onSearch) {
+  let handler = onSearch
+  let timer = null
+  return {
+    update(next) {
+      handler = next
+    },
+    /** typed: search once the typing pauses */
+    change(text) {
+      clearTimeout(timer)
+      timer = setTimeout(() => {
+        timer = null
+        handler(text)
+      }, delay)
+    },
+    /** now (Enter, ×, Escape) */
+    send(text) {
+      clearTimeout(timer)
+      timer = null
+      handler(text)
+    },
+    cancel() {
+      clearTimeout(timer)
+      timer = null
+    },
+  }
+}
