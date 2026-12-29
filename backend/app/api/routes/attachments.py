@@ -1,4 +1,9 @@
-"""Download a file attached to a kërkesë. Staff only (citizens' personal data)."""
+"""Download a file attached to a kërkesë. Staff only (citizens' personal data).
+
+    GET /attachments/{id}/download    the file itself
+    GET /attachments/{id}/miniatura   STEP 42: a photo's thumbnail (JPEG, 480 px), for the request's gallery;
+                                      the same access rule as the download
+"""
 
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import FileResponse
@@ -9,6 +14,7 @@ from app.core import config
 from app.core.errors import ApiError
 from app.db.models import Attachment, Perdorues
 from app.db.session import get_db
+from app.services import skedaret
 
 router = APIRouter(prefix="/attachments", tags=["attachments"])
 
@@ -16,12 +22,8 @@ NOT_FOUND = "Skedari nuk u gjet"
 MEDIA_TYPES = {".pdf": "application/pdf", ".jpg": "image/jpeg", ".png": "image/png"}
 
 
-@router.get("/{attachment_id}/download")
-def download(
-    attachment_id: int,
-    db: Session = Depends(get_db),
-    user: Perdorues = Depends(get_current_user),
-):
+def _checked(db, attachment_id, user):
+    """(the attachment, its path on the disk) if this user may open it; 403 / 404 otherwise."""
     attachment = db.get(Attachment, attachment_id)
     if attachment is None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "file_not_found", NOT_FOUND)
@@ -49,9 +51,28 @@ def download(
     path = (config.UPLOAD_DIR / attachment.path).resolve()
     if not path.is_relative_to(config.UPLOAD_DIR) or not path.is_file():
         raise ApiError(status.HTTP_404_NOT_FOUND, "file_not_found", NOT_FOUND)
+    return attachment, path
 
+
+@router.get("/{attachment_id}/download")
+def download(
+    attachment_id: int,
+    db: Session = Depends(get_db),
+    user: Perdorues = Depends(get_current_user),
+):
+    _, path = _checked(db, attachment_id, user)
     return FileResponse(
         path,
         media_type=MEDIA_TYPES.get(path.suffix.lower(), "application/octet-stream"),
         filename=path.name,
     )
+
+
+@router.get("/{attachment_id}/miniatura")
+def thumbnail(attachment_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(get_current_user)):
+    attachment, path = _checked(db, attachment_id, user)
+    small = skedaret.thumbnail(attachment, path)
+    if small is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "thumbnail_not_found", "Ky skedar nuk ka miniaturë")
+    # private: a citizen's photo is never kept by a shared cache; the browser may keep it for a while
+    return FileResponse(small, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=3600"})

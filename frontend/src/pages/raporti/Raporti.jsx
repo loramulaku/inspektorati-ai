@@ -1,15 +1,18 @@
-import { Download } from 'lucide-react'
+import { Download, Printer } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import { TABLE } from '../../components/table'
-import { Alert, Button, Card, Field, Input } from '../../components/ui'
+import { Alert, Button, Card, Field, Input, ScrollX, Stema } from '../../components/ui'
 import { downloadFile } from '../../utils/download'
 import { bucketLabel, exportName, filterParams, shortDate } from '../evidenca/helpers'
 
 /* "Raporti statistikor" (director, admin): the deadline-compliance numbers of a period,
-   laid out like the officer's official sheet, with the signature block and PDF / Excel. */
+   laid out like the officer's official sheet, with the signature block and PDF / Excel.
+   STEP 42: "Printo" prints the report alone (index.css, .raporti-print): no sidebar, header or buttons, A4
+   portrait, a heading with the municipality, the period and the day it was printed, the tables on the page width,
+   and the page numbers at the foot of each page. */
 
 const yearStart = () => `${new Date().getFullYear()}-01-01`
 const today = () => new Date().toISOString().slice(0, 10)
@@ -55,7 +58,7 @@ export default function Raporti() {
   return (
     <AppShell section="nav.report" title={t('report.title')} subtitle={t('report.subtitle')}>
       {error && <Alert onClose={() => setError('')}>{error}</Alert>}
-      <Card data-testid="raporti-periudha">
+      <Card className="print:hidden" data-testid="raporti-periudha">
         <div className="flex flex-wrap items-end gap-3">
           <Field label={t('report.from')} htmlFor="r-nga">
             <Input id="r-nga" type="date" value={period.nga} onChange={set('nga')} />
@@ -64,6 +67,10 @@ export default function Raporti() {
             <Input id="r-deri" type="date" value={period.deri} onChange={set('deri')} />
           </Field>
           <div className="flex flex-1 flex-wrap justify-end gap-2">
+            <Button size="sm" variant="outline" onClick={() => window.print()} disabled={!report} data-testid="printo-raportin">
+              <Printer size={15} aria-hidden="true" />
+              {t('report.print')}
+            </Button>
             <Button size="sm" variant="soft" onClick={() => download('pdf')} data-testid="export-pdf">
               <Download size={14} aria-hidden="true" />
               {t('report.exportPdf')}
@@ -78,12 +85,25 @@ export default function Raporti() {
 
       {!report && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}
       {report && (
-        <Card className="mx-auto w-full max-w-[820px] gap-5 !px-8 !py-7" data-testid="raporti">
+        <Card className="raporti-print mx-auto w-full max-w-[820px] gap-5 !px-8 !py-7" data-testid="raporti">
+          {/* only on paper: who issues it, for which period, printed when */}
+          <div className="raporti-print-koka hidden items-center gap-4 border-b-2 border-ink pb-3 print:flex" data-testid="raporti-koka">
+            <Stema className="h-14" />
+            <div className="flex flex-1 flex-col">
+              <span className="text-caption font-semibold">{t('report.printState')}</span>
+              <span className="text-body font-bold">{t('brand.municipality')}</span>
+              <span className="text-caption">{t('report.printOffice')}</span>
+            </div>
+            <div className="flex flex-col text-right text-caption">
+              <span>{t('report.periodLabel', { period: periodText(t, shownPeriod) })}</span>
+              <span>{t('report.printedOn', { date: shortDate(today()) })}</span>
+            </div>
+          </div>
           <div className="text-center">
             <h2 className="text-card-title font-bold text-ink">{t('report.title')}</h2>
             <p className="text-meta text-ink-2">{t('report.periodLabel', { period: periodText(t, shownPeriod) })}</p>
           </div>
-          <div className={TABLE.scroll}>
+          <ScrollX label={t('report.title')}>
           <table className={`${TABLE.table} min-w-[420px] text-body`} data-testid="raporti-treguesit">
             <thead>
               <tr className="text-meta text-ink-2">
@@ -104,8 +124,8 @@ export default function Raporti() {
               ))}
             </tbody>
           </table>
-          </div>
-          <div className={TABLE.scroll}>
+          </ScrollX>
+          <ScrollX label={t('report.category')}>
           <table className={`${TABLE.table} min-w-[520px] text-body`} data-testid="raporti-kategorite">
             <thead>
               <tr className="text-meta text-ink-2">
@@ -132,7 +152,7 @@ export default function Raporti() {
               </tr>
             </tbody>
           </table>
-          </div>
+          </ScrollX>
           <div className="mt-8 grid gap-6 text-body text-ink sm:grid-cols-3" data-testid="raporti-nenshkrimi">
             {['signDate', 'signProtocol', 'signature'].map((key) => (
               <div key={key} className="flex flex-col gap-6">

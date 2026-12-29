@@ -308,7 +308,8 @@
     "nenet_not_in_team": "Only the request's team inspectors or the director can confirm the articles.",
     "nen_already_confirmed": "This article is already confirmed for this case.",
     "nen_not_confirmed": "This article is not confirmed for this case.",
-    "nenet_locked": "The minutes are confirmed: the request's articles do not change (the director can reopen them).",
+    "nenet_locked": "The minutes are confirmed: the request's articles do not change (an inspector of the team can reopen them).",
+    "kompetenca_locked": "The minutes are confirmed: the competence and the escalation do not change (an inspector of the team can reopen them).",
     "nenet_case_closed": "The request is closed or cancelled: the articles do not change.",
     "procesverbal_case_decided": "The request is decided or cancelled: the minutes cannot be reopened (first reopen the decision in the case register).",
     "lloji_not_allowed": "The type and deadline are confirmed by the request's inspector (or the director).",
@@ -350,18 +351,18 @@
     "date_future": "The decision date cannot be in the future",
     "vendim_incomplete": "Fill in the required fields before issuing",
     "personal_invalid": "A personal number has 10 digits",
-    "annul_director_only": "Only the director can annul the decision",
     "delivery_invalid": "The delivery date must be between the decision date and today",
     "payment_date_invalid": "The payment date must be between the decision date and today",
     "payment_too_low": "The amount paid is below the amount due",
     "payment_too_high": "The amount paid cannot exceed the fine",
     "number_not_manual": "This decision's number was given by the system",
     "number_taken": "This number belongs to another decision of this year",
-    "procesverbal_has_fine": "The minutes have an issued fine decision: the director must annul it first",
+    "procesverbal_has_fine": "The minutes have an issued fine decision: annul the decision first",
     "template_empty": "Fill in every field of the template",
     "template_placeholder": "The text has unknown fields (allowed: {dite_pagese} and {dite_ankese})",
     "template_conflict": "The template was changed meanwhile: refresh",
-    "scenario_invalid": "Choose the scenario"
+    "scenario_invalid": "Choose the scenario",
+    "annul_team_only": "Only an inspector of the request's team can annul the decision"
   },
   "landing": {
     "eyebrow": "Municipal inspectorate · Municipality of Vushtrri",
@@ -513,7 +514,7 @@
       "firstTime": "Escalation: no earlier measure for this subject, so it starts at “{{step}}”.",
       "repeat": "Escalation: the subject already had “{{before}}”, so the next step is “{{step}}”."
     },
-    "measureHint": "The chosen step is filled in as the procesverbal's measure; “Fine” leads to “Create decision”.",
+    "measureHint": "The chosen step is filled in as the procesverbal's measure; “Fine” leads to “Generate decision”.",
     "save": "Save the change",
     "confirm": "Confirm the choice",
     "useSuggestion": "Use the suggestion",
@@ -649,7 +650,8 @@
     "reassigned": "Request {{numri}} was reassigned to {{name}}.",
     "lowConfidence": "Low confidence",
     "emptyHint": "New requests appear here as soon as the AI has analyzed them.",
-    "aiPending": "Awaiting AI analysis"
+    "aiPending": "Awaiting AI analysis",
+    "openLabel": "Open request {{numri}}"
   },
   "registerInspector": {
     "title": "Register inspector",
@@ -741,11 +743,14 @@
     "registeredBy": "Registered by",
     "notYet": "Not recorded yet",
     "close": "Close",
-    "returnHint": "The return date is the first day back at work."
+    "returnHint": "The return date is the first day back at work.",
+    "barLabelFull": "{{name}} · {{type}} · back {{date}}"
   },
   "publicHeader": {
     "home": "Home",
-    "track": "Track a request"
+    "track": "Track a request",
+    "submit": "Submit a request",
+    "nav": "Citizen portal"
   },
   "form": {
     "badge": "Public service · no account",
@@ -1034,7 +1039,9 @@
     "noneFree": "No other inspector is available.",
     "removeTitle": "Remove {{name}} from the team?",
     "removeText": "The inspector will no longer see case {{numri}} and is notified of the change.",
-    "removeConfirm": "Remove from team"
+    "removeConfirm": "Remove from team",
+    "addTitle": "Add an inspector to the team of {{numri}}",
+    "addHint": "Choose an available inspector. “Cancel”, Esc or a click outside closes this without changing anything."
   },
   "bases": {
     "title": "Legal bases of inspection",
@@ -1184,7 +1191,28 @@
     "confirmedArticles": "Articles confirmed on the request",
     "articlesOnRequest": "Open the request",
     "noConfirmedArticles": "No article has been confirmed on the request yet.",
-    "articlesHint": "The articles are selected and confirmed on the request's “Find the article in the legal database”; they are recorded here as confirmed."
+    "articlesHint": "The articles are selected and confirmed on the request's “Find the article in the legal database”; they are recorded here as confirmed.",
+    "typeBox": {
+      "suggested": "Suggested",
+      "status": {
+        "waiting": "Waiting: choose the type",
+        "approved": "With approval",
+        "reasonMissing": "Without approval: reason missing",
+        "withoutApproval": "Without approval, reason given"
+      },
+      "readOnly": "Read-only",
+      "help": "Choose how the inspection started and whether it was done with approval. The system's suggestion is preselected; change it if it does not fit.",
+      "helpReadOnly": "The inspector's choices; here they are only shown.",
+      "approval": "Approval",
+      "withHint": "The inspection was done with the required approval.",
+      "withoutHint": "No prior approval; write the reason below.",
+      "circumstances": "Circumstances of the inspection",
+      "reason": {
+        "ankese": "Suggested “{{type}}”: request {{numri}} is a citizen's complaint (Law 08/L-067, art. 25)."
+      },
+      "saved": "The choices are saved",
+      "save": "Save the type and approval"
+    }
   },
   "results": {
     "ne_proces": "In progress",
@@ -1274,7 +1302,8 @@
       "saved": "The case was saved.",
       "nothing": "There are no changes to save."
     },
-    "emptyHint": "Change the filters or the period to see other cases."
+    "emptyHint": "Change the filters or the period to see other cases.",
+    "toSummary": "Summary table"
   },
   "report": {
     "title": "Statistical report",
@@ -1297,7 +1326,11 @@
     "signProtocol": "Protocol no.",
     "signature": "Signature",
     "exportPdf": "Download PDF",
-    "exportExcel": "Download Excel"
+    "exportExcel": "Download Excel",
+    "print": "Print",
+    "printState": "Republic of Kosovo",
+    "printOffice": "Directorate for Inspections · Municipal Inspectorate",
+    "printedOn": "Printed on {{date}}"
   },
   "deadlineTypes": {
     "title": "Submission types",
@@ -1418,7 +1451,7 @@
     "searchResults": "Search results for “{{query}}”",
     "showSuggested": "Show the suggested articles",
     "backToCase": "Back to case {{numri}}",
-    "locked": "The minutes are confirmed: the articles do not change (the director can reopen them).",
+    "locked": "The minutes are confirmed: the articles do not change (an inspector of the team can reopen them).",
     "readOnly": "Only the request's team inspectors or the director confirm the articles.",
     "chosenTitle": "Articles chosen by the inspector",
     "chosenSubtitle": "The request's inspector chooses the articles; here they are read-only.",
@@ -2271,14 +2304,14 @@
       "createAnyway": "Create without"
     },
     "procesverbals": {
-      "subtitle": "Your minutes: drafts in progress and confirmed ones. From a confirmed one with a fine: “Create decision”.",
+      "subtitle": "Your minutes: drafts in progress and confirmed ones. From a confirmed one with a fine: “Generate decision”.",
       "doneTitle": "Finished minutes",
       "doneSubtitle": "Only the minutes the inspectors confirmed — to read, print and download.",
       "doneEmpty": "No finished minutes yet.",
       "doneEmptyHint": "Minutes appear here as soon as the inspector confirms them."
     },
     "decision": {
-      "create": "Create decision",
+      "create": "Generate decision",
       "continue": "Continue",
       "state": "Decision: {{state}}",
       "inProgress": "Decision in progress (inspector)",
@@ -2306,5 +2339,20 @@
         "anuluar": "No annulled decision."
       }
     }
+  },
+  "attachments": {
+    "title": "The citizen's attachments",
+    "count_one": "{{count}} file",
+    "count_other": "{{count}} files",
+    "none": "The citizen sent no files.",
+    "photos": "Photos",
+    "openPhoto": "Open the photo {{name}}",
+    "viewerTitle": "{{name}} ({{n}} of {{total}})",
+    "previous": "Previous photo",
+    "next": "Next photo",
+    "counter": "{{n}} / {{total}}",
+    "download": "Download",
+    "downloadName": "Download {{name}}",
+    "open": "Open"
   }
 }

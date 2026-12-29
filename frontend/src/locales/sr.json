@@ -308,7 +308,8 @@
     "nenet_not_in_team": "Samo inspektori tima zahteva ili direktor mogu da potvrde članove.",
     "nen_already_confirmed": "Ovaj član je već potvrđen za ovaj predmet.",
     "nen_not_confirmed": "Ovaj član nije potvrđen za ovaj predmet.",
-    "nenet_locked": "Zapisnik je potvrđen: članovi zahteva se ne menjaju (direktor ga može ponovo otvoriti).",
+    "nenet_locked": "Zapisnik je potvrđen: članovi zahteva se ne menjaju (inspektor tima ga može ponovo otvoriti).",
+    "kompetenca_locked": "Zapisnik je potvrđen: nadležnost i stepen se ne menjaju (inspektor tima ga može ponovo otvoriti).",
     "nenet_case_closed": "Zahtev je zatvoren ili otkazan: članovi se ne menjaju.",
     "procesverbal_case_decided": "Zahtev je rešen ili otkazan: zapisnik se ne može ponovo otvoriti (najpre ponovo otvorite odluku u evidenciji predmeta).",
     "lloji_not_allowed": "Vrstu i rok potvrđuje inspektor zahteva (ili direktor).",
@@ -350,18 +351,18 @@
     "date_future": "Datum rešenja ne može biti u budućnosti",
     "vendim_incomplete": "Popunite obavezna polja pre izdavanja",
     "personal_invalid": "Lični broj ima 10 cifara",
-    "annul_director_only": "Samo direktor može da poništi rešenje",
     "delivery_invalid": "Datum uručenja mora biti između datuma rešenja i danas",
     "payment_date_invalid": "Datum plaćanja mora biti između datuma rešenja i danas",
     "payment_too_low": "Plaćeni iznos je manji od dugovanog",
     "payment_too_high": "Plaćeni iznos ne može biti veći od kazne",
     "number_not_manual": "Broj ovog rešenja je dao sistem",
     "number_taken": "Ovaj broj pripada drugom rešenju ove godine",
-    "procesverbal_has_fine": "Zapisnik ima izdato rešenje o kazni: direktor ga prvo mora poništiti",
+    "procesverbal_has_fine": "Zapisnik ima izdato rešenje o kazni: prvo poništite rešenje",
     "template_empty": "Popunite sva polja šablona",
     "template_placeholder": "Tekst ima nepoznata polja (dozvoljeno: {dite_pagese} i {dite_ankese})",
     "template_conflict": "Šablon je u međuvremenu izmenjen: osvežite",
-    "scenario_invalid": "Izaberite scenario"
+    "scenario_invalid": "Izaberite scenario",
+    "annul_team_only": "Rešenje može poništiti samo inspektor iz tima zahteva"
   },
   "landing": {
     "eyebrow": "Opštinski inspektorat · Opština Vučitrn",
@@ -514,7 +515,7 @@
       "firstTime": "Eskalacija: subjekt nema raniju meru, počinje se sa „{{step}}”.",
       "repeat": "Eskalacija: subjekt je već imao „{{before}}”, sledeći korak je „{{step}}”."
     },
-    "measureHint": "Izabrani korak se upisuje kao mera u zapisnik; „Kazna” vodi do „Kreiraj rešenje”.",
+    "measureHint": "Izabrani korak se upisuje kao mera u zapisnik; „Kazna” vodi do „Generiši rešenje”.",
     "save": "Sačuvaj izmenu",
     "confirm": "Potvrdi izbor",
     "useSuggestion": "Vrati predlog",
@@ -651,7 +652,8 @@
     "reassigned": "Zahtev {{numri}} je ponovo dodeljen inspektoru {{name}}.",
     "lowConfidence": "Niska pouzdanost",
     "emptyHint": "Novi zahtevi se pojavljuju ovde čim ih AI analizira.",
-    "aiPending": "Čeka AI analizu"
+    "aiPending": "Čeka AI analizu",
+    "openLabel": "Otvori zahtev {{numri}}"
   },
   "registerInspector": {
     "title": "Registruj inspektora",
@@ -746,11 +748,14 @@
     "registeredBy": "Evidentirao/la",
     "notYet": "Još nije evidentirano",
     "close": "Zatvori",
-    "returnHint": "Datum povratka je prvi radni dan."
+    "returnHint": "Datum povratka je prvi radni dan.",
+    "barLabelFull": "{{name}} · {{type}} · povratak {{date}}"
   },
   "publicHeader": {
     "home": "Početna",
-    "track": "Prati zahtev"
+    "track": "Prati zahtev",
+    "submit": "Podnesi zahtev",
+    "nav": "Portal za građane"
   },
   "form": {
     "badge": "Javna usluga · bez naloga",
@@ -1041,7 +1046,9 @@
     "noneFree": "Nijedan drugi inspektor nije dostupan.",
     "removeTitle": "Ukloniti {{name}} iz tima?",
     "removeText": "Inspektor više neće videti predmet {{numri}} i biće obavešten o promeni.",
-    "removeConfirm": "Ukloni iz tima"
+    "removeConfirm": "Ukloni iz tima",
+    "addTitle": "Dodaj inspektora u tim za {{numri}}",
+    "addHint": "Izaberite slobodnog inspektora. „Otkaži”, Esc ili klik van prozora ga zatvaraju bez ikakve promene."
   },
   "bases": {
     "title": "Pravni osnovi inspekcije",
@@ -1191,7 +1198,28 @@
     "confirmedArticles": "Članovi potvrđeni na zahtevu",
     "articlesOnRequest": "Otvori zahtev",
     "noConfirmedArticles": "Na zahtevu još nije potvrđen nijedan član.",
-    "articlesHint": "Članovi se biraju i potvrđuju na stranici „Pronađi član u pravnoj bazi” zahteva; ovde se beleže kako su potvrđeni."
+    "articlesHint": "Članovi se biraju i potvrđuju na stranici „Pronađi član u pravnoj bazi” zahteva; ovde se beleže kako su potvrđeni.",
+    "typeBox": {
+      "suggested": "Predloženo",
+      "status": {
+        "waiting": "Na čekanju: izaberite vrstu",
+        "approved": "Sa odobrenjem",
+        "reasonMissing": "Bez odobrenja: nedostaje razlog",
+        "withoutApproval": "Bez odobrenja, uz razlog"
+      },
+      "readOnly": "Samo za čitanje",
+      "help": "Izaberite kako je inspekcija pokrenuta i da li je obavljena uz odobrenje. Predlog sistema je unapred izabran; promenite ga ako ne odgovara.",
+      "helpReadOnly": "Izbori inspektora; ovde se samo prikazuju.",
+      "approval": "Odobrenje",
+      "withHint": "Inspekcija je obavljena uz potrebno odobrenje.",
+      "withoutHint": "Bez prethodnog odobrenja; upišite razlog ispod.",
+      "circumstances": "Okolnosti inspekcije",
+      "reason": {
+        "ankese": "Predloženo „{{type}}”: zahtev {{numri}} je žalba građanina (Zakon 08/L-067, član 25)."
+      },
+      "saved": "Izbori su sačuvani",
+      "save": "Sačuvaj vrstu i odobrenje"
+    }
   },
   "results": {
     "ne_proces": "U toku",
@@ -1284,7 +1312,8 @@
       "saved": "Predmet je sačuvan.",
       "nothing": "Nema izmena za čuvanje."
     },
-    "emptyHint": "Promenite filtere ili period da biste videli druge predmete."
+    "emptyHint": "Promenite filtere ili period da biste videli druge predmete.",
+    "toSummary": "Zbirna tabela"
   },
   "report": {
     "title": "Statistički izveštaj",
@@ -1307,7 +1336,11 @@
     "signProtocol": "Br. protokola",
     "signature": "Potpis",
     "exportPdf": "Preuzmi PDF",
-    "exportExcel": "Preuzmi Excel"
+    "exportExcel": "Preuzmi Excel",
+    "print": "Štampaj",
+    "printState": "Republika Kosovo",
+    "printOffice": "Direkcija za inspekcije · Opštinski inspektorat",
+    "printedOn": "Odštampano {{date}}"
   },
   "deadlineTypes": {
     "title": "Vrste podnesaka",
@@ -1429,7 +1462,7 @@
     "searchResults": "Rezultati pretrage za „{{query}}”",
     "showSuggested": "Prikaži predložene članove",
     "backToCase": "Nazad na predmet {{numri}}",
-    "locked": "Zapisnik je potvrđen: članovi se ne menjaju (direktor ga može ponovo otvoriti).",
+    "locked": "Zapisnik je potvrđen: članovi se ne menjaju (inspektor tima ga može ponovo otvoriti).",
     "readOnly": "Samo inspektori tima zahteva ili direktor potvrđuju članove.",
     "chosenTitle": "Članovi koje je izabrao inspektor",
     "chosenSubtitle": "Članove bira inspektor zahteva; ovde su samo za čitanje.",
@@ -2289,14 +2322,14 @@
       "createAnyway": "Kreiraj bez člana"
     },
     "procesverbals": {
-      "subtitle": "Vaši zapisnici: nacrti u radu i potvrđeni. Iz potvrđenog sa kaznom: „Kreiraj rešenje”.",
+      "subtitle": "Vaši zapisnici: nacrti u radu i potvrđeni. Iz potvrđenog sa kaznom: „Generiši rešenje”.",
       "doneTitle": "Završeni zapisnici",
       "doneSubtitle": "Samo zapisnici koje su inspektori potvrdili — za čitanje, štampu i preuzimanje.",
       "doneEmpty": "Još nema završenih zapisnika.",
       "doneEmptyHint": "Zapisnik se pojavljuje ovde čim ga inspektor potvrdi."
     },
     "decision": {
-      "create": "Kreiraj rešenje",
+      "create": "Generiši rešenje",
       "continue": "Nastavi",
       "state": "Rešenje: {{state}}",
       "inProgress": "Rešenje u izradi kod inspektora",
@@ -2324,5 +2357,21 @@
         "anuluar": "Nema poništenih rešenja."
       }
     }
+  },
+  "attachments": {
+    "title": "Prilozi građanina",
+    "count_one": "{{count}} datoteka",
+    "count_other": "{{count}} datoteka",
+    "none": "Građanin nije poslao nijednu datoteku.",
+    "photos": "Fotografije",
+    "openPhoto": "Otvori fotografiju {{name}}",
+    "viewerTitle": "{{name}} ({{n}} od {{total}})",
+    "previous": "Prethodna fotografija",
+    "next": "Sledeća fotografija",
+    "counter": "{{n}} / {{total}}",
+    "download": "Preuzmi",
+    "downloadName": "Preuzmi {{name}}",
+    "open": "Otvori",
+    "count_few": "{{count}} datoteke"
   }
 }

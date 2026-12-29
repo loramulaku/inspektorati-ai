@@ -186,15 +186,19 @@ def test_a_correction_is_audited_kept_and_followed_by_the_weekly_line(client, db
     v = issued(client, case, pv_id)
     first = case["people"]["first"]
     assert correct(client, case, v["id"], {"shuma": 100, "pala": {"rruga": "Skënderbeu"}}).status_code == 200
+    # STEP 42: the director only reads; another inspector of the case team corrects too
     assert correct(client, case, v["id"], {"pala": {"rruga": "Skënderbeu 2"}}, reason="Numri i shtëpisë",
-                   who="director").status_code == 200
+                   who="director").status_code == 403
+    assert correct(client, case, v["id"], {"pala": {"rruga": "Skënderbeu 2"}}, reason="Numri i shtëpisë",
+                   who="second").status_code == 200
+    second = case["people"]["second"]
     db.commit()
     rows = db.scalars(select(VendimGjobeVersion).where(VendimGjobeVersion.vendim_id == v["id"]).order_by(VendimGjobeVersion.versioni)).all()
     assert [r.versioni for r in rows] == [1, 2, 3]
     assert [r.te_dhenat["pala"]["rruga"] for r in rows] == ["Dëshmorët", "Skënderbeu", "Skënderbeu 2"]
-    assert rows[2].ndryshuar_nga == case["people"]["director"].id and rows[2].arsyeja == "Numri i shtëpisë"
+    assert rows[2].ndryshuar_nga == second.id and rows[2].arsyeja == "Numri i shtëpisë"
     audits = db.scalars(select(AuditLog).where(AuditLog.veprimi == "vendim_gjobe_korrigjuar").order_by(AuditLog.id)).all()
-    assert [a.perdoruesi_id for a in audits] == [first.id, case["people"]["director"].id]
+    assert [a.perdoruesi_id for a in audits] == [first.id, second.id]
     assert audits[0].vlera_vjeter == {"shuma": 50, "pala": rows[0].te_dhenat["pala"]}
     assert audits[0].vlera_re["shuma"] == 100 and audits[0].vlera_re["versioni"] == 2
     assert audits[0].vlera_re["arsyeja"] == "Gabim shtypi në emër"
@@ -202,21 +206,24 @@ def test_a_correction_is_audited_kept_and_followed_by_the_weekly_line(client, db
     lines = [r.veprimi for r in db.scalars(select(RaportRresht).where(RaportRresht.procesverbal_id == pv_id))]
     assert lines and all(line.endswith(f"U shqiptua gjobë 100 € me vendimin {v['numri']}.") and "50 €" not in line
                          for line in lines)
-    # the directors are told when the author corrects (not when a director does)
-    notes = db.scalars(select(Njoftim).where(Njoftim.kodi == "vendim_gjobe_korrigjuar")).all()
-    assert [n.perdoruesi_id for n in notes] == [case["people"]["director"].id]
-    assert notes[0].parametrat["versioni"] == 2
+    # the directors are told of every correction (only inspectors correct now)
+    notes = db.scalars(select(Njoftim).where(Njoftim.kodi == "vendim_gjobe_korrigjuar").order_by(Njoftim.id)).all()
+    assert [n.perdoruesi_id for n in notes] == [case["people"]["director"].id] * 2
+    assert [n.parametrat["versioni"] for n in notes] == [2, 3]
 
 
-def test_only_the_author_and_the_director_correct(client, db, case):  # noqa: F811
+def test_only_the_author_and_the_case_team_correct(client, db, case):  # noqa: F811
+    """STEP 42: the director's right to correct went to the case team; the director, the admin and an inspector
+    outside the team only read."""
     v = issued(client, case, procesverbal(client, db, case))
-    for who, code in (("second", 403), ("admin", 403), ("outsider", 403)):  # a team member who is not the author
+    for who, code in (("director", 403), ("admin", 403), ("outsider", 403)):
         assert correct(client, case, v["id"], {"shuma": 100}, who=who).status_code == code, who
-    assert get(client, case, v["id"], who="second")["mund_ta_korrigjoje"] is False
+    assert get(client, case, v["id"], who="director")["mund_ta_korrigjoje"] is False
     assert get(client, case, v["id"], who="admin")["mund_ta_korrigjoje"] is False
-    assert get(client, case, v["id"], who="director")["mund_ta_korrigjoje"] is True
-    # the admin and the other team member still read the history
-    assert client.get(f"/vendim-gjobe/{v['id']}/versionet", headers=headers(case, "admin")).json() == []
+    assert get(client, case, v["id"], who="second")["mund_ta_korrigjoje"] is True  # a team member, not the author
+    assert correct(client, case, v["id"], {"shuma": 100}, who="second").status_code == 200
+    # the admin reads the history; an inspector outside the team does not
+    assert [r["versioni"] for r in client.get(f"/vendim-gjobe/{v['id']}/versionet", headers=headers(case, "admin")).json()] in ([1, 2], [2, 1])
     assert client.get(f"/vendim-gjobe/{v['id']}/versionet/1", headers=headers(case, "outsider")).status_code == 403
 
 
@@ -243,7 +250,9 @@ def test_an_annulled_decision_is_not_corrected_and_prints_annulled(client, db, c
     v = issued(client, case, procesverbal(client, db, case))
     assert correct(client, case, v["id"], {"shuma": 100}).status_code == 200
     assert client.post(f"/vendim-gjobe/{v['id']}/anulo", headers=headers(case, "director"),
+                       json={"arsyeja": "Pala e gabuar"}).status_code == 403  # STEP 42: the team annuls
+    assert client.post(f"/vendim-gjobe/{v['id']}/anulo", headers=headers(case),
                        json={"arsyeja": "Pala e gabuar"}).status_code == 200
-    assert correct(client, case, v["id"], {"shuma": 50}, who="director").json()["code"] == "vendim_not_issued"
+    assert correct(client, case, v["id"], {"shuma": 50}).json()["code"] == "vendim_not_issued"
     current = pdf_text(client.get(f"/vendim-gjobe/{v['id']}/versionet/2/pdf", headers=headers(case)))
     assert "IANULUAR" in current and "ZËVENDËSUAR" not in current

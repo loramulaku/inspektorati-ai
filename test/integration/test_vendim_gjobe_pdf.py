@@ -74,7 +74,7 @@ def test_a_draft_is_stamped_and_shows_the_empty_fields(client, db, case):  # noq
 
 def test_an_annulled_decision_says_so(client, db, case):  # noqa: F811
     v = issued(client, case, procesverbal(client, db, case))
-    assert client.post(f"/vendim-gjobe/{v['id']}/anulo", headers=case["headers"]["director"],
+    assert client.post(f"/vendim-gjobe/{v['id']}/anulo", headers=case["headers"]["first"],
                        json={"arsyeja": "Pala e gabuar"}).status_code == 200
     response = download(client, case, v["id"], "director")
     assert response.headers["content-disposition"].endswith('-anuluar.pdf"')

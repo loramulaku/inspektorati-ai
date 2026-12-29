@@ -2,13 +2,13 @@ import { Users, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
-import { Alert, Button, IconButton, Pill, useConfirm } from '../../components/ui'
+import { Alert, Button, IconButton, Modal, Pill, useConfirm } from '../../components/ui'
 import { InspectorPicker } from './CaseActions'
 import { fullName } from './helpers'
 
 /* The team of an assigned case (director): the primary inspector first, then the
-   extra ones. "+ Shto inspektor" adds an available inspector; × removes an extra
-   one (the primary is changed with "Ricakto"). */
+   extra ones. "+ Shto inspektor" adds an available inspector (STEP 42: in a dialog that can be dropped); × removes
+   an extra one (the primary is changed with "Ricakto"). */
 
 export default function Ekipi({ rast, editable, onChanged }) {
   const { t } = useTranslation()
@@ -30,6 +30,12 @@ export default function Ekipi({ rast, editable, onChanged }) {
     } finally {
       setBusy(false)
     }
+  }
+
+  // closing the picker drops the choice and any message: the team is exactly as it was
+  function close() {
+    setFree(null)
+    setError('')
   }
 
   async function openPicker() {
@@ -62,7 +68,7 @@ export default function Ekipi({ rast, editable, onChanged }) {
   return (
     <div className="flex flex-col gap-2" data-testid="ekipi">
       {confirmDialog}
-      {error && <Alert>{error}</Alert>}
+      {error && free === null && <Alert>{error}</Alert>}
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex items-center gap-1.5 text-meta font-semibold text-ink-2">
           <Users size={15} className="text-primary" aria-hidden="true" />
@@ -90,23 +96,35 @@ export default function Ekipi({ rast, editable, onChanged }) {
             )}
           </span>
         ))}
-        {editable && free === null && (
-          <Button size="sm" variant="soft" onClick={openPicker} disabled={busy} data-testid="shto-ne-ekip">
+        {/* kept while its dialog is open, so the focus can come back to it when the dialog closes */}
+        {editable && (
+          <Button size="sm" variant="soft" onClick={openPicker} disabled={busy} aria-haspopup="dialog" aria-expanded={free !== null} data-testid="shto-ne-ekip">
             {t('team.add')}
           </Button>
         )}
       </div>
+      {/* STEP 42: a dialog — "Anulo", Esc or a click outside closes it and nothing is saved or changed */}
       {editable && free !== null && (
-        free.length === 0 ? (
-          <div className="flex items-center gap-2">
-            <span className="text-meta text-ink-2">{t('team.noneFree')}</span>
-            <Button size="sm" variant="secondary" onClick={() => setFree(null)}>
-              {t('common.cancel')}
-            </Button>
-          </div>
-        ) : (
-          <InspectorPicker options={free} busy={busy} confirmLabel={t('team.addConfirm')} onPick={add} onCancel={() => setFree(null)} />
-        )
+        <Modal
+          title={t('team.addTitle', { numri: rast.numri_gjurmimit })}
+          description={free.length ? t('team.addHint') : undefined}
+          onClose={close}
+          testid="shto-ne-ekip-dialog"
+        >
+          {error && <Alert>{error}</Alert>}
+          {free.length === 0 ? (
+            <div className="flex flex-col gap-3">
+              <span className="text-meta text-ink-2">{t('team.noneFree')}</span>
+              <div className="flex justify-end">
+                <Button size="sm" variant="secondary" onClick={close} data-testid="anulo-shtimin">
+                  {t('common.cancel')}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <InspectorPicker options={free} busy={busy} confirmLabel={t('team.addConfirm')} onPick={add} onCancel={close} />
+          )}
+        </Modal>
       )}
     </div>
   )

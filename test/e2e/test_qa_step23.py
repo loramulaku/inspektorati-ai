@@ -26,6 +26,7 @@ from app.db.models import (
 from app.db.session import SessionLocal
 from pdf_view import open_viewer, pages_text, print_and_close
 from test_procesverbal_ui import PDF, set_value, wait_saved
+from type_box import chosen_type, choose_type, type_titles
 
 
 def test_qa_step23_the_new_procesverbal_fields_end_to_end(app, api, seed_users, tmp_path):
@@ -70,7 +71,7 @@ def test_qa_step23_the_new_procesverbal_fields_end_to_end(app, api, seed_users, 
         assert "Shënim për devijimin" not in app.text()
         assert app.driver.find_elements(By.CSS_SELECTOR, "#pv-devijimi_shenim, #pv-devijimi_tjeter") == []
         # the type: a dropdown of the admin's list; the description as help; the PDF link
-        Select(app.find("#pv-lloji_inspektimit")).select_by_visible_text(title)
+        choose_type(app, title)
         app.wait_text("Sipas temës së planit vjetor.")
         assert app.find("[data-testid=lloji-dokumenti]").text == "Shiko dokumentin"
         # the deviation: "Tjetër" reveals the free text

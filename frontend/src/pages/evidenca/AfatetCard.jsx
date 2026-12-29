@@ -4,6 +4,8 @@ import { Link } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import { Alert, Button, Card, Pill } from '../../components/ui'
 import { shortDate } from './helpers'
+import { useAuth } from '../../auth/useAuth'
+import { decisionPath } from '../puna/routes'
 
 /* The director's / admin's dashboard card: open cases near their legal deadline and the
    overdue ones (GET /afatet/paralajmerime; "near" = AFAT_PARALAJMERIM_DITE days or fewer). */
@@ -33,11 +35,12 @@ function CaseList({ items, tone, testId }) {
 /** STEP 35: issued fines not paid by their payment deadline. */
 function UnpaidList({ items }) {
   const { t } = useTranslation()
+  const { user } = useAuth()
   return (
     <ul className="flex flex-col" data-testid="gjoba-pa-paguar">
       {items.map((item) => (
         <li key={item.id} className="flex flex-wrap items-center gap-2 border-b border-line py-2 last:border-b-0" data-id={item.id}>
-          <Link to={`/vendim-gjobe/${item.id}`} className="text-meta font-semibold text-primary hover:underline">
+          <Link to={decisionPath(user?.role, item.id)} className="text-meta font-semibold text-primary hover:underline">
             {item.numri}
           </Link>
           <span className="text-meta text-ink-2">{item.pala}</span>

@@ -8,17 +8,16 @@ import { useToast } from '../../components/Toast'
 import { Alert, Button, Card, Loading, Select } from '../../components/ui'
 import { fullName, todayIso } from '../caktimi/helpers'
 import {
-  MAX_LANES,
   agenda,
   dayMonth,
   isWeekend,
   leaveStatus,
   leavesOnDay,
-  monthGrid,
+  monthWeeks,
   monthKey,
   parseMonth,
   shiftMonth,
-  weekBars,
+  weekLayout,
   weekdayIndex,
 } from './calendar'
 import { DayList, LeaveDrawer, StatusBadge } from './DetajetPushimit'
@@ -29,25 +28,25 @@ import { EXTRA_PART, STATUS, STATUS_ORDER, statusText } from './style'
    On a phone the grid becomes an agenda grouped by day. The month is in ?muaji=YYYY-MM and the
    director's inspector filter in ?inspektori=, so a link or a reload keeps them. */
 
-const DAY_HEAD = 28 // px above the bars: the day number
-const LANE = 22 // px per bar (a 20 px bar and a 2 px gap)
-const MORE_LINE = 16 // the "+N të tjerë" line under the bars
-const MIN_ROW = DAY_HEAD + 2 * LANE + MORE_LINE // the smallest week row: two bars and "+N"
+// STEP 42: the month is static — it fits the page (no page scroll, no scroll inside the month) and its weeks
+// (only those of the month) share all the height there is; each week draws as many bars as fit
+// (calendar.weekLayout), "+N të tjerë" only when they do not — on the day's top row, next to its number, so it
+// takes no bar's place
+const SIZES = { head: 26, lane: 22, more: 0 } // px: the day number's row, one bar (20 px + a 2 px gap), "+N" (in the head)
+const DAY_HEAD = SIZES.head
+const LANE = SIZES.lane
 
-/** How many bars fit in a week row: the weeks share the height of their frame (STEP 34). */
-function useLanes(frame, weekCount) {
-  const [lanes, setLanes] = useState(MAX_LANES)
+/** The height of one week row: the weeks share the height of their frame (STEP 34). */
+function useRowHeight(frame, weekCount) {
+  const [row, setRow] = useState(0)
   useEffect(() => {
     const element = frame.current
     if (!element || typeof ResizeObserver === 'undefined') return undefined
-    const observer = new ResizeObserver(() => {
-      const row = element.clientHeight / weekCount
-      setLanes(Math.max(1, Math.min(MAX_LANES, Math.floor((row - DAY_HEAD - MORE_LINE) / LANE))))
-    })
+    const observer = new ResizeObserver(() => setRow(element.clientHeight / weekCount))
     observer.observe(element)
     return () => observer.disconnect()
   }, [frame, weekCount])
-  return lanes
+  return row
 }
 
 const position = (start, end) => ({
@@ -101,7 +100,11 @@ function Bar({ bar, today, onOpen }) {
   const { t } = useTranslation()
   const { leave, status } = bar
   const { Icon, bar: tone } = STATUS[status]
-  const label = t('calendar.barLabel', { name: leave.inspektori, date: dayMonth(leave.data_parashikuar_kthimit) })
+  const label = t('calendar.barLabelFull', {
+    name: leave.inspektori,
+    type: t(`leaveTypes.${leave.lloji}`),
+    date: dayMonth(leave.data_parashikuar_kthimit),
+  })
   const title = `${label} — ${statusText(t, leave, today)}`
   const top = DAY_HEAD + bar.lane * LANE
   return (
@@ -159,13 +162,13 @@ function Bar({ bar, today, onOpen }) {
 
 function MonthGrid({ month, leaves, today, onOpen, onMore }) {
   const { t } = useTranslation()
-  const weeks = useMemo(() => monthGrid(month), [month])
+  const weeks = useMemo(() => monthWeeks(month), [month])
   const frame = useRef(null)
-  const lanes = useLanes(frame, weeks.length)
+  const row = useRowHeight(frame, weeks.length)
   const prefix = monthKey(month)
   const weekdays = t('calendar.weekdaysShort', { returnObjects: true })
   return (
-    <Card className="hidden min-h-0 flex-1 gap-0 overflow-hidden p-0 md:flex" data-testid="kalendari" data-month={prefix}>
+    <Card className="hidden min-h-0 flex-1 gap-0 overflow-hidden !px-0 !py-0 md:flex" data-testid="kalendari" data-month={prefix}>
       <div className="grid shrink-0 grid-cols-7 border-b border-line bg-sunken">
         {weekdays.map((name, index) => (
           <div key={name} className={`px-2.5 py-2 text-eyebrow font-bold uppercase ${index >= 5 ? 'text-ink-2' : 'text-ink'}`}>
@@ -173,12 +176,12 @@ function MonthGrid({ month, leaves, today, onOpen, onMore }) {
           </div>
         ))}
       </div>
-      {/* STEP 34: the weeks share the height of the page (at least two bars each); without room, only they scroll */}
-      <div ref={frame} className="flex min-h-0 flex-1 flex-col overflow-y-auto" data-lanes={lanes}>
+      {/* STEP 42: the weeks share the page's height and never scroll; a week draws every bar that fits */}
+      <div ref={frame} className="flex min-h-0 flex-1 flex-col overflow-hidden" data-row={Math.floor(row)}>
         {weeks.map((week) => {
-          const { bars, hidden } = weekBars(leaves, week, today, lanes)
+          const { bars, hidden, lanes } = weekLayout(leaves, week, today, row, SIZES)
           return (
-            <div key={week[0]} className="relative flex-1 border-b border-line last:border-b-0" style={{ minHeight: MIN_ROW }} data-testid="java" data-from={week[0]}>
+            <div key={week[0]} className="relative min-h-0 flex-1 overflow-hidden border-b border-line last:border-b-0" data-testid="java" data-from={week[0]} data-lanes={lanes}>
               <div className="absolute inset-0 grid grid-cols-7">
                 {week.map((day) => {
                   const outside = !day.startsWith(prefix)
@@ -187,7 +190,7 @@ function MonthGrid({ month, leaves, today, onOpen, onMore }) {
                     ${isWeekend(day) ? 'bg-page/80' : 'bg-surface'} ${outside ? 'text-ink-2' : 'text-ink'}`
                   const number = (
                     <span
-                      className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-meta font-semibold
+                      className={`flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-meta font-semibold
                         ${isToday ? 'bg-primary text-white ring-2 ring-primary/25' : ''}`}
                     >
                       {Number(day.slice(8))}
@@ -210,8 +213,8 @@ function MonthGrid({ month, leaves, today, onOpen, onMore }) {
                     key={col}
                     type="button"
                     onClick={() => onMore(week[col])}
-                    className="absolute rounded-sm px-1.5 py-0.5 text-left text-caption font-semibold text-primary hover:bg-primary-tint"
-                    style={{ ...position(col, col), top: DAY_HEAD + lanes * LANE + 1 }}
+                    className="absolute top-[3px] rounded-sm px-1.5 py-0.5 text-caption leading-tight font-semibold whitespace-nowrap text-primary hover:bg-primary-tint focus-visible:outline-2 focus-visible:outline-primary"
+                    style={{ right: `calc(${6 - col} * 100% / 7 + 4px)` }}
                     data-testid="me-shume"
                     data-date={week[col]}
                   >

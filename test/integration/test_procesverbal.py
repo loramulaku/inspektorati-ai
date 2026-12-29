@@ -446,18 +446,21 @@ def test_the_pdf_matches_the_fields(client, db, team, pv):
     assert (config.UPLOAD_DIR / attachment.path).is_file()
 
 
-def test_the_director_may_reopen_and_the_inspector_confirms_again(client, db, team, pv):
+def test_the_team_may_reopen_and_confirm_again_the_director_only_reads(client, db, team, pv):
+    """STEP 42: reopening moved from the director to the case team; the director reads the confirmed one."""
     complete(client, team, pv["id"])
     first_pdf = client.post(f"/procesverbal/{pv['id']}/perfundo", headers=team["headers"]["first"]).json()["pdf_attachment_id"]
-    assert client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["first"]).status_code == 403
     director_view = client.get(f"/procesverbal/{pv['id']}", headers=team["headers"]["director"]).json()
-    assert director_view["mund_ta_rihape"] is True and director_view["mund_ta_ndryshoje"] is False
-    response = client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["director"])
+    assert director_view["mund_ta_rihape"] is False and director_view["mund_ta_ndryshoje"] is False
+    refused = client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["director"])
+    assert refused.status_code == 403
+    assert client.get(f"/procesverbal/{pv['id']}", headers=team["headers"]["first"]).json()["mund_ta_rihape"] is True
+    response = client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["first"])
     assert response.status_code == 200 and response.json()["status"] == "draft"
     db.expire_all()
     assert db.get(Kerkese, team["kerkesa_id"]).status == "caktuar"
-    assert audits(db, "procesverbal_rihapur")[0].perdoruesi_id == team["people"]["director"].id
-    again = client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["director"])
+    assert audits(db, "procesverbal_rihapur")[0].perdoruesi_id == team["people"]["first"].id
+    again = client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["first"])
     assert again.status_code == 409 and again.json()["code"] == "procesverbal_not_final"
     # edit and confirm again: a new PDF
     patch(client, team, pv["id"], objekti_inspektuar="Mostër shtesë")

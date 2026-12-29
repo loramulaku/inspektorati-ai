@@ -78,18 +78,18 @@ DATE_FUTURE = "Data e vendimit nuk mund të jetë në të ardhmen"
 INCOMPLETE = "Plotësoni fushat e detyrueshme para lëshimit"
 PERSONAL_INVALID = "Numri personal ka 10 shifra"
 REASON_REQUIRED = "Shkruani arsyen e anulimit"
-ANNUL_DIRECTOR = "Vetëm drejtori mund ta anulojë vendimin"
+ANNUL_TEAM = "Vendimin e anulon vetëm një inspektor i ekipit të kërkesës"
 DELIVERY_INVALID = "Data e dorëzimit duhet të jetë ndërmjet datës së vendimit dhe sot"
 PAYMENT_DATE_INVALID = "Data e pagesës duhet të jetë ndërmjet datës së vendimit dhe sot"
 PAYMENT_TOO_LOW = "Shuma e paguar është më e vogël se shuma e detyruar ({detyruar} €)"
 PAYMENT_TOO_HIGH = "Shuma e paguar nuk mund të jetë më e madhe se gjoba"
 NUMBER_NOT_MANUAL = "Numri i këtij vendimi është dhënë nga sistemi"
 NUMBER_TAKEN = "Ky numër i është dhënë një vendimi tjetër të këtij viti"
-PV_REOPEN_BLOCKED = "Procesverbali ka një vendim të lëshuar për gjobë: drejtori duhet ta anulojë më parë vendimin"
+PV_REOPEN_BLOCKED = "Procesverbali ka një vendim të lëshuar për gjobë: anulojeni më parë vendimin"
 TEMPLATE_PLACEHOLDER = "Teksti ka fusha të panjohura: {fushat} (lejohen {{dite_pagese}} dhe {{dite_ankese}})"
 TEMPLATE_EMPTY = "Plotësoni të gjitha fushat e shabllonit"
 NO_PHOTOS = "Rasti nuk ka foto: vendimi nuk mund të thotë se i ka bashkëngjitur foto"
-CORRECT_FORBIDDEN = "Vendimin e lëshuar mund ta korrigjojë vetëm autori i tij ose drejtori"
+CORRECT_FORBIDDEN = "Vendimin e lëshuar mund ta korrigjojë vetëm autori i tij ose një inspektor i ekipit të kërkesës"
 CORRECTION_REASON = "Shkruani arsyen e korrigjimit"
 NOTHING_CHANGED = "Korrigjimi nuk ndryshon asgjë në vendim"
 VERSION_NOT_FOUND = "Ky version i vendimit nuk ekziston"
@@ -254,8 +254,8 @@ def _check_edit(db, decision, user):
 
 
 def can_follow_up(db, decision, user):
-    """Delivered / paid: the case team or the director, on an issued decision."""
-    return decision.statusi == "leshuar" and (user.role == "drejtor" or on_team(db, decision, user))
+    """Delivered / paid: the case team, on an issued decision (STEP 42: no longer the director, who only reads)."""
+    return decision.statusi == "leshuar" and on_team(db, decision, user)
 
 
 def _check_follow_up(db, decision, user):
@@ -677,8 +677,15 @@ def is_author(decision, user):
 
 
 def can_correct(db, decision, user):
-    """"Korrigjo vendimin": an issued decision, by its author (who issued or created it) or the director."""
-    return decision.statusi == "leshuar" and (user.role == "drejtor" or (user.role == "inspektor" and is_author(decision, user)))
+    """"Korrigjo vendimin": an issued decision, by its author (who issued or created it) or an inspector of the case
+    team (STEP 42: the team took the director's place; the director only reads)."""
+    return decision.statusi == "leshuar" and user.role == "inspektor" and (
+        is_author(decision, user) or on_team(db, decision, user))
+
+
+def can_annul(db, decision, user):
+    """"Anulo vendimin": an issued decision, by an inspector of the case team (STEP 42: before, the director)."""
+    return decision.statusi == "leshuar" and on_team(db, decision, user)
 
 
 def snapshot(decision):
@@ -993,11 +1000,12 @@ def pay(db: Session, decision, day, amount, user):
 
 
 def annul(db: Session, decision, reason, user):
-    """"Anulo vendimin" — the director only, an issued decision, with a reason."""
+    """"Anulo vendimin" — an inspector of the case team (STEP 42: before, the director), an issued decision, with
+    a reason."""
     _lock(db, decision)
     check_view(db, decision, user)
-    if user.role != "drejtor":
-        raise ApiError(status.HTTP_403_FORBIDDEN, "annul_director_only", ANNUL_DIRECTOR)
+    if not on_team(db, decision, user):
+        raise ApiError(status.HTTP_403_FORBIDDEN, "annul_team_only", ANNUL_TEAM)
     if decision.statusi != "leshuar":
         raise ApiError(status.HTTP_409_CONFLICT, "vendim_not_issued", NOT_ISSUED)
     reason = " ".join((reason or "").split())

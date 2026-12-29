@@ -279,7 +279,7 @@ def test_issue_number_lock_audit_evidenca_weekly_row_and_the_director(client, db
     rows = db.scalars(select(RaportRresht).where(RaportRresht.procesverbal_id == pv_id)).all()
     assert [r.veprimi.count("U shqiptua gjobë") for r in rows] == [1]
     # the procesverbal cannot be reopened under an issued decision
-    reopen = client.post(f"/procesverbal/{pv_id}/rihap", headers=case["headers"]["director"])
+    reopen = client.post(f"/procesverbal/{pv_id}/rihap", headers=case["headers"]["first"])
     assert reopen.status_code == 409 and reopen.json()["code"] == "procesverbal_has_fine"
 
 
@@ -300,13 +300,15 @@ def test_the_numbers_follow_each_other_in_the_year_and_by_hand_after_the_protoco
     assert manual["numri"] == "13 Nr. ___" and manual["numri_rendor"] is None
     db.commit()
     assert db.get(Kerkese, second_case).numri_references_dokumentit is None
-    taken = client.post(f"/vendim-gjobe/{v['id']}/numri", headers=case["headers"]["director"], json={"numri": 1})
+    # STEP 42: the number is the team's to write; the director only reads
+    assert client.post(f"/vendim-gjobe/{v['id']}/numri", headers=case["headers"]["director"], json={"numri": 57}).status_code == 403
+    taken = client.post(f"/vendim-gjobe/{v['id']}/numri", headers=case["headers"]["first"], json={"numri": 1})
     assert taken.status_code == 409 and taken.json()["code"] == "number_taken"
-    numbered = client.post(f"/vendim-gjobe/{v['id']}/numri", headers=case["headers"]["director"], json={"numri": 57})
+    numbered = client.post(f"/vendim-gjobe/{v['id']}/numri", headers=case["headers"]["first"], json={"numri": 57})
     assert numbered.status_code == 200 and numbered.json()["numri"] == "13 Nr.57"
     db.commit()
     assert db.get(Kerkese, second_case).numri_references_dokumentit == "13 Nr.57"
-    assert client.post(f"/vendim-gjobe/{v['id']}/numri", headers=case["headers"]["director"],
+    assert client.post(f"/vendim-gjobe/{v['id']}/numri", headers=case["headers"]["first"],
                        json={"numri": 58}).status_code == 409  # entered once
 
 
@@ -321,8 +323,10 @@ def test_delivered_paid_and_the_fifty_percent_rule(client, db, case):
     assert delivered["afati_pageses"] == next_working_day(today + timedelta(days=15)).isoformat()
     low = client.post(f"/vendim-gjobe/{v['id']}/pagesa", headers=h, json={"data": today.isoformat(), "shuma": 20})
     assert low.status_code == 422 and low.json()["code"] == "payment_too_low"
-    paid = client.post(f"/vendim-gjobe/{v['id']}/pagesa", headers=case["headers"]["director"],
-                       json={"data": today.isoformat(), "shuma": 25}).json()
+    # STEP 42: the director no longer records a payment (403); the team does
+    assert client.post(f"/vendim-gjobe/{v['id']}/pagesa", headers=case["headers"]["director"],
+                       json={"data": today.isoformat(), "shuma": 25}).status_code == 403
+    paid = client.post(f"/vendim-gjobe/{v['id']}/pagesa", headers=h, json={"data": today.isoformat(), "shuma": 25}).json()
     assert paid["paguar_50"] is True and float(paid["paguar_shuma"]) == 25.0
     full = client.post(f"/vendim-gjobe/{v['id']}/pagesa", headers=h, json={"data": today.isoformat(), "shuma": 50}).json()
     assert full["paguar_50"] is False
@@ -369,20 +373,24 @@ def test_unpaid_past_the_payment_deadline_is_in_the_alerts(client, db, case):
     assert client.get("/afatet/paralajmerime", headers=case["headers"]["director"]).json()["gjoba_pa_paguar"] == []
 
 
-def test_only_the_director_annuls_with_a_reason(client, db, case):
+def test_only_the_case_team_annuls_with_a_reason(client, db, case):
+    """STEP 42: annulling moved from the director to the case team (the decision logic is unchanged)."""
     v = issued(client, case, procesverbal(client, db, case))
     url = f"/vendim-gjobe/{v['id']}/anulo"
-    assert client.post(url, headers=case["headers"]["first"], json={"arsyeja": "Gabim"}).status_code == 403
+    assert client.post(url, headers=case["headers"]["director"], json={"arsyeja": "Gabim"}).status_code == 403
     assert client.post(url, headers=case["headers"]["admin"], json={"arsyeja": "Gabim"}).status_code == 403
-    assert client.post(url, headers=case["headers"]["director"], json={"arsyeja": "  "}).status_code == 422
-    annulled = client.post(url, headers=case["headers"]["director"], json={"arsyeja": "Pala e gabuar"}).json()
+    assert client.post(url, headers=case["headers"]["outsider"], json={"arsyeja": "Gabim"}).status_code == 403
+    assert client.get(f"/vendim-gjobe/{v['id']}", headers=case["headers"]["director"]).json()["mund_ta_anuloje"] is False
+    assert client.get(f"/vendim-gjobe/{v['id']}", headers=case["headers"]["first"]).json()["mund_ta_anuloje"] is True
+    assert client.post(url, headers=case["headers"]["first"], json={"arsyeja": "  "}).status_code == 422
+    annulled = client.post(url, headers=case["headers"]["first"], json={"arsyeja": "Pala e gabuar"}).json()
     assert annulled["statusi"] == "anuluar" and annulled["arsyeja_anulimit"] == "Pala e gabuar"
     assert [a.vlera_re["arsyeja"] for a in audits(db, "vendim_gjobe_anuluar")] == ["Pala e gabuar"]
     db.commit()
     assert db.get(Kerkese, case["kerkesa_id"]).numri_references_dokumentit is None
     rows = db.scalars(select(RaportRresht).where(RaportRresht.procesverbal_id == annulled["procesverbal_id"])).all()
     assert all("U shqiptua gjobë" not in (r.veprimi or "") for r in rows)
-    assert client.post(url, headers=case["headers"]["director"], json={"arsyeja": "Sërish"}).status_code == 409
+    assert client.post(url, headers=case["headers"]["first"], json={"arsyeja": "Sërish"}).status_code == 409
     # a new decision may be generated for the procesverbal
     again = generate(client, case, annulled["procesverbal_id"])
     assert again.status_code == 201 and again.json()["id"] != v["id"]
@@ -417,7 +425,8 @@ def test_roles(client, db, case):
     fill_a(client, case, v["id"])
     assert client.post(f"{url}/lesho", headers=h["second"]).status_code == 200
     director_view = client.get(url, headers=h["director"])
-    assert director_view.status_code == 200 and director_view.json()["mund_ta_anuloje"] is True
+    assert director_view.status_code == 200 and director_view.json()["mund_ta_anuloje"] is False  # STEP 42: reads only
+    assert client.get(url, headers=h["first"]).json()["mund_ta_anuloje"] is True  # the case team annuls
 
 
 def test_the_list_masks_personal_numbers_and_vin(client, db, case):

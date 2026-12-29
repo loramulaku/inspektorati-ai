@@ -62,6 +62,12 @@ export function monthGrid({ year, month }) {
   return Array.from({ length: 6 }, (_, week) => Array.from({ length: 7 }, (_, day) => isoDay(start + week * 7 + day)))
 }
 
+/** STEP 42: only the weeks that hold a day of the month (4 to 6), so the month's rows get all the height. */
+export function monthWeeks(month) {
+  const prefix = monthKey(month)
+  return monthGrid(month).filter((week) => week.some((day) => day.startsWith(prefix)))
+}
+
 // --- one leave ----------------------------------------------------------------------------------------
 
 /** 'planned' | 'onLeave' | 'overdue' (return day passed, no return recorded) | 'returned' | 'late'. */
@@ -115,7 +121,9 @@ export function coversDay(leave, day, today) {
 
 // --- a week row -------------------------------------------------------------------------------------
 
-export const MAX_LANES = 3
+// STEP 42: no fixed limit any more (before: 3): a week shows as many bars as its row has room for; this cap only
+// keeps a huge screen from drawing an endless column
+export const MAX_LANES = 30
 
 /** The bars of one week row: each leave seen that week, clipped to it, with its parts as columns
     (0 = Monday) and the ↩ return day when it falls in the week. Bars are stacked in lanes; lane
@@ -163,6 +171,18 @@ export function weekBars(leaves, week, today, maxLanes = MAX_LANES) {
     for (let day = bar.start; day <= bar.end; day += 1) hidden[day] += 1
   }
   return { bars: bars.filter((bar) => bar.lane < maxLanes), hidden }
+}
+
+/** STEP 42: the bars of a week row `rowPx` tall, as many as fit. Every leave is drawn when they all fit
+    (the row's whole height after the day number: `head` px, `lane` px a bar); only when they do not, the last
+    line is kept for "+N të tjerë" (`more` px; 0 when "+N" sits elsewhere, e.g. next to the day number) and a day
+    counts the ones not drawn. → {bars, hidden, lanes} */
+export function weekLayout(leaves, week, today, rowPx, { head = 26, lane = 22, more = 18 } = {}) {
+  const fitAll = Math.max(0, Math.min(MAX_LANES, Math.floor((rowPx - head - 2) / lane)))
+  const all = weekBars(leaves, week, today, fitAll)
+  if (all.hidden.every((count) => count === 0)) return { ...all, lanes: fitAll }
+  const withMore = more > 0 ? Math.max(0, Math.min(MAX_LANES, Math.floor((rowPx - head - more) / lane))) : fitAll
+  return { ...weekBars(leaves, week, today, withMore), lanes: withMore }
 }
 
 /** The leaves the inspector is away on `day` (the list behind "+N të tjerë"). */

@@ -35,6 +35,7 @@ import { fullName } from '../caktimi/helpers'
 import { confirmedBy } from '../ligji/helpers'
 import HapatInspektorit from './HapatInspektorit'
 import LlojiAfati from './LlojiAfati'
+import Bashkangjitjet from './Bashkangjitjet'
 
 // the case's mini-map (STEP 32): MapLibre is loaded only with it
 const MiniMap = lazy(() => import('../harta/MiniMap'))
@@ -420,6 +421,9 @@ export default function Kategorizimi() {
               </Row>
             </div>
           </Card>
+
+          {/* STEP 42: the citizen's photos and documents as a gallery (before: only "N skedarë") */}
+          <Bashkangjitjet files={detail.bashkangjitjet} />
 
           <LazyPart fallback={<Card><Loading /></Card>}>
             <MiniMap detail={detail} onLocated={(vendndodhja) => setDetail((current) => ({ ...current, vendndodhja }))} />

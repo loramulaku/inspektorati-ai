@@ -154,8 +154,9 @@ def test_the_procesverbal_records_the_confirmed_articles_and_locks_them(client, 
     state = client.get(f"/kerkesa/{team['kerkesa_id']}/nenet", headers=team["headers"]["first"]).json()
     assert (state["bllokuar"], state["mund_te_konfirmoje"], state["procesverbal_id"]) == (True, False, pv["id"])
     assert [n["nr_katalogut"] for n in state["konfirmuara"]] == [LUMI]
-    # the director reopens: they can change again
-    assert client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["director"]).status_code == 200
+    # the team reopens (STEP 42: the director only reads): they can change again
+    assert client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["director"]).status_code == 403
+    assert client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["first"]).status_code == 200
     assert set(numbers(confirm(client, team, NDRICIMI))) == {LUMI, NDRICIMI}
 
 

@@ -11,6 +11,7 @@ import { STATUS_TONE, pdfName } from '../vendim/helpers'
 import { docDate } from '../vendim/tekst'
 import { applyFilters, choices, hasFilters, readFilters } from './filters'
 import ListToolbar, { ListTabs } from './ListToolbar'
+import { decisionPath } from './routes'
 import { PdfActions } from './ProcesverbaletLista'
 import { decisionStatuses } from './work'
 
@@ -23,12 +24,12 @@ import { decisionStatuses } from './work'
 const INSPECTOR_TABS = [{ key: 'draft' }, { key: 'leshuar' }, { key: 'anuluar' }]
 const DIRECTOR_STATUSES = ['leshuar', 'paguar', 'anuluar']
 
-function Row({ row, onError }) {
+function Row({ row, director, onError }) {
   const { t } = useTranslation()
   const draft = row.statusi === 'draft'
   return (
     <ItemCard as="li" className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3" data-testid="vendim-rresht" data-id={row.id} data-status={row.statusi}>
-      <Link to={`/vendim-gjobe/${row.id}`} className="flex min-w-0 flex-[1_1_22rem] flex-col gap-1 rounded-item hover:bg-sunken">
+      <Link to={decisionPath(director ? 'drejtor' : 'inspektor', row.id)} className="flex min-w-0 flex-[1_1_22rem] flex-col gap-1 rounded-item hover:bg-sunken">
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-body font-semibold text-ink">
             {row.numri ?? t('fineDecision.status.draft')} · {row.pala ?? '—'} · {row.shuma ? `${row.shuma} €` : '—'}
@@ -116,7 +117,7 @@ export default function VendimetLista({ director = false }) {
         {shown.length > 0 && (
           <ul className="flex flex-col gap-2.5">
             {shown.map((row) => (
-              <Row key={row.id} row={row} onError={setError} />
+              <Row key={row.id} row={row} director={director} onError={setError} />
             ))}
           </ul>
         )}

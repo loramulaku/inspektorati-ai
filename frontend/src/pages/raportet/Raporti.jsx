@@ -7,7 +7,7 @@ import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
 import { useToast } from '../../components/Toast'
 import { TABLE } from '../../components/table'
-import { Alert, Button, Card, EmptyState, Field, IconButton, Input, Loading, Pill, ReasonDialog, Select, TableFrame, Textarea, useConfirm } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, IconButton, Input, Loading, Pill, ReasonDialog, ScrollX, Select, TableFrame, Textarea, useConfirm } from '../../components/ui'
 import { statusTone } from '../../labels'
 import { panelPath } from '../../nav/back'
 import { dateTime } from '../../utils/date'
@@ -390,10 +390,10 @@ function AddActivity({ report, busy, onAdd }) {
   )
 }
 
-function FiguresTable({ rows, headers, testid }) {
+function FiguresTable({ rows, headers, testid, label }) {
   const { t } = useTranslation()
   return (
-    <div className={TABLE.scroll}>
+    <ScrollX label={label}>
       <table className={`${TABLE.table} min-w-[640px] text-meta`} data-testid={testid}>
         <thead>
           <tr className="bg-sidebar/5 text-caption font-semibold text-ink-2">
@@ -430,7 +430,7 @@ function FiguresTable({ rows, headers, testid }) {
           )}
         </tbody>
       </table>
-    </div>
+    </ScrollX>
   )
 }
 
@@ -479,14 +479,14 @@ function PeriodSections({ report, editable, onSave }) {
           <h2 className="text-card-title font-bold text-ink">{t('reports.sections.numbers')}</h2>
           <p className="text-meta text-ink-2">{t('reports.numbersNote')}</p>
         </div>
-        <FiguresTable rows={figures.rreshtat} headers={figures.muajt.map((m) => months[m.muaji - 1])} testid="pasqyra" />
+        <FiguresTable rows={figures.rreshtat} headers={figures.muajt.map((m) => months[m.muaji - 1])} testid="pasqyra" label={t('reports.sections.numbers')} />
         {perInspector && (
           <>
             <div className="flex flex-col gap-0.5 pt-2">
               <h3 className="text-body font-bold text-ink">{t('reports.perInspector')}</h3>
               <p className="text-meta text-ink-2">{t('reports.perInspectorNote')}</p>
             </div>
-            <FiguresTable rows={perInspector.rreshtat} headers={perInspector.inspektoret.map((i) => i.emri)} testid="pasqyra-inspektoret" />
+            <FiguresTable rows={perInspector.rreshtat} headers={perInspector.inspektoret.map((i) => i.emri)} testid="pasqyra-inspektoret" label={t('reports.perInspector')} />
           </>
         )}
       </Card>

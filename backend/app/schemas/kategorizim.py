@@ -41,8 +41,12 @@ class AIRezultat(BaseModel):
 
 
 class Bashkangjitje(BaseModel):
+    """A file the citizen sent with the request (STEP 42: shown as a gallery; never a procesverbal's or a chat's)."""
     id: int
-    lloji: str
+    lloji: str  # foto / dokument
+    emri: str  # "Foto 1.jpg", "Dokument 1.pdf": the stored name is random, the citizen's own is not kept
+    madhesia: int | None = None  # bytes (None: the file is missing on the disk)
+    created_at: datetime | None = None
 
 
 class Vendndodhja(BaseModel):

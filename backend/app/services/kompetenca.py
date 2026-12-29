@@ -28,7 +28,7 @@ DEFAULT_URGENCY = "mesme"
 ONLY_INSPECTOR = "Kompetencën, urgjencën dhe shkallëzimin i zgjedh inspektori i caktuar, jo drejtori"
 NOT_IN_TEAM = "Vetëm inspektorët e ekipit të kërkesës së caktuar mund ta zgjedhin kompetencën dhe shkallëzimin"
 CASE_CLOSED = "Kërkesa është mbyllur ose anuluar: kompetenca nuk ndryshohet"
-LOCKED = "Procesverbali është konfirmuar: kompetenca dhe shkallëzimi nuk ndryshohen (drejtori mund ta rihapë)"
+LOCKED = "Procesverbali është konfirmuar: kompetenca dhe shkallëzimi nuk ndryshohen (inspektori i ekipit mund ta rihapë)"
 
 
 def _procesverbal(db, kerkese):

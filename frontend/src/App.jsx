@@ -43,6 +43,7 @@ const ProcesverbaletLista = staffPage('ProcesverbaletLista')
 const VendimetLista = staffPage('VendimetLista')
 const LegacyRedirect = staffPage('LegacyRedirect')
 const DecisionsForRole = staffPage('DecisionsForRole')
+const DecisionForRole = staffPage('DecisionForRole')
 const Raporti = staffPage('Raporti')
 const RaportiPunes = staffPage('RaportiPunes')
 const RaportetDrejtori = staffPage('RaportetDrejtori')
@@ -83,6 +84,8 @@ function App() {
               <Route path="/drejtor/caktimi" element={<Caktimi />} />
               <Route path="/drejtor/procesverbalet" element={<ProcesverbaletLista director />} />
               <Route path="/drejtor/vendimet" element={<VendimetLista director />} />
+              {/* STEP 42: the director's read-only view of an issued decision (view, print, download) */}
+              <Route path="/drejtor/vendimet/:id" element={<VendimGjobe readOnly />} />
               <Route path="/drejtor/anuluara" element={<LegacyRedirect page="anuluara" />} />
               <Route path="/drejtor/pushimet" element={<Pushimet />} />
               <Route path="/drejtor/pushimet/kalendari" element={<Kalendari />} />
@@ -109,7 +112,7 @@ function App() {
             <Route element={<ProtectedRoute roles={['inspektor', 'drejtor', 'admin']} />}>
               <Route path="/raportet/:id" element={<RaportiPunes />} />
               <Route path="/vendimet-gjobe" element={<DecisionsForRole />} />
-              <Route path="/vendim-gjobe/:id" element={<VendimGjobe />} />
+              <Route path="/vendim-gjobe/:id" element={<DecisionForRole />} />
             </Route>
             <Route element={<ProtectedRoute roles={['admin']} />}>
               <Route path="/admin" element={<Overview />} />

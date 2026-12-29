@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import require_role
 from app.api.routes.ligji import confirmed_out
 from app.core.errors import ApiError
-from app.db.models import Attachment, Kategori, Kerkese, Lokacion, Perdorues
+from app.db.models import Kategori, Kerkese, Lokacion, Perdorues
 from app.db.session import get_db
 from app.schemas.kategorizim import (
     AIRezultat,
@@ -22,7 +22,7 @@ from app.schemas.kategorizim import (
     KerkesaListItem,
     Nenkategori,
 )
-from app.services import ekipi, harta, kompetenca, nenet
+from app.services import ekipi, harta, kompetenca, nenet, skedaret
 from app.services import kategorizim as service
 from app.services.anulimi import CaseBatch, case_fields
 
@@ -88,7 +88,7 @@ def _detail(db, kerkese, user):
             ne_pritje=row.ne_pritje,
             besueshmeri_e_ulet=service.low_confidence(row),
         )
-    files = db.scalars(select(Attachment).where(Attachment.kerkesa_id == kerkese.id).order_by(Attachment.id)).all()
+    files = skedaret.citizen_files(db, kerkese.id)
     return KerkesaDetail(
         **_list_item(db, kerkese),
         **case_fields(db, kerkese, viewer=user),
@@ -97,7 +97,7 @@ def _detail(db, kerkese, user):
         aplikuesi=f"{kerkese.aplikuesi_emri} {kerkese.aplikuesi_mbiemri}",
         aplikuesi_telefoni=kerkese.aplikuesi_telefoni,
         aplikuesi_email=kerkese.aplikuesi_email,
-        bashkangjitjet=[Bashkangjitje(id=f.id, lloji=f.lloji) for f in files],
+        bashkangjitjet=[Bashkangjitje(**skedaret.describe(f, files)) for f in files],
         ai=ai,
         nenet_konfirmuara=confirmed_out(db, kerkese.id),
         vendndodhja=_location(db, kerkese, row),

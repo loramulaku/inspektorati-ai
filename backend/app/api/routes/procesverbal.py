@@ -1,10 +1,10 @@
 """The procesverbal (inspection minutes): app/services/procesverbal.py.
 
     POST /kerkesa/{id}/procesverbal     inspector on the case team: create the draft (defaults filled)
-    GET  /procesverbal/{id}             team / director / admin
+    GET  /procesverbal/{id}             team / director (confirmed only, read-only) / admin
     PATCH /procesverbal/{id}            team inspector: autosave (partial), drafts only
     POST /procesverbal/{id}/perfundo    team inspector: "Konfirmo përfundimin" (+ PDF)
-    POST /procesverbal/{id}/rihap       director: reopen a confirmed one
+    POST /procesverbal/{id}/rihap       team inspector: reopen a confirmed one (STEP 42: the director only reads)
     GET  /procesverbal/{id}/pdf         the generated PDF (confirmed only)
     GET  /procesverbal/{id}/opsionet    the editor's dropdowns (measures, legal bases, inspectors)
     GET  /procesverbalet?status=        the list (inspector: own team's; director / admin: all)
@@ -56,7 +56,6 @@ from app.services import vendim_gjobe
 router = APIRouter(tags=["procesverbal"])
 staff = require_role("inspektor", "drejtor", "admin")
 inspector = require_role("inspektor")
-director = require_role("drejtor")
 
 KERKESA_NOT_FOUND = "Kërkesa nuk u gjet"
 
@@ -80,6 +79,7 @@ def _out(db, pv, user):
         "bazat": [BazaShort(id=b.id, titulli=b.titulli, attachment_id=b.attachment_id, aktiv=b.aktiv)
                   for b in service.bazat_of(db, pv)],
         "lloji_inspektimit": LlojInspektimiShort.model_validate(kind) if kind else None,
+        "lloji_sugjeruar": service.suggested_type(db, kerkese),
         "devijimi_arsyeja": EmerShort.model_validate(reason) if reason else None,
         "mostrat": [EmerShort.model_validate(m) for m in service.mostrat_of(db, pv)],
         "nenet": confirmed_out(db, pv.kerkesa_id),
@@ -150,19 +150,19 @@ def read(procesverbal_id: int, db: Session = Depends(get_db), user: Perdorues = 
 
 @router.patch("/procesverbal/{procesverbal_id}", response_model=ProcesverbalOut)
 def autosave(procesverbal_id: int, data: ProcesverbalUpdate, db: Session = Depends(get_db),
-             user: Perdorues = Depends(staff)):
+             user: Perdorues = Depends(inspector)):
     pv = service.get(db, procesverbal_id)
     return _out(db, service.update(db, pv, data.model_dump(exclude_unset=True), user), user)
 
 
 @router.post("/procesverbal/{procesverbal_id}/perfundo", response_model=ProcesverbalOut)
-def confirm(procesverbal_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+def confirm(procesverbal_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(inspector)):
     pv = service.get(db, procesverbal_id)
     return _out(db, service.confirm(db, pv, user), user)
 
 
 @router.post("/procesverbal/{procesverbal_id}/rihap", response_model=ProcesverbalOut)
-def reopen(procesverbal_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(director)):
+def reopen(procesverbal_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(inspector)):
     pv = service.get(db, procesverbal_id)
     return _out(db, service.reopen(db, pv, user), user)
 

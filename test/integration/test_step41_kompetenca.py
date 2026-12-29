@@ -122,8 +122,8 @@ def test_locked_while_the_procesverbal_is_confirmed_and_closed_with_the_case(cli
     locked = choose(client, team)
     assert (locked.status_code, locked.json()["code"]) == (409, "kompetenca_locked")
     assert card(client, team)["mund_ta_ndryshoje"] is False
-    # the director reopens it: the inspector may change it again
-    assert client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["director"]).status_code == 200
+    # the case team reopens it (STEP 42: the director only reads): the inspector may change it again
+    assert client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["first"]).status_code == 200  # the case team reopens (STEP 42)
     assert choose(client, team, shkallezim_nivel=1).status_code == 200
     assert client.post(f"/kerkesa/{team['kerkesa_id']}/anulo", headers=team["headers"]["director"],
                        json={"arsyeja": "Dublikatë"}).status_code == 200

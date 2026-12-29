@@ -41,15 +41,16 @@ def test_a_decided_case_cannot_reopen_its_procesverbal(client, db, team):  # noq
     pv = confirmed_pv(client, team)
     assert decide_in_register(client, team).status_code == 200
     assert case(db, team["kerkesa_id"]).status == "mbyllur"
-    view = client.get(f"/procesverbal/{pv['id']}", headers=team["headers"]["director"]).json()
+    # STEP 42: the case team reopens (the director only reads); a decided case: not even the team
+    view = client.get(f"/procesverbal/{pv['id']}", headers=team["headers"]["first"]).json()
     assert view["mund_ta_rihape"] is False  # the button is hidden
-    response = client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["director"])
+    response = client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["first"])
     assert response.status_code == 409 and response.json()["code"] == "procesverbal_case_decided"
     assert client.get(f"/procesverbal/{pv['id']}", headers=team["headers"]["first"]).json()["status"] == "perfunduar"
     # reopening the decision in the register gives the case back its procesverbal status: then it reopens
     assert decide_in_register(client, team, "ne_proces").status_code == 200
     assert case(db, team["kerkesa_id"]).status == "procesverbal"
-    assert client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["director"]).status_code == 200
+    assert client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["first"]).status_code == 200
     assert case(db, team["kerkesa_id"]).status == "caktuar"
 
 
@@ -57,16 +58,16 @@ def test_a_cancelled_case_cannot_reopen_its_procesverbal(client, db, team):  # n
     pv = confirmed_pv(client, team)
     assert client.post(f"/kerkesa/{team['kerkesa_id']}/anulo", headers=team["headers"]["director"],
                        json={"arsyeja": "Dublikatë"}).status_code == 200
-    response = client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["director"])
+    response = client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["first"])
     assert response.status_code == 409 and response.json()["code"] == "procesverbal_case_decided"
-    assert client.get(f"/procesverbal/{pv['id']}", headers=team["headers"]["director"]).json()["mund_ta_rihape"] is False
+    assert client.get(f"/procesverbal/{pv['id']}", headers=team["headers"]["first"]).json()["mund_ta_rihape"] is False
 
 
 def test_a_suspended_decision_keeps_the_case_open_for_reopening(client, db, team):  # noqa: F811
     pv = confirmed_pv(client, team)
     assert decide_in_register(client, team, "pezulluar").status_code == 200  # Pezulluar does not close
     assert case(db, team["kerkesa_id"]).status == "procesverbal"
-    assert client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["director"]).status_code == 200
+    assert client.post(f"/procesverbal/{pv['id']}/rihap", headers=team["headers"]["first"]).status_code == 200
 
 
 # --- G19: the voluntary flag follows the case team at confirmation ------------------------------------------

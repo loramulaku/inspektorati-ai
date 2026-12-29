@@ -59,13 +59,10 @@ def tab_condition(tab, today=None):
     raise ValueError(tab)
 
 
-ORDER = {
-    "waiting": (Kerkese.created_at, Kerkese.id),  # the oldest first, as the queue
-    "requests": (Kerkese.anulim_kerkuar_at, Kerkese.id),
-    "assigned": (Kerkese.caktuar_at.desc(), Kerkese.id.desc()),
-    "cancelled": (Kerkese.anuluar_at.desc(), Kerkese.id.desc()),
-    "closed": (Kerkese.data_perfundimit.desc(), Kerkese.id.desc()),
-}
+# STEP 42: every tab newest first, by the submission's date and time (before: the queue oldest first, the other
+# tabs by when they were assigned / cancelled / closed); the search and the filters keep this order
+NEWEST_FIRST = (Kerkese.created_at.desc(), Kerkese.id.desc())
+ORDER = {tab: NEWEST_FIRST for tab in TABS}
 
 
 # --- the search -------------------------------------------------------------------------------------

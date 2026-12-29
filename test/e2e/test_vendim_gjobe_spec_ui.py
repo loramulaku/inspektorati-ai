@@ -573,6 +573,9 @@ def test_annul_then_generate_again_and_the_manual_number(app, api, seed_users, t
     issue(app)
     status, body = api._call("POST", f"/vendim-gjobe/{first_id}/anulo", {"arsyeja": "Pala e gabuar"},
                              token=api.token(seed_users["drejtor"]))
+    assert status == 403, body  # the director only reads (STEP 42): the case team annuls
+    status, body = api._call("POST", f"/vendim-gjobe/{first_id}/anulo", {"arsyeja": "Pala e gabuar"},
+                             token=api.token(inspector))
     assert status == 200 and body["statusi"] == "anuluar", body
 
     # the procesverbal offers a new decision; this one numbered by hand from the protocol book

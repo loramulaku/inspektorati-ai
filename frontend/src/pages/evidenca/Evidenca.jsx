@@ -1,10 +1,10 @@
-import { Download, Pencil } from 'lucide-react'
+import { Download, Pencil, TableProperties } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import { TABLE } from '../../components/table'
-import { Alert, Button, Card, EmptyState, Field, Input, Loading, Pill, Select, TableFrame } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, Input, Loading, Pill, ScrollX, Select, TableFrame } from '../../components/ui'
 import { downloadFile } from '../../utils/download'
 import EvidencaDialog from './EvidencaDialog'
 import { RESULTS, SUMMARY_RESULTS, bucketLabel, deadlineTone, exportName, filterParams, shortDate, yesNo } from './helpers'
@@ -13,7 +13,8 @@ import { STATUS_TONES } from '../../labels'
 
 /* "Evidenca e lëndëve" (director, admin): every kërkesë / ankesë with its legal deadline,
    the decision and whether it was taken within the deadline — the officer's Excel register,
-   with its summary, filters and PDF / Excel export. */
+   with its summary, filters and PDF / Excel export. STEP 42: the summary closes the page (as in the official
+   register and its PDF); "Tabela përmbledhëse" at the top leads straight to it. */
 
 const NO_FILTERS = { nga: '', deri: '', lloji: '', statusi: '', brenda_afatit: '' }
 const RESULT_TONE = STATUS_TONES.rezultati
@@ -34,12 +35,32 @@ function DeadlineNote({ row }) {
   )
 }
 
-function Summary({ summary }) {
+const SUMMARY_ID = 'tabela-permbledhese'
+
+/** STEP 42: "Tabela përmbledhëse" — the summary closes the register (as in the official sheet and its PDF);
+    the button scrolls to it, gives it the focus (a screen reader reads its title) and marks it for a moment. */
+function jumpToSummary(reduceMotion) {
+  const target = document.getElementById(SUMMARY_ID)
+  if (!target) return false
+  target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+  target.focus({ preventScroll: true })
+  window.history.replaceState(window.history.state, '', `#${SUMMARY_ID}`) // a link or a reload opens it there
+  return true
+}
+
+function Summary({ summary, marked }) {
   const { t } = useTranslation()
   const total = summary.totali
   return (
-    <Card data-testid="evidenca-summary">
-      <h2 className="text-card-title font-bold text-ink">{t('register.summary.title')}</h2>
+    <Card
+      id={SUMMARY_ID}
+      tabIndex={-1}
+      aria-labelledby={`${SUMMARY_ID}-titulli`}
+      data-marked={marked || undefined}
+      className={`scroll-mt-20 outline-none transition-shadow duration-500 ${marked ? 'ring-[3px] ring-primary/45' : ''}`}
+      data-testid="evidenca-summary"
+    >
+      <h2 id={`${SUMMARY_ID}-titulli`} className="text-card-title font-bold text-ink">{t('register.summary.title')}</h2>
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <dl className="grid content-start grid-cols-2 gap-x-5 gap-y-2.5 sm:grid-cols-4">
           {SUMMARY_RESULTS.map((key) => (
@@ -68,7 +89,7 @@ function Summary({ summary }) {
             </div>
           ))}
         </dl>
-        <div className={TABLE.scroll}>
+        <ScrollX label={t('register.summary.byDeadline')}>
           <table className={`${TABLE.table} min-w-[420px] text-meta`} data-testid="evidenca-buckets">
             <caption className="mb-1 text-left text-meta font-semibold text-ink">{t('register.summary.byDeadline')}</caption>
             <thead>
@@ -96,7 +117,7 @@ function Summary({ summary }) {
               </tr>
             </tbody>
           </table>
-        </div>
+        </ScrollX>
       </div>
     </Card>
   )
@@ -141,6 +162,24 @@ export default function Evidenca() {
     )
   }
 
+  const [marked, setMarked] = useState(false)
+  const markTimer = useRef(null)
+  const toSummary = useCallback(() => {
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (!jumpToSummary(reduce)) return
+    setMarked(true)
+    clearTimeout(markTimer.current)
+    markTimer.current = setTimeout(() => setMarked(false), 2200)
+  }, [])
+  useEffect(() => () => clearTimeout(markTimer.current), [])
+  // opened with #tabela-permbledhese (a link, a reload): straight to the summary once it is there
+  const opened = useRef(false)
+  useEffect(() => {
+    if (!data || opened.current || window.location.hash !== `#${SUMMARY_ID}`) return
+    opened.current = true
+    toSummary()
+  }, [data, toSummary])
+
   function saved(message) {
     setEditing(null)
     toast(message)
@@ -154,6 +193,10 @@ export default function Evidenca() {
       subtitle={t('register.subtitle')}
       actions={
         <>
+          <Button size="sm" variant="outline" onClick={toSummary} disabled={!data} data-testid="te-permbledhja">
+            <TableProperties size={15} aria-hidden="true" />
+            {t('register.toSummary')}
+          </Button>
           <Button size="sm" variant="soft" onClick={() => download('pdf')} data-testid="export-pdf">
             <Download size={14} aria-hidden="true" />
             {t('register.exportPdf')}
@@ -204,8 +247,6 @@ export default function Evidenca() {
           </Field>
         </div>
       </Card>
-
-      {data && <Summary summary={data.permbledhje} />}
 
       <Card className={data?.rreshtat.length > 0 ? TABLE.card : ''} data-testid="evidenca">
         {!data && !error && <Loading />}
@@ -273,6 +314,8 @@ export default function Evidenca() {
           </TableFrame>
         )}
       </Card>
+
+      {data && <Summary summary={data.permbledhje} marked={marked} />}
 
       {editing && <EvidencaDialog row={editing} types={types} officers={officers} onSaved={saved} onClose={() => setEditing(null)} />}
     </AppShell>

@@ -38,6 +38,7 @@ from pdf_view import open_viewer, pages_text, print_and_close
 from test_nenet_ui import confirm_open, none, open_articles, select_other
 from test_procesverbal_ui import PDF, set_value, wait_saved
 from test_qa_step18 import citizen_submits
+from type_box import chosen_type, choose_type, type_titles
 
 
 def kerkese_by_numri(numri):
@@ -154,7 +155,7 @@ def test_the_whole_cycle_from_the_citizen_to_the_report(app, api, seed_users, tm
         Select(app.find("#pv-shto-inspektor")).select_by_value(str(visar["id"]))
         app.find(f"{visar_row} [data-field=nr_karteles]").send_keys(f"KV-{suffix}")
         # the admin-managed dropdowns
-        Select(app.find("#pv-lloji_inspektimit")).select_by_visible_text(type_title)
+        choose_type(app, type_title)
         app.wait_text("Inspektim i planifikuar së bashku me një ankesë.")
         handles = len(app.driver.window_handles)
         app.find("[data-testid=lloji-dokumenti]").click()  # "Shiko dokumentin": the source PDF

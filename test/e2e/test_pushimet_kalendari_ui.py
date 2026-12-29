@@ -118,7 +118,7 @@ def test_clicking_a_day_does_nothing_only_a_bar_opens_its_details(app, api, seed
     resting = api.create_user("inspektor", emri="Klik")
     leave_id = add_leave(resting["id"], TODAY + timedelta(days=1), TODAY + timedelta(days=4))
     login(app, seed_users["drejtor"], "/drejtor")
-    open_calendar(app, month_of(TODAY))
+    open_calendar(app, month_of(TODAY), resting["id"])  # its bar, also when other tests crowd these days
     url = app.driver.current_url
     for day in (TODAY, TODAY + timedelta(days=2)):  # an empty day and a day under the bar
         cell = app.find(f"[data-testid=dita][data-date='{day.isoformat()}']")
@@ -194,7 +194,8 @@ def test_a_bar_runs_from_the_start_to_the_day_before_the_return_also_across_two_
         shown = [p for p in expected(away) if app.driver.find_elements(By.CSS_SELECTOR, f"[data-testid=java][data-from='{p[0]}']")]
         assert pieces(app, leave_id) == shown, month
         label = bars(app, leave_id)[0].get_attribute("aria-label")
-        assert label.startswith(f"Bedredin Selenium · kthim {back.strftime('%d.%m')}")
+        # STEP 42: the bar says who, which leave and until when, as when filtered one by one
+        assert label.startswith(f"Bedredin Selenium · Pushim vjetor · kthim {back.strftime('%d.%m')}")
         # the return day is marked, on its own column
         mark = app.driver.find_elements(By.CSS_SELECTOR, f"[data-testid=kthimi-dita][data-id='{leave_id}']")
         if app.driver.find_elements(By.CSS_SELECTOR, f"[data-testid=dita][data-date='{back.isoformat()}']"):
@@ -370,9 +371,13 @@ def test_more_than_three_on_a_day_shows_plus_n(app, api, seed_users):
     row = week_row(app, start)
     app.wait(lambda d: row.find_elements(By.CSS_SELECTOR, "[data-testid=pushim-bar]"))
     shown = row.find_elements(By.CSS_SELECTOR, "[data-testid=pushim-bar]")
-    # STEP 34: the weeks share the page's height; a week shows as many bars as fit (2 or 3)
-    lanes = int(app.find("[data-lanes]").get_attribute("data-lanes"))
-    assert lanes in (2, 3) and len(shown) == lanes  # stacked
+    # STEP 42: a week draws every bar that fits its (bigger) cells; at 1366×768 five do not fit, so the
+    # cells show the ones that fit and "+N të tjerë"
+    app.viewport(1366, 768)
+    app.wait(lambda d: row.find_elements(By.CSS_SELECTOR, "[data-testid=me-shume]"), "five leaves fit a 1366×768 week")
+    lanes = int(row.get_attribute("data-lanes"))
+    shown = row.find_elements(By.CSS_SELECTOR, "[data-testid=pushim-bar]")
+    assert 2 <= lanes < 5 and len(shown) == lanes  # stacked
     more = row.find_elements(By.CSS_SELECTOR, "[data-testid=me-shume]")
     assert [m.get_attribute("data-date") for m in more] == [(start + timedelta(days=i)).isoformat() for i in range(4)]
     assert {m.text for m in more} == {f"+{5 - lanes} të tjerë"}

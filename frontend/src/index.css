@@ -53,6 +53,8 @@
   --color-civic-blue: #2563eb;
   --color-civic-blue-hover: #1d4ed8;
   --color-civic-sky: #3b82f6;
+  /* STEP 42: the portal bar's current link: a lighter sky on the night blue (7.3:1) */
+  --color-civic-sky-light: #60a5fa;
   --color-civic-night: #0b1120;
 
   /* shape */
@@ -278,6 +280,62 @@
   }
   .harta-print-map {
     max-height: 150mm;
+  }
+}
+
+/* STEP 42: "Printo" on /raporti — the statistical report alone on A4 portrait: no sidebar, top bar, page title or
+   buttons; light colours even in dark mode; the tables on the page width, a row never split; "Faqja n / N" at the
+   foot of every page (a margin box of the named page "raporti") */
+@page raporti {
+  size: A4 portrait;
+  margin: 14mm 14mm 18mm;
+  @bottom-center {
+    content: 'Faqja ' counter(page) ' / ' counter(pages);
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 9pt;
+    color: #475569;
+  }
+}
+@media print {
+  body:has(.raporti-print) :is(aside, [data-testid='topbar'], [data-testid='page-header'], .print\:hidden) {
+    display: none !important;
+  }
+  body:has(.raporti-print) main {
+    padding: 0 !important;
+  }
+  .raporti-print {
+    page: raporti;
+    --color-surface: #fff;
+    --color-ink: #0f172a;
+    --color-ink-2: #334155;
+    --color-line: #cbd5e1;
+    --color-table-line: #cbd5e1;
+    --color-table-edge: #94a3b8;
+    --color-table-head: #f1f5f9;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #0f172a;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .raporti-print .overflow-x-auto,
+  .raporti-print .overflow-auto {
+    overflow: visible !important;
+  }
+  .raporti-print table {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+  .raporti-print thead {
+    display: table-header-group;
+  }
+  .raporti-print tr,
+  .raporti-print [data-testid='raporti-nenshkrimi'] {
+    break-inside: avoid;
   }
 }
 

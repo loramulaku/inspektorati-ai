@@ -38,7 +38,7 @@ export function InspectorPicker({ options, proposed, exclude, busy, confirmLabel
         <Button size="sm" disabled={!chosen || busy} onClick={() => onPick(chosen)}>
           {busy ? t('assignment.assigning') : confirmLabel}
         </Button>
-        <Button size="sm" variant="secondary" onClick={onCancel}>
+        <Button size="sm" variant="secondary" onClick={onCancel} data-testid="anulo-zgjedhjen">
           {t('common.cancel')}
         </Button>
       </div>

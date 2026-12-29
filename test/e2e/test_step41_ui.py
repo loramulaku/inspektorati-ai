@@ -2,7 +2,7 @@
 
 - The team inspector of the assigned request chooses the urgency and the escalation step (the suggestion
   preselected, with its reason) and the articles; the step flows into the procesverbal's measure, and Gjobë
-  into "Krijo vendim".
+  into "Gjenero vendim".
 - The director sees all of it read-only ("Zgjedhur nga inspektori") and has no "Gjej nenin" anywhere; the API
   refuses the director's edits.
 - Every request / procesverbal / decision card has the 2px teal outline (one token, its own dark value),
@@ -128,11 +128,11 @@ def test_the_inspector_chooses_and_it_flows_into_the_procesverbal_and_the_decisi
     assert "Gjob" in Select(app.find("#pv-masa_id")).first_selected_option.text
     confirm_procesverbal(app)
 
-    # 5) Gjobë → "Krijo vendim" is there, and makes the decision
+    # 5) Gjobë → "Gjenero vendim" is there, and makes the decision
     vendim_id = create_decision_from_list(app, pv_id, "A")
     assert vendim_id > 0
 
-    # 6) after the confirmation the choice is locked (the director may reopen)
+    # 6) after the confirmation the choice is locked (the case team may reopen)
     app.open(f"/kerkesat/{kerkesa_id}/kategorizim")
     box = card(app)
     assert box.get_attribute("data-readonly") == "true"

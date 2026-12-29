@@ -301,7 +301,10 @@ function FollowUp({ v, role, onSaved, onError }) {
   )
 }
 
-export default function VendimGjobe() {
+/** STEP 42: the director's view (/drejtor/vendimet/:id) is read-only whatever the server says: view, print, download. */
+const READ_ONLY = { mund_ta_ndryshoje: false, mund_ta_ndjeke: false, mund_ta_korrigjoje: false, mund_ta_anuloje: false }
+
+export default function VendimGjobe({ readOnly = false }) {
   const { t } = useTranslation()
   const { id } = useParams()
   const { user } = useAuth()
@@ -339,7 +342,7 @@ export default function VendimGjobe() {
     api
       .get(`/vendim-gjobe/${id}`)
       .then(({ data }) => {
-        setV(data)
+        setV(readOnly ? { ...data, ...READ_ONLY } : data)
         setForm(toForm(data))
         // an editable draft opens with its fields at hand (on a wide screen); the document alone otherwise
         if (!opened.current) {
@@ -349,7 +352,7 @@ export default function VendimGjobe() {
       })
       .catch((err) => setError(errorMessage(err)))
     return () => clearTimeout(timer.current)
-  }, [id])
+  }, [id, readOnly])
 
   useEffect(() => {
     formRef.current = form
@@ -368,13 +371,13 @@ export default function VendimGjobe() {
     clearTimeout(timer.current)
     try {
       const { data } = await api.get(`/vendim-gjobe/${id}`)
-      setV(data)
+      setV(readOnly ? { ...data, ...READ_ONLY } : data)
       setForm(toForm(data))
     } catch {
       // the message already shown says why nothing was saved
     }
     return true
-  }, [id])
+  }, [id, readOnly])
 
   const flush = useCallback(() => {
     clearTimeout(timer.current)
@@ -391,7 +394,7 @@ export default function VendimGjobe() {
       setSaveState('saving')
       try {
         const { data } = await api.patch(`/vendim-gjobe/${id}`, body)
-        setV(data)
+        setV(readOnly ? { ...data, ...READ_ONLY } : data)
         setForm((latest) => reconcile(latest, data, [...pending.current]))
         setSaveState(pending.current.size ? 'dirty' : 'saved')
       } catch (err) {
@@ -400,7 +403,7 @@ export default function VendimGjobe() {
       }
     })
     return saving.current
-  }, [id, lockedElsewhere])
+  }, [id, lockedElsewhere, readOnly])
 
   // leaving (a link, the back button, closing the tab) never loses the last keystrokes
   useEffect(() => {
@@ -466,7 +469,7 @@ export default function VendimGjobe() {
     try {
       await flush()
       const { data } = await run()
-      setV(data)
+      setV(readOnly ? { ...data, ...READ_ONLY } : data)
       setForm(toForm(data))
       if (message) toast(message)
       return data
@@ -748,7 +751,7 @@ export default function VendimGjobe() {
             </div>
             <div className="vendim-editori min-h-0 flex-1 overflow-auto" data-testid="vendim-form">
               {v.statusi !== 'draft' && <Versions v={v} viewing={viewing?.versioni ?? null} onView={viewVersion} onError={setError} />}
-              {v.statusi !== 'draft' && <FollowUp key={`${v.updated_at}-${v.statusi}`} v={v} role={user.role} onSaved={(data, message) => { setV(data); setForm(toForm(data)); toast(message) }} onError={setError} />}
+              {v.statusi !== 'draft' && <FollowUp key={`${v.updated_at}-${v.statusi}`} v={v} role={user.role} onSaved={(data, message) => { setV(readOnly ? { ...data, ...READ_ONLY } : data); setForm(toForm(data)); toast(message) }} onError={setError} />}
 
               <Section title={t('fineDecision.sections.scenario')} testid="seksioni-skenari">
                 <Field label={t('fineDecision.fields.skenari')} htmlFor="vg-skenari">

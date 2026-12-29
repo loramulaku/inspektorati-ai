@@ -323,12 +323,20 @@ def test_scenario_d_order_not_complied_with_then_annulled(app, api, seed_users, 
     assert 'Kundër subjektit afarist SHPK "Kafe Bar Dardania" (me NRB/Nr. fiskal 811234567)' in pages[0]
     app.logout()
 
-    # the director: the list masks the personal number; the decision is annulled with a reason
+    # the director: the list masks the personal number; the decision is read-only for them (STEP 42)
     director = seed_users["drejtor"]
     app.login(director["email"], director["password"], expect_path="/drejtor")
     app.open("/vendimet-gjobe")
     row = app.find(f"[data-testid=vendimet-gjobe] [data-id='{vendim_id}']")
     assert "10065****29" in row.text and "1006543229" not in app.text()
+    app.open(f"/vendim-gjobe/{vendim_id}")
+    app.wait_path(f"/drejtor/vendimet/{vendim_id}")
+    app.find("[data-testid=printo]")
+    assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=anulo]") == []
+    app.logout()
+
+    # the team's inspector annuls it with a reason
+    app.login(inspector["email"], inspector["password"], expect_path="/inspektor")
     app.open(f"/vendim-gjobe/{vendim_id}")
     app.find("[data-testid=anulo]").click()
     dialog = app.find("[data-testid=dialog]")

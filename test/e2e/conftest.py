@@ -19,6 +19,7 @@ by itself on the first run (needs internet once).
 
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -356,10 +357,12 @@ class App:
             self.wait_path(expect_path)
 
     def logout(self):
-        # a full-screen view (the fine decision, STEP 37) has no app header: log out from the panel
-        if self.path.startswith("/vendim-gjobe/"):
+        # a full-screen view (the fine decision, STEP 37; the director's read-only one, STEP 42) has no app header:
+        # log out from the panel
+        decision = re.compile(r"^/(vendim-gjobe|drejtor/vendimet)/\d+$")
+        if decision.match(self.path):
             self.find("[data-testid=mbyll]").click()
-            self.wait(lambda d: not urlparse(d.current_url).path.startswith("/vendim-gjobe/"), "Mbyll did not leave the decision")
+            self.wait(lambda d: not decision.match(urlparse(d.current_url).path), "Mbyll did not leave the decision")
         self.click_text("Dil", "button")
         self.wait_path("/kycu")
 

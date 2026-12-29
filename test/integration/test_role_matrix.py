@@ -50,6 +50,7 @@ EXPECTED = {
     'POST /admin/users/{user_id}/deactivate': '401 403 403 A',
     'GET /afatet/paralajmerime': '401 403 A A',
     'GET /attachments/{attachment_id}/download': '401 A A A',
+    'GET /attachments/{attachment_id}/miniatura': '401 A A A',  # STEP 42: the gallery's thumbnail
     'POST /auth/login': 'A A A A',
     'POST /auth/logout': 'A A A A',
     'GET /auth/me': '401 A A A',
@@ -114,11 +115,11 @@ EXPECTED = {
     'PATCH /llojet-parashtreses/{lloji_id}': '401 403 403 A',
     'GET /njoftimet': '401 A A 403',
     'GET /procesverbal/{procesverbal_id}': '401 A A A',
-    'PATCH /procesverbal/{procesverbal_id}': '401 A A A',
+    'PATCH /procesverbal/{procesverbal_id}': '401 A 403 403',  # STEP 42: the inspector's; the director and the admin read
     'GET /procesverbal/{procesverbal_id}/opsionet': '401 A A A',
     'GET /procesverbal/{procesverbal_id}/pdf': '401 A A A',
-    'POST /procesverbal/{procesverbal_id}/perfundo': '401 A A A',
-    'POST /procesverbal/{procesverbal_id}/rihap': '401 403 A 403',
+    'POST /procesverbal/{procesverbal_id}/perfundo': '401 A 403 403',  # STEP 42: the inspector's; the director and the admin read
+    'POST /procesverbal/{procesverbal_id}/rihap': '401 A 403 403',  # STEP 42: the case team (before: the director)
     'GET /procesverbalet': '401 A A A',
     'POST /pushim/{pushim_id}/anulo': '401 403 A 403',
     'PATCH /pushim/{pushim_id}/kthim': '401 403 A 403',
@@ -161,20 +162,20 @@ EXPECTED = {
     # (the case team edits and issues, the director annuls, the admin reads — test_vendim_gjobe.test_roles);
     # the template settings are the admin's
     'GET /procesverbal/{procesverbal_id}/vendim-gjobe': '401 A A A',
-    'POST /procesverbal/{procesverbal_id}/vendim-gjobe': '401 A A A',
+    'POST /procesverbal/{procesverbal_id}/vendim-gjobe': '401 A 403 403',  # STEP 42: the inspector's; the director and the admin read
     'GET /vendim-gjobe/{vendim_id}': '401 A A A',
     'GET /vendim-gjobe/{vendim_id}/pdf': '401 A A A',
-    'PATCH /vendim-gjobe/{vendim_id}': '401 A A A',
-    'POST /vendim-gjobe/{vendim_id}/anulo': '401 A A A',
-    'POST /vendim-gjobe/{vendim_id}/korrigjo': '401 A A A',
+    'PATCH /vendim-gjobe/{vendim_id}': '401 A 403 403',  # STEP 42: the inspector's; the director and the admin read
+    'POST /vendim-gjobe/{vendim_id}/anulo': '401 A 403 403',  # STEP 42: the inspector's; the director and the admin read
+    'POST /vendim-gjobe/{vendim_id}/korrigjo': '401 A 403 403',  # STEP 42: the inspector's; the director and the admin read
     'GET /vendim-gjobe/{vendim_id}/versionet': '401 A A A',
     'GET /vendim-gjobe/{vendim_id}/versionet/{versioni}': '401 A A A',
     'GET /vendim-gjobe/{vendim_id}/versionet/{versioni}/pdf': '401 A A A',
-    'POST /vendim-gjobe/{vendim_id}/arsyetimi': '401 A A A',
-    'POST /vendim-gjobe/{vendim_id}/dorezimi': '401 A A A',
-    'POST /vendim-gjobe/{vendim_id}/lesho': '401 A A A',
-    'POST /vendim-gjobe/{vendim_id}/numri': '401 A A A',
-    'POST /vendim-gjobe/{vendim_id}/pagesa': '401 A A A',
+    'POST /vendim-gjobe/{vendim_id}/arsyetimi': '401 A 403 403',  # STEP 42: the inspector's; the director and the admin read
+    'POST /vendim-gjobe/{vendim_id}/dorezimi': '401 A 403 403',  # STEP 42: the inspector's; the director and the admin read
+    'POST /vendim-gjobe/{vendim_id}/lesho': '401 A 403 403',  # STEP 42: the inspector's; the director and the admin read
+    'POST /vendim-gjobe/{vendim_id}/numri': '401 A 403 403',  # STEP 42: the inspector's; the director and the admin read
+    'POST /vendim-gjobe/{vendim_id}/pagesa': '401 A 403 403',  # STEP 42: the inspector's; the director and the admin read
     'GET /vendimet-gjobe': '401 A A A',
     'GET /shablloni-vendimit': '401 A A A',
     'GET /admin/shablloni-vendimit': '401 403 403 A',

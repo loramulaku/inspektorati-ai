@@ -137,6 +137,14 @@ def complaint_type(db: Session):
                                                   LlojInspektimi.aktiv.is_(True)).order_by(LlojInspektimi.id).limit(1))
 
 
+def suggested_type(db: Session, kerkese):
+    """STEP 42: the inspection type the system suggests for the case, with the reason's code — a citizen's
+    complaint → "Inspektim sipas ankesës/parashtresës" (Law 08/L-067, art. 25); the same one defaults() fills in.
+    None when there is no suggestion (a request for a service, or the type is inactive / missing)."""
+    kind = complaint_type(db) if kerkese.lloji == "ankese" else None
+    return {"id": kind.id, "arsyeja": "ankese"} if kind else None
+
+
 def defaults(db: Session, kerkese):
     """Every field the system can fill from the case (subject, address, team, type, measure)."""
     subjekt = db.get(Subjekt, kerkese.subjekt_id) if kerkese.subjekt_id else None
@@ -196,11 +204,12 @@ def can_edit(db: Session, pv, user):
 
 
 def can_reopen(db: Session, pv, user):
-    """The director, a confirmed procesverbal, and a case still open: a reopened draft of a
-    decided / cancelled case could never be edited or confirmed again."""
-    if user.role != "drejtor" or pv.status != "perfunduar":
+    """An inspector of the case team (STEP 42: before, the director, who now only reads), a confirmed procesverbal,
+    and a case still open: a reopened draft of a decided / cancelled case could never be edited or confirmed again."""
+    if user.role != "inspektor" or pv.status != "perfunduar":
         return False
-    return db.get(Kerkese, pv.kerkesa_id).status not in CLOSED_CASE_STATUSES
+    kerkese = db.get(Kerkese, pv.kerkesa_id)
+    return kerkese.status not in CLOSED_CASE_STATUSES and ekipi.is_member(db, kerkese, user.id)
 
 
 def check_view(db, pv, user):
@@ -465,9 +474,9 @@ def confirm(db: Session, pv, user):
 
 
 def reopen(db: Session, pv, user):
-    """The director reopens a confirmed procesverbal (back to draft; the case to 'caktuar')."""
+    """The case team reopens a confirmed procesverbal (back to draft; the case to 'caktuar')."""
     kerkese = db.get(Kerkese, pv.kerkesa_id)
-    if user.role == "drejtor" and pv.status == "perfunduar" and kerkese.status in CLOSED_CASE_STATUSES:
+    if pv.status == "perfunduar" and kerkese.status in CLOSED_CASE_STATUSES:
         raise ApiError(status.HTTP_409_CONFLICT, "procesverbal_case_decided", CASE_DECIDED)
     if not can_reopen(db, pv, user):
         raise ApiError(status.HTTP_409_CONFLICT, "procesverbal_not_final", NOT_FINAL)

@@ -1,7 +1,7 @@
-import { CalendarClock, Check, UserRound, Undo2 } from 'lucide-react'
+import { CalendarClock, Check, FolderOpen, UserRound, Undo2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import useLive from '../../utils/useLive'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
@@ -41,6 +41,24 @@ const TAB_LABEL = {
 const EMPTY = { waiting: 'assignment.empty', assigned: 'assignment.noAssigned', requests: 'assignment.noRequests', cancelled: 'assignment.noCancelled', closed: 'assignment.noClosed' }
 export const REFRESH_MS = 5000
 
+/** STEP 42: "Hap kërkesën" — a clear button, always the last thing on the card's first line (top right), one
+    tab stop with a name that says which request it opens. */
+function OpenRequest({ item }) {
+  const { t } = useTranslation()
+  return (
+    <Button
+      size="sm"
+      to={`/kerkesat/${item.id}/kategorizim`}
+      aria-label={t('assignment.openLabel', { numri: item.numri_gjurmimit })}
+      className="focus-visible:ring-[3px] focus-visible:ring-primary/40 focus-visible:outline-none"
+      data-testid="hap-kerkesen"
+    >
+      <FolderOpen size={15} aria-hidden="true" />
+      {t('assignment.open')}
+    </Button>
+  )
+}
+
 function CaseHeader({ item }) {
   const { t } = useTranslation()
   return (
@@ -60,6 +78,7 @@ function CaseHeader({ item }) {
         )}
         {item.besueshmeri_e_ulet && <Pill tone="amber">{t('assignment.lowConfidence')}</Pill>}
         {item.urgjenca && <Pill tone={URGJENCA[item.urgjenca]?.tone ?? 'neutral'}>{t(`urgency.${item.urgjenca}`)}</Pill>}
+        <OpenRequest item={item} />
       </div>
       <div className="flex flex-col gap-1">
         <span className="text-eyebrow font-semibold text-ink-2 uppercase">
@@ -71,10 +90,7 @@ function CaseHeader({ item }) {
         {t('assignment.submitted', { date: dateTime(item.created_at) })}
         {item.numri_protokollit ? ` · ${t('assignment.protocol', { numri: item.numri_protokollit })}` : ''}
         {item.aplikuesi ? ` · ${t('assignment.applicant', { name: item.aplikuesi })}` : ''}
-        {item.lokacioni ? ` · ${item.lokacioni}` : ''} ·{' '}
-        <Link to={`/kerkesat/${item.id}/kategorizim`} className="font-semibold text-primary hover:underline">
-          {t('assignment.open')}
-        </Link>
+        {item.lokacioni ? ` · ${item.lokacioni}` : ''}
       </p>
     </>
   )

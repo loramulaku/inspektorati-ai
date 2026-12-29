@@ -3,17 +3,17 @@
     GET   /procesverbal/{id}/vendim-gjobe        the button's state (enabled / what is missing / the existing one)
     POST  /procesverbal/{id}/vendim-gjobe        team inspector: generate the draft {skenari, nr_katalogut}, or
                                                  open the existing one (200)
-    GET   /vendim-gjobe/{id}                     team / director / admin: the whole decision (in full)
+    GET   /vendim-gjobe/{id}                     team / director (issued only) / admin: the whole decision (in full)
     GET   /vendim-gjobe/{id}/pdf                 the same people: the decision as a PDF (STEP 37), from the
                                                  server's record; a draft / an annulled one is stamped so
     PATCH /vendim-gjobe/{id}                     team inspector: autosave (drafts)
     POST  /vendim-gjobe/{id}/arsyetimi           team inspector: "Rishkruaj arsyetimin" (one AI call, or the template)
     POST  /vendim-gjobe/{id}/lesho               team inspector: "Lësho vendimin"
-    POST  /vendim-gjobe/{id}/numri               team / director: the protocol number of a "13 Nr. ___" decision
-    POST  /vendim-gjobe/{id}/dorezimi            team / director: delivered to the party on {data}
-    POST  /vendim-gjobe/{id}/pagesa              team / director: paid {data, shuma}
-    POST  /vendim-gjobe/{id}/anulo               director: annul an issued decision {arsyeja}
-    POST  /vendim-gjobe/{id}/korrigjo            the author / the director: correct an issued decision
+    POST  /vendim-gjobe/{id}/numri               team inspector: the protocol number of a "13 Nr. ___" decision
+    POST  /vendim-gjobe/{id}/dorezimi            team inspector: delivered to the party on {data}
+    POST  /vendim-gjobe/{id}/pagesa              team inspector: paid {data, shuma}
+    POST  /vendim-gjobe/{id}/anulo               team inspector: annul an issued decision {arsyeja}
+    POST  /vendim-gjobe/{id}/korrigjo            the author / the team: correct an issued decision
                                                  {arsyeja, ndryshimet} (STEP 39) — a new version
     GET   /vendim-gjobe/{id}/versionet           who may see it: the versions (who, when, why, what changed)
     GET   /vendim-gjobe/{id}/versionet/{n}       one version as it read (its fields and template)
@@ -22,6 +22,9 @@
     GET   /shablloni-vendimit                    staff: the template in effect (the editor's preview)
     GET   /admin/shablloni-vendimit              admin: the template + its versions
     PUT   /admin/shablloni-vendimit              admin: save a new version
+
+STEP 42: every change is a team inspector's; the director and the admin read, print and download (403 on any
+write: the `writer` dependency).
 """
 
 import re
@@ -44,6 +47,9 @@ from app.services import vendim_gjobe_tekst as tekst
 
 router = APIRouter(tags=["vendimi për gjobë"])
 staff = require_role("inspektor", "drejtor", "admin")
+# STEP 42: the decisions are the inspector's work: every change (generate, edit, issue, number, delivery, payment,
+# correction, annulment) is an inspector's of the case team; the director and the admin only read and print
+writer = require_role("inspektor")
 admin = require_role("admin")
 
 
@@ -86,7 +92,7 @@ def decision_out(db, decision, user):
         "anuluar_nga_person": _person(db, decision.anuluar_nga),
         "mund_ta_ndryshoje": service.can_edit(db, decision, user),
         "mund_ta_ndjeke": service.can_follow_up(db, decision, user),
-        "mund_ta_anuloje": user.role == "drejtor" and decision.statusi == "leshuar",
+        "mund_ta_anuloje": service.can_annul(db, decision, user),
         "mund_ta_korrigjoje": service.can_correct(db, decision, user),
         "tekste_standarde": dokument.own_texts(values),  # what a paragraph says until the decision words it itself
     }
@@ -146,7 +152,7 @@ def button(procesverbal_id: int, db: Session = Depends(get_db), user: Perdorues 
 
 @router.post("/procesverbal/{procesverbal_id}/vendim-gjobe")
 def generate(procesverbal_id: int, data: VendimKrijo, response: Response, db: Session = Depends(get_db),
-             user: Perdorues = Depends(staff)):
+             user: Perdorues = Depends(writer)):
     pv = _pv(db, procesverbal_id, user)
     decision, created = service.create(db, pv, user, data.skenari, data.nr_katalogut)
     response.status_code = status.HTTP_201_CREATED if created else status.HTTP_200_OK
@@ -174,7 +180,7 @@ def _pdf_response(content, number, decision_id, suffix):
 
 
 @router.post("/vendim-gjobe/{vendim_id}/korrigjo")
-def correct(vendim_id: int, data: KorrigjimIn, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+def correct(vendim_id: int, data: KorrigjimIn, db: Session = Depends(get_db), user: Perdorues = Depends(writer)):
     decision = service.correct(db, service.get(db, vendim_id), data.ndryshimet.changes(), data.arsyeja, user)
     return decision_out(db, decision, user)
 
@@ -230,38 +236,38 @@ def version_pdf(vendim_id: int, versioni: int, db: Session = Depends(get_db), us
 
 
 @router.patch("/vendim-gjobe/{vendim_id}")
-def autosave(vendim_id: int, data: VendimPatch, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+def autosave(vendim_id: int, data: VendimPatch, db: Session = Depends(get_db), user: Perdorues = Depends(writer)):
     decision = service.get(db, vendim_id)
     return decision_out(db, service.update(db, decision, data.changes(), user), user)
 
 
 @router.post("/vendim-gjobe/{vendim_id}/arsyetimi")
-def rewrite(vendim_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+def rewrite(vendim_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(writer)):
     return decision_out(db, service.rewrite_reasoning(db, service.get(db, vendim_id), user), user)
 
 
 @router.post("/vendim-gjobe/{vendim_id}/lesho")
-def issue(vendim_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+def issue(vendim_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(writer)):
     return decision_out(db, service.issue(db, service.get(db, vendim_id), user), user)
 
 
 @router.post("/vendim-gjobe/{vendim_id}/numri")
-def number(vendim_id: int, data: NumriIn, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+def number(vendim_id: int, data: NumriIn, db: Session = Depends(get_db), user: Perdorues = Depends(writer)):
     return decision_out(db, service.set_number(db, service.get(db, vendim_id), data.numri, user), user)
 
 
 @router.post("/vendim-gjobe/{vendim_id}/dorezimi")
-def delivered(vendim_id: int, data: DataIn, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+def delivered(vendim_id: int, data: DataIn, db: Session = Depends(get_db), user: Perdorues = Depends(writer)):
     return decision_out(db, service.deliver(db, service.get(db, vendim_id), data.data, user), user)
 
 
 @router.post("/vendim-gjobe/{vendim_id}/pagesa")
-def paid(vendim_id: int, data: PagesaIn, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+def paid(vendim_id: int, data: PagesaIn, db: Session = Depends(get_db), user: Perdorues = Depends(writer)):
     return decision_out(db, service.pay(db, service.get(db, vendim_id), data.data, data.shuma, user), user)
 
 
 @router.post("/vendim-gjobe/{vendim_id}/anulo")
-def annul(vendim_id: int, data: AnulimiIn, db: Session = Depends(get_db), user: Perdorues = Depends(staff)):
+def annul(vendim_id: int, data: AnulimiIn, db: Session = Depends(get_db), user: Perdorues = Depends(writer)):
     return decision_out(db, service.annul(db, service.get(db, vendim_id), data.arsyeja, user), user)
 
 

@@ -136,8 +136,9 @@ def enter_queue(db: Session, kerkese):
 
 
 def queue(db: Session):
-    """Complaints waiting for the director, oldest first."""
-    return db.scalars(select(Kerkese).where(Kerkese.status == "per_caktim").order_by(Kerkese.created_at, Kerkese.id)).all()
+    """Complaints waiting for the director, newest first (STEP 42: as every list of the director)."""
+    return db.scalars(select(Kerkese).where(Kerkese.status == "per_caktim")
+                      .order_by(Kerkese.created_at.desc(), Kerkese.id.desc())).all()
 
 
 # --- the director's decision ----------------------------------------------------------------------

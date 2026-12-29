@@ -97,9 +97,10 @@ def test_a_delivery_recorded_twice_at_the_same_moment_is_applied_one_after_the_o
     day = db.get(VendimGjobe, vendim["id"]).data_vendimit.isoformat()
     slowed(monkeypatch, decisions, "_audit")
     url = f"/vendim-gjobe/{vendim['id']}/dorezimi"
-    first, director = case["headers"]["first"], case["headers"]["director"]
+    # two inspectors of the case's team (STEP 42: the follow-up is the team's, the director only reads)
+    first, second = case["headers"]["first"], case["headers"]["second"]
     answers = at_once(lambda c: c.post(url, headers=first, json={"data": day}),
-                      lambda c: c.post(url, headers=director, json={"data": day}))
+                      lambda c: c.post(url, headers=second, json={"data": day}))
     assert [a.status_code for a in answers] == [200, 200], [a.text for a in answers]
     db.commit()  # a fresh snapshot
     audits = db.scalars(select(AuditLog).where(AuditLog.veprimi == "vendim_gjobe_dorezuar").order_by(AuditLog.id)).all()

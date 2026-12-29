@@ -118,11 +118,17 @@ def test_two_tabs_renewing_at_the_same_moment_send_one_refresh(app, seed_users):
     _, before = tokens_of(director["email"])
     cookie = refresh_cookie(app)
 
+    # the first tab reloads on a message: switching to it would make it visible, and a page made visible fetches
+    # its list again (useLive) — with the token gone, that 401 starts a refresh of the old page right as it
+    # unloads, which loses the rotated cookie (the known risk of a reload during a refresh, STEP 34), not what
+    # this test is about
+    app.driver.switch_to.window(first)
+    app.driver.execute_script("new BroadcastChannel('e2e-reload').onmessage = () => location.reload()")
+    app.driver.switch_to.window(second)
     delete_access(app)  # localStorage is shared: both tabs lost it
     # both tabs reload at once (each one's StrictMode runs its effects twice as well)
-    app.driver.execute_script("setTimeout(() => location.reload(), 50)")
+    app.driver.execute_script("new BroadcastChannel('e2e-reload').postMessage('now'); setTimeout(() => location.reload(), 0)")
     app.driver.switch_to.window(first)
-    app.driver.execute_script("setTimeout(() => location.reload(), 0)")
     settled(app, "/drejtor/caktimi")
     app.driver.switch_to.window(second)
     settled(app, "/drejtor/pushimet")

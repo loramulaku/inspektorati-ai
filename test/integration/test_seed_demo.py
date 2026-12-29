@@ -110,6 +110,11 @@ def test_the_demo_data_fills_every_part_and_is_removed_exactly(tmp_path, client,
     assert {d[1] for d in decisions} == {"draft", "leshuar", "anuluar"}
     assert any(d[3] == 1 for d in decisions) and any(d[3] == 0 for d in decisions)
     assert any(d[2] == "13 Nr. ___" for d in decisions)
+    # STEP 42: an annulled decision was annulled by an inspector of its case's team, never by the director
+    annulled = rows("SELECT p.role, (SELECT COUNT(*) FROM kerkesa_inspektoret t WHERE t.kerkesa_id = v.kerkesa_id"
+                    " AND t.inspektori_id = v.anuluar_nga AND t.aktiv) FROM vendimet_gjobe v"
+                    " JOIN perdoruesit p ON p.id = v.anuluar_nga WHERE v.statusi = 'anuluar'")
+    assert annulled and all(role == "inspektor" and on_team == 1 for role, on_team in annulled)
     assert scalar("SELECT COUNT(*) FROM ankesat") > 0
     from app.db.session import SessionLocal
     from app.services import vendim_gjobe

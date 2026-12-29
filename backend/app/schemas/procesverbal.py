@@ -188,6 +188,9 @@ class ProcesverbalOut(BaseModel):
     bazat: list[BazaShort]
     lloji_inspektimit_id: int | None
     lloji_inspektimit: LlojInspektimiShort | None
+    # STEP 42: the type the system suggests and why ({id, arsyeja}: a code the screen words), shown on
+    # "Lloji dhe miratimi"; None when it has no suggestion
+    lloji_sugjeruar: dict | None = None
     me_miratim: bool
     arsyeja_pa_miratim: str | None
     pranimi_refuzuar: bool
@@ -219,7 +222,7 @@ class ProcesverbalOut(BaseModel):
     created_at: datetime | None
     updated_at: datetime | None
     mund_ta_ndryshoje: bool  # the current user may edit it now (a team inspector, draft)
-    mund_ta_rihape: bool  # the current user may reopen it (director, finalized)
+    mund_ta_rihape: bool  # the current user may reopen it (a team inspector, finalized; STEP 42: not the director)
     # the fine decision (STEP 35): {vendim_id, statusi, numri, mungon: procesverbali | masa | neni}
     vendim_gjobe: dict | None = None
     # STEP 37: the case's point on the map, for "Hap në Google Maps" (None: the case has no location)

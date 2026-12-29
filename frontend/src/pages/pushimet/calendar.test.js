@@ -12,10 +12,12 @@ import {
   leaveStatus,
   leavesOnDay,
   monthGrid,
+  monthWeeks,
   parseMonth,
   returnDay,
   shiftMonth,
   weekBars,
+  weekLayout,
 } from './calendar'
 
 let nextId = 1
@@ -39,6 +41,15 @@ describe('the month grid', () => {
     expect(grid[0][6]).toBe('2026-11-01')
     expect(grid[5][6]).toBe('2026-12-06')
     expect(monthGrid({ year: 2026, month: 6 })[0][0]).toBe('2026-06-01') // 1 June 2026 is a Monday
+  })
+
+  it('shows only the weeks with a day of the month (STEP 42: bigger rows)', () => {
+    expect(monthWeeks(NOVEMBER)).toHaveLength(6) // 26 Oct – 6 Dec: the 6th week holds 30 Nov
+    const december = monthWeeks({ year: 2026, month: 12 })
+    expect(december).toHaveLength(5)
+    expect(december[4]).toEqual(['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03'])
+    expect(monthWeeks({ year: 2027, month: 2 })).toHaveLength(4) // 1 Feb 2027 is a Monday, 28 days
+    expect(monthWeeks({ year: 2026, month: 3 }).flat().filter((day) => day.startsWith('2026-03'))).toHaveLength(31)
   })
 
   it('knows weekends, months and short dates', () => {
@@ -139,10 +150,10 @@ describe('the bars of a week row', () => {
     expect(bars[0]).toMatchObject({ drawn: false, returnCol: 0, segments: [] })
   })
 
-  it(`stacks bars in lanes; more than ${MAX_LANES} on a day are counted, not drawn`, () => {
+  it('stacks bars in lanes; those past the lanes that fit are counted, not drawn', () => {
     const same = Array.from({ length: 5 }, () => leave('2026-11-16', '2026-11-19'))
     const later = leave('2026-11-20', '2026-11-22') // after the first ones' ↩ day: reuses lane 0
-    const { bars, hidden } = weekBars([...same, later], weeks[3], today) // 16.11 – 22.11
+    const { bars, hidden } = weekBars([...same, later], weeks[3], today, 3) // 16.11 – 22.11
     expect(bars.map((b) => b.lane)).toEqual([0, 1, 2, 0])
     expect(hidden).toEqual([2, 2, 2, 0, 0, 0, 0])
     expect(leavesOnDay([...same, later], '2026-11-17', today)).toHaveLength(5)
@@ -153,6 +164,60 @@ describe('the bars of a week row', () => {
     const { bars, hidden } = weekBars(same, weeks[3], today, 1)
     expect(bars.map((b) => b.lane)).toEqual([0])
     expect(hidden).toEqual([2, 2, 2, 0, 0, 0, 0]) // back on the 19th: away 16–18
+  })
+})
+
+describe('a week shows every leave that fits (STEP 42)', () => {
+  const today = '2026-11-15'
+  const weeks = monthGrid(NOVEMBER)
+  const sizes = { head: 26, lane: 22, more: 18 }
+  const eight = Array.from({ length: 8 }, () => leave('2026-11-16', '2026-11-19'))
+
+  it('has no fixed limit of three any more', () => {
+    expect(MAX_LANES).toBeGreaterThan(3)
+    const { bars, hidden } = weekBars(eight, weeks[3], today)
+    expect(bars).toHaveLength(8)
+    expect(hidden.every((count) => count === 0)).toBe(true)
+  })
+
+  it('draws all of them when the row is tall enough, with no "+N"', () => {
+    const row = 26 + 2 + 8 * 22 // the day number + 8 bars
+    const { bars, hidden, lanes } = weekLayout(eight, weeks[3], today, row, sizes)
+    expect(bars).toHaveLength(8)
+    expect(lanes).toBe(8)
+    expect(hidden).toEqual([0, 0, 0, 0, 0, 0, 0])
+  })
+
+  it('in a shorter row draws the ones that fit and keeps a line for "+N të tjerë"', () => {
+    const row = 26 + 2 * 22 + 18 + 5 // room for two bars and the "+N" line
+    const { bars, hidden, lanes } = weekLayout(eight, weeks[3], today, row, sizes)
+    expect(lanes).toBe(2)
+    expect(bars.map((b) => b.lane)).toEqual([0, 1])
+    expect(hidden).toEqual([6, 6, 6, 0, 0, 0, 0]) // back on the 19th: away 16–18
+  })
+
+  it('uses the "+N" line for a bar when nobody is left over', () => {
+    const three = eight.slice(0, 3)
+    const row = 26 + 2 + 3 * 22 // three bars fit only without the "+N" line
+    const { bars, hidden, lanes } = weekLayout(three, weeks[3], today, row, sizes)
+    expect(lanes).toBe(3)
+    expect(bars).toHaveLength(3)
+    expect(hidden.every((count) => count === 0)).toBe(true)
+  })
+
+  it('with "+N" next to the day number (more: 0) a crowded row keeps every line for a bar', () => {
+    const row = 26 + 2 + 2 * 22 // two bars: the calendar at 1366×768 in a month of six weeks
+    const { bars, hidden, lanes } = weekLayout(eight, weeks[3], today, row, { ...sizes, more: 0 })
+    expect(lanes).toBe(2)
+    expect(bars).toHaveLength(2)
+    expect(hidden).toEqual([6, 6, 6, 0, 0, 0, 0])
+    expect(weekLayout(eight, weeks[3], today, row, sizes).lanes).toBe(1) // a "+N" line of its own costs a bar
+  })
+
+  it('a row with no room for a bar still counts everyone ("+8 të tjerë")', () => {
+    const { bars, hidden } = weekLayout(eight, weeks[3], today, 30, sizes)
+    expect(bars).toHaveLength(0)
+    expect(hidden).toEqual([8, 8, 8, 0, 0, 0, 0])
   })
 })
 

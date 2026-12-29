@@ -308,7 +308,8 @@
     "nenet_not_in_team": "Vetëm inspektorët e ekipit të kërkesës ose drejtori mund t’i konfirmojnë nenet.",
     "nen_already_confirmed": "Ky nen është konfirmuar tashmë për këtë rast.",
     "nen_not_confirmed": "Ky nen nuk është i konfirmuar për këtë rast.",
-    "nenet_locked": "Procesverbali është konfirmuar: nenet e kërkesës nuk ndryshohen (drejtori mund ta rihapë).",
+    "nenet_locked": "Procesverbali është konfirmuar: nenet e kërkesës nuk ndryshohen (inspektori i ekipit mund ta rihapë).",
+    "kompetenca_locked": "Procesverbali është konfirmuar: kompetenca dhe shkallëzimi nuk ndryshohen (inspektori i ekipit mund ta rihapë).",
     "nenet_case_closed": "Kërkesa është mbyllur ose anuluar: nenet nuk ndryshohen.",
     "procesverbal_case_decided": "Kërkesa është vendosur ose anuluar: procesverbali nuk rihapet (rihapni më parë vendimin në Evidencën e lëndëve).",
     "lloji_not_allowed": "Llojin dhe afatin i konfirmon inspektori i kërkesës (ose drejtori).",
@@ -350,18 +351,18 @@
     "date_future": "Data e vendimit nuk mund të jetë në të ardhmen",
     "vendim_incomplete": "Plotësoni fushat e detyrueshme para lëshimit",
     "personal_invalid": "Numri personal ka 10 shifra",
-    "annul_director_only": "Vetëm drejtori mund ta anulojë vendimin",
     "delivery_invalid": "Data e dorëzimit duhet të jetë ndërmjet datës së vendimit dhe sot",
     "payment_date_invalid": "Data e pagesës duhet të jetë ndërmjet datës së vendimit dhe sot",
     "payment_too_low": "Shuma e paguar është më e vogël se shuma e detyruar",
     "payment_too_high": "Shuma e paguar nuk mund të jetë më e madhe se gjoba",
     "number_not_manual": "Numri i këtij vendimi është dhënë nga sistemi",
     "number_taken": "Ky numër i është dhënë një vendimi tjetër të këtij viti",
-    "procesverbal_has_fine": "Procesverbali ka një vendim të lëshuar për gjobë: drejtori duhet ta anulojë më parë vendimin",
+    "procesverbal_has_fine": "Procesverbali ka një vendim të lëshuar për gjobë: anulojeni më parë vendimin",
     "template_empty": "Plotësoni të gjitha fushat e shabllonit",
     "template_placeholder": "Teksti ka fusha të panjohura (lejohen {dite_pagese} dhe {dite_ankese})",
     "template_conflict": "Shablloni u ndryshua ndërkohë: rifreskoni",
-    "scenario_invalid": "Zgjidhni skenarin"
+    "scenario_invalid": "Zgjidhni skenarin",
+    "annul_team_only": "Vendimin e anulon vetëm një inspektor i ekipit të kërkesës"
   },
   "landing": {
     "eyebrow": "Inspektorati komunal · Komuna e Vushtrrisë",
@@ -513,7 +514,7 @@
       "firstTime": "Shkallëzimi: subjekti s'ka masë të mëparshme, fillohet me «{{step}}».",
       "repeat": "Shkallëzimi: subjekti ka pasur «{{before}}» më parë, hapi tjetër është «{{step}}»."
     },
-    "measureHint": "Hapi i zgjedhur plotësohet si masë në procesverbal; «Gjobë» hap «Krijo vendim».",
+    "measureHint": "Hapi i zgjedhur plotësohet si masë në procesverbal; «Gjobë» hap «Gjenero vendim».",
     "save": "Ruaj ndryshimin",
     "confirm": "Konfirmo zgjedhjen",
     "useSuggestion": "Kthe propozimin",
@@ -649,7 +650,8 @@
     "reassigned": "Kërkesa {{numri}} u ricaktua te {{name}}.",
     "lowConfidence": "Besueshmëri e ulët",
     "emptyHint": "Kërkesat e reja shfaqen këtu sapo AI-ja t’i analizojë.",
-    "aiPending": "Në pritje të analizës AI"
+    "aiPending": "Në pritje të analizës AI",
+    "openLabel": "Hap kërkesën {{numri}}"
   },
   "registerInspector": {
     "title": "Regjistro inspektor",
@@ -741,11 +743,14 @@
     "registeredBy": "Regjistruar nga",
     "notYet": "Ende e paregjistruar",
     "close": "Mbyll",
-    "returnHint": "Data e kthimit është dita e parë në punë."
+    "returnHint": "Data e kthimit është dita e parë në punë.",
+    "barLabelFull": "{{name}} · {{type}} · kthim {{date}}"
   },
   "publicHeader": {
     "home": "Kreu",
-    "track": "Gjurmo kërkesën"
+    "track": "Gjurmo kërkesën",
+    "submit": "Paraqit kërkesë",
+    "nav": "Portali i qytetarit"
   },
   "form": {
     "badge": "Shërbim publik · pa llogari",
@@ -1034,7 +1039,9 @@
     "noneFree": "Asnjë inspektor tjetër nuk është i disponueshëm.",
     "removeTitle": "Të hiqet {{name}} nga ekipi?",
     "removeText": "Inspektori nuk do ta shohë më rastin {{numri}} dhe njoftohet për ndryshimin.",
-    "removeConfirm": "Hiq nga ekipi"
+    "removeConfirm": "Hiq nga ekipi",
+    "addTitle": "Shto inspektor në ekipin e {{numri}}",
+    "addHint": "Zgjidhni një inspektor të lirë. «Anulo», Esc ose një klik jashtë e mbyllin pa ndryshuar asgjë."
   },
   "bases": {
     "title": "Baza ligjore e inspektimit",
@@ -1184,7 +1191,28 @@
     "confirmedArticles": "Nenet e konfirmuara në kërkesë",
     "articlesOnRequest": "Hap kërkesën",
     "noConfirmedArticles": "Ende nuk është konfirmuar asnjë nen në kërkesë.",
-    "articlesHint": "Nenet zgjidhen dhe konfirmohen te “Gjej nenin në bazën ligjore” e kërkesës; këtu shënohen ashtu siç janë konfirmuar."
+    "articlesHint": "Nenet zgjidhen dhe konfirmohen te “Gjej nenin në bazën ligjore” e kërkesës; këtu shënohen ashtu siç janë konfirmuar.",
+    "typeBox": {
+      "suggested": "Sugjeruar",
+      "status": {
+        "waiting": "Në pritje: zgjidhni llojin",
+        "approved": "Me miratim",
+        "reasonMissing": "Pa miratim: mungon arsyeja",
+        "withoutApproval": "Pa miratim, me arsye"
+      },
+      "readOnly": "Vetëm për lexim",
+      "help": "Zgjidhni si u nis inspektimi dhe nëse u krye me miratim. Sugjerimi i sistemit është zgjedhur paraprakisht; ndryshojeni nëse nuk përputhet.",
+      "helpReadOnly": "Zgjedhjet e inspektorit; këtu vetëm shihen.",
+      "approval": "Miratimi",
+      "withHint": "Inspektimi u krye me miratimin e nevojshëm.",
+      "withoutHint": "Pa miratim paraprak; shkruani arsyen më poshtë.",
+      "circumstances": "Rrethanat e inspektimit",
+      "reason": {
+        "ankese": "Sugjeruar «{{type}}»: kërkesa {{numri}} është ankesë e qytetarit (Ligji 08/L-067, neni 25)."
+      },
+      "saved": "Zgjedhjet janë ruajtur",
+      "save": "Ruaj llojin dhe miratimin"
+    }
   },
   "results": {
     "ne_proces": "Në proces",
@@ -1271,7 +1299,8 @@
       "saved": "Lënda u ruajt.",
       "nothing": "Nuk ka ndryshime për t’u ruajtur."
     },
-    "emptyHint": "Ndryshoni filtrat ose periudhën për të parë lëndë të tjera."
+    "emptyHint": "Ndryshoni filtrat ose periudhën për të parë lëndë të tjera.",
+    "toSummary": "Tabela përmbledhëse"
   },
   "report": {
     "title": "Raporti statistikor",
@@ -1294,7 +1323,11 @@
     "signProtocol": "Nr. protokollit",
     "signature": "Nënshkrimi",
     "exportPdf": "Shkarko PDF",
-    "exportExcel": "Shkarko Excel"
+    "exportExcel": "Shkarko Excel",
+    "print": "Printo",
+    "printState": "Republika e Kosovës",
+    "printOffice": "Drejtoria për Inspektime · Inspektorati komunal",
+    "printedOn": "Printuar më {{date}}"
   },
   "deadlineTypes": {
     "title": "Llojet e parashtresës",
@@ -1415,7 +1448,7 @@
     "searchResults": "Rezultatet e kërkimit për “{{query}}”",
     "showSuggested": "Shfaq nenet e sugjeruara",
     "backToCase": "Kthehu te rasti {{numri}}",
-    "locked": "Procesverbali është konfirmuar: nenet nuk ndryshohen (drejtori mund ta rihapë).",
+    "locked": "Procesverbali është konfirmuar: nenet nuk ndryshohen (inspektori i ekipit mund ta rihapë).",
     "readOnly": "Vetëm inspektorët e ekipit të kërkesës ose drejtori i konfirmojnë nenet.",
     "chosenTitle": "Nenet e zgjedhura nga inspektori",
     "chosenSubtitle": "Nenet i zgjedh inspektori i kërkesës; këtu shihen vetëm për lexim.",
@@ -2268,14 +2301,14 @@
       "createAnyway": "Krijo pa nen"
     },
     "procesverbals": {
-      "subtitle": "Procesverbalet tuaja: draftet në punim dhe të konfirmuarat. Nga një i konfirmuar me gjobë: «Krijo vendim».",
+      "subtitle": "Procesverbalet tuaja: draftet në punim dhe të konfirmuarat. Nga një i konfirmuar me gjobë: «Gjenero vendim».",
       "doneTitle": "Procesverbalet e përfunduara",
       "doneSubtitle": "Vetëm procesverbalet e konfirmuara nga inspektorët — për t'u lexuar, printuar dhe shkarkuar.",
       "doneEmpty": "Ende asnjë procesverbal i përfunduar.",
       "doneEmptyHint": "Një procesverbal shfaqet këtu sapo inspektori ta konfirmojë."
     },
     "decision": {
-      "create": "Krijo vendim",
+      "create": "Gjenero vendim",
       "continue": "Vazhdo",
       "state": "Vendimi: {{state}}",
       "inProgress": "Vendimi në punim te inspektori",
@@ -2303,5 +2336,20 @@
         "anuluar": "Asnjë vendim i anuluar."
       }
     }
+  },
+  "attachments": {
+    "title": "Bashkëngjitjet e qytetarit",
+    "count_one": "{{count}} skedar",
+    "count_other": "{{count}} skedarë",
+    "none": "Qytetari nuk ka dërguar asnjë skedar.",
+    "photos": "Fotot",
+    "openPhoto": "Hap foton {{name}}",
+    "viewerTitle": "{{name}} ({{n}} nga {{total}})",
+    "previous": "Foto e mëparshme",
+    "next": "Foto tjetër",
+    "counter": "{{n}} / {{total}}",
+    "download": "Shkarko",
+    "downloadName": "Shkarko {{name}}",
+    "open": "Hap"
   }
 }

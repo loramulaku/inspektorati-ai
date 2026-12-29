@@ -18,6 +18,8 @@ import {
   toForm,
   toggleId,
   viewerUrl,
+  TYPE_BOX_FIELDS,
+  typeBoxStatus,
 } from './helpers'
 
 const PV = {
@@ -229,5 +231,20 @@ describe('small helpers', () => {
         expect(i18n.exists(key, { lng }), `${lng}: ${key}`).toBe(false)
       }
     }
+  })
+})
+
+describe('the "Lloji dhe miratimi" badge (STEP 42)', () => {
+  it('says what the box still needs, or how it was done', () => {
+    expect(typeBoxStatus({ lloji_inspektimit_id: '', me_miratim: true })).toEqual({ key: 'waiting', tone: 'amber' })
+    expect(typeBoxStatus({ lloji_inspektimit_id: '3', me_miratim: true })).toEqual({ key: 'approved', tone: 'green' })
+    expect(typeBoxStatus({ lloji_inspektimit_id: '3', me_miratim: false, arsyeja_pa_miratim: '  ' }).key).toBe('reasonMissing')
+    expect(typeBoxStatus({ lloji_inspektimit_id: '3', me_miratim: false, arsyeja_pa_miratim: 'Rrezik' }).key).toBe('withoutApproval')
+  })
+
+  it('the box\'s own "Ruaj" follows its fields only', () => {
+    expect(TYPE_BOX_FIELDS).toContain('lloji_inspektimit_id')
+    expect(TYPE_BOX_FIELDS).toContain('me_miratim')
+    expect(TYPE_BOX_FIELDS).not.toContain('gjetjet')
   })
 })

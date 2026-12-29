@@ -756,8 +756,9 @@ class Seeder:
                            self.at(appealed, 10, 5), entiteti="ankese", new={"vendimi": decision.numri})
             elif state == "anuluar":
                 annulled = min(self.today, delivered + timedelta(days=2))
+                # STEP 42: the case team annuls a decision (the director only reads)
                 vendim_gjobe.annul(db, decision, "Pala e gjobitur ishte shënuar gabimisht; vendimi lëshohet përsëri.",
-                                   self.director)
+                                   primary)
                 decision.anuluar_at = self.at(annulled, 9, 30)
                 db.commit()
                 self.stamp(self.at(annulled, 9, 30))

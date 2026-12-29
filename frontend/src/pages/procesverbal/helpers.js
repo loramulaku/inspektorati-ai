@@ -129,3 +129,18 @@ export function byId(items, id) {
 export function toggleId(ids, id) {
   return ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id]
 }
+
+// STEP 42: the fields of the "Lloji dhe miratimi" box (its own "Ruaj" is active while one of them is unsaved)
+export const TYPE_BOX_FIELDS = [
+  'lloji_inspektimit_id', 'me_miratim', 'arsyeja_pa_miratim', 'pranimi_refuzuar', 'pranimi_refuzuar_pershkrimi',
+  'munguar_perfaqesuesi', 'miratimi_fizikisht', 'devijimi_arsyeja_id', 'devijimi_tjeter',
+]
+
+/** STEP 42: the badge of "Lloji dhe miratimi" → {key, tone}: no type yet → waiting; without approval and no reason
+    yet → reason missing; with approval → approved; without approval, with its reason → without approval. */
+export function typeBoxStatus(form) {
+  if (!form.lloji_inspektimit_id) return { key: 'waiting', tone: 'amber' }
+  if (form.me_miratim) return { key: 'approved', tone: 'green' }
+  if (!String(form.arsyeja_pa_miratim ?? '').trim()) return { key: 'reasonMissing', tone: 'amber' }
+  return { key: 'withoutApproval', tone: 'neutral' }
+}

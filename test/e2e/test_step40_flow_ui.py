@@ -4,11 +4,11 @@ once (the director's and the inspector's), with a fake Gemini.
 citizen submits (the public form) → the AI analysis → the director assigns it in "Caktimi i kërkesave" → it
 appears in the inspector's "Kërkesat e mia" without a reload (and a notification) → "Gjej nenin" → the
 article ticked and saved → "Krijo procesverbal" (prefilled, the article in it) → filled, confirmed →
-"Procesverbalet" → "Krijo vendim" → the draft edited → issued → printed (the PDF's text) → the director
+"Procesverbalet" → "Gjenero vendim" → the draft edited → issued → printed (the PDF's text) → the director
 finds both in "Procesverbalet e përfunduara" and "Vendimet e përfunduara", and never sees a draft on the
 way (the pages and the API). For the four decision scenarios A–D.
 
-Also: a team case, a case without a fine (no "Krijo vendim"), a reassignment, a cancellation request
+Also: a team case, a case without a fine (no "Gjenero vendim"), a reassignment, a cancellation request
 approved and one refused, a reload in the middle of each step, double clicks, the old addresses, and the
 director's search and filters.
 """
@@ -243,7 +243,7 @@ def confirm_procesverbal(app):
     app.wait_text("u përfundua.")
 
 
-# --- 4. "Procesverbalet" → "Krijo vendim" -----------------------------------------------------------------------
+# --- 4. "Procesverbalet" → "Gjenero vendim" -----------------------------------------------------------------------
 
 def pv_row(app, pv_id):
     return app.find(f"[data-testid=procesverbal-rresht][data-id='{pv_id}']")
@@ -255,8 +255,8 @@ def create_decision_from_list(app, pv_id, scenario, double=False):
     row = pv_row(app, pv_id)
     assert row.get_attribute("data-decision") == "create"
     button = row.find_element(By.CSS_SELECTOR, "[data-testid=gjenero-vendim]")
-    assert button.text == "Krijo vendim"
-    app.wait(lambda d: button.is_enabled(), "Krijo vendim stayed disabled")
+    assert button.text == "Gjenero vendim"
+    app.wait(lambda d: button.is_enabled(), "Gjenero vendim stayed disabled")
     button.click()
     dialog = app.find("[data-testid=dialog-gjenero]")
     Select(dialog.find_element(By.ID, "gj-skenari")).select_by_value(scenario)
@@ -385,7 +385,7 @@ def test_from_the_complaint_to_the_printed_decision(app, api, seed_users, tmp_pa
         confirm_procesverbal(insp)
         assert db_get(Procesverbal, pv_id).status == "perfunduar"
 
-        # 4) "Procesverbalet" → "Krijo vendim" (double-clicked: one decision)
+        # 4) "Procesverbalet" → "Gjenero vendim" (double-clicked: one decision)
         vendim_id = create_decision_from_list(insp, pv_id, scenario, double=True)
         assert decisions_of(pv_id) == [vendim_id]
         # the director: the procesverbal is finished, its decision still a draft they do not see
@@ -428,9 +428,10 @@ def test_from_the_complaint_to_the_printed_decision(app, api, seed_users, tmp_pa
         name, pdf = downloaded(app, f"[data-testid=vendim-rresht][data-id='{vendim_id}'] [data-testid=shkarko-rresht]")
         assert name.endswith(".pdf") and number in " ".join(p.extract_text() for p in pdf.pages)
         app.find(f"[data-testid=vendim-rresht][data-id='{vendim_id}'] [data-testid=shiko]").click()
-        app.wait_path(f"/vendim-gjobe/{vendim_id}")
+        app.wait_path(f"/drejtor/vendimet/{vendim_id}")  # STEP 42: the director's read-only view
         app.find("[data-testid=vendim-preview]")
-        assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=lesho]") == []
+        for testid in ("lesho", "korrigjo", "anulo", "ruaj-dorezimin", "ruaj-pagesen"):
+            assert app.driver.find_elements(By.CSS_SELECTOR, f"[data-testid={testid}]") == [], testid
 
         assert pv_id in finished_ids(app, "procesverbalet", "procesverbal-rresht")
         row = pv_row(app, pv_id)
@@ -493,7 +494,7 @@ def test_a_team_case_is_in_both_inspectors_lists(app, api, seed_users):
         other.driver.quit()
 
 
-# --- no fine: no "Krijo vendim" ------------------------------------------------------------------------------------
+# --- no fine: no "Gjenero vendim" ------------------------------------------------------------------------------------
 
 def test_a_case_without_a_fine_has_no_krijo_vendim(app, api, seed_users):
     inspector, kerkesa_id, pv_id = confirmed_procesverbal(api, seed_users, fine=False)

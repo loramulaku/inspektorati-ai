@@ -1,5 +1,6 @@
-import { Children, cloneElement, isValidElement, useId, useState } from 'react'
+import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { X as XIcon } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { TABLE } from './table'
 
@@ -11,6 +12,8 @@ const BUTTON_VARIANTS = {
   destructive: 'bg-surface border border-danger text-danger hover:bg-danger-bg',
   danger: 'bg-danger text-white hover:bg-danger/90',
   soft: 'bg-page border border-line text-primary hover:bg-neutral-tint',
+  // STEP 42: a clear secondary action in the brand colour (a teal outline), e.g. "Tabela përmbledhëse", "Printo"
+  outline: 'bg-surface border-2 border-primary text-primary hover:bg-primary-tint focus-visible:ring-[3px] focus-visible:ring-primary/30 focus-visible:outline-none',
 }
 
 const BUTTON_SIZES = {
@@ -176,6 +179,36 @@ export function IconButton({ label, className = '', align = 'center', children, 
   )
 }
 
+/** STEP 42: the frame of a small table that may scroll sideways (TABLE.scroll). While it scrolls it is a named
+    region the keyboard can reach (axe scrollable-region-focusable); while it fits, it is no extra tab stop. */
+export function ScrollX({ label, className = '', children, ...props }) {
+  const frame = useRef(null)
+  const [scrolls, setScrolls] = useState(false)
+  useEffect(() => {
+    const element = frame.current
+    if (!element || typeof ResizeObserver === 'undefined') return undefined
+    const check = () => setScrolls(element.scrollWidth > element.clientWidth + 1)
+    check()
+    const observer = new ResizeObserver(check)
+    observer.observe(element)
+    if (element.firstElementChild) observer.observe(element.firstElementChild)
+    return () => observer.disconnect()
+  }, [])
+  return (
+    <div
+      ref={frame}
+      role={scrolls ? 'region' : undefined}
+      aria-label={scrolls ? label : undefined}
+      tabIndex={scrolls ? 0 : undefined}
+      data-scrolls={scrolls || undefined}
+      className={`${TABLE.scroll} focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${className}`}
+      {...props}
+    >
+      {children}
+    </div>
+  )
+}
+
 /** An empty list (STEP 27): what is missing + what to do, and an optional action. */
 /** The scrolling frame of a data table (TABLE.frame, sticky header): a named region the keyboard can reach,
     so a table without buttons can still be scrolled with the arrow keys (STEP 37, axe
@@ -256,6 +289,67 @@ export function ConfirmDialog({ title, text, confirmLabel, tone = 'danger', busy
         </div>
       </div>
     </div>
+  )
+}
+
+/** STEP 42: a dialog for a choice that may be dropped — "Anulo", Esc or a click outside closes it and nothing is
+    changed. The first control inside gets the focus; on closing, the focus goes back where it was (the button
+    that opened it). Rendered where it is used (no portal), so it belongs to its card for tests and screen
+    readers alike. */
+export function Modal({ title, description, onClose, children, testid = 'modal', width = 'max-w-[460px]' }) {
+  const titleId = useId()
+  const descriptionId = useId()
+  const box = useRef(null)
+  useEffect(() => {
+    const opener = document.activeElement
+    // the first choice inside (never the ×, which is no tab stop: its tooltip would pop up at once)
+    const first = box.current?.querySelector(':is(input, button, select, textarea, [tabindex="0"]):not([disabled]):not([tabindex="-1"])')
+    first?.focus()
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus()
+    }
+  }, [])
+  return (
+    <div
+      className="fixed inset-0 z-40 flex items-center justify-center bg-ink/40 px-4"
+      onMouseDown={onClose}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.stopPropagation()
+          onClose()
+        }
+      }}
+      data-testid={`${testid}-sfondi`}
+    >
+      <div
+        ref={box}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descriptionId : undefined}
+        data-testid={testid}
+        onMouseDown={(event) => event.stopPropagation()}
+        className={`flex max-h-[calc(100dvh-32px)] w-full ${width} flex-col gap-3 overflow-y-auto rounded-card border border-line bg-surface px-5 py-[18px] shadow-xl`}
+      >
+        <div className="flex items-start gap-2">
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <h2 id={titleId} className="text-card-title font-bold text-ink">{title}</h2>
+            {description && <p id={descriptionId} className="text-meta text-ink-2">{description}</p>}
+          </div>
+          <CloseButton onClose={onClose} />
+        </div>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+function CloseButton({ onClose }) {
+  const { t } = useTranslation()
+  return (
+    <IconButton label={t('common.close')} onClick={onClose} align="end" tabIndex={-1} data-testid="modal-mbyll">
+      <XIcon size={18} />
+    </IconButton>
   )
 }
 

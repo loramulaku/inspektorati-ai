@@ -1,0 +1,183 @@
+STEP 42 — UI and flow fixes: the portal header, newest first, "Hap kërkesën", leaving "Shto inspektor",
+the summary button, printing the report, the leave calendar, the photos of a request, "Lloji dhe miratimi",
+and the decisions moved to the inspector
+
+=========================================================================
+WHAT CHANGED
+=========================================================================
+1) The citizen portal's header
+   - The public header is the same dark navy bar as the submission page's top (--color-civic-night,
+     #0b1120): "Komuna e Vushtrrisë · Inspektorati — Portali i qytetarit" in white, the links Kreu,
+     Paraqit kërkesë and Gjurmo kërkesën in light grey, turning white on hover.
+   - The page you are on is marked: light blue (#60a5fa, 7.0:1 on the navy) with a blue line under it and
+     aria-current="page". All text on the bar is at least 7:1.
+   - The same header on every public page (Paraqit kërkesë, Konfirmimi, Gjurmo kërkesën). The language
+     switcher has a dark version for the bar. The breadcrumb row under it is unchanged.
+   - On a phone the links fit on one line (smaller text, no wrapping).
+
+2) The director's request lists
+   - Every list is newest first, by the submission date and time (then by id when two arrive at the same
+     instant): every tab of "Caktimi i kërkesave", also after a search or a filter, the inspector's
+     "Të caktuarat" and "Kërkesat e anuluara". The order is set by the server (one rule,
+     NEWEST_FIRST, in services/caktimi_lista.py, and the same in the queue and the cancellation lists).
+   - "Hap kërkesën" is a primary button with a folder icon, the last item on the card's top row (the same
+     place on every card). Its accessible name says which request it opens ("Hap kërkesën KRK-…"); Tab and
+     Enter work.
+
+3) "Shto inspektor në ekip" — going back
+   - The list of free inspectors opens in a dialog. "Anulo", Esc, a click outside it and the × close it.
+     Nothing is saved and nothing on the card changes; the focus goes back to "Shto inspektor në ekip".
+   - The dialog is a shared component (Modal in components/ui.jsx): role="dialog", its title named, the
+     focus moved inside and given back on close.
+
+4) /evidenca — the button to the latest summary table
+   - "Tabela përmbledhëse" (outlined, with a table icon) is the first button at the top of the page.
+     It scrolls to the summary table, focuses it, marks it for two seconds and puts #tabela-permbledhese in
+     the address (so the address opens straight at it).
+   - The summary table moved under the register, as in the official register and its PDF; the button
+     makes it one click away.
+
+5) /raporti — Printo
+   - "Printo" (outlined, with a printer icon) prints the statistical report through the browser.
+   - The print layout: no sidebar, top bar, page title or buttons; the period picker hidden; light colours
+     always (also from dark mode); the tables full width with their rows never split over two pages.
+   - A header only on paper: the emblem, "Republika e Kosovës", "Komuna e Vushtrrisë", "Drejtoria për
+     Inspektime · Inspektorati komunal", the period and "Printuar më <date>".
+   - A4 portrait with "Faqja n / N" at the bottom of every page (the page rule @page raporti).
+
+6) The leave calendar
+   - The month fits the page: no page scroll at 1366×768 or 1920×1080. Only the weeks of the month are
+     drawn (4 to 6, not always 6) and the card lost its inner padding, so the weeks share all the height
+     there is: in a five-week month a week row is at least 85 px tall at 1366×768 and at least 140 px at
+     1920×1080 (before: about 72 px, and the current week scrolled inside).
+   - Each week draws every leave that fits, with the same bar as when the calendar is filtered to one
+     inspector: the status colour and icon, the name, and "name · type of leave · kthim <date>" as its
+     label and tooltip.
+   - Only when a day has more leaves than its cell can show, the cell shows the ones that fit and
+     "+N të tjerë" on the day's top row, next to its number, so it takes no bar's place (at 1366×768 a cell
+     shows at least 2 bars, at 1920×1080 at least 4). Clicking it opens the full list of that day; each row
+     opens the leave's details.
+
+7) The photos on a request — the bug
+   - The cause: storage, the API and the permissions were all fine. Every uploaded photo was on disk and
+     the API served it to the team and the director. But the request page never showed the files: it only
+     showed a count, "N skedarë", and that count also included the procesverbal PDFs saved on the same
+     request. So the inspector saw "4 skedarë" and no way to open any of them.
+   - The fix: the request page has a "Bashkëngjitjet e qytetarit" card:
+       a gallery of thumbnails (480 px JPEGs made on the server and cached, so the page loads small files);
+       a full-size viewer with ← / → (buttons and the arrow keys), "n / N", Esc, and "Shkarko";
+       the documents (PDF) listed with "Hap" and download.
+     Only the citizen's own files are listed, never a procesverbal's PDF or a chat attachment. The files
+     are named "Foto 1.png", "Dokument 1.pdf", with their size and date.
+   - The files are fetched with the login token (a protected file cannot be a plain image link), for the
+     case team, the director and the admin, as before. A new route, GET /attachments/{id}/miniatura,
+     checks the same rights.
+
+8) "Lloji dhe miratimi" — redesigned
+   - A card with a clear title, a status badge ("Në pritje: zgjidhni llojin" · "Me miratim" · "Pa miratim: mungon arsyeja" · "Pa miratim, me arsye") and a
+     one-line help text.
+   - Step 1, the type of inspection: a card per type, each with its one-line explanation. The system's
+     suggestion is preselected and marked "Sugjeruar", with its reason (for a complaint: "Sugjeruar «Inspektim sipas
+     ankesës/parashtresës»: kërkesa KRK-… është ankesë e qytetarit (Ligji 08/L-067, neni 25)."). The PDF of the type stays as a link.
+   - Step 2, the approval: two cards, "Me miratim" and "Pa miratim" (the reason asked for under it).
+   - Step 3, the details: the three yes/no toggles and the deviation, as before.
+   - One primary action, "Ruaj llojin dhe miratimin", enabled only when something in the box changed, with the save state next
+     to it. The keyboard moves through the cards with the arrow keys (a radio group).
+   - Read-only, with a lock badge "Vetëm për lexim" and no save, for everyone who cannot change it (the
+     director, the admin, a confirmed procesverbal).
+
+9) The decisions are the inspector's (the logic unchanged)
+   - The decision itself did not change: the same templates, scenarios, texts, validation, versions,
+     numbering and PDF. Only who may write it and where it lives changed.
+   - After a procesverbal is confirmed with the measure Gjobë, its inspector sees "Gjenero vendim" (it was
+     "Krijo vendim") on the procesverbal and on its row in "Procesverbalet". Their "Vendimet" page has the
+     list, the view, editing the draft, issuing, "Korrigjo vendimin" (with versions), the follow-up
+     (delivery, payment, the number) and printing.
+   - The director: views only. "Procesverbalet" and "Vendimet" list the finished ones; each opens
+     read-only with Printo and Shkarko. No generate, edit, correct, annul or follow-up button anywhere.
+   - The API refuses every write of the director (and the admin) with 403: generating, saving, rewriting,
+     issuing, numbering, delivery, payment, correcting and annulling a decision, and saving, confirming
+     and reopening a procesverbal.
+   - What the director used to do on decisions is now done by the case team's inspectors: reopening a
+     confirmed procesverbal (while it has no issued decision), annulling a decision with a reason,
+     correcting it (also its author), and the follow-up.
+   - The old address /vendim-gjobe/<id> leads the director to the read-only view /drejtor/vendimet/<id>
+     (the query and the anchor kept). The lists link the director straight there.
+
+=========================================================================
+FOUND AND FIXED WHILE TESTING
+=========================================================================
+- "Shto inspektor në ekip": after Esc the focus was lost (the button was taken off the card while its dialog
+  was open, so the focus had nowhere to go back to). The button now stays; the focus returns to it.
+- The demo data script (scripts/seed_demo.py) annulled one decision as the director, which the new rule
+  refuses, so the demo data could not be made. The case's inspector annuls it now; the test of the script
+  checks that every annulled demo decision was annulled by an inspector of its case.
+- A small table that scrolls sideways on a narrow screen (the work report's figures, the statistical
+  report's two tables, the summary of /evidenca) could not be reached by keyboard (axe:
+  scrollable-region-focusable, serious). One shared frame, ScrollX, is a named region with a tab stop while
+  it scrolls, and no extra tab stop while the table fits.
+- A thumbnail that failed half way (e.g. a full disk) left a temporary file behind; it is removed now.
+
+=========================================================================
+HOW I READ THE REQUEST (choices made)
+=========================================================================
+- "The same color as the complaint submission page": the submission page's top bar is the landing's navy,
+  so the header uses that navy, not the teal of the staff app.
+- "The latest summary table": /evidenca has one summary table, for the period shown; the latest is the
+  current period's. The button goes to it; the table now sits after the register, where the official
+  register has it.
+- "Move the decisions to the inspector": the director's own write rights on decisions (and the reopening
+  of a procesverbal) went to the inspectors on the case's team, so nothing that was possible is lost.
+- The page numbers on the printed report are in Albanian, like the report itself.
+
+=========================================================================
+TESTS
+=========================================================================
+New
+- Selenium, test/e2e/test_step42_ui.py (10 tests, one per item plus the keyboard frame of the tables): the
+  header's colour, contrast and active link on every public page and a phone; newest first in every tab,
+  also searched; "Hap kërkesën" (an icon, the primary colour, the same place on every card, its name, Enter);
+  "Shto inspektor" left with Anulo, Esc, a click outside and the × (nothing saved, the focus back on the
+  button, the first choice focused when it opens); the /evidenca button (scrolls, focuses, the address);
+  /raporti printed to a PDF by the browser (the Komuna, the office, the period, the date, "Faqja 1 / N",
+  A4, no menu and no buttons); the calendar at 1366×768 and 1920×1080 (no page scroll, the row height,
+  every bar's label, "+N të tjerë" and the full list of the day, a quiet week with no "+N"); real uploads
+  (3 photos and a PDF through the public form's API) seen by the inspector and the director (thumbnails
+  that load, the viewer, ← / →, the counter, the download with the right name and size, Esc); the
+  "Lloji dhe miratimi" box (the suggestion and its reason, the badge following the choices, the keyboard,
+  one save, read-only for the director); the decision generated by the inspector after the procesverbal,
+  issued and opened from "Vendimet", the director's view read-only, the old address redirected, and every
+  write of the director refused by the API.
+- Backend, test/integration/test_step42.py (8 tests, 9 with the director / admin pair): newest first everywhere (tabs, search, the queue, the
+  cancellation lists); only the citizen's files listed, named, with size; thumbnails (size, JPEG, cached,
+  the access rule, a document and a broken photo, a thumbnail failing half way leaves no file); the
+  director and the admin refused on every decision and procesverbal write; the team's new rights; the
+  suggested inspection type.
+- Vitest: the month's weeks (4 to 6), the week layout
+  (every leave that fits, "+N" next to the day number), the file size and the gallery's steps, the type
+  box's status.
+- Updated to the new rules: the older backend and Selenium tests where the director reopened, annulled,
+  corrected or recorded the follow-up (now the case team does, and the director gets 403), "Krijo vendim"
+  → "Gjenero vendim", the type picked from cards instead of a dropdown, the calendar's "+N" and bar label,
+  the role matrix (the 12 write routes: 401 / allowed / 403 / 403; the new thumbnail route).
+
+Runs
+- Backend, the whole suite (in three parts): 1058 tests; 1050 passed, 1 skipped (the live Gemini test),
+  7 failed — all older tests still written for the director's old write rights. Updated; their files
+  rerun: 52 passed.
+- Selenium, the whole suite (in four parts): 288 tests; 275 passed, 2 skipped (as in earlier runs),
+  6 failed and 5 errors. Causes: the demo data script (5 errors), the calendar in a six-week month and
+  an old label check (2), a table not reachable by keyboard (1), the helper's logout from the director's
+  new full-screen view (2), and the two-tab renewal test (1: a race in the test, below). All fixed; the
+  affected files rerun: 61 of 63 passed, then the last two fixed and rerun (21 passed; 9 passed twice).
+- Vitest 350 passed, oxlint 0 problems, the production build OK.
+- The two-tab renewal test (test_auth_refresh_ui) failed on the last commit's code too: switching to the
+  first tab makes it visible, the visible page fetches its list again, and that 401 starts a refresh of the
+  old page right as the test reloads it, which loses the rotated cookie (the risk of a reload during a
+  refresh that STEP 34 described and left as it is, since a grace window would weaken the theft check).
+  The test now reloads both tabs through a message instead of a tab switch; the app is unchanged.
+
+Screenshots
+- docs/42-screenshots/para (before, the last commit) and docs/42-screenshots/pas (after), taken on the
+  tests' own database at 1366×768 (and 1920×1080, a phone, dark mode where it matters). 07 (the team
+  dialog) and 16 (the photo viewer) exist only after: there was nothing to show before.

@@ -182,8 +182,8 @@ def test_an_issued_decision_is_corrected_with_a_reason_and_a_history(app, api, s
     assert entry is not None and entry.vlera_re["arsyeja"] == "Rruga ishte shkruar gabim." and entry.vlera_re["versioni"] == 2
 
 
-def test_only_the_author_and_the_director_can_correct(app, api, seed_users):
-    _, vendim_id = issued_decision(api, seed_users)
+def test_only_the_author_and_the_case_team_can_correct(app, api, seed_users):
+    inspector, vendim_id = issued_decision(api, seed_users)
     admin = seed_users["admin"]
     app.login(admin["email"], admin["password"], expect_path="/admin")
     app.open(f"/vendim-gjobe/{vendim_id}")
@@ -191,8 +191,19 @@ def test_only_the_author_and_the_director_can_correct(app, api, seed_users):
     assert ids(app, "[data-testid=korrigjo]") == []
     app.logout()
 
+    # the director only reads (STEP 42): the old address leads to the read-only view, and the API refuses
     director = seed_users["drejtor"]
     app.login(director["email"], director["password"], expect_path="/drejtor")
+    app.open(f"/vendim-gjobe/{vendim_id}")
+    app.wait_path(f"/drejtor/vendimet/{vendim_id}")
+    app.find("[data-testid=vendim-statusi][data-status=leshuar]")
+    assert ids(app, "[data-testid=korrigjo]") == []
+    status, body = api._call("POST", f"/vendim-gjobe/{vendim_id}/korrigjo",
+                             {"arsyeja": "x", "ndryshimet": {"pala": {"rruga": "Rruga e Re"}}}, token=api.token(director))
+    assert status == 403, body
+    app.logout()
+
+    app.login(inspector["email"], inspector["password"], expect_path="/inspektor")
     app.open(f"/vendim-gjobe/{vendim_id}")
     app.find("[data-testid=korrigjo]").click()
     fill(app, "pala.rruga", "Rruga e Re")

@@ -81,22 +81,23 @@ def refuzo_anulim(kerkesa_id: int, data: ArsyejaIn, db: Session = Depends(get_db
 
 @router.get("/kerkesa/anuluara", response_model=list[RastItem])
 def anuluara(db: Session = Depends(get_db), user: Perdorues = Depends(require_role("drejtor", "admin", "inspektor"))):
-    """Cancelled cases, newest first. An inspector sees only their own."""
+    """Cancelled cases, newest first (STEP 42: by submission, as every list of the director). An inspector sees
+    only their own."""
     query = select(Kerkese).where(Kerkese.status == "anuluar")
     if user.role == "inspektor":
         query = query.where(Kerkese.inspektori_id == user.id)
-    return rasts(db, db.scalars(query.order_by(Kerkese.anuluar_at.desc(), Kerkese.id.desc())))
+    return rasts(db, db.scalars(query.order_by(Kerkese.created_at.desc(), Kerkese.id.desc())))
 
 
 @router.get("/kerkesa/te-caktuara", response_model=list[RastItem])
 def te_caktuara(db: Session = Depends(get_db), user: Perdorues = Depends(director)):
-    """Assigned, still open cases (pending cancellation requests first, then newest assignment): the tabs
-    "assigned" and "requests" of GET /kerkesa/caktimi together (STEP 39: before, only status "caktuar")."""
+    """Assigned, still open cases, newest first (STEP 42: by submission): the tabs "assigned" and "requests" of
+    GET /kerkesa/caktimi together (STEP 39: before, only status "caktuar")."""
     from app.services import caktimi_lista
 
     rows = db.scalars(select(Kerkese).where(or_(caktimi_lista.tab_condition("assigned"),
                                                 caktimi_lista.tab_condition("requests")))
-                      .order_by(Kerkese.anulim_kerkuar_at.is_(None), Kerkese.caktuar_at.desc(), Kerkese.id.desc()))
+                      .order_by(Kerkese.created_at.desc(), Kerkese.id.desc()))
     return rasts(db, rows, viewer=user)
 
 
