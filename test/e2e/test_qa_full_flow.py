@@ -2,10 +2,10 @@
 
  A. the admin: an inspection type with its source PDF; a measure that asks for a date
  1. a citizen submits a complaint on the public form
- 2. the AI analyses it; from the request, the legal search lists the suggested articles and an
-    inspector confirms up to two (before the assignment, as with the categorization)
+ 2. the AI analyses it
  3. the director assigns it and adds a second inspector to the team (multi-inspector)
- 4. the inspector creates the procesverbal: the confirmed articles are recorded, no penalty
+ 4. from the request, the legal search lists the suggested articles and the assigned inspector confirms up to
+    two (STEP 41: only after the assignment); then creates the procesverbal: the articles are recorded, no penalty
     field, no AI text in "Gjetjet"; a voluntary member added / removed / added; the
     admin-managed dropdowns (type + PDF link, deviation "Tjetër", samples, measure date)
  5. draft saved and reopened, then confirmed; the PDF opens IN the app, prints, no download
@@ -89,24 +89,13 @@ def test_the_whole_cycle_from_the_citizen_to_the_report(app, api, seed_users, tm
         assert case.lloji_parashtreses_id and case.afati_dite == 30 and case.data_fillimit == date.today()
         days = case.afati_dite
 
-        # --- 2. AI analysis; the legal search: the inspector confirms up to two suggested articles -------
+        # --- 2. AI analysis --------------------------------------------------------------------------------
         app.login(arta["email"], arta["password"], expect_path="/inspektor")
         app.open(f"/kerkesat/{kerkesa_id}/kategorizim")
         app.wait_text("Të dhëna të nxjerra")  # the AI card loaded
         if "nuk është analizuar ende" in app.text():
             app.click_text("Analizo me AI", "button")
         app.wait_text("Besueshmëria")
-        open_articles(app, kerkesa_id)
-        app.wait_text("pyetja: përmbledhja e AI-së")  # suggested from the AI summary
-        chosen = [confirm_open(app)]
-        if not none(app, "[data-testid=nene-te-tjera] button"):
-            select_other(app)
-            chosen.append(confirm_open(app))
-        with SessionLocal() as db:
-            confirmed = db.scalars(select(KerkeseNen).where(KerkeseNen.kerkesa_id == kerkesa_id)).all()
-        assert sorted(n.nr_katalogut for n in confirmed) == sorted(chosen)
-        assert all(n.konfirmuar_nga == arta["id"] and n.konfirmuar_at for n in confirmed)
-        articles = {n.nr_katalogut: n.neni for n in confirmed}
         app.logout()
 
         # --- 3. the director assigns it and adds a second inspector --------------------------------------
@@ -129,8 +118,19 @@ def test_the_whole_cycle_from_the_citizen_to_the_report(app, api, seed_users, tm
         assert db_get(Kerkese, kerkesa_id).status == "caktuar"
         app.logout()
 
-        # --- 4. the procesverbal --------------------------------------------------------------------------
+        # --- 4. the legal search: the assigned inspector confirms up to two suggested articles; the procesverbal
         app.login(arta["email"], arta["password"], expect_path="/inspektor")
+        open_articles(app, kerkesa_id)
+        app.wait_text("pyetja: përmbledhja e AI-së")  # suggested from the AI summary
+        chosen = [confirm_open(app)]
+        if not none(app, "[data-testid=nene-te-tjera] button"):
+            select_other(app)
+            chosen.append(confirm_open(app))
+        with SessionLocal() as db:
+            confirmed = db.scalars(select(KerkeseNen).where(KerkeseNen.kerkesa_id == kerkesa_id)).all()
+        assert sorted(n.nr_katalogut for n in confirmed) == sorted(chosen)
+        assert all(n.konfirmuar_nga == arta["id"] and n.konfirmuar_at for n in confirmed)
+        articles = {n.nr_katalogut: n.neni for n in confirmed}
         app.open("/inspektor/kerkesat")
         pv_id = app.create_procesverbal(kerkesa_id)
         serial = app.find("[data-testid=numri-serik]").get_attribute("value")

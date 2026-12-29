@@ -375,11 +375,17 @@ def test_list_ignores_unknown_statuses(client, staff, kerkesa_id):
     assert client.get("/kerkesa?status=xyz", headers=headers).json() == []
 
 
-def test_drejtor_may_confirm(client, db, make_user, login, auth_header, kerkesa_id):
+def test_drejtor_may_confirm_the_subcategory_only(client, db, make_user, login, auth_header, kerkesa_id):
+    """STEP 41: urgency and escalation step are the assigned inspector's choice: the director is refused."""
     headers = auth_header(login(make_user("drejtor").email)["access_token"])
+    for extra in ({"urgjenca": "e_ulet", "shkallezim_nivel": 4}, {"urgjenca": "e_ulet"}, {"shkallezim_nivel": 4}):
+        response = client.patch(f"/kerkesa/{kerkesa_id}/kategorizim", headers=headers,
+                                json={"kategori_id": child_ids(db)["Tregje"], **extra})
+        assert response.status_code == 403 and response.json()["code"] == "kompetenca_vetem_inspektori"
     response = client.patch(f"/kerkesa/{kerkesa_id}/kategorizim", headers=headers,
-                            json={"kategori_id": child_ids(db)["Tregje"], "urgjenca": "e_ulet", "shkallezim_nivel": 4})
+                            json={"kategori_id": child_ids(db)["Tregje"]})
     assert response.status_code == 200
+    assert (response.json()["kategoria"], response.json()["shkallezim_nivel"]) == ("Tregje", None)
     assert audits(db, kerkesa_id)[-1].perdoruesi_id is not None
 
 

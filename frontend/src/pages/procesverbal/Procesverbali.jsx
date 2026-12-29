@@ -629,7 +629,9 @@ export default function Procesverbali() {
               onSaved={(nenet) => setPv((current) => ({ ...current, nenet }))} />
           )}
           {pv.nenet.length === 0 ? (
-            <p className="text-caption text-ink-2">{t('procesverbal.noConfirmedArticles')}</p>
+            <p className="text-caption text-ink-2" data-testid={editable ? undefined : 'pa-nene'}>
+              {editable ? t('procesverbal.noConfirmedArticles') : t('articles.noneChosen')}
+            </p>
           ) : (
             <ul className="flex flex-col gap-1">
               {pv.nenet.map((n) => (
@@ -640,7 +642,7 @@ export default function Procesverbali() {
               ))}
             </ul>
           )}
-          <span className="text-caption text-ink-2">{t('procesverbal.articlesHint')}</span>
+          {editable && <span className="text-caption text-ink-2">{t('procesverbal.articlesHint')}</span>}
         </div>
         {textField('vendimi_detaje', { area: true })}
       </Section>

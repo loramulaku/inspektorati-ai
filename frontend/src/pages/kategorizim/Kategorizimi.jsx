@@ -40,18 +40,16 @@ import LlojiAfati from './LlojiAfati'
 const MiniMap = lazy(() => import('../harta/MiniMap'))
 import {
   OPEN_STATUSES,
-  SHKALLEZIMI,
   STATUS_TONE,
   URGJENCA,
-  URGJENCAT,
   aiChoice,
   formatConfidence,
   initialChoice,
   isCorrection,
   orderSubcategories,
   showsInspectorSteps,
-  stepState,
 } from './helpers'
+import { ChosenArticles, KompetencaCard } from './Kompetenca'
 
 /* "Kategorizimi & verifikimi" (Figma 28:2): the AI proposes, the inspector decides. */
 
@@ -213,9 +211,18 @@ function SubcategoryRow({ sub, selected, proposed, disabled, onSelect }) {
 }
 
 /** STEP 28: the way to the legal search (where the articles are confirmed) and, next to it, the
-    articles already confirmed for this case. */
+    articles already confirmed for this case. STEP 41: "Gjej nenin" only for the team inspector of the assigned
+    request; everyone else (the director first) sees the chosen articles read-only. */
 function ArticlesCard({ detail }) {
   const { t } = useTranslation()
+  if (!detail.mund_te_zgjedhe_nenet) {
+    return (
+      <Card data-testid="nenet-e-inspektorit">
+        <h2 className="text-card-title font-bold text-ink">{t('articles.chosenTitle')}</h2>
+        <ChosenArticles articles={detail.nenet_konfirmuara} />
+      </Card>
+    )
+  }
   return (
     <Card className="sm:flex-row sm:items-center" data-testid="veprimet-kerkeses">
       <Button to={`/baza-ligjore?kerkesa=${detail.id}`} className="shrink-0" data-testid="gjej-nenin">
@@ -340,7 +347,7 @@ export default function Kategorizimi() {
     }
     setSaving(true)
     try {
-      const { data } = await api.patch(`/kerkesa/${id}/kategorizim`, choice)
+      const { data } = await api.patch(`/kerkesa/${id}/kategorizim`, { kategori_id: choice.kategori_id })
       show(data)
       toast(t('categorization.saved'))
     } catch (err) {
@@ -372,6 +379,11 @@ export default function Kategorizimi() {
   const set = (field) => (value) => setChoice((current) => ({ ...current, [field]: value }))
   const correcting = isCorrection(detail, choice)
   const onTeam = user.role === 'inspektor' && (detail.inspektori?.id === user.id || (detail.ekipi ?? []).some((m) => m.id === user.id))
+  // STEP 41: the inspector's "Kompetenca & shkallëzimi" — first on an assigned request, after the categorization before
+  const k = detail.kompetenca
+  const competence = (
+    <KompetencaCard key={`${k?.zgjedhur_at}-${k?.urgjenca}-${k?.shkallezim_nivel}-${k?.mund_ta_ndryshoje}`} detail={detail} onSaved={show} />
+  )
 
   return (
     <AppShell
@@ -420,6 +432,7 @@ export default function Kategorizimi() {
           {(detail.inspektori || detail.anulimi) && (
             <CasePanel detail={detail} available={available} onChanged={caseChanged} />
           )}
+          {!open && competence}
           <Card>
             <div className="flex items-center gap-3">
               <h2 className="text-card-title font-bold text-ink">{t('categorization.proposedCategory')}</h2>
@@ -452,64 +465,7 @@ export default function Kategorizimi() {
             </div>
           </Card>
 
-          <Card>
-            <h2 className="text-card-title font-bold text-ink">{t('categorization.competence')}</h2>
-            <div className="flex items-center gap-3">
-              <span className="w-[104px] shrink-0 text-meta font-medium text-ink-2">{t('categorization.sentTo')}</span>
-              <Pill tone="teal">{t('categorization.directorate')}</Pill>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="w-[104px] shrink-0 text-meta font-medium text-ink-2">{t('categorization.urgency')}</span>
-              <div role="radiogroup" aria-label={t('categorization.urgency')} data-group="urgjenca" className="flex gap-2">
-                {URGJENCAT.map((u) => (
-                  <button
-                    key={u.value}
-                    type="button"
-                    role="radio"
-                    aria-checked={choice.urgjenca === u.value}
-                    disabled={!open}
-                    onClick={() => set('urgjenca')(u.value)}
-                    className={`rounded-pill px-3 py-1.5 text-meta font-semibold transition-colors disabled:cursor-default ${
-                      choice.urgjenca === u.value ? 'bg-primary text-white' : 'bg-neutral-tint text-ink-2 enabled:hover:bg-line'
-                    }`}
-                  >
-                    {t(`urgency.${u.value}`)}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="h-px bg-line" />
-            <span className="text-eyebrow font-semibold text-ink-2 uppercase">{t('categorization.escalationAssigned')}</span>
-            <div role="radiogroup" aria-label={t('categorization.escalation')} data-group="shkallezimi" className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-              {SHKALLEZIMI.map((nivel) => {
-                const state = stepState(nivel, choice.shkallezim_nivel)
-                return (
-                  <button
-                    key={nivel}
-                    type="button"
-                    role="radio"
-                    aria-checked={state === 'current'}
-                    aria-label={t(`escalation.${nivel}`)}
-                    data-nivel={nivel}
-                    disabled={!open}
-                    onClick={() => set('shkallezim_nivel')(nivel)}
-                    className={`flex items-center justify-center gap-1.5 rounded-sm px-2 py-[9px] text-caption disabled:cursor-default ${
-                      { done: 'bg-success-bg font-medium text-success', current: 'bg-primary font-semibold text-white', upcoming: 'bg-neutral-tint font-medium text-ink-2' }[state]
-                    }`}
-                  >
-                    <span
-                      className={`flex h-4 w-4 items-center justify-center rounded-full text-micro font-bold ${
-                        { done: 'bg-success text-white', current: 'bg-surface text-primary', upcoming: 'bg-ink-2 text-white' }[state]
-                      }`}
-                    >
-                      {nivel}
-                    </span>
-                    {t(`escalation.${nivel}`)}
-                  </button>
-                )
-              })}
-            </div>
-          </Card>
+          {open && competence}
 
           {open ? (
             <div className="flex flex-col gap-2">
@@ -521,7 +477,7 @@ export default function Kategorizimi() {
                   size="lg"
                   variant="secondary"
                   disabled={!ai || saving}
-                  onClick={() => setChoice(aiChoice(detail, choice))}
+                  onClick={() => setChoice(aiChoice(detail))}
                   title={t('categorization.resetTitle')}
                 >
                   {t('categorization.reset')}

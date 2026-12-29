@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, EmptyState, Loading, Pill } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, ItemCard, Loading, Pill } from '../../components/ui'
 import { statusLabel, statusTone, subcategoryLabel } from '../../labels'
 import { dateTime } from '../../utils/date'
 import { downloadFile } from '../../utils/download'
@@ -63,7 +63,7 @@ function Row({ row, director, onError }) {
   const step = decisionStep(row)
   const fine = row.vendim_gjobe
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line py-3 last:border-b-0" data-testid="procesverbal-rresht" data-id={row.id} data-status={row.status} data-decision={step ?? ''}>
+    <ItemCard as="li" className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3" data-testid="procesverbal-rresht" data-id={row.id} data-status={row.status} data-decision={step ?? ''}>
       <Link to={`/procesverbal/${row.id}`} className="flex min-w-0 flex-[1_1_22rem] flex-col gap-1 rounded-item hover:bg-sunken">
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-body font-semibold text-ink">
@@ -108,7 +108,7 @@ function Row({ row, director, onError }) {
           <GjeneroVendim procesverbalId={row.id} state={fine} canCreate articles={null} label={t('work.decision.create')} />
         )}
       </span>
-    </li>
+    </ItemCard>
   )
 }
 
@@ -154,21 +154,23 @@ export default function ProcesverbaletLista({ director = false }) {
         {!director && <ListTabs tabs={INSPECTOR_TABS} active={tab} counts={counts} label={(key) => t(`procesverbalList.tabs.${key}`)} />}
         <ListToolbar placeholder={t('procesverbalList.search')} selects={selects} dates={director} />
       </div>
-      <Card data-testid="procesverbalet" data-loaded={rows ? 'true' : 'false'} data-tab={tab}>
-        {!rows && !error && <Loading />}
+      <section data-testid="procesverbalet" data-loaded={rows ? 'true' : 'false'} data-tab={tab} className="flex flex-col">
+        {!rows && !error && <Card><Loading /></Card>}
         {rows && shown.length === 0 && (
-          hasFilters(filters)
-            ? <EmptyState icon={FileText} title={t('common.noMatches')} hint={t('common.noMatchesHint')} testid="pa-rezultate" />
-            : <EmptyState icon={FileText} title={director ? t('work.procesverbals.doneEmpty') : t(`procesverbalList.empty.${tab}`)} hint={director ? t('work.procesverbals.doneEmptyHint') : t('procesverbalList.emptyHint')} />
+          <Card>
+            {hasFilters(filters)
+              ? <EmptyState icon={FileText} title={t('common.noMatches')} hint={t('common.noMatchesHint')} testid="pa-rezultate" />
+              : <EmptyState icon={FileText} title={director ? t('work.procesverbals.doneEmpty') : t(`procesverbalList.empty.${tab}`)} hint={director ? t('work.procesverbals.doneEmptyHint') : t('procesverbalList.emptyHint')} />}
+          </Card>
         )}
         {shown.length > 0 && (
-          <ul className="flex flex-col">
+          <ul className="flex flex-col gap-2.5">
             {shown.map((row) => (
               <Row key={row.id} row={row} director={director} onError={setError} />
             ))}
           </ul>
         )}
-      </Card>
+      </section>
     </AppShell>
   )
 }

@@ -7,9 +7,10 @@ import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
 import { useToast } from '../../components/Toast'
 import { caseCrumbs, panelPath } from '../../nav/back'
-import { Alert, Button, Card, Input, Pill } from '../../components/ui'
+import { Alert, Button, Card, Input, Loading, Pill } from '../../components/ui'
 import { subcategoryLabel } from '../../labels'
 import { ProcesverbalAction } from '../RastetEMia'
+import { ChosenArticles } from '../kategorizim/Kompetenca'
 import {
   QUERY_SOURCE,
   SEARCH_TIMEOUT_MS,
@@ -28,7 +29,9 @@ import {
    or to a manual search. The AI only suggests; the inspector decides.
    STEP 28: opened from a request (?kerkesa=ID) it is also where the case's articles are confirmed:
    the suggestions come first, and the open article — suggested or searched — has "Konfirmo këtë
-   nen" beside it, then "✓ Konfirmuar" and "Hiq". Without ?kerkesa it only searches. */
+   nen" beside it, then "✓ Konfirmuar" and "Hiq". Without ?kerkesa it only searches.
+   STEP 41: "Gjej nenin" is the inspector's: the director opening it for a request sees only the articles the
+   inspector chose, read-only (no search, no suggestions). */
 
 /** "Rezultati më i përputhshëm": only on the article with the highest score, open or in the list. */
 function BestMatchLabel() {
@@ -233,11 +236,55 @@ function OtherResults({ results, bestNr, complaint, onSelect }) {
   )
 }
 
-export default function BazaLigjore() {
+/** STEP 41: the director's view of a request's articles — the inspector's choice, read-only. */
+function ChosenForCase({ complaintId }) {
   const { t } = useTranslation()
+  const { user } = useAuth()
+  const [detail, setDetail] = useState(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    let current = true
+    api
+      .get(`/kerkesa/${complaintId}`)
+      .then(({ data }) => current && setDetail(data))
+      .catch((err) => current && setError(errorMessage(err)))
+    return () => {
+      current = false
+    }
+  }, [complaintId])
+  return (
+    <AppShell
+      title={t('articles.chosenTitle')}
+      subtitle={t('articles.chosenSubtitle')}
+      back={`/kerkesat/${complaintId}/kategorizim`}
+      crumbs={caseCrumbs(user.role, { id: complaintId, numri: detail?.numri_gjurmimit ?? `#${complaintId}` }, { key: 'articles.chosenTitle' })}
+    >
+      {error && <Alert>{error}</Alert>}
+      <Card data-testid="nenet-e-inspektorit">
+        {!detail && !error && <Loading />}
+        {detail && <ChosenArticles articles={detail.nenet_konfirmuara} />}
+        <div className="border-t border-line pt-3">
+          <Button size="sm" variant="secondary" to={`/kerkesat/${complaintId}/kategorizim`} data-testid="kthehu-te-rasti">
+            <ArrowLeft size={14} aria-hidden="true" />
+            {t('articles.backToCase', { numri: detail?.numri_gjurmimit ?? `#${complaintId}` })}
+          </Button>
+        </div>
+      </Card>
+    </AppShell>
+  )
+}
+
+export default function BazaLigjore() {
   const location = useLocation()
   const { user } = useAuth()
   const complaintId = complaintIdFromSearch(location.search)
+  if (complaintId && user.role === 'drejtor') return <ChosenForCase complaintId={complaintId} />
+  return <LegalSearch complaintId={complaintId} />
+}
+
+function LegalSearch({ complaintId }) {
+  const { t } = useTranslation()
+  const { user } = useAuth()
   const [query, setQuery] = useState('')
   const [complaint, setComplaint] = useState(null) // the case, its suggested and its confirmed articles
   const [found, setFound] = useState(null) // the last manual search: { query, rezultatet }
@@ -333,7 +380,7 @@ export default function BazaLigjore() {
   return (
     <AppShell
       title={t('legal.title')}
-      subtitle={t('legal.subtitle')}
+      subtitle={user.role === 'drejtor' ? t('legal.subtitleBrowse') : t('legal.subtitle')}
       back={complaintId ? `/kerkesat/${complaintId}/kategorizim` : panelPath(user.role)}
       crumbs={complaintId
         ? caseCrumbs(user.role, { id: complaintId, numri: complaint?.numri_gjurmimit ?? `#${complaintId}` }, { key: 'legal.title' })

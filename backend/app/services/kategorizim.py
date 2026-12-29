@@ -34,6 +34,7 @@ SECTOR_NAME = "Shërbime Publike"
 OPEN_STATUSES = ("e_re", "per_caktim")  # categorization may still change until assigned
 
 NOT_OPEN = "Kjo kërkesë është kategorizuar tashmë dhe nuk mund të ndryshohet këtu"
+ONLY_INSPECTOR = "Urgjencën dhe shkallëzimin i zgjedh inspektori i caktuar, jo drejtori"
 UNKNOWN_SUBCATEGORY = "Nënkategoria e zgjedhur nuk ekziston"
 
 
@@ -262,8 +263,14 @@ def run_in_background(kerkesa_id):
 
 def confirm(db: Session, kerkese, user, data):
     """Staff's categorization: final values, audited (eshte_ai=false); the complaint
-    is (or stays) in the assignment queue."""
+    is (or stays) in the assignment queue. STEP 41: urgency and escalation step belong to the inspector
+    ("Kompetenca & shkallëzimi", app/services/kompetenca.py): the director may not send them; an inspector
+    may still preset them before assignment; left out, they stay as they are."""
+    if user.role == "drejtor" and (data.urgjenca is not None or data.shkallezim_nivel is not None):
+        raise ApiError(status.HTTP_403_FORBIDDEN, "kompetenca_vetem_inspektori", ONLY_INSPECTOR)
     ensure_open(kerkese)
+    urgjenca = data.urgjenca if data.urgjenca is not None else kerkese.urgjenca
+    nivel = data.shkallezim_nivel if data.shkallezim_nivel is not None else kerkese.shkallezim_nivel
     chosen = db.get(Kategori, data.kategori_id)
     parent = sector(db)
     if chosen is None or parent is None or chosen.parent_id != parent.id:
@@ -273,7 +280,7 @@ def confirm(db: Session, kerkese, user, data):
     has_proposal = proposal is not None and proposal.kategoria_propozuar is not None
     if not has_proposal:
         veprimi = "kategorizim_manual"
-    elif proposal.kategoria_propozuar == chosen.emri and proposal.urgjenca_propozuar == data.urgjenca:
+    elif proposal.kategoria_propozuar == chosen.emri and proposal.urgjenca_propozuar == urgjenca:
         veprimi = "kategorizim_konfirmuar"
     else:
         veprimi = "kategorizim_korrigjuar"
@@ -284,14 +291,14 @@ def confirm(db: Session, kerkese, user, data):
         "status": kerkese.status,
     }
     kerkese.kategori_id = chosen.id
-    kerkese.urgjenca = data.urgjenca
-    kerkese.shkallezim_nivel = data.shkallezim_nivel
+    kerkese.urgjenca = urgjenca
+    kerkese.shkallezim_nivel = nivel
     to_queue(db, kerkese)
     new = {
         "kategoria": chosen.emri,
         "kategori_id": chosen.id,
-        "urgjenca": data.urgjenca,
-        "shkallezim_nivel": data.shkallezim_nivel,
+        "urgjenca": urgjenca,
+        "shkallezim_nivel": nivel,
         "status": kerkese.status,
     }
     _audit(db, kerkese, veprimi, user, old=old, new=new, ai=False)

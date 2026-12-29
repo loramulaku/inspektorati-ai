@@ -1,0 +1,149 @@
+STEP 41 — "Kompetenca & shkallëzimi" and "Gjej nenin" are the inspector's; outlined list cards
+
+=========================================================================
+WHAT CHANGED
+=========================================================================
+1) "Kompetenca & shkallëzimi" moved into the inspector's process
+   - The card (I dërgohet · Urgjenca: E ulët / Mesme / E lartë · Shkallëzimi: 1 Vërejtje · 2 Afat ·
+     3 Riinspektim · 4 Gjobë) is now chosen by the inspector of the assigned request, on the request page
+     (opened from "Kërkesat e mia"), before or while writing the procesverbal. On an assigned request it is
+     the first card in the right column.
+   - The system's suggestion is preselected, with a short reason:
+       urgency: the AI's urgency and its confidence ("AI propozon «Mesme» (besueshmëria 94%)"), or "Mesme"
+                by default when the AI gave none;
+       step:    1 Vërejtje when the subject has no earlier measure, otherwise the step after the subject's
+                last measure on a confirmed procesverbal ("ka pasur «2 · Afat» më parë, hapi tjetër është
+                «3 · Riinspektim»"), at most 4 Gjobë.
+     The inspector may change both; "Kthe propozimin" brings the suggestion back.
+   - "Konfirmo zgjedhjen" / "Ruaj ndryshimin" saves it with who and when (kerkesat.kompetenca_zgjedhur_nga /
+     _at, migration 0024) and writes the audit entry "kompetenca_zgjedhur" (old → new values, and whether it
+     was the suggestion).
+   - The step's measure is prefilled into the procesverbal when it is created. If a draft procesverbal
+     already exists, its measure follows a new choice, unless the inspector picked another measure in the
+     procesverbal itself. Gjobë then leads to "Krijo vendim" (as before: a confirmed procesverbal with the
+     measure Gjobë).
+   - Locked while the procesverbal is confirmed (the director's "Rihap" unlocks it) and when the case is
+     closed or cancelled.
+   - "I dërgohet": the app serves one directorate (Drejtoria e Shërbimeve Publike), so it is shown, not
+     chosen.
+   - Everyone else sees the same card read-only: grey, the buttons disabled, labelled "Zgjedhur nga
+     inspektori", with "Zgjedhur nga <name> · <date>" or "Inspektori ende s'e ka zgjedhur". Before the
+     assignment it says that the assigned inspector chooses it.
+   - The lists show the step: "Shkallëzimi: 4 · Gjobë" (or "Shkallëzimi pa zgjedhur") on each row of
+     "Kërkesat e mia" and on the director's cards in "Caktimi i kërkesave" → "Të caktuara".
+
+2) "Gjej nenin" only for the inspector
+   - The director has no "Gjej nenin" anywhere: not on the request page, not on "Baza ligjore" opened for a
+     request, not in the procesverbal, not in the lists.
+   - Instead the director sees "Nenet e zgjedhura nga inspektori": each article's number, the law
+     (Rregullorja për Shërbimet Publike Komunale Nr. 155/13) and its short text — or "Inspektori ende s'ka
+     zgjedhur nene". "Baza ligjore" opened for a request shows the director only that list (no search, no
+     suggestions); the general "Baza ligjore" page stays a reference search ("Kërko në Rregulloren për
+     shërbime publike").
+   - The inspector of the assigned request keeps "Gjej nenin" as in STEP 40 (the request page, the row in
+     "Kërkesat e mia", the procesverbal).
+   - Before the assignment nobody chooses articles (the suggestions can still be looked at).
+
+3) The list cards' outline
+   - Every request, procesverbal and decision card has a 2px outline in the app's teal (the sidebar's active
+     item), with the same rounded corners, and a stronger teal on hover and keyboard focus.
+   - One design token: --color-edge (#0f766e, 5.5:1 on white) and --color-edge-strong (#134e4a, 9.5:1);
+     dark mode has its own values (#14b8a6, 6.8:1 on the dark cards; hover #5eead4, 11.5:1).
+   - One component: ItemCard (components/ui.jsx). Used by "Caktimi i kërkesave" (all tabs), "Kërkesat e
+     mia", "Procesverbalet" (both roles), "Vendimet" (both roles), the admin's "Vendimet e gjobave" and the
+     dashboard's "Kërkesa për kategorizim". The rows that were lines inside one big card are now a stack of
+     outlined cards.
+   - The status badges are unchanged. Red is used only for an item in error (ItemCard error).
+
+=========================================================================
+WHO MAY DO WHAT (the API checks it, not only the screen)
+=========================================================================
+| Action | Team inspector of the assigned request | Other inspector | Director |
+|---|---|---|---|
+| choose urgency + step: PATCH /kerkesa/{id}/kompetenca | yes | 403 kompetenca_jo_ne_ekip (or case_forbidden) | 403 kompetenca_vetem_inspektori |
+| urgency / step in PATCH /kerkesa/{id}/kategorizim | before the assignment only | before the assignment only | 403 kompetenca_vetem_inspektori (the subcategory alone is allowed) |
+| confirm / remove an article: POST / DELETE /kerkesa/{id}/nenet/{nr} | yes | 403 | 403 nenet_not_in_team |
+| see the choices | yes | while the case is theirs to open | yes, read-only |
+
+Locked (409): kompetenca_locked / nenet_locked while the procesverbal is confirmed; *_case_closed when the
+case is closed or cancelled.
+
+Why an inspector may still send urgency / step with the categorization before the assignment: the existing
+categorization screen and many tests did so; the values are only a preset (not "chosen": no name on them),
+and the assigned inspector still confirms them on the card. The screen itself now sends only the subcategory.
+
+The submission type and deadline ("Lloji i parashtresës dhe afati") keep their own rule: any inspector before
+the assignment, then the team, or the director.
+
+=========================================================================
+FILES
+=========================================================================
+Backend:
+- migrations/versions/0024_kompetenca_e_inspektorit.py — kerkesat.kompetenca_zgjedhur_nga (FK perdoruesit,
+  SET NULL, indexed) and kompetenca_zgjedhur_at.
+- app/services/kompetenca.py — suggest(), refusal() / can_choose(), choose() (audit + the draft's measure),
+  out().
+- app/api/routes/kategorizim.py — PATCH /kerkesa/{id}/kompetenca; the detail carries "kompetenca" and
+  "mund_te_zgjedhe_nenet".
+- app/services/kategorizim.py — the director may not send urgency / step; both optional.
+- app/services/nenet.py — articles: only the team of the assigned request.
+- app/services/lloji.py — keeps its own rule (it used the articles' one).
+- app/services/anulimi.py, app/schemas/kategorizim.py — the lists carry the step and "kompetenca_zgjedhur".
+Frontend:
+- pages/kategorizim/Kompetenca.jsx — KompetencaCard, EscalationBadge, ChosenArticles.
+- pages/kategorizim/Kategorizimi.jsx, helpers.js — the card; the categorization saves the subcategory only;
+  the articles card by role.
+- pages/ligji/BazaLigjore.jsx — the director's read-only view for a request.
+- pages/procesverbal/Procesverbali.jsx — no "Gjej nenin" hint for those who cannot change it.
+- components/ui.jsx (ItemCard), index.css (the tokens), the lists named above.
+- locales sq/en/sr — "competence", "articles.chosenTitle/…", "legal.subtitleBrowse".
+
+=========================================================================
+SCREENSHOTS
+=========================================================================
+docs/41-screenshots/para (before) and docs/41-screenshots/pas (after), the same pages, taken by
+test/e2e/screenshots_step41.py on the tests' own database (never on real data), 1366 px wide:
+  01 the director's request page            07 "Të caktuara", dark mode
+  02 "Baza ligjore" for a request (director) 08 the inspector's request page
+  03 "Kërkesa për anulim"                   09 "Kërkesat e mia"
+  04 "Të caktuara"                          10 the inspector's "Procesverbalet"
+  05 "Procesverbalet e përfunduara"         11 the inspector's "Vendimet"
+  06 "Vendimet e përfunduara"               12 "Kërkesat e mia", dark mode
+
+=========================================================================
+TESTS
+=========================================================================
+Selenium, real browsers, a fake Gemini (test/e2e/test_step41_ui.py):
+| Test | What it proves |
+|---|---|
+| the inspector chooses, it flows on | the card on the assigned request: editable, the suggestion preselected (Mesme from the AI, 1 Vërejtje) with its reasons; the inspector picks E lartë + 4 Gjobë → saved with their name (database + audit), kept after a reload → "Kërkesat e mia" shows "Shkallëzimi: 4 · Gjobë" → "Gjej nenin" → the article → "Krijo procesverbal": the measure is Gjobë, the article is in it → filled, confirmed → "Krijo vendim" makes the decision → the card is locked |
+| the director: read-only, no "Gjej nenin" | the same card grey, labelled "Zgjedhur nga inspektori", "Zgjedhur nga Blerim …", all 7 buttons disabled, no save, no reasons; the chosen article with number, law and short text; on a request with nothing chosen: "Inspektori ende s'e ka zgjedhur", no step pretended, "Inspektori ende s'ka zgjedhur nene"; "Baza ligjore" for a request: only the list, no search; "Caktimi" cards show the step; no "Gjej nenin" (button or words) on the request page, "Baza ligjore" (for a request and general), "Caktimi", the dashboard, "Procesverbalet", "Vendimet", a procesverbal |
+| the API refuses the director | PATCH kompetenca → 403 kompetenca_vetem_inspektori; POST / DELETE an article → 403 nenet_not_in_team; the categorization with a step → 403; nothing changed in the database; the inspector of the request may |
+| the outline | "Për caktim", "Të caktuara", "Procesverbalet" (director); "Kërkesat e mia", "Procesverbalet", "Vendimet" (inspector): computed border 2px solid rgb(15,118,110); on hover rgb(19,78,74); dark mode rgb(20,184,166) |
+
+Backend (test/integration/test_step41_kompetenca.py, 7 tests): the suggestion and its reasons (no AI → Mesme;
+the AI's urgency + confidence; a subject with an earlier Afat → 3 Riinspektim); the team inspector's choice
+saved with who / when and audited (old → new); the lists carry the step; the director, an outsider, the admin,
+a citizen and bad values refused, nothing changed; nobody before the assignment; the procesverbal's measure
+prefilled, a draft follows a new choice, but not after the inspector picked another measure in it; locked
+while the procesverbal is confirmed, unlocked by "Rihap", closed with the case.
+
+Older tests changed to the new rules:
+- test_kategorizim.py: the director may set the subcategory only (urgency / step → 403).
+- test_kerkesa_nenet.py: the director and an unassigned request cannot have articles chosen.
+- test_role_matrix.py: the new route.
+- test_step37_object_access.py: gave the test the version number of STEP 39's "/versionet/{versioni}"
+  routes. It had failed since STEP 39 (KeyError), not because of STEP 41.
+- Selenium: test_kategorizim_ui, test_nenet_ui, test_ligji_ui, test_qa_step19 and test_qa_full_flow. Articles
+  are now chosen after the assignment, and the director only looks at them.
+
+RESULTS
+| Check | Result |
+|---|---|
+| Selenium, STEP 41 (test_step41_ui) | 4 passed |
+| Selenium, the full suite | 274 passed, 2 failed, 2 skipped (1 h 29 min). The 2 (test_ligji_ui, test_qa_step19) clicked "Gjej nenin" on a request not yet assigned; updated, their files then passed 18/18. After the last small fix (a read-only card shows only saved values; older steps get a neutral badge), test_step41_ui + test_kategorizim_ui passed 13/13 |
+| Backend, the full suite | 1047 passed, 1 failed, 1 skipped (29 min). The 1 is the STEP 39 gap above; fixed, its file passed 4/4. Related suites after the last change: 111 passed |
+| Vitest | 336 passed |
+| oxlint | 0 warnings, 0 errors |
+| Build | OK |
+| Real database | backup inspektorati_2026-12-29_0134_0023.sql (restored into a temporary schema, identical, dropped), then upgraded 0023 → 0024 |

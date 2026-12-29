@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Card, EmptyState, Input, Loading, Pill } from '../../components/ui'
+import { Alert, Card, EmptyState, Input, ItemCard, Loading, Pill } from '../../components/ui'
 import { docDate } from './tekst'
 import { STATUS_TONE } from './helpers'
 
@@ -34,13 +34,13 @@ export default function VendimetGjobe() {
         <Search size={15} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-2" aria-hidden="true" />
         <Input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t('fineDecision.list.search')} aria-label={t('fineDecision.list.search')} className="py-2.5 pl-9" />
       </div>
-      <Card data-testid="vendimet-gjobe">
-        {!rows && !error && <Loading />}
-        {rows && shown.length === 0 && <EmptyState icon={Gavel} title={needle ? t('common.noMatches') : t('fineDecision.list.empty')} hint={t('fineDecision.list.emptyHint')} />}
-        <ul className="flex flex-col">
+      <section data-testid="vendimet-gjobe" className="flex flex-col">
+        {!rows && !error && <Card><Loading /></Card>}
+        {rows && shown.length === 0 && <Card><EmptyState icon={Gavel} title={needle ? t('common.noMatches') : t('fineDecision.list.empty')} hint={t('fineDecision.list.emptyHint')} /></Card>}
+        <ul className="flex flex-col gap-2.5">
           {shown.map((row) => (
-            <li key={row.id} className="border-b border-line last:border-b-0" data-id={row.id}>
-              <Link to={`/vendim-gjobe/${row.id}`} className="flex items-center gap-3 py-3 hover:bg-sunken">
+            <ItemCard as="li" key={row.id} data-id={row.id}>
+              <Link to={`/vendim-gjobe/${row.id}`} className="flex items-center gap-3 rounded-card px-4 py-3">
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-body font-semibold text-ink">
                     {row.numri ?? t('fineDecision.status.draft')} · {row.pala ?? '—'} · {row.shuma ? `${row.shuma} €` : '—'}
@@ -56,10 +56,10 @@ export default function VendimetGjobe() {
                 <Pill tone={STATUS_TONE[row.statusi]}>{t(`fineDecision.status.${row.statusi}`)}</Pill>
                 <ArrowRight size={16} className="text-ink-3" />
               </Link>
-            </li>
+            </ItemCard>
           ))}
         </ul>
-      </Card>
+      </section>
     </AppShell>
   )
 }

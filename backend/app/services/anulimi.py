@@ -117,6 +117,8 @@ def case_fields(db, kerkese, batch=None, viewer=None):
         nenet_numri=batch.article_count(kerkese.id) if batch is not None else db.scalar(
             select(func.count()).select_from(KerkeseNen).where(KerkeseNen.kerkesa_id == kerkese.id)),
         caktuar_at=kerkese.caktuar_at,
+        shkallezim_nivel=kerkese.shkallezim_nivel,
+        kompetenca_zgjedhur=kerkese.kompetenca_zgjedhur_at is not None,
         anulim_kerkuar=AnulimKerkuar(
             nga=_person(db, kerkese.anulim_kerkuar_nga), arsyeja=kerkese.anulim_kerkuar_arsyeja,
             at=kerkese.anulim_kerkuar_at,

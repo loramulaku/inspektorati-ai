@@ -8,8 +8,8 @@ provisional default from the citizen's own choice (kerkese / ankese) and the dea
 submission. Confirming (or choosing another type, with an editable number of days) is the only
 way the case's type / deadline change here; who and when is stored and audited.
 
-Who confirms: an inspector (any one before the request is assigned, then only the case team —
-as for its legal articles) or the director. Locked once the case is closed or cancelled.
+Who confirms: an inspector (any one before the request is assigned, then only the case team)
+or the director. Locked once the case is closed or cancelled.
 """
 
 from datetime import datetime
@@ -21,7 +21,7 @@ from app.ai import ligjet, rag
 from app.core import config
 from app.core.errors import ApiError
 from app.db.models import AuditLog, LlojParashtrese, Perdorues
-from app.services import nenet
+from app.services import ekipi
 from app.services.kategorizim import active_types, ai_row
 
 CLOSED_STATUSES = ("anuluar", "mbyllur")
@@ -31,7 +31,8 @@ TYPE_INVALID = "Lloji i zgjedhur nuk ekziston ose është joaktiv"
 
 
 def may_confirm(db: Session, kerkese, user):
-    return user.role == "drejtor" or nenet.may_decide(db, kerkese, user)
+    return user.role == "drejtor" or (user.role == "inspektor" and (
+        kerkese.status in ekipi.UNASSIGNED_STATUSES or ekipi.is_member(db, kerkese, user.id)))
 
 
 def locked(kerkese):

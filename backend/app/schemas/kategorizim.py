@@ -107,6 +107,9 @@ class CaseFields(BaseModel):
     vendim_gjobe: dict | None = None
     # STEP 40: the articles confirmed on the request ("Gjej nenin"; 0 = "Krijo procesverbal" reminds first)
     nenet_numri: int = 0
+    # STEP 41: the escalation step and whether the team inspector has chosen it ("Kompetenca & shkallëzimi")
+    shkallezim_nivel: int | None = None
+    kompetenca_zgjedhur: bool = False
     caktuar_at: datetime | None = None
     anulim_kerkuar: AnulimKerkuar | None = None
     anulimi: Anulimi | None = None
@@ -131,10 +134,30 @@ class NenKonfirmuar(BaseModel):
     konfirmuar_at: datetime
 
 
+class Propozimi(BaseModel):
+    """The system's suggestion for "Kompetenca & shkallëzimi" and its reasons (codes the screen translates)."""
+
+    urgjenca: Urgjenca
+    shkallezim_nivel: int
+    arsyeja_urgjences: dict
+    arsyeja_nivelit: dict
+
+
+class Kompetenca(BaseModel):
+    """STEP 41: the team inspector's choice of urgency + escalation step on the assigned request."""
+
+    urgjenca: Urgjenca | None
+    shkallezim_nivel: int | None
+    zgjedhur: bool
+    zgjedhur_nga: PersonRef | None
+    zgjedhur_at: datetime | None
+    mund_ta_ndryshoje: bool
+    propozimi: Propozimi
+
+
 class KerkesaDetail(KerkesaListItem, CaseFields):
     teksti_origjinal: str
     kategori_id: int | None
-    shkallezim_nivel: int | None
     aplikuesi: str
     aplikuesi_telefoni: str
     aplikuesi_email: str | None
@@ -146,11 +169,24 @@ class KerkesaDetail(KerkesaListItem, CaseFields):
     vendndodhja: Vendndodhja | None = None
     # STEP 33: may this user place / correct the point (the director, the case's primary inspector)
     mund_korrigjoj_vendin: bool = False
+    # STEP 41: "Kompetenca & shkallëzimi" (the team inspector chooses; read-only for everyone else)
+    kompetenca: Kompetenca | None = None
+    # STEP 41: is "Gjej nenin" this user's (the assigned request's team; the page says when they are locked)
+    mund_te_zgjedhe_nenet: bool = False
 
 
 class KategorizimIn(BaseModel):
-    """The inspector's decision: final subcategory, urgency and first escalation step."""
+    """The categorization: the final subcategory. STEP 41: urgency and escalation step are the assigned
+    inspector's choice (PATCH /kerkesa/{id}/kompetenca); an inspector may still send them before assignment,
+    the director may not."""
 
     kategori_id: int
+    urgjenca: Urgjenca | None = None
+    shkallezim_nivel: int | None = Field(None, ge=1, le=4)
+
+
+class KompetencaIn(BaseModel):
+    """STEP 41: the team inspector's urgency + escalation step (1 Vërejtje · 2 Afat · 3 Riinspektim · 4 Gjobë)."""
+
     urgjenca: Urgjenca
     shkallezim_nivel: int = Field(ge=1, le=4)

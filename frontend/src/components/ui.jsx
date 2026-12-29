@@ -43,6 +43,20 @@ export function Card({ className = '', children, ...props }) {
   )
 }
 
+/** STEP 41: one item of a list — a request, a procesverbal, a decision: a 2px outline in the app's teal (the
+    --color-edge token; its own dark-mode value), stronger on hover / keyboard focus. Status stays in the badges;
+    `error` (a red outline) only for an item in error. */
+export function ItemCard({ as: Tag = 'div', error = false, className = '', children, ...props }) {
+  const edge = error
+    ? 'border-danger'
+    : 'border-edge hover:border-edge-strong focus-within:border-edge-strong'
+  return (
+    <Tag data-card="item" className={`rounded-card border-2 bg-surface transition-colors ${edge} ${className}`} {...props}>
+      {children}
+    </Tag>
+  )
+}
+
 const PILL_TONES = {
   teal: 'bg-primary-tint text-primary',
   amber: 'bg-warning-bg text-warning',

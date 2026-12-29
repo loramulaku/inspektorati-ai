@@ -32,32 +32,70 @@ export function orderSubcategories(subcategories, proposedId) {
   return [...proposed, ...subcategories.filter((s) => s.id !== proposedId)]
 }
 
-/** What the screen pre-selects: saved values, else the AI's proposal, else defaults. */
+/** What the categorization pre-selects: the saved subcategory, else the AI's proposal. STEP 41: urgency and
+    escalation step are no longer part of it ("Kompetenca & shkallëzimi" is the assigned inspector's choice). */
 export function initialChoice(detail) {
   const ai = detail.ai && !detail.ai.deshtoi ? detail.ai : null
-  return {
-    kategori_id: detail.kategori_id ?? ai?.kategori_id_propozuar ?? null,
-    urgjenca: detail.urgjenca ?? ai?.urgjenca_propozuar ?? 'mesme',
-    shkallezim_nivel: detail.shkallezim_nivel ?? 1,
-  }
+  return { kategori_id: detail.kategori_id ?? ai?.kategori_id_propozuar ?? null }
 }
 
 /** The AI's proposal as a choice (for the "Ndrysho" reset), or null without AI. */
-export function aiChoice(detail, current) {
+export function aiChoice(detail) {
   const ai = detail.ai && !detail.ai.deshtoi ? detail.ai : null
   if (!ai) return null
-  return {
-    kategori_id: ai.kategori_id_propozuar,
-    urgjenca: ai.urgjenca_propozuar ?? 'mesme',
-    shkallezim_nivel: current.shkallezim_nivel,
-  }
+  return { kategori_id: ai.kategori_id_propozuar }
 }
 
-/** True when the inspector's choice differs from what the AI proposed. */
+/** True when the chosen subcategory differs from what the AI proposed. */
 export function isCorrection(detail, choice) {
   const ai = detail.ai && !detail.ai.deshtoi ? detail.ai : null
   if (!ai) return false
-  return choice.kategori_id !== ai.kategori_id_propozuar || choice.urgjenca !== ai.urgjenca_propozuar
+  return choice.kategori_id !== ai.kategori_id_propozuar
+}
+
+/* STEP 41: "Kompetenca & shkallëzimi" — the team inspector's choice on the assigned request. */
+
+/** What the card pre-selects: the inspector's saved choice; before it, the request's values (e.g. the AI's
+    urgency), else the system's suggestion. */
+export function kompetencaDefaults(kompetenca) {
+  if (!kompetenca) return { urgjenca: 'mesme', shkallezim_nivel: 1 }
+  const suggestion = kompetenca.propozimi ?? {}
+  return {
+    urgjenca: kompetenca.urgjenca ?? suggestion.urgjenca ?? 'mesme',
+    shkallezim_nivel: kompetenca.shkallezim_nivel ?? suggestion.shkallezim_nivel ?? 1,
+  }
+}
+
+/** True when two choices have the same urgency and step. */
+export function sameChoice(a, b) {
+  return Boolean(a && b) && a.urgjenca === b.urgjenca && a.shkallezim_nivel === b.shkallezim_nivel
+}
+
+/** The suggestion's reasons as translation keys + params (competence.reason.*). */
+export function kompetencaReasons(suggestion) {
+  if (!suggestion) return []
+  const urgency = suggestion.arsyeja_urgjences ?? {}
+  const step = suggestion.arsyeja_nivelit ?? {}
+  return [
+    urgency.kodi === 'ai'
+      ? { key: 'competence.reason.ai', params: { value: suggestion.urgjenca, confidence: formatConfidence(urgency.besueshmeria) } }
+      : { key: 'competence.reason.default', params: { value: suggestion.urgjenca } },
+    step.kodi === 'perseritje'
+      ? { key: 'competence.reason.repeat', params: { step: suggestion.shkallezim_nivel, before: step.masa_para } }
+      : { key: 'competence.reason.firstTime', params: { step: suggestion.shkallezim_nivel } },
+  ]
+}
+
+/** What a read-only card shows: only the saved values (nothing preselected from a suggestion). */
+export function savedKompetenca(kompetenca) {
+  return { urgjenca: kompetenca?.urgjenca ?? null, shkallezim_nivel: kompetenca?.shkallezim_nivel ?? null }
+}
+
+/** The list badge of an assigned, active request: {chosen, nivel} — chosen by the inspector, or a step the request
+    already had (an earlier categorization; nivel null = none yet); null for one not assigned / cancelled. */
+export function escalationBadge(item) {
+  if (!item || OPEN_STATUSES.includes(item.status) || item.status === 'anuluar') return null
+  return { chosen: Boolean(item.kompetenca_zgjedhur && item.shkallezim_nivel), nivel: item.shkallezim_nivel ?? null }
 }
 
 /** State of an escalation step relative to the chosen level (spec 6.7). */

@@ -500,9 +500,31 @@
     "aiPending": "Awaiting AI analysis",
     "aiPendingHint": "Today's free Gemini budget is used up. The request is analyzed automatically after the quota resets; you can also categorize it yourself."
   },
+  "competence": {
+    "chosenByInspector": "Chosen by the inspector",
+    "chosenBy": "Chosen by {{name}} · {{date}}",
+    "notChosen": "The inspector has not chosen yet; these are the request's initial values.",
+    "notChosenYours": "Choose the urgency and the escalation step: the suggestion is preselected, you can change it.",
+    "beforeAssignment": "The assigned inspector chooses these once the request is assigned.",
+    "suggested": "Suggestion",
+    "reason": {
+      "ai": "Urgency: the AI suggests “{{value}}” ({{confidence}} confidence).",
+      "default": "Urgency: no AI suggestion, “{{value}}” by default.",
+      "firstTime": "Escalation: no earlier measure for this subject, so it starts at “{{step}}”.",
+      "repeat": "Escalation: the subject already had “{{before}}”, so the next step is “{{step}}”."
+    },
+    "measureHint": "The chosen step is filled in as the procesverbal's measure; “Fine” leads to “Create decision”.",
+    "save": "Save the change",
+    "confirm": "Confirm the choice",
+    "useSuggestion": "Use the suggestion",
+    "saved": "Competence and escalation saved",
+    "badge": "Escalation: {{step}}",
+    "badgeNone": "Escalation not chosen"
+  },
   "legal": {
     "title": "Legal search",
     "subtitle": "Find the article of the Public Services Regulation that fits the case",
+    "subtitleBrowse": "Search the regulation on public services",
     "searchPlaceholder": "Search the legal database…",
     "searchLabel": "Search the legal database",
     "search": "Search",
@@ -1397,7 +1419,11 @@
     "showSuggested": "Show the suggested articles",
     "backToCase": "Back to case {{numri}}",
     "locked": "The minutes are confirmed: the articles do not change (the director can reopen them).",
-    "readOnly": "Only the request's team inspectors or the director confirm the articles."
+    "readOnly": "Only the request's team inspectors or the director confirm the articles.",
+    "chosenTitle": "Articles chosen by the inspector",
+    "chosenSubtitle": "The request's inspector chooses the articles; here they are read-only.",
+    "noneChosen": "The inspector has not chosen any articles yet",
+    "law": "Regulation on Municipal Public Services No. 155/13"
   },
   "submissionType": {
     "title": "Submission type and deadline",

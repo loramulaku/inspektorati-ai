@@ -14,7 +14,7 @@ from selenium.webdriver.common.by import By
 from sqlalchemy import select
 
 from app.ai.catalog import load_catalog
-from app.db.models import AuditLog
+from app.db.models import AuditLog, Perdorues
 from app.db.session import SessionLocal
 from helpers import RAG_TARGETS
 
@@ -191,6 +191,11 @@ def test_qa_b1_subcategory_and_article_inside_it(app, api, seed_users):
     proposed = app.find("[data-group=nenkategoria] [role=radio][aria-checked=true]")
     assert proposed.get_attribute("data-name") == "Rrugë & Trotuar / Gërmime"
 
+    # STEP 41: "Gjej nenin" is the assigned inspector's
+    with SessionLocal() as db:
+        me = db.scalar(select(Perdorues.id).where(Perdorues.email == seed_users["inspektor"]["email"]))
+    api.assign(kerkesa_id, seed_users, inspector_id=me)
+    app.driver.refresh()
     app.click_text("Gjej nenin në bazën ligjore →", "a")
     app.wait_text("pyetja: përmbledhja e AI-së")
     assert "fusha: Rrugë & Trotuar / Gërmime" in app.find("[data-testid=fusha]").text

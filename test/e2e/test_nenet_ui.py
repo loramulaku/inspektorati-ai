@@ -13,7 +13,7 @@ from selenium.webdriver.common.by import By
 from sqlalchemy import select
 
 from app.ai.catalog import load_catalog
-from app.db.models import AuditLog, KerkeseNen, Perdorues
+from app.db.models import AuditLog, KerkeseNen
 from app.db.session import SessionLocal
 from helpers import RAG_TARGETS
 
@@ -187,9 +187,9 @@ def test_no_article_is_confirmed_twice(app, api, seed_users):
     app.find(f"{MAIN} {BADGE}")
     assert [r.nr_katalogut for r in confirmed_rows(kerkesa_id)] == [nr]
 
-    # a colleague (here: the director) confirms another one while this page is open
+    # a colleague (here: the same inspector in another session) confirms another one while this page is open
     other = select_other(app)
-    status, body = api._call("POST", f"/kerkesa/{kerkesa_id}/nenet/{other}", token=api.token(seed_users["drejtor"]))
+    status, body = api._call("POST", f"/kerkesa/{kerkesa_id}/nenet/{other}", token=api.token(inspector))
     assert status == 201, body
     app.find(f"{MAIN} {CONFIRM}").click()
     app.wait_text("Ky nen është konfirmuar tashmë për këtë rast.")
@@ -199,16 +199,23 @@ def test_no_article_is_confirmed_twice(app, api, seed_users):
 
 # --- who may confirm ------------------------------------------------------------------------------------
 
-def test_the_director_confirms_too(app, api, seed_users):
+def test_the_director_only_sees_the_inspectors_articles(app, api, seed_users):
+    """STEP 41: "Gjej nenin" is the inspector's; the director sees the chosen articles read-only."""
     inspector = api.create_user("inspektor", emri="Mentor")
     kerkesa_id = assigned_case(api, seed_users, inspector, "Mbeturinat hidhen në lumë pranë urës")
+    status, suggested = api._call("GET", f"/kerkesa/{kerkesa_id}/nenet", token=api.token(inspector))
+    nr = suggested["rezultatet"][0]["nr"]
+    assert api._call("POST", f"/kerkesa/{kerkesa_id}/nenet/{nr}", token=api.token(inspector))[0] == 201
     login(app, seed_users["drejtor"], "/drejtor")
-    open_articles(app, kerkesa_id)
-    nr = confirm_open(app)
-    with SessionLocal() as db:
-        director = db.scalar(select(Perdorues.id).where(Perdorues.email == seed_users["drejtor"]["email"]))
-    assert [(r.nr_katalogut, r.konfirmuar_nga) for r in confirmed_rows(kerkesa_id)] == [(nr, director)]
-    assert none(app, "[data-testid=krijo-procesverbal]")  # only an inspector creates the procesverbal
+    app.open(f"/kerkesat/{kerkesa_id}/kategorizim")
+    app.find(f"[data-testid=nenet-e-inspektorit] [data-nr='{nr}']")
+    assert none(app, "[data-testid=gjej-nenin]")
+    app.open(f"/baza-ligjore?kerkesa={kerkesa_id}")
+    app.find(f"[data-testid=nenet-e-inspektorit] [data-nr='{nr}']")
+    assert none(app, CONFIRM) and none(app, "[data-testid=hiq-nenin]") and none(app, "[data-testid=krijo-procesverbal]")
+    status, body = api._call("DELETE", f"/kerkesa/{kerkesa_id}/nenet/{nr}", token=api.token(seed_users["drejtor"]))
+    assert (status, body["code"]) == (403, "nenet_not_in_team")
+    assert [r.nr_katalogut for r in confirmed_rows(kerkesa_id)] == [nr]
 
 
 def test_outside_the_team_nobody_confirms(app, api, seed_users):

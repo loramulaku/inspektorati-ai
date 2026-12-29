@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
-import { Alert, Card, Pill } from '../../components/ui'
+import { Alert, Card, ItemCard, Pill } from '../../components/ui'
 import { statusLabel, subcategoryLabel } from '../../labels'
 import { dateTime } from '../../utils/date'
 import { STATUS_TONE } from './helpers'
@@ -32,11 +32,11 @@ export default function PerKategorizim() {
       {!items && !error && <p className="text-meta text-ink-2">{t('common.loading')}</p>}
       {items?.length === 0 && <p className="text-body text-ink-2">{t('pending.empty')}</p>}
       {items?.length > 0 && (
-        <ul className="flex flex-col" data-testid="kerkesa-per-kategorizim">
+        <ul className="flex flex-col gap-2" data-testid="kerkesa-per-kategorizim">
           {items.map((item) => {
             return (
-              <li key={item.id} className="border-b border-line last:border-b-0">
-                <Link to={`/kerkesat/${item.id}/kategorizim`} className="flex items-center gap-3 py-3 hover:bg-sunken">
+              <ItemCard as="li" key={item.id}>
+                <Link to={`/kerkesat/${item.id}/kategorizim`} className="flex items-center gap-3 rounded-card px-4 py-3">
                   <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                     <span className="text-body font-semibold text-ink">
                       {item.numri_gjurmimit} · {t(`types.${item.lloji}`)}
@@ -50,7 +50,7 @@ export default function PerKategorizim() {
                   <Pill tone={STATUS_TONE[item.status] ?? 'neutral'}>{statusLabel(t, item.status)}</Pill>
                   <ArrowRight size={16} className="text-ink-3" />
                 </Link>
-              </li>
+              </ItemCard>
             )
           })}
         </ul>

@@ -500,9 +500,31 @@
     "aiPending": "Në pritje të analizës AI",
     "aiPendingHint": "Buxheti ditor falas i Gemini u përdor sot. Kërkesa analizohet automatikisht pas rifillimit të kuotës; mund ta kategorizoni edhe vetë."
   },
+  "competence": {
+    "chosenByInspector": "Zgjedhur nga inspektori",
+    "chosenBy": "Zgjedhur nga {{name}} · {{date}}",
+    "notChosen": "Inspektori ende s'e ka zgjedhur; vlerat janë ato fillestare të kërkesës.",
+    "notChosenYours": "Zgjidhni urgjencën dhe shkallëzimin: propozimi është i parazgjedhur, mund ta ndryshoni.",
+    "beforeAssignment": "I zgjedh inspektori i caktuar, pasi kërkesa t'i caktohet.",
+    "suggested": "Propozimi",
+    "reason": {
+      "ai": "Urgjenca: AI propozon «{{value}}» (besueshmëria {{confidence}}).",
+      "default": "Urgjenca: pa propozim nga AI, «{{value}}» si parazgjedhje.",
+      "firstTime": "Shkallëzimi: subjekti s'ka masë të mëparshme, fillohet me «{{step}}».",
+      "repeat": "Shkallëzimi: subjekti ka pasur «{{before}}» më parë, hapi tjetër është «{{step}}»."
+    },
+    "measureHint": "Hapi i zgjedhur plotësohet si masë në procesverbal; «Gjobë» hap «Krijo vendim».",
+    "save": "Ruaj ndryshimin",
+    "confirm": "Konfirmo zgjedhjen",
+    "useSuggestion": "Kthe propozimin",
+    "saved": "Kompetenca dhe shkallëzimi u ruajtën",
+    "badge": "Shkallëzimi: {{step}}",
+    "badgeNone": "Shkallëzimi pa zgjedhur"
+  },
   "legal": {
     "title": "Kërkim në bazën ligjore",
     "subtitle": "Gjej nenin e Rregullores për shërbime publike që i përshtatet rastit",
+    "subtitleBrowse": "Kërko në Rregulloren për shërbime publike",
     "searchPlaceholder": "Kërko në bazën ligjore…",
     "searchLabel": "Kërko në bazën ligjore",
     "search": "Kërko",
@@ -1394,7 +1416,11 @@
     "showSuggested": "Shfaq nenet e sugjeruara",
     "backToCase": "Kthehu te rasti {{numri}}",
     "locked": "Procesverbali është konfirmuar: nenet nuk ndryshohen (drejtori mund ta rihapë).",
-    "readOnly": "Vetëm inspektorët e ekipit të kërkesës ose drejtori i konfirmojnë nenet."
+    "readOnly": "Vetëm inspektorët e ekipit të kërkesës ose drejtori i konfirmojnë nenet.",
+    "chosenTitle": "Nenet e zgjedhura nga inspektori",
+    "chosenSubtitle": "Nenet i zgjedh inspektori i kërkesës; këtu shihen vetëm për lexim.",
+    "noneChosen": "Inspektori ende s'ka zgjedhur nene",
+    "law": "Rregullorja për Shërbimet Publike Komunale Nr. 155/13"
   },
   "submissionType": {
     "title": "Lloji i parashtresës dhe afati",

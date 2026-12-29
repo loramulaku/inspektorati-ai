@@ -6,7 +6,8 @@ import useLive from '../../utils/useLive'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import SearchBox from '../../components/SearchBox'
-import { Alert, Button, Card, EmptyState, Pill, ReasonDialog } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, ItemCard, Pill, ReasonDialog } from '../../components/ui'
+import { EscalationBadge } from '../kategorizim/Kompetenca'
 import { subcategoryLabel } from '../../labels'
 import { dateTime } from '../../utils/date'
 import { withQuery } from '../../utils/search'
@@ -124,7 +125,7 @@ function QueueCard({ item, proposed, available, busy, onAssign }) {
   const suggestion = proposed && proposed.id !== item.inspektori?.id ? proposed : null
   const others = stranded ? available.filter((i) => i.id !== item.inspektori?.id) : available
   return (
-    <Card data-testid="kerkesa-caktim" data-id={item.id}>
+    <ItemCard className="flex flex-col gap-3 px-5 py-4" data-testid="kerkesa-caktim" data-id={item.id}>
       <CaseHeader item={item} />
       {stranded && (
         <div data-testid="ne-pushim">
@@ -161,7 +162,7 @@ function QueueCard({ item, proposed, available, busy, onAssign }) {
           onCancel={() => setChoosing(false)}
         />
       )}
-    </Card>
+    </ItemCard>
   )
 }
 
@@ -208,10 +209,11 @@ function Unassign({ item, onChanged }) {
 
 function AssignedCard({ item, available, onChanged }) {
   return (
-    <Card data-testid="rast-caktuar" data-id={item.id} data-status={item.status}>
+    <ItemCard className="flex flex-col gap-3 px-5 py-4" data-testid="rast-caktuar" data-id={item.id} data-status={item.status}>
       <CaseHeader item={item} />
       <div className="h-px bg-line" />
       <Assignee item={item} />
+      <EscalationBadge item={item} />
       <Ekipi rast={item} editable={item.status === 'caktuar' && !item.anulim_kerkuar} onChanged={onChanged} />
       <div className="flex flex-wrap items-start gap-2">
         <div className="min-w-0 flex-1">
@@ -219,14 +221,14 @@ function AssignedCard({ item, available, onChanged }) {
         </div>
         {item.mund_hiqet && !item.anulim_kerkuar && <Unassign item={item} onChanged={onChanged} />}
       </div>
-    </Card>
+    </ItemCard>
   )
 }
 
 function ClosedCard({ item }) {
   const { t } = useTranslation()
   return (
-    <Card data-testid="rast-mbyllur" data-id={item.id} data-status={item.status}>
+    <ItemCard className="flex flex-col gap-3 px-5 py-4" data-testid="rast-mbyllur" data-id={item.id} data-status={item.status}>
       <CaseHeader item={item} />
       <div className="h-px bg-line" />
       <p className="flex flex-wrap items-center gap-2 text-body text-ink">
@@ -241,7 +243,7 @@ function ClosedCard({ item }) {
       ) : (
         item.data_perfundimit && <p className="text-meta text-ink-2">{t('assignment.closedOn', { date: shortDate(item.data_perfundimit) })}</p>
       )}
-    </Card>
+    </ItemCard>
   )
 }
 

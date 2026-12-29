@@ -18,10 +18,11 @@ from app.schemas.kategorizim import (
     KategoriteOut,
     KategorizimIn,
     KerkesaDetail,
+    KompetencaIn,
     KerkesaListItem,
     Nenkategori,
 )
-from app.services import ekipi, harta
+from app.services import ekipi, harta, kompetenca, nenet
 from app.services import kategorizim as service
 from app.services.anulimi import CaseBatch, case_fields
 
@@ -93,7 +94,6 @@ def _detail(db, kerkese, user):
         **case_fields(db, kerkese, viewer=user),
         teksti_origjinal=kerkese.teksti_origjinal,
         kategori_id=kerkese.kategori_id,
-        shkallezim_nivel=kerkese.shkallezim_nivel,
         aplikuesi=f"{kerkese.aplikuesi_emri} {kerkese.aplikuesi_mbiemri}",
         aplikuesi_telefoni=kerkese.aplikuesi_telefoni,
         aplikuesi_email=kerkese.aplikuesi_email,
@@ -103,6 +103,8 @@ def _detail(db, kerkese, user):
         vendndodhja=_location(db, kerkese, row),
         # STEP 33: the director and the case's primary inspector may correct the point
         mund_korrigjoj_vendin=harta.can_place(user, kerkese),
+        kompetenca=kompetenca.out(db, kerkese, user),
+        mund_te_zgjedhe_nenet=nenet.may_decide(db, kerkese, user),
     )
 
 
@@ -155,4 +157,17 @@ def confirm(
 ):
     """Staff confirm or correct the AI: final values; the complaint stays in the assignment queue."""
     kerkese = service.confirm(db, _get(db, kerkesa_id, user), user, data)
+    return _detail(db, kerkese, user)
+
+
+@router.patch("/kerkesa/{kerkesa_id}/kompetenca", response_model=KerkesaDetail)
+def choose_kompetenca(
+    kerkesa_id: int,
+    data: KompetencaIn,
+    db: Session = Depends(get_db),
+    user: Perdorues = Depends(staff),
+):
+    """STEP 41: the team inspector of the assigned request chooses its urgency + escalation step (saved, audited,
+    prefilled into the procesverbal). The director sees it read-only: 403 kompetenca_vetem_inspektori."""
+    kerkese = kompetenca.choose(db, _get(db, kerkesa_id, user), user, data)
     return _detail(db, kerkese, user)

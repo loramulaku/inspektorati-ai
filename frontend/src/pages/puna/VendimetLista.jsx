@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, EmptyState, Loading, Pill } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, ItemCard, Loading, Pill } from '../../components/ui'
 import { subcategoryLabel } from '../../labels'
 import useLive from '../../utils/useLive'
 import { STATUS_TONE, pdfName } from '../vendim/helpers'
@@ -27,7 +27,7 @@ function Row({ row, onError }) {
   const { t } = useTranslation()
   const draft = row.statusi === 'draft'
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line py-3 last:border-b-0" data-testid="vendim-rresht" data-id={row.id} data-status={row.statusi}>
+    <ItemCard as="li" className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3" data-testid="vendim-rresht" data-id={row.id} data-status={row.statusi}>
       <Link to={`/vendim-gjobe/${row.id}`} className="flex min-w-0 flex-[1_1_22rem] flex-col gap-1 rounded-item hover:bg-sunken">
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-body font-semibold text-ink">
@@ -55,7 +55,7 @@ function Row({ row, onError }) {
           <PdfActions path={`/vendim-gjobe/${row.id}/pdf`} name={pdfName({ ...row, numri_shfaqur: row.numri })} title={row.numri ?? ''} onError={onError} />
         )}
       </span>
-    </li>
+    </ItemCard>
   )
 }
 
@@ -104,21 +104,23 @@ export default function VendimetLista({ director = false }) {
         {!director && <ListTabs tabs={INSPECTOR_TABS} active={tab} counts={counts} label={(key) => t(`work.decisions.tabs.${key}`)} />}
         <ListToolbar placeholder={t('fineDecision.list.search')} selects={selects} dates={director} />
       </div>
-      <Card data-testid="vendimet-gjobe" data-loaded={rows ? 'true' : 'false'} data-tab={tab ?? 'perfunduar'}>
-        {!rows && !error && <Loading />}
+      <section data-testid="vendimet-gjobe" data-loaded={rows ? 'true' : 'false'} data-tab={tab ?? 'perfunduar'} className="flex flex-col">
+        {!rows && !error && <Card><Loading /></Card>}
         {rows && shown.length === 0 && (
-          hasFilters(filters)
-            ? <EmptyState icon={Gavel} title={t('common.noMatches')} hint={t('common.noMatchesHint')} testid="pa-rezultate" />
-            : <EmptyState icon={Gavel} title={director ? t('work.decisions.doneEmpty') : t(`work.decisions.empty.${tab}`)} hint={director ? t('work.decisions.doneEmptyHint') : t('fineDecision.list.emptyHint')} />
+          <Card>
+            {hasFilters(filters)
+              ? <EmptyState icon={Gavel} title={t('common.noMatches')} hint={t('common.noMatchesHint')} testid="pa-rezultate" />
+              : <EmptyState icon={Gavel} title={director ? t('work.decisions.doneEmpty') : t(`work.decisions.empty.${tab}`)} hint={director ? t('work.decisions.doneEmptyHint') : t('fineDecision.list.emptyHint')} />}
+          </Card>
         )}
         {shown.length > 0 && (
-          <ul className="flex flex-col">
+          <ul className="flex flex-col gap-2.5">
             {shown.map((row) => (
               <Row key={row.id} row={row} onError={setError} />
             ))}
           </ul>
         )}
-      </Card>
+      </section>
     </AppShell>
   )
 }

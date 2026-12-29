@@ -1,6 +1,7 @@
 """Integration tests (STEP 24, 28): the legal articles of a request — the local RAG search only
-suggests (GET /kerkesa/{id}/nenet); an inspector on the case team or the director confirms them one
-by one (POST /kerkesa/{id}/nenet/{nr}) and may undo it (DELETE). Who confirmed and when is recorded,
+suggests (GET /kerkesa/{id}/nenet); an inspector on the assigned case's team confirms them one
+by one (POST /kerkesa/{id}/nenet/{nr}) and may undo it (DELETE) — STEP 41: never the director, nobody
+before assignment. Who confirmed and when is recorded,
 audited, locked while the procesverbal is confirmed, and the procesverbal shows the confirmed articles.
 """
 
@@ -45,7 +46,7 @@ def test_the_suggestions_list_the_articles_with_the_confirmation_state(client, t
     assert (body["konfirmuara"], body["mund_te_konfirmoje"], body["bllokuar"]) == ([], True, False)
     assert (body["status"], body["procesverbal_id"]) == ("caktuar", None)  # for the next-step link
     director = client.get(f"/kerkesa/{team['kerkesa_id']}/nenet", headers=team["headers"]["director"]).json()
-    assert director["mund_te_konfirmoje"] is True  # STEP 28: the director confirms too
+    assert director["mund_te_konfirmoje"] is False  # STEP 41: the director only sees the inspector's choice
     outsider = client.get(f"/kerkesa/{team['kerkesa_id']}/nenet", headers=team["headers"]["outsider"])
     assert (outsider.status_code, outsider.json()["code"]) == (403, "case_forbidden")  # STEP 37: not their case
 
@@ -108,12 +109,14 @@ def test_role_guards_and_validation(client, db, team, make_user, login, auth_hea
     unknown = confirm(client, team, 999999)
     assert unknown.status_code == 422 and unknown.json()["code"] == "nen_not_found"
     assert confirm(client, team, "x").status_code == 422
-    # the director may confirm and undo; an inspector outside the team may do neither
-    assert numbers(confirm(client, team, NDRICIMI, who="director")) == [NDRICIMI]
-    assert stored(db, team["kerkesa_id"])[NDRICIMI].konfirmuar_nga == team["people"]["director"].id
-    for response in (confirm(client, team, GROPIMI, who="outsider"), remove(client, team, NDRICIMI, who="outsider")):
-        assert response.status_code == 403 and response.json()["code"] == "case_forbidden"
-    assert numbers(remove(client, team, NDRICIMI, who="director")) == []
+    # STEP 41: the director may neither confirm nor undo ("Gjej nenin" is the inspector's); nor an outsider
+    for response in (confirm(client, team, NDRICIMI, who="director"), remove(client, team, NDRICIMI, who="director")):
+        assert response.status_code == 403 and response.json()["code"] == "nenet_not_in_team"
+    assert numbers(confirm(client, team, NDRICIMI)) == [NDRICIMI]
+    for response in (confirm(client, team, GROPIMI, who="outsider"), remove(client, team, NDRICIMI, who="outsider"),
+                     remove(client, team, NDRICIMI, who="director")):
+        assert response.status_code == 403 and response.json()["code"] in ("case_forbidden", "nenet_not_in_team")
+    assert numbers(remove(client, team, NDRICIMI)) == []
     url = f"/kerkesa/{team['kerkesa_id']}/nenet/{NDRICIMI}"
     admin = auth_header(login(make_user("admin").email)["access_token"])
     for call in (client.post, client.delete):
@@ -126,9 +129,10 @@ def test_role_guards_and_validation(client, db, team, make_user, login, auth_hea
 def test_a_cancelled_case_cannot_change_its_articles(client, team):  # noqa: F811
     confirm(client, team, NDRICIMI)
     client.post(f"/kerkesa/{team['kerkesa_id']}/anulo", headers=team["headers"]["director"], json={"arsyeja": "Dublikatë"})
-    for who in ("first", "director"):
-        for response in (remove(client, team, NDRICIMI, who), confirm(client, team, GROPIMI, who)):
-            assert response.status_code == 409 and response.json()["code"] == "nenet_case_closed", who
+    for response in (remove(client, team, NDRICIMI), confirm(client, team, GROPIMI)):
+        assert response.status_code == 409 and response.json()["code"] == "nenet_case_closed"
+    for response in (remove(client, team, NDRICIMI, "director"), confirm(client, team, GROPIMI, "director")):
+        assert response.status_code == 403 and response.json()["code"] == "nenet_not_in_team"
 
 
 def test_the_procesverbal_records_the_confirmed_articles_and_locks_them(client, db, team, rag_index):  # noqa: F811
@@ -144,9 +148,9 @@ def test_the_procesverbal_records_the_confirmed_articles_and_locks_them(client, 
 
     complete(client, team, pv["id"])
     assert client.post(f"/procesverbal/{pv['id']}/perfundo", headers=team["headers"]["first"]).status_code == 200
-    for who in ("first", "director"):
-        for locked in (confirm(client, team, NDRICIMI, who), remove(client, team, LUMI, who)):
-            assert locked.status_code == 409 and locked.json()["code"] == "nenet_locked", who
+    for locked in (confirm(client, team, NDRICIMI), remove(client, team, LUMI)):
+        assert locked.status_code == 409 and locked.json()["code"] == "nenet_locked"
+    assert confirm(client, team, NDRICIMI, "director").status_code == 403  # never the director's
     state = client.get(f"/kerkesa/{team['kerkesa_id']}/nenet", headers=team["headers"]["first"]).json()
     assert (state["bllokuar"], state["mund_te_konfirmoje"], state["procesverbal_id"]) == (True, False, pv["id"])
     assert [n["nr_katalogut"] for n in state["konfirmuara"]] == [LUMI]
@@ -155,8 +159,8 @@ def test_the_procesverbal_records_the_confirmed_articles_and_locks_them(client, 
     assert set(numbers(confirm(client, team, NDRICIMI))) == {LUMI, NDRICIMI}
 
 
-def test_before_assignment_any_inspector_confirms_then_only_the_team(client, db, team, make_user, login, auth_header):  # noqa: F811
-    """As with the categorization: no team yet → any inspector; assigned → only the case team."""
+def test_only_the_team_of_the_assigned_request_chooses(client, db, team, make_user, login, auth_header):  # noqa: F811
+    """STEP 41: no team yet → nobody (the assigned inspector chooses); assigned → only the case team."""
     from app.db.models import Kerkese
 
     assert client.post("/kerkesa", data={"lloji": "kerkese", "emri": "Ana", "mbiemri": "B", "numri_personal": "1234567890",
@@ -166,10 +170,13 @@ def test_before_assignment_any_inspector_confirms_then_only_the_team(client, db,
     kerkesa_id = db.scalar(select(Kerkese.id).order_by(Kerkese.id.desc()))
     any_inspector = auth_header(login(make_user("inspektor").email)["access_token"])
     url = f"/kerkesa/{kerkesa_id}/nenet"
-    assert numbers(client.post(f"{url}/{NDRICIMI}", headers=any_inspector)) == [NDRICIMI]  # not assigned yet
-    # assigned to the team's primary inspector: the other inspector may no longer change them
+    for headers in (any_inspector, team["headers"]["first"], team["headers"]["director"]):  # not assigned yet
+        refused = client.post(f"{url}/{NDRICIMI}", headers=headers)
+        assert (refused.status_code, refused.json()["code"]) == (403, "nenet_not_in_team")
+    assert client.get(url, headers=any_inspector).json()["mund_te_konfirmoje"] is False
+    # assigned to the team's primary inspector: only they choose now
     assert client.post(f"/kerkesa/{kerkesa_id}/cakto", headers=team["headers"]["director"],
                        json={"inspektori_id": team["people"]["first"].id}).status_code == 200
-    assert client.delete(f"{url}/{NDRICIMI}", headers=any_inspector).status_code == 403
+    assert client.post(f"{url}/{NDRICIMI}", headers=any_inspector).status_code == 403
     assert client.post(f"{url}/{LUMI}", headers=team["headers"]["first"]).status_code == 201
-    assert sorted(stored(db, kerkesa_id)) == sorted([NDRICIMI, LUMI])
+    assert sorted(stored(db, kerkesa_id)) == [LUMI]

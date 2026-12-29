@@ -1,7 +1,7 @@
 """The legal articles of a request (STEP 24): the AI / local RAG search only SUGGESTS
-(GET /kerkesa/{id}/nenet); a person confirms the ones that fit, one by one (STEP 28) — any inspector
-while the request is not assigned yet (as with its categorization), then only the case team; the
-director always.
+(GET /kerkesa/{id}/nenet); a person confirms the ones that fit, one by one (STEP 28). STEP 41: only
+the inspectors of the assigned request's team ("Gjej nenin" is the inspector's step); the director and
+an inspector outside the team only see the chosen articles.
 The confirmed ones (kerkesa_nenet, with who confirmed and when) are the case's legal articles:
 the procesverbal shows them and its PDF prints them.
 
@@ -22,8 +22,8 @@ from app.db.models import AuditLog, KerkeseNen, Procesverbal
 from app.services import ekipi
 
 CLOSED_STATUSES = ("anuluar", "mbyllur")
-UNASSIGNED_STATUSES = ("e_re", "per_caktim")  # no team yet: any inspector (as for the categorization)
-NOT_IN_TEAM = "Vetëm inspektorët e ekipit të kërkesës ose drejtori mund t'i konfirmojnë nenet"
+UNASSIGNED_STATUSES = ("e_re", "per_caktim")  # no team yet: nobody chooses articles
+NOT_IN_TEAM = "Vetëm inspektorët e ekipit të kërkesës së caktuar mund t'i zgjedhin nenet"
 CASE_CLOSED = "Kërkesa është mbyllur ose anuluar: nenet nuk ndryshohen"
 LOCKED = "Procesverbali është konfirmuar: nenet e kërkesës nuk ndryshohen (drejtori mund ta rihapë)"
 UNKNOWN = "Neni i zgjedhur nuk ekziston në katalog"
@@ -43,9 +43,9 @@ def locked(db: Session, kerkese):
 
 
 def may_decide(db: Session, kerkese, user):
-    """The director; an inspector: any one before the request is assigned, then only the case team."""
-    return user.role == "drejtor" or (
-        user.role == "inspektor" and (kerkese.status in UNASSIGNED_STATUSES or ekipi.is_member(db, kerkese, user.id)))
+    """STEP 41: an inspector of the assigned request's team (never the director; nobody before assignment)."""
+    return (user.role == "inspektor" and kerkese.status not in UNASSIGNED_STATUSES
+            and ekipi.is_member(db, kerkese, user.id))
 
 
 def can_confirm(db: Session, kerkese, user):

@@ -91,7 +91,8 @@ def test_inspector_confirms_the_ai_proposal(app, api, seed_users):
     app.wait_text("Kategorizimi u ruajt. Kërkesa pret caktimin nga drejtori.")
 
     status, kategoria, urgjenca, nivel, log = state(kerkesa_id)
-    assert (status, kategoria, urgjenca, nivel) == ("per_caktim", PROPOSED, "mesme", 1)
+    # STEP 41: the step is the assigned inspector's choice later; the urgency stays the AI's until then
+    assert (status, kategoria, urgjenca, nivel) == ("per_caktim", PROPOSED, "mesme", None)
     assert log == [("ai_kategorizim", True), ("kategorizim_konfirmuar", False)]
 
     # still correctable until the director assigns it, so still on the dashboard
@@ -100,14 +101,18 @@ def test_inspector_confirms_the_ai_proposal(app, api, seed_users):
     app.find(f"a[href='/kerkesat/{kerkesa_id}/kategorizim']")
 
 
-def test_inspector_corrects_subcategory_urgency_and_escalation(app, api, seed_users):
+def test_the_director_corrects_the_subcategory_only(app, api, seed_users):
+    """STEP 41: urgency and escalation step are the assigned inspector's choice: read-only here."""
     kerkesa_id = api.create_kerkesa(unique_text("Makinat parkohen mbi trotuar te shkolla"))
     open_screen(app, seed_users, kerkesa_id, role="drejtor")
     analyze(app)
 
+    box = app.find("[data-testid=kompetenca]")
+    assert box.get_attribute("data-readonly") == "true"
+    assert all(not r.is_enabled() for r in box.find_elements(By.CSS_SELECTOR, "[role=radio]"))
+    assert box.find_element(By.CSS_SELECTOR, "[data-testid=kompetenca-statusi]").text == \
+        "I zgjedh inspektori i caktuar, pasi kërkesa t'i caktohet."
     radio(app, "Nënkategoria", "Parkim").click()
-    radio(app, "Urgjenca", "E lartë").click()
-    radio(app, "Shkallëzimi", "Riinspektim").click()
     app.wait_text("Po e korrigjoni propozimin e AI-së; ndryshimi regjistrohet.")
 
     # "Ndrysho" brings back the AI's proposal…
@@ -115,12 +120,11 @@ def test_inspector_corrects_subcategory_urgency_and_escalation(app, api, seed_us
     app.wait(lambda d: radio(app, "Nënkategoria", PROPOSED).get_attribute("aria-checked") == "true")
     # …then correct again and save
     radio(app, "Nënkategoria", "Parkim").click()
-    radio(app, "Urgjenca", "E lartë").click()
     app.click_text("Ruaj kategorizimin", "button")
     app.wait_text("Kategorizimi u ruajt.")
 
     status, kategoria, urgjenca, nivel, log = state(kerkesa_id)
-    assert (status, kategoria, urgjenca, nivel) == ("per_caktim", "Parkim", "e_larte", 3)
+    assert (status, kategoria, urgjenca, nivel) == ("per_caktim", "Parkim", "mesme", None)
     assert log[-1] == ("kategorizim_korrigjuar", False)
 
 
@@ -165,10 +169,13 @@ def test_after_assignment_and_reload_the_screen_is_read_only(app, api, seed_user
     app.wait_text("Kjo kërkesë i është caktuar një inspektori dhe ka kaluar në fazën tjetër.")
     assert "Caktuar" in app.text()
     assert not app.driver.find_elements(By.XPATH, "//button[normalize-space()='Ruaj kategorizimin']")
-    choices = app.driver.find_elements(By.CSS_SELECTOR, "[role=radiogroup] [role=radio]")
-    assert len(choices) == 13 + 3 + 4  # subcategories, urgencies, escalation steps
-    assert all(not c.is_enabled() for c in choices)
+    choices = app.driver.find_elements(By.CSS_SELECTOR, "[data-group=nenkategoria] [role=radio]")
+    assert len(choices) == 13 and all(not c.is_enabled() for c in choices)
     assert radio(app, "Nënkategoria", PROPOSED).get_attribute("aria-checked") == "true"
+    # STEP 41: now the assigned inspector's own step — "Kompetenca & shkallëzimi" is theirs to choose
+    box = app.find("[data-testid=kompetenca]")
+    assert box.get_attribute("data-readonly") == "false"
+    assert len(box.find_elements(By.CSS_SELECTOR, "[role=radio]")) == 3 + 4
 
 
 def test_assigned_to_another_inspector_the_case_closes_to_this_one(app, api, seed_users):

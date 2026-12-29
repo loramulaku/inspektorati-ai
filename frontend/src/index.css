@@ -11,6 +11,10 @@
   --color-primary: #0f766e;
   --color-primary-hover: #115e59;
   --color-primary-tint: #e0f5f3;
+  /* STEP 41: the outline of a list item (a request, a procesverbal, a decision): the app's teal, the sidebar's
+     active item; stronger on hover / focus (non-text contrast 5.5:1 and 9.5:1 on white) */
+  --color-edge: #0f766e;
+  --color-edge-strong: #134e4a;
 
   /* surfaces (STEP 37: --color-surface = cards, panels, inputs; dark mode changes it) */
   --color-surface: #ffffff;
@@ -291,6 +295,9 @@
   /* a light teal on the dark surfaces (7–10:1); the teal buttons get dark text (below) */
   --color-primary: #2dd4bf;
   --color-primary-hover: #5eead4;
+  /* STEP 41: the list items' outline on the dark surfaces (teal-500, 6.8:1; hover teal-300, 11.5:1) */
+  --color-edge: #14b8a6;
+  --color-edge-strong: #5eead4;
   --color-line: #24324a;
   --color-line-strong: #33445f;
   --color-ink: #e6ebf2;

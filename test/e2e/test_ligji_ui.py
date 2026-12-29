@@ -10,7 +10,7 @@ from selenium.webdriver.common.by import By
 from sqlalchemy import select
 
 from app.ai.catalog import load_catalog
-from app.db.models import AuditLog, Kerkese
+from app.db.models import AuditLog, Kerkese, Perdorues
 from app.db.session import SessionLocal
 from helpers import RAG_TARGETS
 
@@ -22,6 +22,11 @@ UNCERTAIN_NOTE = "Dënimi duhet verifikuar nga inspektori"
 
 def neni(name):
     return CATALOG[RAG_TARGETS[name]]["neni"]
+
+
+def seed_id(seed_users, role="inspektor"):
+    with SessionLocal() as db:
+        return db.scalar(select(Perdorues.id).where(Perdorues.email == seed_users[role]["email"]))
 
 
 def login(app, seed_users, role="inspektor"):
@@ -101,10 +106,11 @@ def test_from_a_complaint_to_its_articles(app, api, seed_users):
     with SessionLocal() as db:
         numri = db.get(Kerkese, kerkesa_id).numri_gjurmimit
     login(app, seed_users)
+    # STEP 41: before the assignment nobody chooses articles ("Gjej nenin" is the assigned inspector's), but the
+    # suggestions may be looked at
     app.open(f"/kerkesat/{kerkesa_id}/kategorizim")
-    app.click_text("Gjej nenin në bazën ligjore →", "a")
-
-    app.wait(lambda d: d.current_url.endswith(f"/baza-ligjore?kerkesa={kerkesa_id}"))
+    app.find("[data-testid=nenet-e-inspektorit] [data-testid=pa-nene]")
+    app.open(f"/baza-ligjore?kerkesa={kerkesa_id}")
     app.wait_text(f"Për kërkesën {numri} · pyetja: teksti i qytetarit")
     app.wait(lambda d: main_article(app) == neni("ndricimi"))
     with SessionLocal() as db:
@@ -117,9 +123,10 @@ def test_from_a_complaint_to_its_articles(app, api, seed_users):
     app.wait_path(f"/kerkesat/{kerkesa_id}/kategorizim")
     app.click_text("Analizo me AI", "button")
     app.wait_text("Besueshmëria 94%")
-    app.click_text("Gjej nenin në bazën ligjore →", "a")
+    app.open(f"/baza-ligjore?kerkesa={kerkesa_id}")
     app.wait_text(f"Për kërkesën {numri} · pyetja: përmbledhja e AI-së")
     app.find("[data-testid=rezultati-kryesor]")
+    assert not app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=konfirmo-nenin]")  # nobody's to choose yet
 
 
 def test_admin_has_no_legal_search(app, seed_users):
@@ -138,6 +145,7 @@ def test_a_search_without_an_answer_ends_with_a_message_and_a_retry(app, api, se
             "offline": False, "latency": milliseconds, "downloadThroughput": -1, "uploadThroughput": -1})
 
     kerkesa_id = api.create_kerkesa(f"{LIGHTING} (rasti {uuid.uuid4().hex[:6]}).")
+    api.assign(kerkesa_id, seed_users, inspector_id=seed_id(seed_users))  # STEP 41: "Gjej nenin" is the assigned inspector's
     login(app, seed_users)
     app.open(f"/kerkesat/{kerkesa_id}/kategorizim")
     app.wait_text("Gjej nenin në bazën ligjore →")

@@ -97,6 +97,8 @@ EXPECTED = {
     'POST /kerkesa/{kerkesa_id}/ekipi': '401 403 A A',
     'DELETE /kerkesa/{kerkesa_id}/ekipi/{inspektori_id}': '401 403 A A',
     'PATCH /kerkesa/{kerkesa_id}/kategorizim': '401 A A 403',
+    # STEP 41: past the role guard the director is refused in the service (test_step41_kompetenca)
+    'PATCH /kerkesa/{kerkesa_id}/kompetenca': '401 A A 403',
     'POST /kerkesa/{kerkesa_id}/kerko-anulim': '401 A 403 403',
     'GET /kerkesa/{kerkesa_id}/nenet': '401 A A 403',
     'POST /kerkesa/{kerkesa_id}/nenet/{nr}': '401 A A 403',

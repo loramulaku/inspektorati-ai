@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, EmptyState, Loading, Pill } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, ItemCard, Loading, Pill } from '../../components/ui'
 import { statusLabel, statusTone, subcategoryLabel } from '../../labels'
 import useLive from '../../utils/useLive'
 import { shortDate } from '../caktimi/helpers'
@@ -12,6 +12,7 @@ import { deadlineTone } from '../evidenca/helpers'
 import { applyFilters, choices, hasFilters, readFilters } from './filters'
 import ListToolbar, { ListTabs } from './ListToolbar'
 import NenetDialog from './NenetDialog'
+import { EscalationBadge } from '../kategorizim/Kompetenca'
 import { canFindArticles, nextStep, procesverbalStep } from './work'
 
 /* "Kërkesat e mia" (STEP 40): the requests the director assigned to this inspector (alone or in a team),
@@ -111,7 +112,7 @@ export function RequestRow({ item, onFindArticles, onError }) {
   const team = item.ekipi?.length > 1
   const active = item.status !== 'anuluar'
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line py-3 last:border-b-0" data-testid="kerkese-rresht" data-id={item.id} data-step={step}>
+    <ItemCard as="li" className="flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3" data-testid="kerkese-rresht" data-id={item.id} data-step={step}>
       <Link to={`/kerkesat/${item.id}/kategorizim`} className="flex min-w-0 flex-[1_1_22rem] flex-col gap-1 rounded-item hover:bg-sunken">
         <span className="flex flex-wrap items-center gap-2">
           <span className="text-body font-semibold text-ink" data-testid="numri">
@@ -121,6 +122,7 @@ export function RequestRow({ item, onFindArticles, onError }) {
           {active && (item.nenet_numri > 0
             ? <span data-testid="nenet-numri" data-count={item.nenet_numri}><Pill tone="teal">{t('work.articles.count', { count: item.nenet_numri })}</Pill></span>
             : <span data-testid="nenet-numri" data-count="0"><Pill tone="amber">{t('work.articles.noneYet')}</Pill></span>)}
+          {active && <EscalationBadge item={item} />}
           {item.anulim_kerkuar && <Pill tone="amber">{t('cancellation.requested')}</Pill>}
           {team && (
             <span className="inline-flex items-center gap-1 text-caption text-ink-2" data-testid="ekip">
@@ -146,7 +148,7 @@ export function RequestRow({ item, onFindArticles, onError }) {
           <ArrowRight size={16} className="text-ink-3 max-sm:hidden" aria-hidden="true" />
         </span>
       )}
-    </li>
+    </ItemCard>
   )
 }
 
@@ -195,21 +197,23 @@ export default function KerkesatEMia() {
           ]}
         />
       </div>
-      <Card data-testid="kerkesat-e-mia" data-loaded={lists ? 'true' : 'false'}>
-        {!lists && !error && <Loading />}
+      <section data-testid="kerkesat-e-mia" data-loaded={lists ? 'true' : 'false'} className="flex flex-col">
+        {!lists && !error && <Card><Loading /></Card>}
         {rows && shown.length === 0 && (
-          hasFilters(filters)
-            ? <EmptyState icon={Briefcase} title={t('common.noMatches')} hint={t('common.noMatchesHint')} testid="pa-rezultate" />
-            : <EmptyState icon={Briefcase} title={t(`work.requests.empty.${tab}`)} hint={t(`work.requests.emptyHint.${tab}`)} />
+          <Card>
+            {hasFilters(filters)
+              ? <EmptyState icon={Briefcase} title={t('common.noMatches')} hint={t('common.noMatchesHint')} testid="pa-rezultate" />
+              : <EmptyState icon={Briefcase} title={t(`work.requests.empty.${tab}`)} hint={t(`work.requests.emptyHint.${tab}`)} />}
+          </Card>
         )}
         {shown.length > 0 && (
-          <ul className="flex flex-col" data-testid={tab}>
+          <ul className="flex flex-col gap-2.5" data-testid={tab}>
             {shown.map((item) => (
               <RequestRow key={item.id} item={item} onFindArticles={setArticlesFor} onError={setError} />
             ))}
           </ul>
         )}
-      </Card>
+      </section>
       {articlesFor && <NenetDialog kerkesaId={articlesFor.id} onClose={() => setArticlesFor(null)} onSaved={load} />}
     </AppShell>
   )

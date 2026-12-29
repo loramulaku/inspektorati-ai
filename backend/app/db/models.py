@@ -317,6 +317,9 @@ class Kerkese(AfatFields, Base):
     anulim_kerkuar_nga = fk_column("perdoruesit.id", "SET NULL")
     anulim_kerkuar_arsyeja = mapped_column(Text)
     anulim_kerkuar_at = mapped_column(DATETIME(fsp=6))
+    # STEP 41: the team inspector who chose the urgency + escalation step ("Kompetenca & shkallëzimi"), and when
+    kompetenca_zgjedhur_nga = fk_column("perdoruesit.id", "SET NULL")
+    kompetenca_zgjedhur_at = mapped_column(DATETIME(fsp=6))
     created_at = created_at_column()
     updated_at = updated_at_column()
     # Citizen portal intake (migration 0002)

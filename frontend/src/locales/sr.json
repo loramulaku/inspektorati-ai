@@ -501,9 +501,31 @@
     "aiPending": "Čeka AI analizu",
     "aiPendingHint": "Današnji besplatni Gemini budžet je potrošen. Zahtev se analizira automatski nakon obnove kvote; možete ga i sami kategorizovati."
   },
+  "competence": {
+    "chosenByInspector": "Bira inspektor",
+    "chosenBy": "Izabrao/la {{name}} · {{date}}",
+    "notChosen": "Inspektor još nije izabrao; ovo su početne vrednosti zahteva.",
+    "notChosenYours": "Izaberite hitnost i korak eskalacije: predlog je unapred izabran, možete ga promeniti.",
+    "beforeAssignment": "Bira ih dodeljeni inspektor kada se zahtev dodeli.",
+    "suggested": "Predlog",
+    "reason": {
+      "ai": "Hitnost: AI predlaže „{{value}}” (pouzdanost {{confidence}}).",
+      "default": "Hitnost: bez AI predloga, „{{value}}” podrazumevano.",
+      "firstTime": "Eskalacija: subjekt nema raniju meru, počinje se sa „{{step}}”.",
+      "repeat": "Eskalacija: subjekt je već imao „{{before}}”, sledeći korak je „{{step}}”."
+    },
+    "measureHint": "Izabrani korak se upisuje kao mera u zapisnik; „Kazna” vodi do „Kreiraj rešenje”.",
+    "save": "Sačuvaj izmenu",
+    "confirm": "Potvrdi izbor",
+    "useSuggestion": "Vrati predlog",
+    "saved": "Nadležnost i eskalacija sačuvani",
+    "badge": "Eskalacija: {{step}}",
+    "badgeNone": "Eskalacija nije izabrana"
+  },
   "legal": {
     "title": "Pretraga pravne baze",
     "subtitle": "Pronađite član Pravilnika o javnim uslugama koji odgovara slučaju",
+    "subtitleBrowse": "Pretraži uredbu o javnim uslugama",
     "searchPlaceholder": "Pretraži pravnu bazu…",
     "searchLabel": "Pretraži pravnu bazu",
     "search": "Traži",
@@ -1408,7 +1430,11 @@
     "showSuggested": "Prikaži predložene članove",
     "backToCase": "Nazad na predmet {{numri}}",
     "locked": "Zapisnik je potvrđen: članovi se ne menjaju (direktor ga može ponovo otvoriti).",
-    "readOnly": "Samo inspektori tima zahteva ili direktor potvrđuju članove."
+    "readOnly": "Samo inspektori tima zahteva ili direktor potvrđuju članove.",
+    "chosenTitle": "Članovi koje je izabrao inspektor",
+    "chosenSubtitle": "Članove bira inspektor zahteva; ovde su samo za čitanje.",
+    "noneChosen": "Inspektor još nije izabrao članove",
+    "law": "Uredba o komunalnim javnim uslugama br. 155/13"
   },
   "submissionType": {
     "title": "Vrsta podneska i rok",

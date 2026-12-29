@@ -45,6 +45,7 @@ def things(client, db, case):  # noqa: F811
         "kerkesa_id": case["kerkesa_id"], "procesverbal_id": pv_id, "vendim_id": vendim["id"],
         "raport_id": raport["id"], "row_id": rows[0]["id"] if rows else (row.json().get("id") if row.status_code < 300 else 1),
         "mesazh_id": message.json()["id"], "attachment_id": pdf_id, "nr": ARTICLE,
+        "versioni": 1,  # STEP 39: a decision's versions
     }
 
 
