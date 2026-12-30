@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai import lokal
 from app.api.deps import require_role
 from app.api.routes.ligji import confirmed_out
 from app.core.errors import ApiError
@@ -86,6 +87,7 @@ def _detail(db, kerkese, user):
             model_perdorur=row.model_perdorur,
             deshtoi=row.kategoria_propozuar is None,
             ne_pritje=row.ne_pritje,
+            lokal=row.model_perdorur == lokal.MODEL_NAME,
             besueshmeri_e_ulet=service.low_confidence(row),
         )
     files = skedaret.citizen_files(db, kerkese.id)

@@ -126,6 +126,19 @@ function AiCard({ detail, analyzing, onAnalyze, canAnalyze }) {
 
       {!analyzing && ai && !ai.deshtoi && (
         <>
+          {ai.lokal && (
+            <div className="flex flex-col items-start gap-3" data-testid="ai-lokal">
+              <Alert tone="teal">
+                <strong>{t(ai.ne_pritje ? 'categorization.aiLocalPending' : 'categorization.aiLocal')}</strong>{' '}
+                {t('categorization.aiLocalHint')}
+              </Alert>
+              {canAnalyze && (
+                <Button size="sm" variant="soft" onClick={onAnalyze}>
+                  <Sparkles size={14} /> {t('categorization.analyzeAgain')}
+                </Button>
+              )}
+            </div>
+          )}
           <div className="flex flex-col gap-3.5">
             <Row label={t('categorization.location')}>{ai.lokacioni_nxjerre}</Row>
             <Row label={t('categorization.subject')}>{ai.subjekti_nxjerre}</Row>

@@ -20,7 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.ai import gemini
+from app.ai import gateway, gemini, lokal
 from app.ai.prompt import FALLBACK_SUBCATEGORY
 from app.core import config
 from app.core.errors import ApiError
@@ -120,7 +120,7 @@ def _analyze(db: Session, kerkese, user=None, manual=False, deferred=False):
     types = active_types(db)
     choices = [dict(emri=t.emri, pershkrimi=t.pershkrimi, afati_dite=t.afati_dite, baza_ligjore=t.baza_ligjore)
                for t in types]
-    pending = False
+    pending, local = False, False
     try:
         result = gemini.classify(kerkese.teksti_origjinal, lokacion.pershkrimi if lokacion else None, types=choices,
                                  manual=manual)
@@ -128,16 +128,31 @@ def _analyze(db: Session, kerkese, user=None, manual=False, deferred=False):
     except gemini.AIUnavailable as refusal:
         result, error, pending = None, str(refusal), True
     except gemini.AIError as failure:
-        result, error = None, str(failure)
+        # STEP 45: a timeout / server error (Gemini's 504) is temporary: the complaint waits and is
+        # analyzed again, instead of staying "failed" forever
+        result, error, pending = None, str(failure), isinstance(failure.__cause__, gateway.TEMPORARY_ERRORS)
 
     row = ai_row(db, kerkese) or KerkeseAI(kerkesa_id=kerkese.id)
     db.add(row)
-    if pending and (deferred or row.kategoria_propozuar is not None):
+    was_local = row.model_perdorur == lokal.MODEL_NAME
+    if result is None and (deferred or (row.kategoria_propozuar is not None and not was_local)):
         # an earlier answer stays (e.g. "Analizo përsëri" when the budget is used up), and a re-analysis
         # that is still refused leaves the waiting complaint as it was: nothing changes, nothing audited
         db.rollback()
         db.refresh(kerkese)
         return False
+    # STEP 45: what a person chose stays when Gemini's answer replaces the local one
+    own_category = deferred and kerkese.kategori_id is not None and not (
+        was_local and kerkese.kategori_id == subcategory_id(db, row.kategoria_propozuar))
+    own_urgency = deferred and kerkese.urgjenca is not None and not (
+        was_local and kerkese.urgjenca == row.urgjenca_propozuar)
+    if result is None and config.AI_LOKAL:
+        # STEP 45: never left without a category: the local bge-m3 match, until Gemini answers
+        try:
+            result, local = lokal.classify(kerkese.teksti_origjinal), True
+            model_name = lokal.MODEL_NAME
+        except Exception:
+            log.exception("Local categorization failed for kerkesa %s", kerkese.id)
     fields = dict.fromkeys(
         ["kategoria_propozuar", "lokacioni_nxjerre", "subjekti_nxjerre", "kohezgjatja",
          "urgjenca_propozuar", "info_mungon", "besueshmeria", "permbledhja"]
@@ -158,15 +173,20 @@ def _analyze(db: Session, kerkese, user=None, manual=False, deferred=False):
     place = (result or {}).get("vendi") or {}
     row.vendi_fshati, row.vendi_rruga = place.get("fshati"), place.get("rruga")
     row.vendi_numri, row.vendi_pika = place.get("numri"), place.get("pika_referimit")
-    if result and lokacion is not None:
+    if result and not local and lokacion is not None:
         harta.locate_case(db, lokacion, row)
 
     if result:
-        if not deferred or kerkese.kategori_id is None:
+        if not own_category:
             kerkese.kategori_id = subcategory_id(db, result["kategoria_propozuar"])
-        if not deferred or kerkese.urgjenca is None:
+        if not own_urgency:
             kerkese.urgjenca = result["urgjenca_propozuar"]
-        _audit(db, kerkese, "ai_kategorizim", user, new={**result, "model": model_name}, ai=True)
+        if local:
+            log.warning("Kerkesa %s categorized locally (Gemini: %s)", kerkese.id, error)
+            _audit(db, kerkese, "ai_kategorizim_lokal", user,
+                   new={**result, "model": model_name, "arsyeja": (error or "")[:500], "ne_pritje": pending}, ai=True)
+        else:
+            _audit(db, kerkese, "ai_kategorizim", user, new={**result, "model": model_name}, ai=True)
     elif pending:
         log.info("AI categorization of kerkesa %s waits for the Gemini budget: %s", kerkese.id, error)
         _audit(db, kerkese, "ai_kategorizim_ne_pritje", user, new={"arsyeja": error[:500], "model": model_name},
@@ -182,7 +202,7 @@ def _analyze(db: Session, kerkese, user=None, manual=False, deferred=False):
         # The background run and a manual run saved at the same moment: keep the other one.
         db.rollback()
     db.refresh(kerkese)
-    return not pending
+    return not (pending and result is None) and not local
 
 
 def _waiting():
@@ -204,7 +224,8 @@ def reanalyze_pending(db: Session):
         kerkese = db.get(Kerkese, row.kerkesa_id)
         if kerkese is not None:
             db.refresh(kerkese)  # as it is now (sessions keep objects after commit): a person may have decided
-        if kerkese is None or kerkese.status == "anuluar" or kerkese.kategori_id is not None:
+        local = row.model_perdorur == lokal.MODEL_NAME
+        if kerkese is None or kerkese.status == "anuluar" or (kerkese.kategori_id is not None and not local):
             row.ne_pritje = False
             db.commit()
             continue
@@ -302,6 +323,8 @@ def confirm(db: Session, kerkese, user, data):
         "status": kerkese.status,
     }
     _audit(db, kerkese, veprimi, user, old=old, new=new, ai=False)
+    if proposal is not None and proposal.model_perdorur == lokal.MODEL_NAME:
+        proposal.ne_pritje = False  # STEP 45: a person decided; Gemini's later answer would not change it
     db.commit()
     db.refresh(kerkese)
     return kerkese

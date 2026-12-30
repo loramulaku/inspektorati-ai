@@ -503,7 +503,10 @@
     "closed": "Kjo kërkesë i është caktuar një inspektori dhe ka kaluar në fazën tjetër.",
     "lowConfidence": "Besueshmëri e ulët: verifikoni nënkategorinë para se ta ruani.",
     "aiPending": "Në pritje të analizës AI",
-    "aiPendingHint": "Buxheti ditor falas i Gemini u përdor sot. Kërkesa analizohet automatikisht pas rifillimit të kuotës; mund ta kategorizoni edhe vetë."
+    "aiPendingHint": "Buxheti ditor falas i Gemini u përdor sot. Kërkesa analizohet automatikisht pas rifillimit të kuotës; mund ta kategorizoni edhe vetë.",
+    "aiLocalPending": "Kategorizuar lokalisht (AI në pritje)",
+    "aiLocal": "Kategorizuar lokalisht",
+    "aiLocalHint": "Gemini nuk u përgjigj, prandaj kategoria u zgjodh nga modeli lokal. Kontrollojeni; kur AI të jetë sërish në dispozicion, kërkesa analizohet automatikisht dhe ndryshimet tuaja ruhen."
   },
   "competence": {
     "chosenByInspector": "Zgjedhur nga inspektori",

@@ -349,13 +349,14 @@ def test_formal_summary_is_saved_and_returned(client, db, staff, fake_ai, kerkes
     assert row.permbledhja == "Zënia e trotuarit me materiale ndërtimore pa leje."
 
 
-def test_a_failed_rerun_clears_the_old_proposal(client, db, staff, fake_ai, kerkesa_id):
+def test_a_failed_rerun_keeps_the_earlier_proposal(client, db, staff, fake_ai, kerkesa_id):
+    """STEP 45: a re-run that fails (a timeout) no longer erases Gemini's earlier answer."""
     headers, _ = staff
-    client.post(f"/kerkesa/{kerkesa_id}/analyze", headers=headers)
+    first = client.post(f"/kerkesa/{kerkesa_id}/analyze", headers=headers).json()["ai"]
     fake_ai["error"] = gemini.AIError("timeout")
     body = client.post(f"/kerkesa/{kerkesa_id}/analyze", headers=headers).json()
-    assert body["ai"]["deshtoi"] is True
-    assert body["ai"]["permbledhja"] is None and body["ai"]["besueshmeria"] is None
+    assert body["ai"]["deshtoi"] is False
+    assert body["ai"]["permbledhja"] == first["permbledhja"] and body["ai"]["besueshmeria"] == first["besueshmeria"]
 
 
 def test_background_run_does_nothing_once_the_complaint_moved_on(client, db, staff, fake_ai, kerkesa_id):

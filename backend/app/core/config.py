@@ -93,6 +93,8 @@ AFAT_PARALAJMERIM_DITE = int(os.getenv("AFAT_PARALAJMERIM_DITE", "2"))
 
 # STEP 44: a confirmed procesverbal with the measure Gjobë gets its decision draft generated in the background
 VENDIM_AUTO = os.getenv("VENDIM_AUTO", "true").strip().lower() in ("1", "true", "yes", "on")
+# STEP 45: when Gemini cannot answer, the local bge-m3 model categorizes the complaint at once (app/ai/lokal.py)
+AI_LOKAL = os.getenv("AI_LOKAL", "true").strip().lower() in ("1", "true", "yes", "on")
 # The daily deadline alerts (in-app notifications) run at this hour; false = never (e.g. in tests).
 AFAT_NJOFTIM_ORA = int(os.getenv("AFAT_NJOFTIM_ORA", "8"))
 AFAT_NJOFTIME_AKTIVE = os.getenv("AFAT_NJOFTIME_AKTIVE", "true").strip().lower() in ("1", "true", "yes", "on")

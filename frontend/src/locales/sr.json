@@ -504,7 +504,10 @@
     "closed": "Ovaj zahtev je dodeljen inspektoru i prešao je u sledeću fazu.",
     "lowConfidence": "Niska pouzdanost: proverite podkategoriju pre čuvanja.",
     "aiPending": "Čeka AI analizu",
-    "aiPendingHint": "Današnji besplatni Gemini budžet je potrošen. Zahtev se analizira automatski nakon obnove kvote; možete ga i sami kategorizovati."
+    "aiPendingHint": "Današnji besplatni Gemini budžet je potrošen. Zahtev se analizira automatski nakon obnove kvote; možete ga i sami kategorizovati.",
+    "aiLocalPending": "Lokalno kategorisano (AI na čekanju)",
+    "aiLocal": "Lokalno kategorisano",
+    "aiLocalHint": "Gemini nije odgovorio, pa je kategoriju izabrao lokalni model. Proverite je; kada AI ponovo bude dostupan, zahtev se automatski analizira, a vaše izmene ostaju."
   },
   "competence": {
     "chosenByInspector": "Bira inspektor",

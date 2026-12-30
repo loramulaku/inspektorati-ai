@@ -503,7 +503,10 @@
     "closed": "This request has been assigned to an inspector and has moved to the next stage.",
     "lowConfidence": "Low confidence: check the subcategory before saving.",
     "aiPending": "Awaiting AI analysis",
-    "aiPendingHint": "Today's free Gemini budget is used up. The request is analyzed automatically after the quota resets; you can also categorize it yourself."
+    "aiPendingHint": "Today's free Gemini budget is used up. The request is analyzed automatically after the quota resets; you can also categorize it yourself.",
+    "aiLocalPending": "Categorized locally (AI pending)",
+    "aiLocal": "Categorized locally",
+    "aiLocalHint": "Gemini did not answer, so the local model chose the category. Check it; when the AI is available again, the request is analyzed automatically and your changes are kept."
   },
   "competence": {
     "chosenByInspector": "Chosen by the inspector",
