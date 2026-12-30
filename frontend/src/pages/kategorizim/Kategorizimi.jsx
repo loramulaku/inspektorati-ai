@@ -39,6 +39,8 @@ import Bashkangjitjet from './Bashkangjitjet'
 
 // the case's mini-map (STEP 32): MapLibre is loaded only with it
 const MiniMap = lazy(() => import('../harta/MiniMap'))
+// STEP 46: how often a complaint still waiting for its AI result is checked
+const AI_POLL_MS = 3000
 import {
   OPEN_STATUSES,
   STATUS_TONE,
@@ -320,6 +322,19 @@ export default function Kategorizimi() {
     }
   }, [id, show])
 
+  // STEP 46: a new complaint whose AI result has not arrived yet: checked every 3 s, shown when it arrives
+  const waitingForAi = Boolean(detail && !detail.ai && detail.status === 'e_re')
+  const refresh = useCallback(() => {
+    api.get(`/kerkesa/${id}`).then(({ data }) => {
+      if (data.ai || data.status !== 'e_re') show(data)
+    }).catch(() => {})
+  }, [id, show])
+  useEffect(() => {
+    if (!waitingForAi) return undefined
+    const timer = setInterval(refresh, AI_POLL_MS)
+    return () => clearInterval(timer)
+  }, [waitingForAi, refresh])
+
   // the director may reassign: who is available now
   useEffect(() => {
     if (user.role !== 'drejtor') return
@@ -441,7 +456,7 @@ export default function Kategorizimi() {
           <LazyPart fallback={<Card><Loading /></Card>}>
             <MiniMap detail={detail} onLocated={(vendndodhja) => setDetail((current) => ({ ...current, vendndodhja }))} />
           </LazyPart>
-          <AiCard detail={detail} analyzing={analyzing} onAnalyze={analyze} canAnalyze={open} />
+          <AiCard detail={detail} analyzing={analyzing || waitingForAi} onAnalyze={analyze} canAnalyze={open} />
           <LlojiAfati kerkesaId={detail.id} refresh={analyses} />
         </div>
 

@@ -349,7 +349,7 @@ def call(feature, request, *, instructions, schema, manual=False, model=None, re
         ATTEMPTS += 1
         try:
             response = _model(model, instructions, json.dumps(schema, sort_keys=True), temperature).generate_content(
-                request, request_options={"timeout": config.AI_TIMEOUT_SECONDS})
+                request, request_options={"timeout": config.AI_TIMEOUT_SECONDS, "retry": None})
             answer = json.loads(response.text)
         except RATE_ERRORS as error:
             line = _first_line(error)

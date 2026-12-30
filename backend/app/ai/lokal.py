@@ -23,6 +23,7 @@ MODEL_NAME = "lokal (bge-m3)"
 MAX_CONFIDENCE = 0.6
 PROTOTYPE_WEIGHT, RAG_WEIGHT = 0.7, 0.3
 RAG_K = 5
+MAX_TEXT = 600  # characters of the complaint (and of an example) that are embedded
 
 HIGH = re.compile(
     r"grop|kabll|tela\s+(t[eë]\s+)?zhvesh|rrym|uj[eë]ra?t?\s+(t[eë]\s+|e\s+)?zeza|vërshim|vershim|puset\w*\s+(e\s+)?hapur|"
@@ -50,10 +51,11 @@ def _texts():
     for name, description in SUBCATEGORIES:
         yield name, f"{name}: {description}"
         for nr in FEW_SHOT.get(name, []):
-            row = catalog.get(nr) or {}
-            example = " ".join(part for part in (row.get("shkelja"), row.get("pershkrimi")) if part)
+            # only the violation's short title (≤ 240 characters): the long descriptions (up to 3 100) made
+            # the start-up embedding take minutes on the CPU, and a fallback waited for it (STEP 46)
+            example = ((catalog.get(nr) or {}).get("shkelja") or "")[:MAX_TEXT]
             if example:
-                yield name, example
+                yield name, f"{name}: {example}"
 
 
 def prototypes():
@@ -76,6 +78,7 @@ def scores(text):
     """{subcategory: score 0..1}: the closest description/example, plus the legal knowledge base's vote."""
     from app.ai import rag
 
+    text = (text or "")[:MAX_TEXT]
     query = rag.embed([text], query=True)[0]
     best = {}
     for name, vector in prototypes():

@@ -142,9 +142,22 @@ def warm_up():
 def start_warm_up():
     """warm_up() in a daemon thread: the backend answers at once and can stop at any time.
     A search that arrives meanwhile waits for the same load (_lock), never starts a second one."""
+    global _warm_up_thread
     thread = threading.Thread(target=warm_up, name="rag-warm-up", daemon=True)
+    _warm_up_thread = thread
     thread.start()
     return thread
+
+
+_warm_up_thread = None
+
+
+def wait_for_warm_up(timeout=300):
+    """Block until the start-up warm-up is over (at once when there is none). STEP 46: a categorization
+    running while the warm-up still imports torch could hang for good (two threads importing at once)."""
+    thread = _warm_up_thread
+    if thread is not None and thread is not threading.current_thread():
+        thread.join(timeout)
 
 
 # --- building the index ----------------------------------------------------------------------

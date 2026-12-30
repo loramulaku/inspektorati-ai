@@ -14,6 +14,8 @@ the complaint still joins the queue at once, marked "Në pritje të analizës AI
 
 import asyncio
 import logging
+import threading
+from datetime import timedelta
 
 from fastapi import status
 from sqlalchemy import select
@@ -122,8 +124,8 @@ def _analyze(db: Session, kerkese, user=None, manual=False, deferred=False):
                for t in types]
     pending, local = False, False
     try:
-        result = gemini.classify(kerkese.teksti_origjinal, lokacion.pershkrimi if lokacion else None, types=choices,
-                                 manual=manual)
+        result = within_limit(lambda: gemini.classify(kerkese.teksti_origjinal, lokacion.pershkrimi if lokacion else None,
+                                                      types=choices, manual=manual))
         error = None
     except gemini.AIUnavailable as refusal:
         result, error, pending = None, str(refusal), True
@@ -205,6 +207,65 @@ def _analyze(db: Session, kerkese, user=None, manual=False, deferred=False):
     return not (pending and result is None) and not local
 
 
+class TimeLimit(gemini.AIError):
+    """Gemini did not answer within AI_KATEGORIZIM_LIMIT_SEK (STEP 46): a temporary failure."""
+
+
+def within_limit(work, seconds=None):
+    """work() with a hard time limit (STEP 46: VU-2026-0236 waited 26 minutes for a Gemini call that never
+    returned). Past the limit it raises TimeLimit as a temporary error, so the local model answers at once;
+    the call itself goes on in its daemon thread, and an answer that still arrives is kept in the gateway's
+    cache, so the later re-analysis costs no new request."""
+    seconds = config.AI_KATEGORIZIM_LIMIT_SEK if seconds is None else seconds
+    box = {}
+
+    def run():
+        try:
+            box["result"] = work()
+        except BaseException as error:  # noqa: BLE001 — handed to the caller
+            box["error"] = error
+
+    thread = threading.Thread(target=run, name="ai-kategorizim", daemon=True)
+    thread.start()
+    thread.join(seconds)
+    if thread.is_alive():
+        try:
+            raise TimeoutError(f"Gemini nuk u përgjigj brenda {seconds:g} s")
+        except TimeoutError as cause:
+            raise TimeLimit(f"TimeLimit: Gemini nuk u përgjigj brenda {seconds:g} s") from cause
+    if "error" in box:
+        raise box["error"]
+    return box["result"]
+
+
+STUCK_AFTER = timedelta(minutes=1)  # a new complaint without any AI row after this: its job was lost
+
+
+def stuck(db: Session, now=None):
+    """New complaints whose categorization never finished (the backend stopped while it ran, or a call
+    hung before STEP 46): still 'e_re', no AI row, older than STUCK_AFTER. The demo data's are left alone."""
+    from sqlalchemy import func
+
+    from app.db.models import DemoRresht
+
+    now = now or db.scalar(select(func.now()))
+    demo = select(DemoRresht.rresht_id).where(DemoRresht.tabela == "kerkesat")
+    has_ai = select(KerkeseAI.kerkesa_id)
+    return db.scalars(select(Kerkese.id).where(Kerkese.status == "e_re", Kerkese.id.not_in(has_ai),
+                                              Kerkese.id.not_in(demo), Kerkese.created_at < now - STUCK_AFTER)
+                      .order_by(Kerkese.id)).all()
+
+
+def recover_stuck():
+    """Categorize the stuck complaints again (at start-up and every minute). Returns their ids."""
+    with SessionLocal() as db:
+        ids = stuck(db)
+    for kerkesa_id in ids:
+        log.warning("Kerkesa %s was left without categorization: analyzed again", kerkesa_id)
+        run_in_background(kerkesa_id)
+    return ids
+
+
 def _waiting():
     """The complaints that wait for the budget, the demo data's excluded (STEP 37: the demo shows the waiting
     state, but its complaints never spend the free daily quota — before, the job sent them all after the reset)."""
@@ -241,16 +302,34 @@ def pending_count(db: Session):
     return db.scalar(select(func.count()).select_from(KerkeseAI).where(*_waiting())) or 0
 
 
-async def reanalysis_loop(every_seconds=600):
-    """Started with the app (AI_RIANALIZA_AKTIVE): every 10 minutes, the pending complaints."""
+async def reanalysis_loop(every_seconds=600, stuck_every_seconds=60, after=None):
+    """Started with the app (AI_RIANALIZA_AKTIVE): every minute the stuck complaints (STEP 46), every
+    10 minutes the pending ones. `after`: the model's warm-up thread. The first round waits for it: a
+    categorization started while the warm-up was still loading torch hung for good (VU-2026-0236 at the
+    10:16 start-up: two threads importing at once); then the local model's subcategories are embedded,
+    so a fallback answers at once."""
+    if after is not None:
+        await asyncio.to_thread(after.join, 300)
+    if config.AI_LOKAL:
+        try:
+            await asyncio.to_thread(lokal.prototypes)
+        except Exception:
+            log.exception("The local categorization model could not be prepared")
+    ticks = 0
     while True:
         try:
-            with SessionLocal() as db:
-                if pending_count(db):
-                    await asyncio.to_thread(_reanalyze_in_thread)
+            await asyncio.to_thread(recover_stuck)
         except Exception:
-            log.exception("Re-analysis of pending complaints failed")
-        await asyncio.sleep(every_seconds)
+            log.exception("Recovery of stuck complaints failed")
+        if ticks % max(1, round(every_seconds / stuck_every_seconds)) == 0:
+            try:
+                with SessionLocal() as db:
+                    if pending_count(db):
+                        await asyncio.to_thread(_reanalyze_in_thread)
+            except Exception:
+                log.exception("Re-analysis of pending complaints failed")
+        ticks += 1
+        await asyncio.sleep(stuck_every_seconds)
 
 
 def _reanalyze_in_thread():
@@ -264,6 +343,9 @@ def run_in_background(kerkesa_id):
     """After intake: categorize with its own database session; never raises. Even if
     it crashes, the complaint still reaches the assignment queue."""
     try:
+        from app.ai import rag
+
+        rag.wait_for_warm_up()  # STEP 46: never while the model's start-up import runs
         with SessionLocal() as db:
             kerkese = db.get(Kerkese, kerkesa_id)
             if kerkese is not None and kerkese.status == "e_re":

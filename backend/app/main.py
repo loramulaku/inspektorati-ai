@@ -29,15 +29,15 @@ from app.services import raportet as reports
 async def lifespan(app):
     """Startup jobs: the legal search's model is loaded before anyone searches (RAG_WARMUP=false
     turns it off) and the daily deadline alerts run inside the backend (AFAT_NJOFTIME_AKTIVE=false)."""
-    if config.RAG_WARMUP:
-        rag.start_warm_up()
+    warm_up = rag.start_warm_up() if config.RAG_WARMUP else None
     tasks = []
     if config.AFAT_NJOFTIME_AKTIVE:
         tasks.append(asyncio.create_task(afatet.daily_alerts_loop()))
     if config.RAPORT_KUJTESE_AKTIVE:  # the work-report reminders (STEP 30)
         tasks.append(asyncio.create_task(reports.reminders_loop()))
-    if config.AI_ENABLED and config.AI_RIANALIZA_AKTIVE:  # complaints that waited for the Gemini budget (STEP 31)
-        tasks.append(asyncio.create_task(categorization.reanalysis_loop()))
+    # complaints that waited for the Gemini budget (STEP 31) and, even with the AI off, lost categorizations (STEP 46)
+    if config.AI_RIANALIZA_AKTIVE:
+        tasks.append(asyncio.create_task(categorization.reanalysis_loop(after=warm_up)))
     yield
     for task in tasks:
         task.cancel()
