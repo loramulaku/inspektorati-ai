@@ -3,7 +3,7 @@
 lines in Calibri, a block never split across pages, and page 2 opening with the payment-slip note when the
 text still fits on page 1. The blocks come from vendim_gjobe_dokument.build_document (the server's record).
 
-A draft says "DRAFT — jo e lëshuar" at the top of every page and an annulled decision "I ANULUAR", so such a
+A draft says "DRAFT: jo e lëshuar" at the top of every page and an annulled decision "I ANULUAR", so such a
 PDF can never pass for an issued decision.
 """
 
@@ -148,7 +148,7 @@ def _flowables(block, s, width):
 
 def replaced_mark(version):
     """The stamp of an older version of a corrected decision (STEP 39): never mistaken for the one in force."""
-    return f"VERSIONI {version} — I ZËVENDËSUAR NGA NJË KORRIGJIM"
+    return f"VERSIONI {version}: I ZËVENDËSUAR NGA NJË KORRIGJIM"
 
 
 def render(blocks, status="leshuar", title="Vendim për ndëshkim me gjobë", mark=None):
@@ -164,7 +164,7 @@ def render(blocks, status="leshuar", title="Vendim për ndëshkim me gjobë", ma
         if block["id"] == "fletepagesa":
             story.append(BreakOnFirstPage())
         story.append(KeepTogether(_flowables(block, styles, width)))
-    mark = mark or {"draft": "DRAFT — jo e lëshuar", "anuluar": "I ANULUAR"}.get(status)
+    mark = mark or {"draft": "DRAFT: jo e lëshuar", "anuluar": "I ANULUAR"}.get(status)
 
     def stamp(canvas, _document):
         if mark:

@@ -216,7 +216,7 @@ def test_qa2_fill_strategy_sessions_confirm_reopen_and_pdf(app, api, seed_users,
     # the AI suggestion (the inspected object), marked until edited; STEP 24: the findings are the
     # inspector's own text, no article / penalty field (the articles are confirmed on the request)
     # STEP 40: then what the request is about (the AI's summary)
-    assert app.find("#pv-objekti_inspektuar").get_attribute("value") == f"Firmë ndërtimi, Lagjja e re — {SUMMARY}"
+    assert app.find("#pv-objekti_inspektuar").get_attribute("value") == f"Firmë ndërtimi, Lagjja e re: {SUMMARY}"
     assert app.find("#pv-gjetjet").get_attribute("value") == ""
     assert len(app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=ai-sugjerim]")) == 1
     for gone in ("#pv-vendimi_neni", "#pv-vendimi_gjoba", "[data-testid=neni-ai]", "[data-testid=duhet-verifikuar]"):
@@ -342,7 +342,7 @@ def test_qa2_fill_strategy_sessions_confirm_reopen_and_pdf(app, api, seed_users,
     for text in ("REPUBLIKA E KOSOVËS", "KOMUNA VUSHTRRI", "DREJTORIA PËR INSPEKTIME", "PROCESVERBAL", serial,
                  date.today().strftime("%d.%m.%Y") + ", ora 08:45", "Firmë ndërtimi", "Rruga Skënderbeu",
                  f"Arben Selenium: KA-{suffix}-2", f"Cen Selenium (vullnetar): KC-{suffix}", a["email"], titles[1],
-                 "Inspektim i jashtëzakonshëm/urgjent", "Pa miratim — arsyeja: Rrezik i menjëhershëm për këmbësorët",
+                 "Inspektim i jashtëzakonshëm/urgjent", "Pa miratim, arsyeja: Rrezik i menjëhershëm për këmbësorët",
                  "Pranimi i inspektimit u refuzua Po", "Mbrojtja e shëndetit publik", "Firmë ndërtimi, Lagjja e re"):
         assert text in first, text
     assert titles[0] not in first and "Blerta" not in first                         # removed base / inspector

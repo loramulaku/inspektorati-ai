@@ -4,8 +4,10 @@
     /admin/llojet-mostrave            GET / POST / PATCH {id} / DELETE {id}   kinds of samples taken
     /admin/llojet-inspektimit         GET / POST / PATCH {id} / DELETE {id}   inspection types: title, description,
                                       optional source PDF (multipart; the file via GET /attachments/{id}/download)
-    /admin/masat                      GET / PATCH {id}                         the 4 measures: name, description and
-                                      whether the procesverbal asks for a date (kerkon_date + its label emri_dates)
+    /admin/masat                      GET / POST / PATCH {id} / DELETE {id}   the measures: name, description and
+                                      whether the procesverbal asks for a date (kerkon_date + its label emri_dates);
+                                      STEP 44: added ones too, deactivated / deleted when unused (audited). The 4
+                                      escalation steps (rendi 1–4) are edited only.
 
 Admin only. An entry a procesverbal uses cannot be deleted (409 *_in_use): it is deactivated
 instead, and stays on the procesverbals that already picked it.
@@ -19,10 +21,10 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import require_role
 from app.core.errors import ApiError
-from app.db.models import ArsyeDevijimi, LlojInspektimi, LlojMostre, MaseShkallezimi, Perdorues, Procesverbal, \
+from app.db.models import AuditLog, ArsyeDevijimi, LlojInspektimi, LlojMostre, MaseShkallezimi, Perdorues, Procesverbal, \
     ProcesverbalMoster
 from app.db.session import get_db
-from app.schemas.procesverbal import EmerIn, EmerOut, EmerPatch, LlojInspektimiOut, MasaOut, MasaPatch
+from app.schemas.procesverbal import EmerIn, EmerOut, EmerPatch, LlojInspektimiOut, MasaIn, MasaOut, MasaPatch
 from app.services import skedaret
 
 router = APIRouter(prefix="/admin", tags=["konfigurimi i procesverbalit"])
@@ -200,10 +202,72 @@ MEASURE_NOT_FOUND = "Masa nuk u gjet"
 DATE_LABEL_REQUIRED = "Shkruani emërtimin e datës (p.sh. \"Afati për përmirësim\")"
 
 
+BASE_STEPS = 4  # rendi 1–4: the escalation steps "Kompetenca & shkallëzimi" relies on
+MEASURE_EXISTS = "Kjo masë ekziston"
+MEASURE_PROTECTED = "Katër hapat e shkallëzimit nuk fshihen e as nuk çaktivizohen; mund të ndryshohen"
+MEASURE_IN_USE = "Masa përdoret në procesverbale: çaktivizojeni në vend që ta fshini"
+
+
+def _measure_out(db, masa):
+    used = db.scalar(select(func.count()).select_from(Procesverbal).where(Procesverbal.masa_id == masa.id)) > 0
+    return MasaOut.model_validate(masa).model_copy(update={"baze": masa.rendi <= BASE_STEPS, "ne_perdorim": used})
+
+
+def _measure_values(masa):
+    return {"emri": masa.emri, "pershkrimi": masa.pershkrimi, "kerkon_date": masa.kerkon_date,
+            "emri_dates": masa.emri_dates, "aktiv": masa.aktiv}
+
+
+def _audit_measure(db, user, veprimi, masa_id, old=None, new=None):
+    db.add(AuditLog(perdoruesi_id=user.id, veprimi=veprimi, entiteti="masa", entitet_id=masa_id,
+                    vlera_vjeter=old, vlera_re=new))
+
+
+def _check_unique(db, name, own_id=None):
+    clash = db.scalar(select(MaseShkallezimi.id).where(func.lower(MaseShkallezimi.emri) == name.lower(),
+                                                       MaseShkallezimi.id != (own_id or 0)))
+    if clash is not None:
+        raise ApiError(status.HTTP_409_CONFLICT, "masa_exists", MEASURE_EXISTS)
+
+
 @router.get("/masat", response_model=list[MasaOut])
 def list_measures(db: Session = Depends(get_db), user: Perdorues = Depends(admin)):
-    return [MasaOut.model_validate(m) for m in db.scalars(select(MaseShkallezimi).order_by(MaseShkallezimi.rendi,
-                                                                                            MaseShkallezimi.id))]
+    return [_measure_out(db, m) for m in db.scalars(select(MaseShkallezimi).order_by(MaseShkallezimi.rendi,
+                                                                                      MaseShkallezimi.id))]
+
+
+@router.post("/masat", response_model=MasaOut, status_code=status.HTTP_201_CREATED)
+def add_measure(data: MasaIn, db: Session = Depends(get_db), user: Perdorues = Depends(admin)):
+    """STEP 44: a new measure, after the last one (the same category as the escalation steps)."""
+    _check_unique(db, data.emri)
+    if data.kerkon_date and not data.emri_dates:
+        raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "masa_date_label_required", DATE_LABEL_REQUIRED)
+    first = db.scalar(select(MaseShkallezimi).order_by(MaseShkallezimi.rendi).limit(1))
+    last = db.scalar(select(func.max(MaseShkallezimi.rendi))) or 0
+    masa = MaseShkallezimi(kategori_id=first.kategori_id, rendi=last + 1, emri=data.emri, pershkrimi=data.pershkrimi or None,
+                           kerkon_date=data.kerkon_date, emri_dates=data.emri_dates or None if data.kerkon_date else None)
+    db.add(masa)
+    db.flush()
+    _audit_measure(db, user, "masa_krijuar", masa.id, new=_measure_values(masa))
+    db.commit()
+    db.refresh(masa)
+    return _measure_out(db, masa)
+
+
+@router.delete("/masat/{masa_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_measure(masa_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(admin)):
+    """STEP 44: only an added measure no procesverbal uses (otherwise it is deactivated)."""
+    masa = db.get(MaseShkallezimi, masa_id)
+    if masa is None:
+        raise ApiError(status.HTTP_404_NOT_FOUND, "masa_not_found", MEASURE_NOT_FOUND)
+    if masa.rendi <= BASE_STEPS:
+        raise ApiError(status.HTTP_409_CONFLICT, "masa_protected", MEASURE_PROTECTED)
+    if db.scalar(select(func.count()).select_from(Procesverbal).where(Procesverbal.masa_id == masa.id)):
+        raise ApiError(status.HTTP_409_CONFLICT, "masa_in_use", MEASURE_IN_USE)
+    _audit_measure(db, user, "masa_fshire", masa.id, old=_measure_values(masa))
+    db.delete(masa)
+    db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.patch("/masat/{masa_id}", response_model=MasaOut)
@@ -212,15 +276,22 @@ def edit_measure(masa_id: int, data: MasaPatch, db: Session = Depends(get_db), u
     if masa is None:
         raise ApiError(status.HTTP_404_NOT_FOUND, "masa_not_found", MEASURE_NOT_FOUND)
     changes = data.model_dump(exclude_unset=True)
-    if changes.get("emri", "") is None or changes.get("kerkon_date", False) is None:
-        changes = {k: v for k, v in changes.items() if not (k in ("emri", "kerkon_date") and v is None)}
+    changes = {k: v for k, v in changes.items() if not (k in ("emri", "kerkon_date", "aktiv") and v is None)}
     if "emri_dates" in changes:
         changes["emri_dates"] = changes["emri_dates"] or None
+    if changes.get("aktiv") is False and masa.rendi <= BASE_STEPS:
+        raise ApiError(status.HTTP_409_CONFLICT, "masa_protected", MEASURE_PROTECTED)
+    if "emri" in changes:
+        _check_unique(db, changes["emri"], masa.id)
+    old = _measure_values(masa)
     for field, value in changes.items():
         setattr(masa, field, value)
     if masa.kerkon_date and not masa.emri_dates:
         db.rollback()
         raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "masa_date_label_required", DATE_LABEL_REQUIRED)
+    new = _measure_values(masa)
+    if new != old:
+        _audit_measure(db, user, "masa_ndryshuar", masa.id, old=old, new=new)
     db.commit()
     db.refresh(masa)
-    return MasaOut.model_validate(masa)
+    return _measure_out(db, masa)

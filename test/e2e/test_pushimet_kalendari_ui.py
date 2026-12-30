@@ -217,7 +217,7 @@ def test_every_status_has_its_colour_icon_and_text(app, api, seed_users):
     case("late", "Mevonese", TODAY - timedelta(days=12), TODAY - timedelta(days=6), actual=TODAY - timedelta(days=3),
          ne_kohe=False, verejtje="Kthim me vonesë: 3 ditë")
     case("planned", "Ardhshme", TODAY + timedelta(days=5), TODAY + timedelta(days=9))
-    texts = {"onLeave": "Në pushim", "overdue": "Pritet kthimi — 2 ditë vonesë", "returned": "U kthye në kohë",
+    texts = {"onLeave": "Në pushim", "overdue": "Pritet kthimi: 2 ditë vonesë", "returned": "U kthye në kohë",
              "late": "U kthye me vonesë", "planned": "E planifikuar"}
     colours = {"onLeave": "bg-warning-bg", "overdue": "bg-warning-bg", "returned": "bg-success-bg",
                "late": "bg-danger-bg", "planned": "border-dashed"}
@@ -283,7 +283,7 @@ def test_recording_the_return_from_the_panel_updates_the_colour(app, api, seed_u
     open_calendar(app, month_of(TODAY - timedelta(days=3)), overdue["id"])
     assert {b.get_attribute("data-status") for b in wait_bars(app, overdue_leave)} == {"overdue"}
     drawer = open_leave(app, overdue_leave)
-    assert badge(drawer).text == "Pritet kthimi — 2 ditë vonesë"
+    assert badge(drawer).text == "Pritet kthimi: 2 ditë vonesë"
     assert field(drawer, "kthimi-real").endswith("Ende e paregjistruar")
     # the same rules as before: not before the start, not in the future
     record_return(app, (TODAY - timedelta(days=7)).isoformat())

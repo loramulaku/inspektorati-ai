@@ -625,7 +625,7 @@ export default function Procesverbali() {
               {pv.nenet.map((n) => (
                 <li key={n.nr_katalogut} className="text-meta text-ink" data-nr={n.nr_katalogut}>
                   <span className="font-semibold">{n.neni}</span>
-                  {n.shkelja ? ` — ${n.shkelja}` : ''}
+                  {n.shkelja ? `: ${n.shkelja}` : ''}
                 </li>
               ))}
             </ul>

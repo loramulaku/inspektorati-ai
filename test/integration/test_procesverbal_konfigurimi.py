@@ -175,7 +175,7 @@ def test_the_admin_sets_a_measure_date(client, admin):
     off = client.patch(f"/admin/masat/{afat['id']}", headers=admin, json={"kerkon_date": False}).json()
     assert off["kerkon_date"] is False
     assert client.patch("/admin/masat/999999", headers=admin, json={"emri": "X Y"}).status_code == 404
-    assert client.post("/admin/masat", headers=admin, json={"emri": "E re"}).status_code == 405  # no new measures
+    # STEP 44: measures can be added now (test_step44_masat.py)
 
 
 def test_a_measure_with_a_date_stores_the_date_and_its_label(client, db, admin, team, pv):  # noqa: F811

@@ -171,7 +171,10 @@ def servers(seed_users, rag_index, legal_kb, tmp_path_factory):
     api_log, web_log = logs / "backend.log", logs / "frontend.log"
 
     api_env = {**os.environ, "DB_NAME": TEST_DB_NAME, "FRONTEND_ORIGIN": f"{WEB_URL},http://localhost:{PROD_PORT}",
-               "EMAIL_CAPTURE_FILE": str(EMAIL_FILE)}
+               "EMAIL_CAPTURE_FILE": str(EMAIL_FILE),
+               # STEP 44: the automatic decision draft only for the files that test it (E2E_VENDIM_AUTO=1); the
+               # others generate the decision themselves, each with its own scenario
+               "VENDIM_AUTO": "true" if os.getenv("E2E_VENDIM_AUTO") == "1" else "false"}
     EMAIL_FILE.write_text("", encoding="utf-8")
     if LIVE:
         # the real app: real Gemini in the background, the full RAG index

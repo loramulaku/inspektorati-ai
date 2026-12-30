@@ -15,6 +15,11 @@ from app.db.session import SessionLocal, engine
 from app.services.admin import PROTECTED_CATEGORIES
 from app.main import app
 from helpers import BACKEND_DIR, PASSWORD
+from app.core import config
+
+# STEP 44: the automatic decision draft is off for the tests that generate the decision themselves (a scenario of
+# their own); test_step44_vendim_auto.py switches it on
+config.VENDIM_AUTO = False
 
 # kategorite is NOT emptied: it holds the seeded "Shërbime Publike" + 13 subcategories (migration 0003).
 TABLES_TO_EMPTY = [

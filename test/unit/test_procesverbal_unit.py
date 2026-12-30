@@ -41,7 +41,7 @@ def test_pdf_has_the_two_template_pages():
     first, second = pages(procesverbal_pdf.build_pdf(DATA))
     assert "REPUBLIKA E KOSOVËS" in first and "PV-2026-0007" in first
     assert "Kompania <Ndriçimi> & Co" in first  # user text is escaped, not read as markup
-    assert "Pa miratim — arsyeja: Rrezik i menjëhershëm" in first
+    assert "Pa miratim, arsyeja: Rrezik i menjëhershëm" in first
     assert "Lloji i inspektimit Riinspektim" in first
     assert "Arsyeja për devijim nga lista e kontrollit Mbrojtja e mjedisit" in first
     assert "Me rastin e inspektimit janë marrë Mostra produktesh Dokumentacion" in first
@@ -52,7 +52,7 @@ def test_pdf_has_the_two_template_pages():
     assert "Rreshti 1 Rreshti 2" in second
     assert "Masa: Gjobë" in second
     # the articles confirmed on the request; no penalty field (STEP 24)
-    assert "Neni: Neni 40 — Mosmirëmbajtja e ndriçimit" in second and "Neni: Neni 41" in second
+    assert "Neni: Neni 40: Mosmirëmbajtja e ndriçimit" in second and "Neni: Neni 41" in second
     assert "Gjoba" not in second and "duhet verifikuar" not in second
     assert "14.11.2026, në orën 11:15" in second
     assert "Faqja 2" in second
@@ -78,7 +78,7 @@ def test_the_other_deviation_reason_is_printed_with_its_text():
 def test_the_refusal_is_printed_in_words_only_with_po():
     text = "Pronari <Arben> refuzoi hyrjen"
     first, _ = pages(procesverbal_pdf.build_pdf({**DATA, "pranimi_refuzuar_pershkrimi": text}))
-    assert f"Pranimi i inspektimit u refuzua Po — {text}" in first  # escaped, not read as markup
+    assert f"Pranimi i inspektimit u refuzua Po: {text}" in first  # escaped, not read as markup
     first, _ = pages(procesverbal_pdf.build_pdf({**DATA, "pranimi_refuzuar": False, "pranimi_refuzuar_pershkrimi": text}))
     assert "Pranimi i inspektimit u refuzua Jo" in first and text not in first
 

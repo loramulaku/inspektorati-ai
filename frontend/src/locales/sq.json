@@ -25,7 +25,7 @@
   },
   "brand": {
     "municipality": "Komuna e Vushtrrisë",
-    "portal": "Inspektorati — Portali i qytetarit"
+    "portal": "Inspektorati · Portali i qytetarit"
   },
   "nav": {
     "home": "Kreu",
@@ -362,13 +362,16 @@
     "template_placeholder": "Teksti ka fusha të panjohura (lejohen {dite_pagese} dhe {dite_ankese})",
     "template_conflict": "Shablloni u ndryshua ndërkohë: rifreskoni",
     "scenario_invalid": "Zgjidhni skenarin",
-    "annul_team_only": "Vendimin e anulon vetëm një inspektor i ekipit të kërkesës"
+    "annul_team_only": "Vendimin e anulon vetëm një inspektor i ekipit të kërkesës",
+    "masa_exists": "Kjo masë ekziston",
+    "masa_protected": "Katër hapat e shkallëzimit nuk fshihen e as nuk çaktivizohen; mund të ndryshohen",
+    "masa_in_use": "Masa përdoret në procesverbale: çaktivizojeni në vend që ta fshini"
   },
   "landing": {
     "eyebrow": "Inspektorati komunal · Komuna e Vushtrrisë",
     "title1": "Raporto problemin.",
     "title2": "Inspektorati vepron.",
-    "lead": "Paraqitni kërkesë ose ankesë pa llogari, ndiqni statusin me numrin e gjurmimit — inspektorët veprojnë me ndihmën e AI-së.",
+    "lead": "Paraqitni kërkesë ose ankesë pa llogari, ndiqni statusin me numrin e gjurmimit. Inspektorët veprojnë me ndihmën e AI-së.",
     "ctaCitizen": "Paraqit kërkesë / ankesë si qytetar",
     "aiBadge": "Mbështetje nga AI për kategorizim dhe propozim vendimi",
     "accountsNote": "Llogaritë krijohen nga administratori i inspektoratit."
@@ -398,7 +401,8 @@
     "submitting": "Duke hyrë…",
     "missing": "Shkruani email-in dhe fjalëkalimin.",
     "back": "← Kthehu te faqja kryesore",
-    "welcome": "Mirë se erdhe, {{emri}}! Roli juaj është {{role}}."
+    "welcome": "Mirë se erdhe, {{emri}}! Roli juaj është {{role}}.",
+    "sessionEnded": "Seanca juaj përfundoi. Kyçuni përsëri."
   },
   "dashboard": {
     "title": "Paneli",
@@ -497,7 +501,7 @@
     "chooseFirst": "Zgjidhni nënkategorinë para se të ruani.",
     "saved": "Kategorizimi u ruajt. Kërkesa pret caktimin nga drejtori.",
     "closed": "Kjo kërkesë i është caktuar një inspektori dhe ka kaluar në fazën tjetër.",
-    "lowConfidence": "Besueshmëri e ulët — verifikoni nënkategorinë para se ta ruani.",
+    "lowConfidence": "Besueshmëri e ulët: verifikoni nënkategorinë para se ta ruani.",
     "aiPending": "Në pritje të analizës AI",
     "aiPendingHint": "Buxheti ditor falas i Gemini u përdor sot. Kërkesa analizohet automatikisht pas rifillimit të kuotës; mund ta kategorizoni edhe vetë."
   },
@@ -554,7 +558,7 @@
     "similar": "Nene të tjera të ngjashme",
     "noOthers": "Nuk ka të tjera.",
     "disclaimer": "Rezultatet janë sugjerime nga kërkimi semantik. Vendimi për nenin i takon inspektorit.",
-    "weakMatch": "Përputhje e dobët — verifikoni nenin; ky është vetëm sugjerim.",
+    "weakMatch": "Përputhje e dobët: verifikoni nenin; ky është vetëm sugjerim.",
     "weak": "e dobët",
     "scope": "fusha",
     "wholeCatalog": "i gjithë katalogu"
@@ -570,7 +574,7 @@
     "role": "Roli",
     "sector": "Sektori",
     "noSectors": "Nuk ka sektorë ende",
-    "noSector": "— Pa sektor —",
+    "noSector": "Pa sektor",
     "phone": "Telefoni",
     "initialPassword": "Fjalëkalimi fillestar",
     "passwordHint": "Të paktën 8 karaktere",
@@ -590,7 +594,7 @@
     "deactivate": "Çaktivizo",
     "activate": "Aktivizo",
     "jobTitle": "Titulli i pozitës",
-    "noTitle": "— Pa titull —",
+    "noTitle": "Pa titull",
     "titleHint": "I detyrueshëm për inspektorët",
     "delete": "Fshi",
     "confirmDelete": "Ta fshini përgjithmonë llogarinë e {{name}}? Kjo lejohet vetëm nëse nuk ka asnjë histori.",
@@ -722,8 +726,8 @@
       "late": "U kthye me vonesë",
       "planned": "E planifikuar"
     },
-    "overdueDays_one": "Pritet kthimi — {{count}} ditë vonesë",
-    "overdueDays_other": "Pritet kthimi — {{count}} ditë vonesë",
+    "overdueDays_one": "Pritet kthimi: {{count}} ditë vonesë",
+    "overdueDays_other": "Pritet kthimi: {{count}} ditë vonesë",
     "lateNote_one": "Kthim me vonesë: {{count}} ditë",
     "lateNote_other": "Kthim me vonesë: {{count}} ditë",
     "lateDaysLegend": "Ditët e vonesës",
@@ -773,7 +777,7 @@
     "personalNumber": "Numri personal",
     "personalNumberHint": "10 shifra, sipas letërnjoftimit",
     "personalNumberPlaceholder": "p.sh. 1234567890",
-    "emailHint": "Opsional — për njoftime me email",
+    "emailHint": "Opsional: për njoftime me email",
     "emailPlaceholder": "ju@example.com",
     "phone": "Numri i telefonit",
     "address": "Adresa e banimit",
@@ -784,12 +788,12 @@
     "locationHint": "Sa më i saktë, aq më shpejt del inspektori në terren",
     "locationPlaceholder": "Lagjja, rruga ose pika e referimit ku ndodhi",
     "description": "Përshkrimi i rastit",
-    "descriptionHint": "Shkruani lirshëm — sistemi e strukturon vetë përmbajtjen.",
+    "descriptionHint": "Shkruani lirshëm. Sistemi e strukturon vetë përmbajtjen.",
     "descriptionPlaceholder": "Përshkruani problemin me fjalët tuaja: çfarë, ku, kur dhe kush është i përfshirë…",
     "s4": "4. Dokumente dhe foto shtesë",
     "s4sub": "Opsionale. Bashkangjitni foto ose dokumente që e mbështesin rastin (PDF, JPG, PNG · deri 10 MB secili).",
     "drop": "Tërhiq skedarët këtu ose kliko për të ngarkuar",
-    "dropHint": "PDF, JPG, PNG — maksimumi 10 MB për skedar",
+    "dropHint": "PDF, JPG, PNG: maksimumi 10 MB për skedar",
     "attached": "Skedarët e bashkangjitur ({{count}})",
     "download": "Shkarko",
     "remove": "Hiq {{name}}",
@@ -975,7 +979,7 @@
     "edit": "Modifiko titullin",
     "name": "Emri i titullit",
     "category": "Kategoria",
-    "noCategory": "— Pa kategori —",
+    "noCategory": "Pa kategori",
     "description": "Përshkrimi",
     "empty": "Nuk ka tituj.",
     "created": "Titulli u shtua.",
@@ -1097,7 +1101,7 @@
     "open": "Hap procesverbalin",
     "yes": "Po",
     "no": "Jo",
-    "aiSuggestion": "Sugjerim i AI — verifikoni",
+    "aiSuggestion": "Sugjerim i AI: verifikoni",
     "page": "Faqja {{page}}",
     "unsaved": "Ndryshime të paruajtura…",
     "saving": "Duke ruajtur…",
@@ -1353,7 +1357,7 @@
     "nameInvalid": "Emri duhet të ketë 2 deri në 120 karaktere.",
     "daysInvalid": "Afati duhet të jetë nga 1 deri në 365 ditë.",
     "description": "Përshkrimi",
-    "descriptionHint": "Çfarë lloj parashtrese është — AI e lexon për të sugjeruar llojin."
+    "descriptionHint": "Çfarë lloj parashtrese është. AI e lexon për të sugjeruar llojin."
   },
   "deadlines": {
     "title": "Afatet ligjore",
@@ -1412,14 +1416,18 @@
   },
   "measures": {
     "title": "Masat",
-    "subtitle": "Masat e shkallëzimit: kur një masë kërkon datë, procesverbali e kërkon atë me emërtimin që vendosni këtu",
+    "subtitle": "Masat e shkallëzimit dhe të tjerat që shtoni. Kur një masë kërkon datë, procesverbali e kërkon atë me emërtimin që vendosni këtu",
     "editTitle": "Ndrysho masën (hapi {{step}})",
     "description": "Përshkrimi",
     "requiresDate": "Kërkon datë",
     "dateLabel": "Emërtimi i datës",
     "dateLabelHint": "P.sh. „Afati për përmirësim” ose „Data e riinspektimit”.",
     "withDate": "Kërkon datë: {{label}}",
-    "noDate": "Pa datë"
+    "noDate": "Pa datë",
+    "addTitle": "Shto masë",
+    "added": "Masa u shtua.",
+    "base": "Hap i shkallëzimit",
+    "nameInvalid": "Emërtimi duhet të ketë 2 deri në 80 karaktere."
   },
   "articles": {
     "confirmed": "✓ Konfirmuar",
@@ -1450,11 +1458,11 @@
     "confirmedBy": "Konfirmuar nga {{name}} · {{date}}",
     "aiSuggests": "AI sugjeron",
     "confidence": "Besueshmëria {{value}}",
-    "lowConfidence": "Besueshmëri e ulët — verifikoni",
+    "lowConfidence": "Besueshmëri e ulët: verifikoni",
     "legalBasis": "Baza ligjore",
     "basisExact": "Neni i bazës ligjore, nga baza e njohurive ligjore",
     "basisByMeaning": "Gjetur në bazën e njohurive ligjore sipas kuptimit ({{value}})",
-    "summaryNote": "përmbledhje — verifikojeni në tekstin zyrtar të ligjit",
+    "summaryNote": "përmbledhje: verifikojeni në tekstin zyrtar të ligjit",
     "noSuggestion": "AI nuk ka sugjeruar lloj për këtë kërkesë: zgjidhni llojin dhe afatin.",
     "type": "Lloji",
     "chooseType": "Zgjidhni llojin",
@@ -1593,7 +1601,7 @@
       "hapi_pasues": "Hapi pasues / afati",
       "emri_inspektorit": "Emri i inspektorit"
     },
-    "suggested": "Sugjerim nga sistemi — kontrollojeni",
+    "suggested": "Sugjerim nga sistemi: kontrollojeni",
     "editedByYou": "Ndryshuar nga ju",
     "manualRow": "Aktivitet i shtuar",
     "noRows": "Asnjë aktivitet në këtë javë.",
@@ -1691,7 +1699,7 @@
     "generateConsolidated": "Gjenero raportin e konsoliduar",
     "generating": "Duke gjeneruar…",
     "refreshing": "Duke rifreskuar…",
-    "generatingHint": "Raporti po përgatitet (teksti me AI) — mund të zgjasë deri në një minutë.",
+    "generatingHint": "Raporti po përgatitet (teksti me AI). Mund të zgjasë deri në një minutë.",
     "openConsolidated": "Hap raportin e konsoliduar",
     "sentAt": "Dërguar",
     "noInspectors": "Asnjë inspektor aktiv."
@@ -1742,9 +1750,9 @@
     "searchPlaceholder": "Kërko mesazhe…",
     "noResults": "Asnjë mesazh nuk përputhet.",
     "live": "Lidhur në kohë reale",
-    "polling": "Pa lidhje në kohë reale — rifreskohet çdo 5 sekonda",
+    "polling": "Pa lidhje në kohë reale: rifreskohet çdo 5 sekonda",
     "reconnecting": "Po rilidhet…",
-    "refused": "Lidhja në kohë reale nuk lejohet nga kjo adresë — mesazhet rifreskohen çdo 5 sekonda",
+    "refused": "Lidhja në kohë reale nuk lejohet nga kjo adresë. Mesazhet rifreskohen çdo 5 sekonda",
     "sendFailed": "Mesazhi nuk u dërgua: {{reason}}",
     "retry": "Provo përsëri",
     "loadingOlder": "Lëvizni lart për mesazhet e mëparshme",
@@ -1996,8 +2004,8 @@
     "title": "Vendim për ndëshkim me gjobë",
     "titleWithNumber": "Vendimi {{numri}}",
     "subtitle": "Nga procesverbali {{serial}} · lënda {{numri}}",
-    "aiSuggested": "Sugjeruar nga AI — kontrolloni",
-    "systemSuggested": "Plotësuar nga sistemi — kontrolloni",
+    "aiSuggested": "Sugjeruar nga AI: kontrolloni",
+    "systemSuggested": "Plotësuar nga sistemi: kontrolloni",
     "saved": "U ruajt",
     "missing_one": "{{count}} fushë mungon",
     "missing_other": "{{count}} fusha mungojnë",
@@ -2008,7 +2016,7 @@
     "annulled": "Vendimi u anulua nga {{name}} · {{date}}:",
     "readOnlyDraft": "Draft: e plotësojnë dhe e lëshojnë inspektorët e ekipit të lëndës.",
     "required": "E detyrueshme",
-    "partyHint": "Pala e ndëshkuar plotësohet nga procesverbali (subjekti, udhëheqësi, adresa) — kurrë nga parashtruesi i ankesës.",
+    "partyHint": "Pala e ndëshkuar plotësohet nga procesverbali (subjekti, udhëheqësi, adresa), kurrë nga parashtruesi i ankesës.",
     "verifyAmount": "Verifiko shumën në rregullore",
     "noAmount": "pa shumë në katalog",
     "amountRange": "Shuma duhet të jetë brenda intervalit: {{ranges}}",
@@ -2072,10 +2080,10 @@
       "anuluar": "Anuluar"
     },
     "scenarios": {
-      "A": "A — Person fizik, konstatim në terren",
-      "B": "B — Person juridik (biznes), pronar automjeti",
-      "C": "C — Person fizik, pronar automjeti (verifikim në MPB)",
-      "D": "D — Subjekt afarist, mosrespektim i urdhëresës"
+      "A": "A: Person fizik, konstatim në terren",
+      "B": "B: Person juridik (biznes), pronar automjeti",
+      "C": "C: Person fizik, pronar automjeti (verifikim në MPB)",
+      "D": "D: Subjekt afarist, mosrespektim i urdhëresës"
     },
     "scenarioShort": {
       "A": "Person fizik",
@@ -2175,14 +2183,15 @@
         "procesverbali": "Konfirmo procesverbalin",
         "masa": "Zgjidh masën Gjobë",
         "neni": "Konfirmo nenin"
-      }
+      },
+      "preparing": "Po përgatitet…"
     },
     "view": {
       "save": "Ruaj",
       "savedToast": "Ndryshimet u ruajtën",
       "download": "Shkarko PDF",
       "downloading": "Duke shkarkuar…",
-      "draftPdf": "PDF-ja e draftit shënohet “DRAFT — jo e lëshuar”.",
+      "draftPdf": "PDF-ja e draftit shënohet “DRAFT: jo e lëshuar”.",
       "printAfterIssue": "Printohet pasi të lëshohet vendimi.",
       "drawerTitle": "Fushat e vendimit",
       "followUp": "Ndjekja e vendimit",
@@ -2284,13 +2293,13 @@
     "procesverbal": {
       "continue": "Vazhdo procesverbalin",
       "noArticleTitle": "Ende pa nen",
-      "noArticleText": "Nuk keni zgjedhur ende asnjë nen për këtë kërkesë. Përdorni «Gjej nenin» më parë — ose krijoni procesverbalin dhe zgjidhni nenin brenda tij.",
+      "noArticleText": "Nuk keni zgjedhur ende asnjë nen për këtë kërkesë. Përdorni «Gjej nenin» më parë, ose krijoni procesverbalin dhe zgjidhni nenin brenda tij.",
       "createAnyway": "Krijo pa nen"
     },
     "procesverbals": {
       "subtitle": "Procesverbalet tuaja: draftet në punim dhe të konfirmuarat. Nga një i konfirmuar me gjobë: «Gjenero vendim».",
       "doneTitle": "Procesverbalet e përfunduara",
-      "doneSubtitle": "Vetëm procesverbalet e konfirmuara nga inspektorët — për t'u lexuar, printuar dhe shkarkuar.",
+      "doneSubtitle": "Vetëm procesverbalet e konfirmuara nga inspektorët, për t'u lexuar, printuar dhe shkarkuar.",
       "doneEmpty": "Ende asnjë procesverbal i përfunduar.",
       "doneEmptyHint": "Një procesverbal shfaqet këtu sapo inspektori ta konfirmojë."
     },
@@ -2309,7 +2318,7 @@
       "title": "Vendimet",
       "subtitle": "Vendimet për gjobë të ekipit tuaj: draftet ndryshohen lirisht, të lëshuarat me «Korrigjo vendimin».",
       "doneTitle": "Vendimet e përfunduara",
-      "doneSubtitle": "Vetëm vendimet e lëshuara (dhe të anuluarat) — për t'u lexuar, printuar dhe shkarkuar.",
+      "doneSubtitle": "Vetëm vendimet e lëshuara (dhe të anuluarat), për t'u lexuar, printuar dhe shkarkuar.",
       "doneEmpty": "Ende asnjë vendim i lëshuar.",
       "doneEmptyHint": "Një vendim shfaqet këtu sapo inspektori ta lëshojë.",
       "tabs": {

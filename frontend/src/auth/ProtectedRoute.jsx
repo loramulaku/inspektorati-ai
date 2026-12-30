@@ -12,7 +12,7 @@ import { useAuth } from './useAuth'
  */
 export default function ProtectedRoute({ roles }) {
   const { t } = useTranslation()
-  const { user, status, ensureSession } = useAuth()
+  const { user, status, sessionEnded, ensureSession } = useAuth()
 
   useEffect(() => {
     if (status === 'idle') ensureSession()
@@ -26,7 +26,7 @@ export default function ProtectedRoute({ roles }) {
     )
   }
   if (!user) {
-    return <Navigate to="/kycu" replace />
+    return <Navigate to="/kycu" replace state={sessionEnded ? { sessionEnded: true } : undefined} />
   }
   if (roles && !roles.includes(user.role)) {
     return <Navigate to={ROLE_HOME[user.role]} replace />

@@ -25,7 +25,7 @@
   },
   "brand": {
     "municipality": "Municipality of Vushtrri",
-    "portal": "Inspectorate — Citizen portal"
+    "portal": "Inspectorate · Citizen portal"
   },
   "nav": {
     "home": "Home",
@@ -362,13 +362,16 @@
     "template_placeholder": "The text has unknown fields (allowed: {dite_pagese} and {dite_ankese})",
     "template_conflict": "The template was changed meanwhile: refresh",
     "scenario_invalid": "Choose the scenario",
-    "annul_team_only": "Only an inspector of the request's team can annul the decision"
+    "annul_team_only": "Only an inspector of the request's team can annul the decision",
+    "masa_exists": "This measure already exists",
+    "masa_protected": "The four escalation steps cannot be deleted or deactivated; they can be edited",
+    "masa_in_use": "The measure is used in procesverbale: deactivate it instead of deleting it"
   },
   "landing": {
     "eyebrow": "Municipal inspectorate · Municipality of Vushtrri",
     "title1": "Report the problem.",
     "title2": "The inspectorate acts.",
-    "lead": "Submit a request or complaint without an account and follow its status with the tracking number — inspectors act with the help of AI.",
+    "lead": "Submit a request or complaint without an account and follow its status with the tracking number. Inspectors act with the help of AI.",
     "ctaCitizen": "Submit a request / complaint as a citizen",
     "aiBadge": "AI support for categorization and decision proposals",
     "accountsNote": "Accounts are created by the inspectorate's administrator."
@@ -398,7 +401,8 @@
     "submitting": "Logging in…",
     "missing": "Enter your email and password.",
     "back": "← Back to the home page",
-    "welcome": "Welcome, {{emri}}! Your role is {{role}}."
+    "welcome": "Welcome, {{emri}}! Your role is {{role}}.",
+    "sessionEnded": "Your session has ended. Please sign in again."
   },
   "dashboard": {
     "title": "Dashboard",
@@ -497,7 +501,7 @@
     "chooseFirst": "Choose the subcategory before saving.",
     "saved": "Categorization saved. The request is waiting for the director's assignment.",
     "closed": "This request has been assigned to an inspector and has moved to the next stage.",
-    "lowConfidence": "Low confidence — check the subcategory before saving.",
+    "lowConfidence": "Low confidence: check the subcategory before saving.",
     "aiPending": "Awaiting AI analysis",
     "aiPendingHint": "Today's free Gemini budget is used up. The request is analyzed automatically after the quota resets; you can also categorize it yourself."
   },
@@ -554,7 +558,7 @@
     "similar": "Other similar articles",
     "noOthers": "No others.",
     "disclaimer": "The results are suggestions from semantic search. The choice of article belongs to the inspector.",
-    "weakMatch": "Weak match — check the article; this is only a suggestion.",
+    "weakMatch": "Weak match: check the article; this is only a suggestion.",
     "weak": "weak",
     "scope": "scope",
     "wholeCatalog": "the whole catalog"
@@ -570,7 +574,7 @@
     "role": "Role",
     "sector": "Sector",
     "noSectors": "No sectors yet",
-    "noSector": "— No sector —",
+    "noSector": "No sector",
     "phone": "Phone",
     "initialPassword": "Initial password",
     "passwordHint": "At least 8 characters",
@@ -590,7 +594,7 @@
     "deactivate": "Deactivate",
     "activate": "Activate",
     "jobTitle": "Job title",
-    "noTitle": "— No title —",
+    "noTitle": "No title",
     "titleHint": "Required for inspectors",
     "delete": "Delete",
     "confirmDelete": "Delete the account of {{name}} for good? Allowed only when it has no history.",
@@ -722,8 +726,8 @@
       "late": "Back late",
       "planned": "Planned"
     },
-    "overdueDays_one": "Return expected — {{count}} day late",
-    "overdueDays_other": "Return expected — {{count}} days late",
+    "overdueDays_one": "Return expected: {{count}} day late",
+    "overdueDays_other": "Return expected: {{count}} days late",
     "lateNote_one": "Late return: {{count}} day",
     "lateNote_other": "Late return: {{count}} days",
     "lateDaysLegend": "Days late",
@@ -773,7 +777,7 @@
     "personalNumber": "Personal number",
     "personalNumberHint": "10 digits, as on the ID card",
     "personalNumberPlaceholder": "e.g. 1234567890",
-    "emailHint": "Optional — for email notifications",
+    "emailHint": "Optional: for email notifications",
     "emailPlaceholder": "you@example.com",
     "phone": "Phone number",
     "address": "Home address",
@@ -784,12 +788,12 @@
     "locationHint": "The more precise, the sooner the inspector reaches the site",
     "locationPlaceholder": "Neighbourhood, street or landmark where it happened",
     "description": "Description of the case",
-    "descriptionHint": "Write freely — the system structures the content itself.",
+    "descriptionHint": "Write freely. The system structures the content itself.",
     "descriptionPlaceholder": "Describe the problem in your own words: what, where, when and who is involved…",
     "s4": "4. Additional documents and photos",
     "s4sub": "Optional. Attach photos or documents that support the case (PDF, JPG, PNG · up to 10 MB each).",
     "drop": "Drag files here or click to upload",
-    "dropHint": "PDF, JPG, PNG — at most 10 MB per file",
+    "dropHint": "PDF, JPG, PNG: at most 10 MB per file",
     "attached": "Attached files ({{count}})",
     "download": "Download",
     "remove": "Remove {{name}}",
@@ -975,7 +979,7 @@
     "edit": "Edit title",
     "name": "Title name",
     "category": "Category",
-    "noCategory": "— No category —",
+    "noCategory": "No category",
     "description": "Description",
     "empty": "There are no titles.",
     "created": "The title was added.",
@@ -1097,7 +1101,7 @@
     "open": "Open minutes",
     "yes": "Yes",
     "no": "No",
-    "aiSuggestion": "AI suggestion — verify",
+    "aiSuggestion": "AI suggestion: verify",
     "page": "Page {{page}}",
     "unsaved": "Unsaved changes…",
     "saving": "Saving…",
@@ -1356,7 +1360,7 @@
     "nameInvalid": "The name must have 2 to 120 characters.",
     "daysInvalid": "The deadline must be 1 to 365 days.",
     "description": "Description",
-    "descriptionHint": "What kind of submission this is — the AI reads it to suggest the type."
+    "descriptionHint": "What kind of submission this is. The AI reads it to suggest the type."
   },
   "deadlines": {
     "title": "Legal deadlines",
@@ -1415,14 +1419,18 @@
   },
   "measures": {
     "title": "Measures",
-    "subtitle": "The escalation measures: when a measure requires a date, the minutes ask for it with the label you set here",
+    "subtitle": "The escalation steps and any measures you add. When a measure asks for a date, the procesverbal asks for it with the label you set here",
     "editTitle": "Edit the measure (step {{step}})",
     "description": "Description",
     "requiresDate": "Requires a date",
     "dateLabel": "Label of the date",
     "dateLabelHint": "E.g. “Deadline for improvement” or “Re-inspection date”.",
     "withDate": "Requires a date: {{label}}",
-    "noDate": "No date"
+    "noDate": "No date",
+    "addTitle": "Add measure",
+    "added": "The measure was added.",
+    "base": "Escalation step",
+    "nameInvalid": "The name must have 2 to 80 characters."
   },
   "articles": {
     "confirmed": "✓ Confirmed",
@@ -1453,11 +1461,11 @@
     "confirmedBy": "Confirmed by {{name}} · {{date}}",
     "aiSuggests": "AI suggests",
     "confidence": "Confidence {{value}}",
-    "lowConfidence": "Low confidence — please verify",
+    "lowConfidence": "Low confidence: please verify",
     "legalBasis": "Legal basis",
     "basisExact": "The legal-basis article, from the legal knowledge base",
     "basisByMeaning": "Found in the legal knowledge base by meaning ({{value}})",
-    "summaryNote": "summary — verify it in the official text of the law",
+    "summaryNote": "summary: verify it in the official text of the law",
     "noSuggestion": "The AI has not suggested a type for this request: choose the type and the deadline.",
     "type": "Type",
     "chooseType": "Choose the type",
@@ -1596,7 +1604,7 @@
       "hapi_pasues": "Next step / deadline",
       "emri_inspektorit": "Inspector"
     },
-    "suggested": "Suggested by the system — check it",
+    "suggested": "Suggested by the system: check it",
     "editedByYou": "Edited by you",
     "manualRow": "Added activity",
     "noRows": "No activity this week.",
@@ -1694,7 +1702,7 @@
     "generateConsolidated": "Generate the consolidated report",
     "generating": "Generating…",
     "refreshing": "Refreshing…",
-    "generatingHint": "The report is being prepared (AI wording) — this can take up to a minute.",
+    "generatingHint": "The report is being prepared (AI wording). This can take up to a minute.",
     "openConsolidated": "Open the consolidated report",
     "sentAt": "Sent",
     "noInspectors": "No active inspectors."
@@ -1745,9 +1753,9 @@
     "searchPlaceholder": "Search messages…",
     "noResults": "No message matches.",
     "live": "Connected in real time",
-    "polling": "No real-time connection — refreshing every 5 seconds",
+    "polling": "No real-time connection: refreshing every 5 seconds",
     "reconnecting": "Reconnecting…",
-    "refused": "The real-time connection is not allowed from this address — messages refresh every 5 seconds",
+    "refused": "The real-time connection is not allowed from this address. Messages refresh every 5 seconds",
     "sendFailed": "The message was not sent: {{reason}}",
     "retry": "Try again",
     "loadingOlder": "Scroll up for earlier messages",
@@ -1999,8 +2007,8 @@
     "title": "Fine decision",
     "titleWithNumber": "Decision {{numri}}",
     "subtitle": "From the minutes {{serial}} · case {{numri}}",
-    "aiSuggested": "Suggested by AI — please check",
-    "systemSuggested": "Filled by the system — please check",
+    "aiSuggested": "Suggested by AI: please check",
+    "systemSuggested": "Filled by the system: please check",
     "saved": "Saved",
     "missing_one": "{{count}} field missing",
     "missing_other": "{{count}} fields missing",
@@ -2011,7 +2019,7 @@
     "annulled": "The decision was annulled by {{name}} · {{date}}:",
     "readOnlyDraft": "Draft: the inspectors of the case team fill it in and issue it.",
     "required": "Required",
-    "partyHint": "The fined party is filled from the minutes (subject, person in charge, address) — never from the complainant.",
+    "partyHint": "The fined party is filled from the minutes (subject, person in charge, address), never from the complainant.",
     "verifyAmount": "Check the amount in the regulation",
     "noAmount": "no amount in the catalog",
     "amountRange": "The amount must be within: {{ranges}}",
@@ -2075,10 +2083,10 @@
       "anuluar": "Annulled"
     },
     "scenarios": {
-      "A": "A — Natural person, found in the field",
-      "B": "B — Legal person (business), vehicle owner",
-      "C": "C — Natural person, vehicle owner (checked with MPB)",
-      "D": "D — Business, order not complied with"
+      "A": "A: Natural person, found in the field",
+      "B": "B: Legal person (business), vehicle owner",
+      "C": "C: Natural person, vehicle owner (checked with MPB)",
+      "D": "D: Business, order not complied with"
     },
     "scenarioShort": {
       "A": "Natural person",
@@ -2178,14 +2186,15 @@
         "procesverbali": "Confirm the minutes",
         "masa": "Choose the measure Fine",
         "neni": "Confirm the article"
-      }
+      },
+      "preparing": "Being prepared…"
     },
     "view": {
       "save": "Save",
       "savedToast": "Changes saved",
       "download": "Download PDF",
       "downloading": "Downloading…",
-      "draftPdf": "A draft's PDF is marked “DRAFT — jo e lëshuar” (not issued).",
+      "draftPdf": "A draft's PDF is marked “DRAFT: jo e lëshuar” (not issued).",
       "printAfterIssue": "It can be printed once the decision is issued.",
       "drawerTitle": "Decision fields",
       "followUp": "Decision follow-up",
@@ -2287,13 +2296,13 @@
     "procesverbal": {
       "continue": "Continue the minutes",
       "noArticleTitle": "No article yet",
-      "noArticleText": "You have not chosen an article for this request yet. Use “Find the article” first — or create the minutes and choose the article inside them.",
+      "noArticleText": "You have not chosen an article for this request yet. Use “Find the article” first, or create the minutes and choose the article inside them.",
       "createAnyway": "Create without"
     },
     "procesverbals": {
       "subtitle": "Your minutes: drafts in progress and confirmed ones. From a confirmed one with a fine: “Generate decision”.",
       "doneTitle": "Finished minutes",
-      "doneSubtitle": "Only the minutes the inspectors confirmed — to read, print and download.",
+      "doneSubtitle": "Only the minutes the inspectors confirmed, to read, print and download.",
       "doneEmpty": "No finished minutes yet.",
       "doneEmptyHint": "Minutes appear here as soon as the inspector confirms them."
     },
@@ -2312,7 +2321,7 @@
       "title": "Decisions",
       "subtitle": "Your team's fine decisions: drafts are edited freely, issued ones through “Correct the decision”.",
       "doneTitle": "Finished decisions",
-      "doneSubtitle": "Only issued (and annulled) decisions — to read, print and download.",
+      "doneSubtitle": "Only issued (and annulled) decisions, to read, print and download.",
       "doneEmpty": "No issued decisions yet.",
       "doneEmptyHint": "A decision appears here as soon as the inspector issues it.",
       "tabs": {

@@ -165,7 +165,7 @@ export default function Raporti() {
         {!report.ka_perfunduar && (
           <div data-testid="periudha-pa-perfunduar">
             <Alert tone="amber">
-              <b>{t('reports.notEnded')}</b> — {t('reports.notEndedHint')}
+              <b>{t('reports.notEnded')}</b>: {t('reports.notEndedHint')}
             </Alert>
           </div>
         )}

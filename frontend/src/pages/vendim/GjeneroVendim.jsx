@@ -1,4 +1,4 @@
-import { Gavel } from 'lucide-react'
+import { Gavel, Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -14,9 +14,16 @@ import { SCENARIOS } from './tekst'
    (`articles` null) the procesverbal's articles are read when the dialog opens; the director is told a draft
    is under way but never opens one (the server names no id). */
 
-export default function GjeneroVendim({ procesverbalId, state, canCreate, articles: given = [], label }) {
+export default function GjeneroVendim({ procesverbalId, state: given_state, canCreate, articles: given = [], label }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  // STEP 44: the draft is generated in the background after the confirmation; while it is ("pergatitet") the state
+  // is asked again every second, and a click on "Po përgatitet…" opens the draft as soon as it is there
+  const [live, setLive] = useState(null)
+  const [openWhenReady, setOpenWhenReady] = useState(false)
+  // what was polled belongs to the state it was polled for: a new state from the page replaces it
+  const state = live && live.base === given_state ? live.data : given_state
+  const preparing = Boolean(state?.pergatitet && !state?.vendim_id)
   const [open, setOpen] = useState(false)
   const [scenario, setScenario] = useState('A')
   const [loaded, setLoaded] = useState(null)
@@ -41,12 +48,41 @@ export default function GjeneroVendim({ procesverbalId, state, canCreate, articl
     }
   }, [open, given, loaded, procesverbalId])
 
+  useEffect(() => {
+    if (!preparing) return undefined
+    const timer = setInterval(() => {
+      api.get(`/procesverbal/${procesverbalId}/vendim-gjobe`).then(({ data }) => setLive({ base: given_state, data })).catch(() => {})
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [preparing, procesverbalId, given_state])
+
+  useEffect(() => {
+    if (openWhenReady && state?.vendim_id) navigate(`/vendim-gjobe/${state.vendim_id}`)
+  }, [openWhenReady, state?.vendim_id, navigate])
+
   if (!state) return null
+  if (preparing && canCreate) {
+    return (
+      <Button size="sm" variant="secondary" onClick={() => setOpenWhenReady(true)} data-testid="gjenero-vendim" data-pergatitet="true" aria-busy="true">
+        <Loader2 size={15} className="animate-spin" aria-hidden="true" />
+        {t('fineDecision.button.preparing')}
+      </Button>
+    )
+  }
   if (!state.vendim_id && state.statusi === 'draft') {
     return (
       <span data-testid="vendim-ne-punim">
         <Pill tone="amber">{t('work.decision.inProgress')}</Pill>
       </span>
+    )
+  }
+  if (state.vendim_id && state.statusi === 'draft' && canCreate) {
+    // STEP 44: the draft is ready (generated automatically): "Gjenero vendim" opens it at once
+    return (
+      <Button size="sm" to={`/vendim-gjobe/${state.vendim_id}`} data-testid="hap-vendimin" data-status="draft" data-gati="true">
+        <Gavel size={15} aria-hidden="true" />
+        {label ?? t('fineDecision.button.generate')}
+      </Button>
     )
   }
   if (state.vendim_id) {

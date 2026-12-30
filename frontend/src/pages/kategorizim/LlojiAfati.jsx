@@ -121,7 +121,7 @@ export default function LlojiAfati({ kerkesaId, refresh }) {
               <>
                 <span className="text-meta font-semibold text-ink">
                   {articleLabel(basis)}
-                  {basis.titulli && ` — ${basis.titulli}`}
+                  {basis.titulli && `: ${basis.titulli}`}
                 </span>
                 <p className="text-caption whitespace-pre-line text-ink-2">{basis.teksti}</p>
                 <span className="text-caption text-ink-2">

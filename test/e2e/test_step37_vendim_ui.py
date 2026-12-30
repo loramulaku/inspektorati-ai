@@ -55,7 +55,8 @@ def test_the_decision_opens_from_one_button_in_a_single_full_screen_view(app, ap
     app.open(f"/procesverbal/{pv_id}")
     app.find("[data-testid=hap-vendimin]")  # the page has loaded
     buttons = ids(app, "[data-testid=hap-vendimin]")
-    assert len(buttons) == 1 and " ".join(buttons[0].text.split()) == "Vendimi për gjobë · Draft"
+    # STEP 44: a draft opens from "Gjenero vendim për gjobë" (the issued one says "Vendimi për gjobë · <nr>")
+    assert len(buttons) == 1 and " ".join(buttons[0].text.split()) == "Gjenero vendim për gjobë"
     assert ids(app, "[data-testid=vendim-preview]") == []
     buttons[0].click()
     app.wait(lambda d: d.current_url.endswith(f"/vendim-gjobe/{vendim_id}"), "the button did not open the decision")

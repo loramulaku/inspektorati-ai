@@ -409,7 +409,7 @@ function LegalSearch({ complaintId }) {
           <Link to={`/kerkesat/${complaint.kerkesa_id}/kategorizim`} className="font-bold underline">
             {complaint.numri_gjurmimit}
           </Link>{' '}
-          · {t('legal.query')}: {t(QUERY_SOURCE[complaint.burimi_i_pyetjes])} — “{complaint.pyetja}”{' '}
+          · {t('legal.query')}: {t(QUERY_SOURCE[complaint.burimi_i_pyetjes])}: “{complaint.pyetja}”{' '}
           · <span data-testid="fusha">{t('legal.scope')}: {complaint.fusha ? subcategoryLabel(t, complaint.fusha) : t('legal.wholeCatalog')}</span>
         </Alert>
       )}

@@ -20,6 +20,9 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [status, setStatus] = useState(() => (tokens.getAccess() ? 'loading' : 'idle'))
   const [welcome, setWelcome] = useState(null)
+  // STEP 44: the server refused the session (both tokens gone, or the refresh token invalid / expired): the login
+  // page says so once ("Seanca juaj përfundoi"); a manual logout says nothing
+  const [sessionEnded, setSessionEnded] = useState(false)
 
   // status is already 'loading' when this runs (set at start, or by ensureSession)
   const restore = useCallback(() => {
@@ -28,7 +31,10 @@ export function AuthProvider({ children }) {
       .catch((error) => {
         // the server refused the session → forget the access token (the cookie is already cleared);
         // offline / a server error: nothing is cleared, the login page is shown for now
-        if (sessionRefused(error)) tokens.clear()
+        if (sessionRefused(error)) {
+          tokens.clear()
+          setSessionEnded(true)
+        }
         setUser(null)
       })
       .finally(() => setStatus('ready'))
@@ -37,6 +43,7 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     setSessionExpiredHandler(() => {
       setUser(null)
+      setSessionEnded(true)
       setStatus('ready')
     })
     // after a page reload with an access token: who is logged in?
@@ -55,6 +62,7 @@ export function AuthProvider({ children }) {
     tokens.setAccess(data.access_token)
     setUser(data.user)
     setStatus('ready')
+    setSessionEnded(false)
     setWelcome({ emri: data.user.emri, role: data.user.role })
     return data.user
   }, [])
@@ -68,14 +76,15 @@ export function AuthProvider({ children }) {
     tokens.clear()
     setUser(null)
     setStatus('ready')
+    setSessionEnded(false)
     setWelcome(null)
   }, [])
 
   const dismissWelcome = useCallback(() => setWelcome(null), [])
 
   const value = useMemo(
-    () => ({ user, status, welcome, login, logout, ensureSession, dismissWelcome }),
-    [user, status, welcome, login, logout, ensureSession, dismissWelcome],
+    () => ({ user, status, welcome, sessionEnded, login, logout, ensureSession, dismissWelcome }),
+    [user, status, welcome, sessionEnded, login, logout, ensureSession, dismissWelcome],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

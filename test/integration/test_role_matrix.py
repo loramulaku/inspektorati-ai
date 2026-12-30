@@ -29,6 +29,8 @@ EXPECTED = {
     'DELETE /admin/llojet-mostrave/{entry_id}': '401 403 403 A',
     'PATCH /admin/llojet-mostrave/{entry_id}': '401 403 403 A',
     'GET /admin/masat': '401 403 403 A',
+    'POST /admin/masat': '401 403 403 A',
+    'DELETE /admin/masat/{masa_id}': '401 403 403 A',
     'PATCH /admin/masat/{masa_id}': '401 403 403 A',
     'GET /admin/nenkategorite': '401 403 403 A',
     'POST /admin/nenkategorite': '401 403 403 A',

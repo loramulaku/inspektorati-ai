@@ -165,6 +165,8 @@ class MaseShkallezimi(Base):
     # the procesverbal then asks for a date with this label (e.g. "Afati për përmirësim"; migration 0011)
     kerkon_date = mapped_column(Boolean, nullable=False, server_default=text("FALSE"))
     emri_dates = mapped_column(String(80))
+    # STEP 44: an added measure can be deactivated (not offered in a new procesverbal; migration 0025)
+    aktiv = mapped_column(Boolean, nullable=False, server_default=text("TRUE"))
     created_at = created_at_column()
 
 

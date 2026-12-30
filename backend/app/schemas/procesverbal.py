@@ -91,13 +91,25 @@ class LlojInspektimiOut(LlojInspektimiShort):
 
 
 class MasaPatch(BaseModel):
-    """The admin edits a measure (the 4 escalation steps stay: no add / delete)."""
+    """The admin edits a measure (STEP 44: also deactivates an added one; the 4 escalation steps stay active)."""
 
     model_config = ConfigDict(extra="forbid")
 
     emri: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)] | None = None
     pershkrimi: Short255 | None = None
     kerkon_date: bool | None = None
+    emri_dates: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] | None = None
+    aktiv: bool | None = None
+
+
+class MasaIn(BaseModel):
+    """STEP 44: the admin adds a measure (after the 4 escalation steps)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    emri: Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)]
+    pershkrimi: Short255 | None = None
+    kerkon_date: bool = False
     emri_dates: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] | None = None
 
 
@@ -170,6 +182,10 @@ class MasaOut(BaseModel):
     pershkrimi: str | None
     kerkon_date: bool = False
     emri_dates: str | None = None
+    aktiv: bool = True
+    # STEP 44: one of the 4 escalation steps (the competence & escalation step relies on them: never deleted)
+    baze: bool = False
+    ne_perdorim: bool = False
 
 
 class ProcesverbalOut(BaseModel):

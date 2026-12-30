@@ -118,7 +118,7 @@ def suggestions(db: Session, kerkese):
     if ai is None:
         return None
     objekt = ", ".join(v for v in (ai.subjekti_nxjerre, ai.lokacioni_nxjerre) if v)
-    text = " — ".join(v for v in (objekt, request_description(kerkese, ai) if ai.permbledhja else "") if v)
+    text = ": ".join(v for v in (objekt, request_description(kerkese, ai) if ai.permbledhja else "") if v)
     return {"fushat": {"objekti_inspektuar": text}} if text else None
 
 
@@ -389,7 +389,8 @@ def update(db: Session, pv, changes, user):
     if "masa_id" in changes or "masa_data" in changes:
         masa_id = changes.get("masa_id", pv.masa_id)
         masa = db.get(MaseShkallezimi, masa_id) if masa_id is not None else None
-        if masa_id is not None and masa is None:
+        # STEP 44: a deactivated measure is refused, unless the procesverbal already had it
+        if (masa_id is not None and masa is None) or (masa is not None and not masa.aktiv and masa.id != pv.masa_id):
             raise ApiError(status.HTTP_422_UNPROCESSABLE_CONTENT, "measure_not_found", MEASURE_NOT_FOUND)
         if masa is not None and masa.kerkon_date:
             changes["masa_emri_dates"] = masa.emri_dates

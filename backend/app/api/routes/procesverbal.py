@@ -12,7 +12,7 @@
 
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, Query, status
 from fastapi.responses import FileResponse
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
@@ -155,9 +155,11 @@ def autosave(procesverbal_id: int, data: ProcesverbalUpdate, db: Session = Depen
 
 
 @router.post("/procesverbal/{procesverbal_id}/perfundo", response_model=ProcesverbalOut)
-def confirm(procesverbal_id: int, db: Session = Depends(get_db), user: Perdorues = Depends(inspector)):
-    pv = service.get(db, procesverbal_id)
-    return _out(db, service.confirm(db, pv, user), user)
+def confirm(procesverbal_id: int, background: BackgroundTasks, db: Session = Depends(get_db),
+            user: Perdorues = Depends(inspector)):
+    pv = service.confirm(db, service.get(db, procesverbal_id), user)
+    vendim_gjobe.schedule_draft(db, pv, user, background)  # STEP 44: the fine decision's draft, in the background
+    return _out(db, pv, user)
 
 
 @router.post("/procesverbal/{procesverbal_id}/rihap", response_model=ProcesverbalOut)
@@ -197,7 +199,9 @@ def options(procesverbal_id: int, db: Session = Depends(get_db), user: Perdorues
                          .order_by(ArsyeDevijimi.id))
     samples = db.scalars(select(LlojMostre).order_by(LlojMostre.id))
     return ProcesverbalOpsionet(
-        masat=[MasaOut.model_validate(m) for m in db.scalars(select(MaseShkallezimi).order_by(MaseShkallezimi.rendi))],
+        # STEP 44: a deactivated measure is not offered, except on the procesverbal that already picked it
+        masat=[MasaOut.model_validate(m) for m in db.scalars(select(MaseShkallezimi).where(or_(
+            MaseShkallezimi.aktiv.is_(True), MaseShkallezimi.id == pv.masa_id)).order_by(MaseShkallezimi.rendi))],
         bazat=[BazaShort(id=b.id, titulli=b.titulli, attachment_id=b.attachment_id, aktiv=b.aktiv)
                for b in bazat if b.aktiv or b.id in picked],
         inspektoret=[InspektorOpsion(id=i.id, emri=i.emri, mbiemri=i.mbiemri, nr_karteles=i.nr_karteles,

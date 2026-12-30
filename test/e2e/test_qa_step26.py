@@ -52,7 +52,7 @@ def test_qa_step26_the_suggested_type_confirmed_by_the_inspector(app, api, seed_
     assert "Ankesë (30 ditë)" in current and "pa konfirmuar" in current  # the citizen chose "ankesë"
     suggestion = app.find(f"{CARD} [data-testid=lloji-sugjerimi]").text
     assert INFO in suggestion and "7 ditë" in suggestion
-    assert app.find(f"{CARD} [data-testid=lloji-verifiko]").text == "Besueshmëri e ulët — verifikoni"
+    assert app.find(f"{CARD} [data-testid=lloji-verifiko]").text == "Besueshmëri e ulët: verifikoni"
     basis = app.find(f"{CARD} [data-testid=baza-ligjore]").text
     assert "Ligji 06/L-081" in basis and "sipas kuptimit" in basis and "përmbledhje" in basis
     # prefilled with the suggestion while unconfirmed
@@ -76,7 +76,7 @@ def test_qa_step26_the_suggested_type_confirmed_by_the_inspector(app, api, seed_
 
     # --- 3. the register uses the confirmed deadline ---------------------------------------------------------
     app.login(seed_users["drejtor"]["email"], seed_users["drejtor"]["password"], expect_path="/drejtor")
-    app.open("/evidenca")
+    app.open("/evidenca/regjistri")
     row_css = f"[data-testid=evidenca-table] tr[data-id='kerkese-{kerkesa_id}']"
     app.wait(lambda d: d.find_elements(By.CSS_SELECTOR, row_css), "the case row")
     row = app.find(row_css)
@@ -91,7 +91,7 @@ def test_qa_step26_the_suggested_type_confirmed_by_the_inspector(app, api, seed_
     app.open("/llojet-parashtreses")
     item = f"[data-testid=llojet] li[data-id='{type_id('Afat 60 ditë')}']"
     app.wait(lambda d: d.find_elements(By.CSS_SELECTOR, item), "the types")
-    app.find(item).find_element(By.XPATH, ".//button[normalize-space()='Ndrysho']").click()
+    app.find(item).find_element(By.XPATH, ".//button[@aria-label='Ndrysho']").click()
     text = f"Lëndë me afat 60 ditë sipas ligjit të veçantë ({unique})."
     app.find("#l-pershkrimi").clear()
     app.type("#l-pershkrimi", text)

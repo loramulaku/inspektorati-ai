@@ -84,7 +84,7 @@ def test_the_refusal_text_is_optional_and_printed(client, team, pv):  # noqa: F8
 def test_the_pdf_prints_the_refusal_in_words(client, team, pv):  # noqa: F811
     patch(client, team, pv["id"], pranimi_refuzuar=True, pranimi_refuzuar_pershkrimi=TEXT)
     confirm(client, team, pv["id"])
-    assert f"{ROW} Po — {TEXT}" in first_page(client, team, pv["id"])
+    assert f"{ROW} Po: {TEXT}" in first_page(client, team, pv["id"])
 
 
 def test_jo_prints_no_refusal_text(client, team, pv):  # noqa: F811

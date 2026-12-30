@@ -239,7 +239,7 @@ def _email_inspector(db, kerkese, inspector):
         "",
         f"Hapeni kërkesën: {link}",
         "",
-        "Inspektorati — Komuna e Vushtrrisë",
+        "Inspektorati, Komuna e Vushtrrisë",
     ])
     email.send(inspector.email, f"Kërkesë e re e caktuar: {kerkese.numri_gjurmimit}", body)
 

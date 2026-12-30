@@ -25,7 +25,7 @@
   },
   "brand": {
     "municipality": "Opština Vučitrn",
-    "portal": "Inspektorat — Portal za građane"
+    "portal": "Inspektorat · Portal za građane"
   },
   "nav": {
     "home": "Početna",
@@ -362,13 +362,16 @@
     "template_placeholder": "Tekst ima nepoznata polja (dozvoljeno: {dite_pagese} i {dite_ankese})",
     "template_conflict": "Šablon je u međuvremenu izmenjen: osvežite",
     "scenario_invalid": "Izaberite scenario",
-    "annul_team_only": "Rešenje može poništiti samo inspektor iz tima zahteva"
+    "annul_team_only": "Rešenje može poništiti samo inspektor iz tima zahteva",
+    "masa_exists": "Ova mera već postoji",
+    "masa_protected": "Četiri koraka eskalacije se ne brišu niti deaktiviraju; mogu se menjati",
+    "masa_in_use": "Mera se koristi u zapisnicima: deaktivirajte je umesto brisanja"
   },
   "landing": {
     "eyebrow": "Opštinski inspektorat · Opština Vučitrn",
     "title1": "Prijavite problem.",
     "title2": "Inspektorat deluje.",
-    "lead": "Podnesite zahtev ili pritužbu bez naloga i pratite status pomoću broja za praćenje — inspektori deluju uz pomoć veštačke inteligencije.",
+    "lead": "Podnesite zahtev ili pritužbu bez naloga i pratite status pomoću broja za praćenje. Inspektori deluju uz pomoć veštačke inteligencije.",
     "ctaCitizen": "Podnesi zahtev / pritužbu kao građanin",
     "aiBadge": "Podrška veštačke inteligencije za kategorizaciju i predlog odluke",
     "accountsNote": "Naloge kreira administrator inspektorata."
@@ -398,7 +401,8 @@
     "submitting": "Prijavljivanje…",
     "missing": "Unesite email i lozinku.",
     "back": "← Nazad na početnu stranu",
-    "welcome": "Dobro došli, {{emri}}! Vaša uloga je {{role}}."
+    "welcome": "Dobro došli, {{emri}}! Vaša uloga je {{role}}.",
+    "sessionEnded": "Vaša sesija je istekla. Prijavite se ponovo."
   },
   "dashboard": {
     "title": "Kontrolna tabla",
@@ -498,7 +502,7 @@
     "chooseFirst": "Izaberite podkategoriju pre čuvanja.",
     "saved": "Kategorizacija je sačuvana. Zahtev čeka dodelu od direktora.",
     "closed": "Ovaj zahtev je dodeljen inspektoru i prešao je u sledeću fazu.",
-    "lowConfidence": "Niska pouzdanost — proverite podkategoriju pre čuvanja.",
+    "lowConfidence": "Niska pouzdanost: proverite podkategoriju pre čuvanja.",
     "aiPending": "Čeka AI analizu",
     "aiPendingHint": "Današnji besplatni Gemini budžet je potrošen. Zahtev se analizira automatski nakon obnove kvote; možete ga i sami kategorizovati."
   },
@@ -555,7 +559,7 @@
     "similar": "Ostali slični članovi",
     "noOthers": "Nema drugih.",
     "disclaimer": "Rezultati su predlozi semantičke pretrage. Izbor člana pripada inspektoru.",
-    "weakMatch": "Slabo podudaranje — proverite član; ovo je samo predlog.",
+    "weakMatch": "Slabo podudaranje: proverite član; ovo je samo predlog.",
     "weak": "slabo",
     "scope": "oblast",
     "wholeCatalog": "ceo katalog"
@@ -571,7 +575,7 @@
     "role": "Uloga",
     "sector": "Sektor",
     "noSectors": "Još nema sektora",
-    "noSector": "— Bez sektora —",
+    "noSector": "Bez sektora",
     "phone": "Telefon",
     "initialPassword": "Početna lozinka",
     "passwordHint": "Najmanje 8 znakova",
@@ -591,7 +595,7 @@
     "deactivate": "Deaktiviraj",
     "activate": "Aktiviraj",
     "jobTitle": "Naziv radnog mesta",
-    "noTitle": "— Bez naziva —",
+    "noTitle": "Bez naziva",
     "titleHint": "Obavezno za inspektore",
     "delete": "Obriši",
     "confirmDelete": "Trajno obrisati nalog korisnika {{name}}? Dozvoljeno samo ako nema istorije.",
@@ -724,9 +728,9 @@
       "late": "Vratio se sa zakašnjenjem",
       "planned": "Planirano"
     },
-    "overdueDays_one": "Očekuje se povratak — {{count}} dan kašnjenja",
-    "overdueDays_few": "Očekuje se povratak — {{count}} dana kašnjenja",
-    "overdueDays_other": "Očekuje se povratak — {{count}} dana kašnjenja",
+    "overdueDays_one": "Očekuje se povratak: {{count}} dan kašnjenja",
+    "overdueDays_few": "Očekuje se povratak: {{count}} dana kašnjenja",
+    "overdueDays_other": "Očekuje se povratak: {{count}} dana kašnjenja",
     "lateNote_one": "Povratak sa zakašnjenjem: {{count}} dan",
     "lateNote_few": "Povratak sa zakašnjenjem: {{count}} dana",
     "lateNote_other": "Povratak sa zakašnjenjem: {{count}} dana",
@@ -778,7 +782,7 @@
     "personalNumber": "Lični broj",
     "personalNumberHint": "10 cifara, prema ličnoj karti",
     "personalNumberPlaceholder": "npr. 1234567890",
-    "emailHint": "Opciono — za obaveštenja putem emaila",
+    "emailHint": "Opciono: za obaveštenja putem emaila",
     "emailPlaceholder": "vi@example.com",
     "phone": "Broj telefona",
     "address": "Adresa stanovanja",
@@ -789,12 +793,12 @@
     "locationHint": "Što preciznije, to brže inspektor izlazi na teren",
     "locationPlaceholder": "Naselje, ulica ili orijentir gde se desilo",
     "description": "Opis slučaja",
-    "descriptionHint": "Pišite slobodno — sistem sam strukturira sadržaj.",
+    "descriptionHint": "Pišite slobodno. Sistem sam strukturira sadržaj.",
     "descriptionPlaceholder": "Opišite problem svojim rečima: šta, gde, kada i ko je uključen…",
     "s4": "4. Dodatni dokumenti i fotografije",
     "s4sub": "Opciono. Priložite fotografije ili dokumente koji potkrepljuju slučaj (PDF, JPG, PNG · do 10 MB svaki).",
     "drop": "Prevucite datoteke ovde ili kliknite za otpremanje",
-    "dropHint": "PDF, JPG, PNG — najviše 10 MB po datoteci",
+    "dropHint": "PDF, JPG, PNG: najviše 10 MB po datoteci",
     "attached": "Priložene datoteke ({{count}})",
     "download": "Preuzmi",
     "remove": "Ukloni {{name}}",
@@ -980,7 +984,7 @@
     "edit": "Izmeni naziv",
     "name": "Naziv",
     "category": "Kategorija",
-    "noCategory": "— Bez kategorije —",
+    "noCategory": "Bez kategorije",
     "description": "Opis",
     "empty": "Nema naziva.",
     "created": "Naziv je dodat.",
@@ -1104,7 +1108,7 @@
     "open": "Otvori zapisnik",
     "yes": "Da",
     "no": "Ne",
-    "aiSuggestion": "Predlog AI — proverite",
+    "aiSuggestion": "Predlog AI: proverite",
     "page": "Strana {{page}}",
     "unsaved": "Nesačuvane izmene…",
     "saving": "Čuvanje…",
@@ -1366,7 +1370,7 @@
     "nameInvalid": "Naziv mora imati od 2 do 120 znakova.",
     "daysInvalid": "Rok mora biti od 1 do 365 dana.",
     "description": "Opis",
-    "descriptionHint": "Kakva je ovo vrsta podneska — AI ga čita da bi predložio vrstu."
+    "descriptionHint": "Kakva je ovo vrsta podneska. AI ga čita da bi predložio vrstu."
   },
   "deadlines": {
     "title": "Zakonski rokovi",
@@ -1426,14 +1430,18 @@
   },
   "measures": {
     "title": "Mere",
-    "subtitle": "Mere eskalacije: kada mera zahteva datum, zapisnik ga traži sa nazivom koji ovde postavite",
+    "subtitle": "Koraci eskalacije i mere koje dodate. Kada mera traži datum, zapisnik ga traži sa nazivom koji ovde postavite",
     "editTitle": "Izmeni meru (korak {{step}})",
     "description": "Opis",
     "requiresDate": "Zahteva datum",
     "dateLabel": "Naziv datuma",
     "dateLabelHint": "Npr. „Rok za otklanjanje” ili „Datum ponovne inspekcije”.",
     "withDate": "Zahteva datum: {{label}}",
-    "noDate": "Bez datuma"
+    "noDate": "Bez datuma",
+    "addTitle": "Dodaj meru",
+    "added": "Mera je dodata.",
+    "base": "Korak eskalacije",
+    "nameInvalid": "Naziv mora imati od 2 do 80 znakova."
   },
   "articles": {
     "confirmed": "✓ Potvrđen",
@@ -1464,11 +1472,11 @@
     "confirmedBy": "Potvrdio/la {{name}} · {{date}}",
     "aiSuggests": "AI predlaže",
     "confidence": "Pouzdanost {{value}}",
-    "lowConfidence": "Niska pouzdanost — proverite",
+    "lowConfidence": "Niska pouzdanost: proverite",
     "legalBasis": "Pravni osnov",
     "basisExact": "Član pravnog osnova, iz pravne baze znanja",
     "basisByMeaning": "Pronađeno u pravnoj bazi znanja po značenju ({{value}})",
-    "summaryNote": "sažetak — proverite u zvaničnom tekstu zakona",
+    "summaryNote": "sažetak: proverite u zvaničnom tekstu zakona",
     "noSuggestion": "AI nije predložio vrstu za ovaj zahtev: izaberite vrstu i rok.",
     "type": "Vrsta",
     "chooseType": "Izaberite vrstu",
@@ -1607,7 +1615,7 @@
       "hapi_pasues": "Sledeći korak / rok",
       "emri_inspektorit": "Inspektor"
     },
-    "suggested": "Predlog sistema — proverite",
+    "suggested": "Predlog sistema: proverite",
     "editedByYou": "Izmenili ste",
     "manualRow": "Dodata aktivnost",
     "noRows": "Nema aktivnosti ove nedelje.",
@@ -1705,7 +1713,7 @@
     "generateConsolidated": "Generiši objedinjeni izveštaj",
     "generating": "Generisanje…",
     "refreshing": "Osvežavanje…",
-    "generatingHint": "Izveštaj se priprema (tekst uz AI) — može potrajati do jednog minuta.",
+    "generatingHint": "Izveštaj se priprema (tekst uz AI). Može potrajati do jednog minuta.",
     "openConsolidated": "Otvori objedinjeni izveštaj",
     "sentAt": "Poslat",
     "noInspectors": "Nema aktivnih inspektora."
@@ -1756,9 +1764,9 @@
     "searchPlaceholder": "Pretraži poruke…",
     "noResults": "Nijedna poruka se ne poklapa.",
     "live": "Povezano u realnom vremenu",
-    "polling": "Bez veze u realnom vremenu — osvežava se na 5 sekundi",
+    "polling": "Bez veze u realnom vremenu: osvežava se na 5 sekundi",
     "reconnecting": "Ponovno povezivanje…",
-    "refused": "Veza u realnom vremenu nije dozvoljena sa ove adrese — poruke se osvežavaju na 5 sekundi",
+    "refused": "Veza u realnom vremenu nije dozvoljena sa ove adrese. Poruke se osvežavaju na 5 sekundi",
     "sendFailed": "Poruka nije poslata: {{reason}}",
     "retry": "Pokušaj ponovo",
     "loadingOlder": "Skrolujte gore za ranije poruke",
@@ -2013,8 +2021,8 @@
     "title": "Rešenje o novčanoj kazni",
     "titleWithNumber": "Rešenje {{numri}}",
     "subtitle": "Iz zapisnika {{serial}} · predmet {{numri}}",
-    "aiSuggested": "Predlog AI — proverite",
-    "systemSuggested": "Popunio sistem — proverite",
+    "aiSuggested": "Predlog AI: proverite",
+    "systemSuggested": "Popunio sistem: proverite",
     "saved": "Sačuvano",
     "missing_one": "Nedostaje {{count}} polje",
     "missing_few": "Nedostaju {{count}} polja",
@@ -2026,7 +2034,7 @@
     "annulled": "Rešenje je poništio/la {{name}} · {{date}}:",
     "readOnlyDraft": "Nacrt: popunjavaju ga i izdaju inspektori tima predmeta.",
     "required": "Obavezno",
-    "partyHint": "Kažnjena strana se popunjava iz zapisnika (subjekt, odgovorno lice, adresa) — nikada od podnosioca prijave.",
+    "partyHint": "Kažnjena strana se popunjava iz zapisnika (subjekt, odgovorno lice, adresa), nikada od podnosioca prijave.",
     "verifyAmount": "Proverite iznos u pravilniku",
     "noAmount": "bez iznosa u katalogu",
     "amountRange": "Iznos mora biti u rasponu: {{ranges}}",
@@ -2091,10 +2099,10 @@
       "anuluar": "Poništeno"
     },
     "scenarios": {
-      "A": "A — Fizičko lice, utvrđeno na terenu",
-      "B": "B — Pravno lice (preduzeće), vlasnik vozila",
-      "C": "C — Fizičko lice, vlasnik vozila (provera u MUP)",
-      "D": "D — Privredni subjekt, nepoštovanje naloga"
+      "A": "A: Fizičko lice, utvrđeno na terenu",
+      "B": "B: Pravno lice (preduzeće), vlasnik vozila",
+      "C": "C: Fizičko lice, vlasnik vozila (provera u MUP)",
+      "D": "D: Privredni subjekt, nepoštovanje naloga"
     },
     "scenarioShort": {
       "A": "Fizičko lice",
@@ -2194,14 +2202,15 @@
         "procesverbali": "Potvrdite zapisnik",
         "masa": "Izaberite meru Kazna",
         "neni": "Potvrdite član"
-      }
+      },
+      "preparing": "Priprema se…"
     },
     "view": {
       "save": "Sačuvaj",
       "savedToast": "Izmene su sačuvane",
       "download": "Preuzmi PDF",
       "downloading": "Preuzimanje…",
-      "draftPdf": "PDF nacrta je označen „DRAFT — jo e lëshuar” (nije izdato).",
+      "draftPdf": "PDF nacrta je označen „DRAFT: jo e lëshuar” (nije izdato).",
       "printAfterIssue": "Može se štampati kada se rešenje izda.",
       "drawerTitle": "Polja rešenja",
       "followUp": "Praćenje rešenja",
@@ -2305,13 +2314,13 @@
     "procesverbal": {
       "continue": "Nastavi zapisnik",
       "noArticleTitle": "Još nema člana",
-      "noArticleText": "Još niste izabrali član za ovaj zahtev. Prvo koristite „Pronađi član” — ili kreirajte zapisnik i izaberite član u njemu.",
+      "noArticleText": "Još niste izabrali član za ovaj zahtev. Prvo koristite „Pronađi član”, ili kreirajte zapisnik i izaberite član u njemu.",
       "createAnyway": "Kreiraj bez člana"
     },
     "procesverbals": {
       "subtitle": "Vaši zapisnici: nacrti u radu i potvrđeni. Iz potvrđenog sa kaznom: „Generiši rešenje”.",
       "doneTitle": "Završeni zapisnici",
-      "doneSubtitle": "Samo zapisnici koje su inspektori potvrdili — za čitanje, štampu i preuzimanje.",
+      "doneSubtitle": "Samo zapisnici koje su inspektori potvrdili, za čitanje, štampu i preuzimanje.",
       "doneEmpty": "Još nema završenih zapisnika.",
       "doneEmptyHint": "Zapisnik se pojavljuje ovde čim ga inspektor potvrdi."
     },
@@ -2330,7 +2339,7 @@
       "title": "Rešenja",
       "subtitle": "Rešenja o kazni vašeg tima: nacrti se slobodno menjaju, izdata kroz „Ispravi rešenje”.",
       "doneTitle": "Završena rešenja",
-      "doneSubtitle": "Samo izdata (i poništena) rešenja — za čitanje, štampu i preuzimanje.",
+      "doneSubtitle": "Samo izdata (i poništena) rešenja, za čitanje, štampu i preuzimanje.",
       "doneEmpty": "Još nema izdatih rešenja.",
       "doneEmptyHint": "Rešenje se pojavljuje ovde čim ga inspektor izda.",
       "tabs": {

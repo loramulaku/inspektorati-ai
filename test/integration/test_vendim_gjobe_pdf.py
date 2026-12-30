@@ -65,7 +65,7 @@ def test_a_draft_is_stamped_and_shows_the_empty_fields(client, db, case):  # noq
     response = download(client, case, v["id"])
     assert response.headers["content-disposition"].endswith('-draft.pdf"')
     text = pages(response)
-    assert all("DRAFT — jo e lëshuar" in page for page in text)  # on every page: never taken for an issued one
+    assert all("DRAFT: jo e lëshuar" in page for page in text)  # on every page: never taken for an issued one
     assert dokument.MISSING in "".join(text)  # the personal number etc. are still empty
     filled = fill_a(client, case, v["id"])
     after = squash("".join(pages(download(client, case, v["id"]))))

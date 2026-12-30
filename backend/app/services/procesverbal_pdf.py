@@ -85,10 +85,10 @@ def build_pdf(data):
     contact = inspectors[0] if inspectors else {}
     contact_text = (f'E-mail: {_text(contact.get("email"))}<br/>Tel: {_text(contact.get("telefoni"))}'
                     if contact else EMPTY)
-    approval = "Me miratim" if data["me_miratim"] else f'Pa miratim — arsyeja: {_text(data["arsyeja_pa_miratim"])}'
+    approval = "Me miratim" if data["me_miratim"] else f'Pa miratim, arsyeja: {_text(data["arsyeja_pa_miratim"])}'
     refusal = _yes_no(data["pranimi_refuzuar"])
     if data["pranimi_refuzuar"] and data.get("pranimi_refuzuar_pershkrimi"):
-        refusal += f' — {_text(data["pranimi_refuzuar_pershkrimi"])}'
+        refusal += f': {_text(data["pranimi_refuzuar_pershkrimi"])}'
     if data["devijimi_arsyeja"]:
         deviation = _text(data["devijimi_arsyeja"])
     elif data["devijimi_tjeter"]:
@@ -103,7 +103,7 @@ def build_pdf(data):
         decision.append(_text(data["vendimi_detaje"]))
     # the legal article(s) confirmed on the request
     for article in data["nenet"]:
-        violation = f' — {_text(article["shkelja"])}' if article.get("shkelja") else ""
+        violation = f': {_text(article["shkelja"])}' if article.get("shkelja") else ""
         decision.append(f'Neni: {_text(article["neni"])}{violation}')
 
     story = [
@@ -170,6 +170,6 @@ def build_pdf(data):
     buffer = BytesIO()
     doc = SimpleDocTemplate(buffer, pagesize=A4, leftMargin=20 * mm, rightMargin=20 * mm,
                             topMargin=16 * mm, bottomMargin=20 * mm,
-                            title=f'Procesverbal {data["numri_serik"]}', author="Drejtoria për Inspektime — Vushtrri")
+                            title=f'Procesverbal {data["numri_serik"]}', author="Drejtoria për Inspektime, Vushtrri")
     doc.build(story, onFirstPage=footer, onLaterPages=footer)
     return buffer.getvalue()

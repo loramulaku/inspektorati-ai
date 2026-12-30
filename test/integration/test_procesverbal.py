@@ -161,7 +161,7 @@ def test_the_procesverbal_gives_the_route_from_the_municipality_building(client,
 
 def test_only_the_inspected_object_is_ai_prefilled(pv):
     # the object and place the AI extracted, then what the request is about (STEP 40: its AI summary)
-    expected = f"Ndriçimi publik, Rruga Dëshmorët — {SUMMARY}"
+    expected = f"Ndriçimi publik, Rruga Dëshmorët: {SUMMARY}"
     assert pv["objekti_inspektuar"] == expected
     assert pv["ai_sugjerime"] == {"fushat": {"objekti_inspektuar": expected}}
     # the findings are the inspector's own text (STEP 24): no AI summary, no "Shkelja e mundshme"

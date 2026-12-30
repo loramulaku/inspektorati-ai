@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api/client'
 import { ROLE_HOME } from '../auth/roles'
 import { useAuth } from '../auth/useAuth'
@@ -33,6 +33,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const location = useLocation()
 
   // the staff pages load while the user types: the panel opens without a wait (lazyPage.js)
   useEffect(() => {
@@ -72,6 +73,12 @@ export default function Login() {
         <p className="mt-1 text-[15px] text-slate-400">{t('login.subtitle')}</p>
 
         <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-5" noValidate>
+          {/* STEP 44: sent here because the session ended (not a manual logout) */}
+          {location.state?.sessionEnded && !error && (
+            <div role="status" data-testid="seanca-perfundoi" className="rounded-[10px] border border-amber-400/30 bg-amber-400/10 px-4 py-2.5 text-[14px] text-amber-200">
+              {t('login.sessionEnded')}
+            </div>
+          )}
           {error && (
             <div role="alert" className="rounded-[10px] border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-[14px] text-red-300">
               {error}

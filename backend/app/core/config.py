@@ -90,6 +90,9 @@ FRONTEND_ORIGINS = allowed_origins(os.getenv("FRONTEND_ORIGIN", "http://localhos
 
 # Legal deadlines (STEP 22): an open case is "near" its deadline at this many days left or fewer.
 AFAT_PARALAJMERIM_DITE = int(os.getenv("AFAT_PARALAJMERIM_DITE", "2"))
+
+# STEP 44: a confirmed procesverbal with the measure Gjobë gets its decision draft generated in the background
+VENDIM_AUTO = os.getenv("VENDIM_AUTO", "true").strip().lower() in ("1", "true", "yes", "on")
 # The daily deadline alerts (in-app notifications) run at this hour; false = never (e.g. in tests).
 AFAT_NJOFTIM_ORA = int(os.getenv("AFAT_NJOFTIM_ORA", "8"))
 AFAT_NJOFTIME_AKTIVE = os.getenv("AFAT_NJOFTIME_AKTIVE", "true").strip().lower() in ("1", "true", "yes", "on")

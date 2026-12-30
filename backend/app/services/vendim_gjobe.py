@@ -25,7 +25,9 @@
   lists, in full only inside the decision.
 """
 
+import logging
 import re
+import threading
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
@@ -205,7 +207,8 @@ def button_state(db: Session, pv, batch=None, viewer=None):
         missing.append("neni")
     hidden = decision is not None and decision.statusi == "draft" and getattr(viewer, "role", None) == "drejtor"
     return {"vendim_id": decision.id if decision and not hidden else None, "statusi": decision.statusi if decision else None,
-            "numri": decision.numri if decision else None, "mungon": missing}
+            "numri": decision.numri if decision else None, "mungon": missing,
+            "pergatitet": decision is None and pv is not None and is_preparing(pv.id)}
 
 
 # --- access -----------------------------------------------------------------------------------------------------
@@ -1084,3 +1087,54 @@ def signature_card(db, decision, user):
 def number_preview(decision, values):
     """The number as printed: the given one, else "13 Nr. ___" (a draft gets its number at issue)."""
     return decision.numri or tekst.number_text(values["prefiksi"], None)
+
+
+# --- STEP 44: the draft generated in the background once the procesverbal is confirmed --------------------------------
+
+log = logging.getLogger(__name__)
+_preparing: set[int] = set()
+_preparing_lock = threading.Lock()
+
+
+def is_preparing(pv_id):
+    with _preparing_lock:
+        return pv_id in _preparing
+
+
+def auto_scenario(db: Session, pv):
+    """The scenario of an automatic draft: D when the subject already had a procesverbal (an order not respected),
+    otherwise A. The inspector changes it in the editor if another one fits."""
+    return "D" if previous_procesverbal(db, pv) is not None else "A"
+
+
+def schedule_draft(db: Session, pv, user, background):
+    """Right after "Konfirmo përfundimin": a procesverbal that can have a decision (measure Gjobë, a confirmed
+    article) and has none yet → its draft is generated after the response (the AI writes the reasoning, or the
+    template text when the AI is unavailable). Returns True when one was scheduled."""
+    from app.core import config  # read at call time: the tests switch it
+    if not config.VENDIM_AUTO or active_of(db, pv.id) is not None or button_state(db, pv)["mungon"]:
+        return False
+    with _preparing_lock:
+        if pv.id in _preparing:
+            return False
+        _preparing.add(pv.id)
+    background.add_task(generate_draft, pv.id, user.id)
+    return True
+
+
+def generate_draft(pv_id, user_id):
+    """The background job: the same create() as "Gjenero vendim" (the same logic, templates and checks), in its
+    own session. A failure leaves no draft: the button then generates it by hand as before."""
+    from app.db.models import Perdorues, Procesverbal
+    from app.db.session import SessionLocal
+    try:
+        with SessionLocal() as db:
+            pv, user = db.get(Procesverbal, pv_id), db.get(Perdorues, user_id)
+            if pv is None or user is None or pv.status != "perfunduar" or active_of(db, pv_id) is not None:
+                return
+            create(db, pv, user, auto_scenario(db, pv))
+    except Exception:  # noqa: BLE001 — never break the confirmation; the manual button still works
+        log.exception("automatic decision draft failed for procesverbal %s", pv_id)
+    finally:
+        with _preparing_lock:
+            _preparing.discard(pv_id)

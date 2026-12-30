@@ -83,5 +83,5 @@ def test_qa_step25_the_refusal_in_words(app, api, seed_users, tmp_path):
     assert app.find(FIELD).get_attribute("disabled") is not None
     downloads = tmp_path / "downloads"
     first, _ = pages_text(open_viewer(app, downloads))
-    assert f"Pranimi i inspektimit u refuzua Po — {TEXT}" in first
+    assert f"Pranimi i inspektimit u refuzua Po: {TEXT}" in first
     print_and_close(app, downloads)

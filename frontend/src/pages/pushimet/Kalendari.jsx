@@ -105,7 +105,7 @@ function Bar({ bar, today, onOpen }) {
     type: t(`leaveTypes.${leave.lloji}`),
     date: dayMonth(leave.data_parashikuar_kthimit),
   })
-  const title = `${label} — ${statusText(t, leave, today)}`
+  const title = `${label}: ${statusText(t, leave, today)}`
   const top = DAY_HEAD + bar.lane * LANE
   return (
     <>
