@@ -153,10 +153,16 @@ def test_the_summary_comes_first_and_the_full_register_is_its_own_page(app, api,
         input.dispatchEvent(new Event('input', { bubbles: true }));""")
     app.wait(lambda d: "nga=2020-01-01" in d.current_url)
     # on 1366 px the officer is in the row's details (the chevron)
+    # (with the filter's answer in: the row is drawn again with the new data)
+    app.wait(lambda d: "nga=2020-01-01" in d.current_url and d.find_elements(By.CSS_SELECTOR, row_css))
     row = app.find(row_css)
     chevron = row.find_element(By.CSS_SELECTOR, "[data-testid=detajet]")
     assert chevron.get_attribute("aria-label") == "Shfaq detajet"
+    # in a long register the row may be under the frame's sticky header: scroll it to the middle first
+    app.driver.execute_script("arguments[0].scrollIntoView({block: 'center'})", chevron)
     chevron.click()
+    app.wait(lambda d: d.find_element(By.CSS_SELECTOR, f"{row_css} [data-testid=detajet]").get_attribute("aria-expanded") == "true",
+             "the details did not open")
     app.find("[data-testid=rreshti-detajet]")
     # the pencil: its tooltip and its name
     pencil = row.find_element(By.CSS_SELECTOR, "[data-testid=ndrysho]")

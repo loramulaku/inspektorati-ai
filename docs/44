@@ -1,0 +1,133 @@
+STEP 44 — Final polish for the thesis presentation
+
+=========================================================================
+PRIORITY 1 — THE CORE FLOWS
+=========================================================================
+a) The fine decision is prepared on its own
+   - When the inspector confirms a procesverbal whose measure is a fine, the backend prepares the decision
+     draft right after the answer is sent (FastAPI background task). It uses the same create() as the
+     "Gjenero vendim" button: same templates, same validation, same numbering. Nothing in the decision logic
+     changed.
+   - The scenario is chosen as the inspector would: "D" (a repeated violation) when the same subject already
+     had a procesverbal, otherwise "A". The inspector can change it in the editor, as before.
+   - If the AI is not available (no key, the free quota used up, an error), the draft is built from the
+     template text alone, so it is never blocked. If even that fails, the button simply stays "Gjenero vendim"
+     and works by hand as before (logged on the server).
+   - The button:
+     · while the draft is being prepared: "Po përgatitet…" (disabled, with a spinner); the page asks every
+       second and opens the draft by itself when it is ready;
+     · when the draft is ready: "Gjenero vendim" opens it at once (no waiting);
+     · an issued decision: "Vendimi për gjobë · nr", as before.
+   - Switch: VENDIM_AUTO in backend/.env (on by default). The older tests turn it off, because each of them
+     generates its own decision with its own scenario.
+
+b) Signing in with the access + refresh tokens (verified, one fix)
+   - The access token expired, or deleted from localStorage: the refresh cookie gets a new one on its own,
+     with no visible interruption (the page stays, the action works). This already worked; now tested again
+     for both cases in the browser.
+   - Both gone, or the refresh token invalid/expired: the user goes to the login page with a short message,
+     "Seanca juaj përfundoi. Kyçuni përsëri." (new; before, the login page said nothing). Logging out by hand
+     shows no message.
+
+c) The role flows, with real examples (Selenium)
+   - Inspector: "Kërkesat e mia" → open the request → Kompetenca & shkallëzimi → "Gjej nenin" → "Krijo
+     procesverbal" → confirm → the decision is prepared on its own → open it, fill the missing fields, issue,
+     print.
+   - Director: assign a new request to one inspector and another to a team → both in "Të caktuarat" → handle a
+     cancellation request → read the finished procesverbal and the issued decision (read-only) and print them.
+
+d) Admin
+   - "Masat" is now full CRUD: add, edit (the pencil), deactivate/activate, delete when not used, with
+     validation (2–80 characters, a unique name, the date's name when it asks for a date) and an audit entry
+     for each change. The four base steps of the escalation (Vërejtje, Afat, Riinspektim, Gjobë) can be
+     edited but not deactivated or deleted, because the escalation and the decision depend on them. A
+     deactivated measure is no longer offered in a new procesverbal, but an old procesverbal keeps it.
+   - The other admin functions were already covered by tests (users with roles, activate/deactivate, reset
+     password; categories, titles, legal bases, inspection types, the deviation reasons and sample types,
+     the decision template, the audit with its filters); they were run again.
+   - Database: migration 0025 (masat_shkallezimi.aktiv). Your real database was backed up first
+     (backend/backups/inspektorati_2026-12-30_0215_0024.sql, restored into a temporary schema and compared:
+     40 tables, 13,203 rows, identical) and then migrated to 0025.
+
+=========================================================================
+PRIORITY 2 — THE LAYOUT
+=========================================================================
+e) No table scrolls sideways
+   - The tables have no fixed minimum width any more; long text wraps, related columns are combined, and the
+     less important columns move under the main one, or into the row's details, on a smaller screen:
+     · Përdoruesit: the e-mail (and the title on a smaller screen) under the name;
+     · Audit: "Entiteti / Lënda" in one column;
+     · the full register: the end date, the duration and "within the deadline" in one "Përfundimi" column;
+       the description and the officer in the row's details (the chevron) on a smaller screen;
+     · the cancelled cases and the learned places: no minimum width.
+   - Checked by a Selenium test on every table page at 1366×768 and 1920×1080.
+
+f) A table never runs past the bottom of the window
+   - Audit, Përdoruesit, the full register and the learned places fit the window: the table takes the height
+     left under the filters and scrolls on its own, under a sticky header (the audit's paging stays at the
+     bottom of the table). The page itself does not grow.
+
+g) /evidenca: the summary first, the register on its own page
+   - /evidenca opens with the summary table (tabela përmbledhëse) at the top, then the filters and the export.
+   - "Regjistri i plotë i lëndëve" opens the big register as its own page (/evidenca/regjistri), with "←" back
+     to /evidenca, a search box (number, applicant, description, officer, reference; "ç" = "c", "ë" = "e"), the
+     same filters (kept in the address, so going back keeps them), "Printo" (A4 landscape, every column, the
+     Komuna, the period and the date at the top, the page numbers at the foot) and the PDF / Excel export.
+
+h) Icons for the repeated row actions
+   - "Ndrysho" is a pencil and "Fshi" a trash can, each with a tooltip and an aria-label, on: users,
+     categories, titles, legal bases, inspection types, the deviation reasons, the sample types, the measures,
+     the deadline types, the learned places and the register. The print and download of a row in the
+     procesverbal and decision lists are a printer and a download icon.
+   - Page actions stay labelled buttons ("Shto…", "Printo", the exports), and so do the toggles
+     ("Aktivizo / Çaktivizo") where the word is clearer than an icon.
+
+i) No more "—" in the texts
+   - Every "—" between two parts of a sentence is gone from the three languages, the page subtitles, the
+     messages, the procesverbal and decision PDFs and the e-mails; each sentence was rewritten with a colon,
+     a comma or a full stop. A Vitest test keeps it that way. Date ranges ("01.01–31.10") and an empty value
+     ("—" alone in a table cell) stay.
+
+=========================================================================
+PRIORITY 3
+=========================================================================
+j) The final click-through and the test suites: see the table below.
+k) docs/PREZANTIMI.md: the plan for the defence (about 15 minutes, in Albanian).
+
+=========================================================================
+TESTS (every suite run once, then the failures fixed and their files run again)
+=========================================================================
+| Suite | Result |
+|---|---|
+| Backend (pytest + MySQL), full | 1063 passed, 1 skipped (the live Gemini test), 4 failed |
+| Selenium (Edge), full, 1 h 39 min | 294 passed, 4 skipped, 1 failed |
+| Selenium, the automatic-decision flows (E2E_VENDIM_AUTO=1) | 1 passed, 1 failed |
+| Vitest | 356 passed |
+| Lint (oxlint) | 0 problems |
+| Build | OK |
+| Click-through of the real setup, 49 pages × 2 sizes | 0 console errors, 0 failed API calls, 0 layout problems |
+
+The failures, all fixed:
+- Backend: two tests compared the decision button's exact fields and needed the new "pergatitet"; the check
+  of the frontend's API calls looked for the export in the old file; and one STEP 42 test still expected the
+  "suggested type" that STEP 43 removed (its empty field is now gone from the API too). The 4 files: 40/40.
+- Selenium: the new register test clicked the row's chevron while the row was under the sticky header in a
+  long register (it now scrolls the row to the middle first). The director's flow made its second
+  procesverbal for the same subject as the first, so the draft was rightly scenario D; each flow now has its
+  own subject (scenario A). The two STEP 44 files: 5/5.
+- Before the full runs, the affected files were run after each part: 8 older tests needed the new layout
+  (the register page, the icons' names, a sentence that now starts with "Mund"); all fixed.
+
+The click-through used its own copy of the app (ports 8002/5182) on the real database, read-only, with the AI,
+the e-mails and the background jobs off; each role signed in with a short access token made by the backend.
+
+TEST_DB_NAME (new): the backend suite ran on inspektorati_test_b while the browser tests used
+inspektorati_test, so both ran at the same time. A test database must still start with inspektorati_test.
+
+=========================================================================
+FOR THE DEMO
+=========================================================================
+- Restart the backend on 8000 (it still runs the code from before STEP 44); the real database is already at
+  0025. The site on 5173 updates by itself.
+- The automatic draft is scenario D when the same subject already had a confirmed procesverbal; change the
+  scenario in the editor if needed and fill in what it lists as missing.

@@ -79,7 +79,7 @@ def test_the_inspector_from_the_request_to_the_printed_automatic_decision(app, a
     request_row(app, kerkesa_id).find_element(By.CSS_SELECTOR, "[data-testid=krijo-procesverbal]").click()
     app.wait(lambda d: "/procesverbal/" in d.current_url, "the procesverbal never opened")
     pv_id = int(app.path.rsplit("/", 1)[1])
-    fill_procesverbal(app, "Kafe Bar Dardania")
+    fill_procesverbal(app, f"Kafe Bar Dardania {tag()}")  # its own subject: the automatic draft is scenario A
     confirm_procesverbal(app)
     assert db_get(Procesverbal, pv_id).status == "perfunduar"
 
@@ -150,7 +150,7 @@ def test_the_director_assigns_handles_a_cancellation_and_reads_the_finished_work
         request_row(insp, team).find_element(By.CSS_SELECTOR, "[data-testid=krijo-procesverbal]").click()
         insp.wait(lambda d: "/procesverbal/" in d.current_url, "the procesverbal never opened")
         pv_id = int(insp.path.rsplit("/", 1)[1])
-        fill_procesverbal(insp, "Kafe Bar Dardania")
+        fill_procesverbal(insp, f"Kafe Bar Dardania {tag()}")  # its own subject: scenario A
         confirm_procesverbal(insp)
         vendim_id = open_the_ready_draft(insp)
         as_scenario_a(insp)
