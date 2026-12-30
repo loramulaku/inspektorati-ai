@@ -1,9 +1,10 @@
+import { Pencil, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, EmptyState, Field, Input, Pill, Select, Textarea, useConfirm } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, IconButton, Input, Pill, Select, Textarea, useConfirm } from '../../components/ui'
 import { useToast } from '../../components/Toast'
 
 /* "Llojet e parashtresës": each kind of case and its legal deadline in days — the single
@@ -164,18 +165,18 @@ export default function LlojetParashtreses() {
                 {type.baza_ligjore && <p className="text-meta text-ink-2">{type.baza_ligjore}</p>}
                 {canManage && (
                   <div className="flex flex-wrap items-center gap-2">
-                    <Button size="sm" variant="secondary" onClick={() => setEditing(type)}>
-                      {t('deadlineTypes.edit')}
-                    </Button>
+                    <IconButton label={t('deadlineTypes.edit')} onClick={() => setEditing(type)}>
+                      <Pencil size={16} aria-hidden="true" />
+                    </IconButton>
                     {!type.parazgjedhur_per && (
                       <Button size="sm" variant="secondary" onClick={() => toggle(type)} data-testid="aktivizo">
                         {type.aktiv ? t('deadlineTypes.deactivate') : t('deadlineTypes.activate')}
                       </Button>
                     )}
                     {type.ne_perdorim === 0 && !type.parazgjedhur_per ? (
-                      <Button size="sm" variant="destructive" onClick={() => remove(type)}>
-                        {t('deadlineTypes.delete')}
-                      </Button>
+                      <IconButton label={t('deadlineTypes.delete')} onClick={() => remove(type)} className="hover:!bg-danger-bg hover:!text-danger">
+                        <Trash2 size={16} aria-hidden="true" />
+                      </IconButton>
                     ) : (
                       type.ne_perdorim > 0 && <span className="text-caption text-ink-2">{t('deadlineTypes.used', { count: type.ne_perdorim })}</span>
                     )}

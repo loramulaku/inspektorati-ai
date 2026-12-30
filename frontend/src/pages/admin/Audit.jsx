@@ -40,7 +40,7 @@ export default function Audit() {
   const pages = data ? pageCount(data.total, data.per_page) : 1
 
   return (
-    <AppShell section="nav.audit" title={t('audit.title')} subtitle={data ? t('audit.subtitle', { count: data.total }) : ''}>
+    <AppShell section="nav.audit" title={t('audit.title')} subtitle={data ? t('audit.subtitle', { count: data.total }) : ''} fill="table">
       {error && <Alert>{error}</Alert>}
       <Card>
         <div className="grid gap-3.5 md:grid-cols-5" data-testid="filtrat">
@@ -88,19 +88,20 @@ export default function Audit() {
         </div>
       </Card>
 
-      <Card className={data?.rreshtat.length > 0 ? TABLE.card : ''}>
+      <Card className={data?.rreshtat.length > 0 ? `${TABLE.card} ${TABLE.fitCard}` : ''} data-testid="audit-card">
         {!data && !error && <Loading />}
         {data?.rreshtat.length === 0 && <EmptyState title={t('audit.empty')} hint={t('audit.emptyHint')} />}
         {data?.rreshtat.length > 0 && (
-          <TableFrame label={t('audit.title')}>
-            <table className={`${TABLE.table} min-w-[900px]`} data-testid="audit">
+          <TableFrame label={t('audit.title')} className={TABLE.fitFrame}>
+            <table className={TABLE.table} data-testid="audit">
               <thead className={TABLE.head}>
                 <tr className={TABLE.headRow}>
                   <th className={TABLE.th}>{t('audit.when')}</th>
                   <th className={TABLE.th}>{t('audit.user')}</th>
                   <th className={TABLE.th}>{t('audit.action')}</th>
-                  <th className={TABLE.th}>{t('audit.entity')}</th>
-                  <th className={TABLE.th}>{t('audit.case')}</th>
+                  <th className={TABLE.th}>
+                    {t('audit.entity')} / {t('audit.case')}
+                  </th>
                   <th className={TABLE.th}>{t('audit.details')}</th>
                 </tr>
               </thead>
@@ -112,8 +113,10 @@ export default function Audit() {
                       {row.perdoruesi ? fullName(row.perdoruesi) : <Pill tone="teal">{t('audit.system')}</Pill>}
                     </td>
                     <td className={`${TABLE.td} text-meta font-semibold text-ink`}>{actionLabel(row.veprimi)}</td>
-                    <td className={`${TABLE.td} text-meta text-ink-2`}>{entityLabel(row.entiteti)}</td>
-                    <td className={`${TABLE.td} text-meta text-ink-2`}>{row.numri_gjurmimit ?? '—'}</td>
+                    <td className={`${TABLE.td} text-meta text-ink-2`}>
+                      <div>{entityLabel(row.entiteti)}</div>
+                      {row.numri_gjurmimit && <div className="date text-caption font-semibold text-ink">{row.numri_gjurmimit}</div>}
+                    </td>
                     <td className={`${TABLE.td} wrap text-caption text-ink-2`} data-testid="detajet">
                       {auditDetails(t, row.vlera_re, row.entiteti).length === 0
                         ? '—'
@@ -135,7 +138,7 @@ export default function Audit() {
           </TableFrame>
         )}
         {data && pages > 1 && (
-          <div className="flex items-center justify-end gap-3">
+          <div className="flex shrink-0 items-center justify-end gap-3 border-t border-table-edge px-5 py-2.5">
             <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
               {t('audit.prev')}
             </Button>

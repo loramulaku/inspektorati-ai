@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, EmptyState, ItemCard, Loading, Pill } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, IconButton, ItemCard, Loading, Pill } from '../../components/ui'
 import { statusLabel, statusTone, subcategoryLabel } from '../../labels'
 import { dateTime } from '../../utils/date'
 import { downloadFile } from '../../utils/download'
@@ -45,14 +45,12 @@ export function PdfActions({ path, name, title, onError }) {
   }
   return (
     <>
-      <Button size="sm" variant="secondary" onClick={() => setOpen(true)} data-testid="printo-rresht">
-        <Printer size={14} aria-hidden="true" />
-        {t('work.print')}
-      </Button>
-      <Button size="sm" variant="secondary" onClick={download} disabled={busy} data-testid="shkarko-rresht">
-        <Download size={14} aria-hidden="true" />
-        {t('work.download')}
-      </Button>
+      <IconButton label={t('work.print')} onClick={() => setOpen(true)} className="border border-line" data-testid="printo-rresht">
+        <Printer size={16} aria-hidden="true" />
+      </IconButton>
+      <IconButton label={t('work.download')} onClick={download} disabled={busy} align="end" className="border border-line" data-testid="shkarko-rresht">
+        <Download size={16} aria-hidden="true" />
+      </IconButton>
       {open && <PdfShikuesi path={path} title={title} onClose={() => setOpen(false)} />}
     </>
   )

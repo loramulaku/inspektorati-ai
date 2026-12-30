@@ -590,7 +590,7 @@
     "createdAt": "Krijuar {{date}}",
     "active": "Aktiv",
     "inactive": "Joaktiv",
-    "edit": "Modifiko",
+    "edit": "Ndrysho",
     "deactivate": "Çaktivizo",
     "activate": "Aktivizo",
     "jobTitle": "Titulli i pozitës",
@@ -1240,7 +1240,8 @@
       "within": "Brenda afatit",
       "officer": "Zyrtari që vendosi",
       "reference": "Nr. i references së dokumentit",
-      "actions": "Veprime"
+      "actions": "Veprime",
+      "completion": "Përfundimi"
     },
     "days": "{{count}} ditë",
     "otherBucket": "Të tjera",
@@ -1291,7 +1292,13 @@
       "nothing": "Nuk ka ndryshime për t’u ruajtur."
     },
     "emptyHint": "Ndryshoni filtrat ose periudhën për të parë lëndë të tjera.",
-    "toSummary": "Tabela përmbledhëse"
+    "toSummary": "Tabela përmbledhëse",
+    "fullRegister": "Regjistri i plotë i lëndëve",
+    "fullRegisterSubtitle": "Të gjitha lëndët me afatet, rezultatin dhe zyrtarin. Kërkoni, filtroni dhe printoni.",
+    "search": "Kërko",
+    "searchPlaceholder": "Numri, parashtruesi, përshkrimi, zyrtari…",
+    "showDetails": "Shfaq detajet",
+    "hideDetails": "Fshih detajet"
   },
   "report": {
     "title": "Raporti statistikor",

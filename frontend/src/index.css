@@ -339,6 +339,30 @@
   }
 }
 
+/* STEP 44: "Regjistri i plotë i lëndëve" prints on A4 landscape with every column (on screen some sit in the
+   row's details), the page numbers at the foot; the actions and the details rows stay off the paper. */
+@page regjistri {
+  size: A4 landscape;
+  margin: 10mm 10mm 14mm;
+  @bottom-center {
+    content: 'Faqja ' counter(page) ' / ' counter(pages);
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 9pt;
+    color: #475569;
+  }
+}
+@media print {
+  .regjistri-print {
+    page: regjistri;
+  }
+  .regjistri-print :is(th, td):not(.print\:hidden) {
+    display: table-cell !important;
+  }
+  .regjistri-print tr[data-testid='rreshti-detajet'] {
+    display: none !important;
+  }
+}
+
 /* STEP 37: dark mode — the same tokens with dark values (the toggle in the header sets
    <html data-theme="dark">, remembered in localStorage "tema"). The paper documents (the decision,
    the procesverbal preview) stay white: they print as they look. */

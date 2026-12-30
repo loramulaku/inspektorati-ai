@@ -1247,7 +1247,8 @@
       "within": "U roku",
       "officer": "Službenik koji je odlučio",
       "reference": "Br. reference dokumenta",
-      "actions": "Radnje"
+      "actions": "Radnje",
+      "completion": "Završetak"
     },
     "days_one": "{{count}} dan",
     "days_few": "{{count}} dana",
@@ -1304,7 +1305,13 @@
       "nothing": "Nema izmena za čuvanje."
     },
     "emptyHint": "Promenite filtere ili period da biste videli druge predmete.",
-    "toSummary": "Zbirna tabela"
+    "toSummary": "Zbirna tabela",
+    "fullRegister": "Kompletan registar predmeta",
+    "fullRegisterSubtitle": "Svi predmeti sa rokom, ishodom i službenikom. Pretražite, filtrirajte i štampajte.",
+    "search": "Pretraga",
+    "searchPlaceholder": "Broj, podnosilac, opis, službenik…",
+    "showDetails": "Prikaži detalje",
+    "hideDetails": "Sakrij detalje"
   },
   "report": {
     "title": "Statistički izveštaj",

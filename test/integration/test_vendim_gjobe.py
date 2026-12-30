@@ -123,7 +123,8 @@ def test_the_button_says_exactly_what_is_missing(client, db, case):
     h = case["headers"]["first"]
     pv_id = procesverbal(client, db, case, confirm=False, fine=False, articles=())
     state = client.get(f"/procesverbal/{pv_id}/vendim-gjobe", headers=h).json()
-    assert state == {"vendim_id": None, "statusi": None, "numri": None, "mungon": ["procesverbali", "masa", "neni"]}
+    assert state == {"vendim_id": None, "statusi": None, "numri": None, "mungon": ["procesverbali", "masa", "neni"],
+                     "pergatitet": False}
     assert generate(client, case, pv_id).status_code == 409
     client.patch(f"/procesverbal/{pv_id}", headers=h, json={"masa_id": fine_measure(db)})
     assert client.get(f"/procesverbal/{pv_id}/vendim-gjobe", headers=h).json()["mungon"] == ["procesverbali", "neni"]

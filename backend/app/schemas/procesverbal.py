@@ -206,7 +206,6 @@ class ProcesverbalOut(BaseModel):
     lloji_inspektimit: LlojInspektimiShort | None
     # STEP 42: the type the system suggests and why ({id, arsyeja}: a code the screen words), shown on
     # "Lloji dhe miratimi"; None when it has no suggestion
-    lloji_sugjeruar: dict | None = None
     me_miratim: bool
     arsyeja_pa_miratim: str | None
     pranimi_refuzuar: bool

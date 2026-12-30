@@ -215,7 +215,9 @@ export default function AppShell({ title, subtitle, back, crumbs, section, actio
             </div>
           </div>
         </header>
-        <main className={`flex flex-col gap-4 px-4 py-5 sm:px-6 ${fill ? 'min-h-0 flex-1 overflow-hidden print:overflow-visible' : 'flex-1'}`}>
+        <main
+          className={`flex flex-col gap-4 px-4 py-5 sm:px-6 ${fill ? `min-h-0 flex-1 ${fill === 'table' ? 'overflow-y-auto' : 'overflow-hidden'} print:overflow-visible` : 'flex-1'}`}
+        >
           <PageHeader title={title} subtitle={subtitle} actions={actions} />
           {children}
         </main>

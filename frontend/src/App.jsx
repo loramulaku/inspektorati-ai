@@ -30,6 +30,7 @@ const Pushimet = staffPage('Pushimet')
 const Kalendari = staffPage('Kalendari')
 const Inspektoret = staffPage('Inspektoret')
 const Evidenca = staffPage('Evidenca')
+const RegjistriLendeve = staffPage('RegjistriLendeve')
 const Kategorizimi = staffPage('Kategorizimi')
 const BazaLigjore = staffPage('BazaLigjore')
 const LlojetParashtreses = staffPage('LlojetParashtreses')
@@ -104,6 +105,7 @@ function App() {
             </Route>
             <Route element={<ProtectedRoute roles={['drejtor', 'admin']} />}>
               <Route path="/evidenca" element={<Evidenca />} />
+              <Route path="/evidenca/regjistri" element={<RegjistriLendeve />} />
               <Route path="/raporti" element={<Raporti />} />
               <Route path="/raportet" element={<RaportetDrejtori />} />
               <Route path="/llojet-parashtreses" element={<LlojetParashtreses />} />

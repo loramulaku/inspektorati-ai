@@ -4,9 +4,9 @@ import { api, errorMessage } from '../../api/client'
 import { ROLES } from '../../auth/roles'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
-import { Search } from 'lucide-react'
+import { Pencil, Search, Trash2 } from 'lucide-react'
 import { TABLE } from '../../components/table'
-import { Alert, Button, Card, EmptyState, Field, Input, Pill, Select, TableFrame, useConfirm } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, IconButton, Input, Pill, Select, TableFrame, useConfirm } from '../../components/ui'
 import { dateTime } from '../../utils/date'
 import { useToast } from '../../components/Toast'
 import { matchUsers, userFieldError } from './helpers'
@@ -195,7 +195,7 @@ export default function Perdoruesit() {
   const shown = matchUsers(users, query)
 
   return (
-    <AppShell section="nav.users" title={t('admin.title')} subtitle={t('admin.subtitle', { count: users.length, active: activeCount })}>
+    <AppShell section="nav.users" title={t('admin.title')} subtitle={t('admin.subtitle', { count: users.length, active: activeCount })} fill="table">
       {error && <Alert>{error}</Alert>}
       <div className="flex flex-wrap items-center gap-2.5">
         <div className="relative w-full sm:w-[320px]">
@@ -223,14 +223,13 @@ export default function Perdoruesit() {
         />
       )}
 
-      <TableFrame label={t('admin.title')} className="table-card rounded-card border border-table-edge bg-surface">
-        <table className={`${TABLE.table} min-w-[860px]`} data-testid="perdoruesit">
+      <TableFrame label={t('admin.title')} className={`table-card shrink-0 rounded-card border border-table-edge bg-surface ${TABLE.fitCard} ${TABLE.fitFrame}`}>
+        <table className={TABLE.table} data-testid="perdoruesit">
           <thead className={TABLE.head}>
             <tr className={TABLE.headRow}>
               <th className={TABLE.th}>{t('admin.name')}</th>
-              <th className={TABLE.th}>{t('common.email')}</th>
               <th className={`${TABLE.th} w-[100px] text-center`}>{t('admin.role')}</th>
-              <th className={TABLE.th}>{t('admin.jobTitle')}</th>
+              <th className={`${TABLE.th} hidden xl:table-cell`}>{t('admin.jobTitle')}</th>
               <th className={`${TABLE.th} w-[100px] text-center`}>{t('admin.status')}</th>
               <th className={`${TABLE.th} text-right`}>{t('admin.actions')}</th>
             </tr>
@@ -238,46 +237,47 @@ export default function Perdoruesit() {
           <tbody>
             {loading && (
               <tr>
-                <td colSpan={6} data-keep className="px-5 py-12 text-center text-meta text-ink-2">{t('common.loading')}</td>
+                <td colSpan={5} data-keep className="px-5 py-12 text-center text-meta text-ink-2">{t('common.loading')}</td>
               </tr>
             )}
             {!loading && shown.length === 0 && (
               <tr>
-                <td colSpan={6}>
+                <td colSpan={5}>
                   <EmptyState title={t('common.noMatches')} hint={t('common.noMatchesHint')} />
                 </td>
               </tr>
             )}
             {shown.map((u) => (
               <tr key={u.id} data-email={u.email}>
-                <td className={`${TABLE.td} whitespace-nowrap`}>
+                <td className={TABLE.td}>
                   <div className="text-body font-semibold text-ink">
                     {u.emri} {u.mbiemri}
                     {u.id === me.id && <span className="font-normal text-ink-2"> {t('common.you')}</span>}
                   </div>
+                  <div className="text-meta break-all text-ink-2" data-testid="email">{u.email}</div>
+                  {u.titulli && <div className="text-caption text-ink-2 xl:hidden">{u.titulli}</div>}
                   <div className="text-caption text-ink-2">{t('admin.createdAt', { date: dateTime(u.created_at) })}</div>
                 </td>
-                <td className={`${TABLE.td} whitespace-nowrap text-meta text-ink-2`}>{u.email}</td>
                 <td className={`${TABLE.td} text-center`}>
                   <Pill tone={ROLE_TONE[u.role]}>{t(`roles.${u.role}`)}</Pill>
                 </td>
-                <td className={`${TABLE.td} text-meta text-ink-2`}>{u.titulli ?? '—'}</td>
+                <td className={`${TABLE.td} hidden text-meta text-ink-2 xl:table-cell`}>{u.titulli ?? '—'}</td>
                 <td className={`${TABLE.td} text-center`}>
                   <Pill tone={u.aktiv ? 'green' : 'neutral'}>{u.aktiv ? t('admin.active') : t('admin.inactive')}</Pill>
                 </td>
                 <td className={TABLE.td}>
-                  <div className="flex justify-end gap-2">
-                    <Button size="sm" variant="secondary" onClick={() => setEditing(u)}>
-                      {t('admin.edit')}
-                    </Button>
+                  <div className="flex items-center justify-end gap-1.5">
+                    <IconButton label={t('admin.edit')} onClick={() => setEditing(u)}>
+                      <Pencil size={16} aria-hidden="true" />
+                    </IconButton>
                     {u.id !== me.id && (
                       <>
                         <Button size="sm" variant={u.aktiv ? 'destructive' : 'soft'} onClick={() => toggleActive(u)}>
                           {u.aktiv ? t('admin.deactivate') : t('admin.activate')}
                         </Button>
-                        <Button size="sm" variant="destructive" onClick={() => remove(u)}>
-                          {t('admin.delete')}
-                        </Button>
+                        <IconButton label={t('admin.delete')} onClick={() => remove(u)} className="hover:!bg-danger-bg hover:!text-danger">
+                          <Trash2 size={16} aria-hidden="true" />
+                        </IconButton>
                       </>
                     )}
                   </div>

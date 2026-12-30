@@ -124,7 +124,7 @@ def test_the_procesverbal_list_says_what_comes_next(client, db, case):  # noqa: 
     with_fine = procesverbal(client, db, case)
     row = next(r for r in client.get("/procesverbalet", headers=h).json() if r["id"] == with_fine)
     assert row["masa"] == "Gjobë" and row["kategoria"] == "Tregje" and row["status_rastit"]
-    assert row["vendim_gjobe"] == {"vendim_id": None, "statusi": None, "numri": None, "mungon": []}  # "Krijo vendim"
+    assert row["vendim_gjobe"] == {"vendim_id": None, "statusi": None, "numri": None, "mungon": [], "pergatitet": False}  # "Krijo vendim"
     draft = generate(client, case, with_fine).json()
     row = next(r for r in client.get("/procesverbalet", headers=h).json() if r["id"] == with_fine)
     assert row["vendim_gjobe"]["vendim_id"] == draft["id"] and row["vendim_gjobe"]["statusi"] == "draft"

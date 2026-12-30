@@ -1,8 +1,9 @@
+import { Pencil, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, EmptyState, Field, Input, Pill, useConfirm } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, IconButton, Input, Pill, useConfirm } from '../../components/ui'
 import { useToast } from '../../components/Toast'
 
 /* An admin list behind a procesverbal dropdown where each entry is just a name: the reasons
@@ -116,16 +117,16 @@ export default function ListaEmrave({ endpoint, list }) {
                 <span className="text-body font-semibold text-ink">{entry.emri}</span>
                 <Pill tone={entry.aktiv ? 'green' : 'neutral'}>{entry.aktiv ? t('pvConfig.active') : t('pvConfig.inactive')}</Pill>
                 <div className="flex-1" />
-                <Button size="sm" variant="secondary" onClick={() => setEditing(entry)} data-testid="ndrysho">
-                  {t('pvConfig.edit')}
-                </Button>
+                <IconButton label={t('pvConfig.edit')} onClick={() => setEditing(entry)} data-testid="ndrysho">
+                  <Pencil size={16} aria-hidden="true" />
+                </IconButton>
                 <Button size="sm" variant="secondary" onClick={() => toggle(entry)} data-testid="aktivizo">
                   {entry.aktiv ? t('pvConfig.deactivate') : t('pvConfig.activate')}
                 </Button>
                 {entry.ne_perdorim === 0 ? (
-                  <Button size="sm" variant="destructive" onClick={() => remove(entry)} data-testid="fshi">
-                    {t('pvConfig.delete')}
-                  </Button>
+                  <IconButton label={t('pvConfig.delete')} onClick={() => remove(entry)} data-testid="fshi" className="hover:!bg-danger-bg hover:!text-danger">
+                    <Trash2 size={16} aria-hidden="true" />
+                  </IconButton>
                 ) : (
                   <span className="text-caption text-ink-2" data-testid="ne-perdorim">
                     {t('pvConfig.used', { count: entry.ne_perdorim })}

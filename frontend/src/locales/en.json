@@ -1240,7 +1240,8 @@
       "within": "Within the deadline",
       "officer": "Deciding officer",
       "reference": "Document reference no.",
-      "actions": "Actions"
+      "actions": "Actions",
+      "completion": "Completion"
     },
     "days_one": "{{count}} day",
     "days_other": "{{count}} days",
@@ -1294,7 +1295,13 @@
       "nothing": "There are no changes to save."
     },
     "emptyHint": "Change the filters or the period to see other cases.",
-    "toSummary": "Summary table"
+    "toSummary": "Summary table",
+    "fullRegister": "Full case register",
+    "fullRegisterSubtitle": "Every case with its deadline, result and officer. Search, filter and print.",
+    "search": "Search",
+    "searchPlaceholder": "Number, applicant, description, officer…",
+    "showDetails": "Show the details",
+    "hideDetails": "Hide the details"
   },
   "report": {
     "title": "Statistical report",

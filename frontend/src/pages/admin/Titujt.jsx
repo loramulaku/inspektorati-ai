@@ -1,8 +1,9 @@
+import { Pencil, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, EmptyState, Field, Input, Select, useConfirm } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, IconButton, Input, Select, useConfirm } from '../../components/ui'
 import { subcategoryLabel } from '../../labels'
 import { useToast } from '../../components/Toast'
 
@@ -96,12 +97,12 @@ export default function Titujt() {
                     {title.pershkrimi ? ` · ${title.pershkrimi}` : ''}
                   </span>
                 </span>
-                <Button size="sm" variant="secondary" onClick={() => edit(title)}>
-                  {t('admin.edit')}
-                </Button>
-                <Button size="sm" variant="destructive" onClick={() => remove(title)}>
-                  {t('admin.delete')}
-                </Button>
+                <IconButton label={t('admin.edit')} onClick={() => edit(title)}>
+                  <Pencil size={16} aria-hidden="true" />
+                </IconButton>
+                <IconButton label={t('admin.delete')} onClick={() => remove(title)} className="hover:!bg-danger-bg hover:!text-danger">
+                  <Trash2 size={16} aria-hidden="true" />
+                </IconButton>
               </li>
             ))}
           </ul>

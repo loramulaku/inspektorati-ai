@@ -1,9 +1,9 @@
-import { FileText } from 'lucide-react'
+import { FileText, Pencil, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, EmptyState, Field, Input, Pill, Textarea, useConfirm } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, IconButton, Input, Pill, Textarea, useConfirm } from '../../components/ui'
 import { openFile } from '../../utils/download'
 import { useToast } from '../../components/Toast'
 
@@ -162,16 +162,16 @@ export default function LlojetInspektimit() {
                       {t('inspectionTypes.openFile')}
                     </Button>
                   )}
-                  <Button size="sm" variant="secondary" onClick={() => setEditing(kind)} data-testid="ndrysho">
-                    {t('pvConfig.edit')}
-                  </Button>
+                  <IconButton label={t('pvConfig.edit')} onClick={() => setEditing(kind)} data-testid="ndrysho">
+                    <Pencil size={16} aria-hidden="true" />
+                  </IconButton>
                   <Button size="sm" variant="secondary" onClick={() => toggle(kind)} data-testid="aktivizo">
                     {kind.aktiv ? t('pvConfig.deactivate') : t('pvConfig.activate')}
                   </Button>
                   {kind.ne_perdorim === 0 ? (
-                    <Button size="sm" variant="destructive" onClick={() => remove(kind)} data-testid="fshi">
-                      {t('pvConfig.delete')}
-                    </Button>
+                    <IconButton label={t('pvConfig.delete')} onClick={() => remove(kind)} data-testid="fshi" className="hover:!bg-danger-bg hover:!text-danger">
+                      <Trash2 size={16} aria-hidden="true" />
+                    </IconButton>
                   ) : (
                     <span className="text-caption text-ink-2">{t('pvConfig.used', { count: kind.ne_perdorim })}</span>
                   )}

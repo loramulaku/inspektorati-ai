@@ -221,7 +221,7 @@ def test_the_whole_cycle_from_the_citizen_to_the_report(app, api, seed_users, tm
         # --- 6. the deadline, the decision in the register, the report -------------------------------------
         start = date.today() - timedelta(days=days)  # the deadline is due (≤ 2 days left, after any roll-over)
         app.login(director["email"], director["password"], expect_path="/drejtor")
-        app.open("/evidenca")
+        app.open("/evidenca/regjistri")
         set_value(app, "#f-nga", start.isoformat())
         set_value(app, "#f-deri", date.today().isoformat())
         row_css = f"[data-testid=evidenca-table] tr[data-id='kerkese-{kerkesa_id}']"
@@ -242,7 +242,7 @@ def test_the_whole_cycle_from_the_citizen_to_the_report(app, api, seed_users, tm
         app.wait(lambda d: d.find_elements(By.CSS_SELECTOR, f"[data-testid=afatet-afer] li[data-id='{kerkesa_id}']"),
                  "the due case on the dashboard card")
         # the decision closes the case and leaves the card
-        app.open("/evidenca")
+        app.open("/evidenca/regjistri")
         set_value(app, "#f-nga", start.isoformat())
         set_value(app, "#f-deri", date.today().isoformat())
         app.wait(lambda d: d.find_elements(By.CSS_SELECTOR, row_css), "the case in the register")
@@ -259,10 +259,11 @@ def test_the_whole_cycle_from_the_citizen_to_the_report(app, api, seed_users, tm
         app.open(f"/procesverbal/{pv_id}")
         app.find("[data-testid=shiko-pdf]")
         assert app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=rihap]") == []
-        app.open("/evidenca")
+        app.open("/evidenca/regjistri")
         set_value(app, "#f-nga", start.isoformat())
         set_value(app, "#f-deri", date.today().isoformat())
         app.wait(lambda d: "Miratuar" in d.find_element(By.CSS_SELECTOR, row_css).text)
+        app.open(f"/evidenca?nga={start.isoformat()}&deri={date.today().isoformat()}")  # STEP 44: the summary's page
         register = {key: app.find(f"[data-testid=sum-{key}] dd").text for key in ("total", "decided", "within")}
         app.open("/raporti")
         set_value(app, "#r-nga", start.isoformat())

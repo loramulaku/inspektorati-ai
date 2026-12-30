@@ -8,8 +8,10 @@ BACKEND_DIR = ROOT_DIR / "backend"
 # E2E_FRONTEND_DIR: another copy of the frontend (e.g. a worktree of an older commit, for "before" screenshots)
 FRONTEND_DIR = Path(os.getenv("E2E_FRONTEND_DIR") or ROOT_DIR / "frontend")
 
-# The tests' own database; the real `inspektorati` is never used by tests.
-TEST_DB_NAME = "inspektorati_test"
+# The tests' own database; the real `inspektorati` is never used by tests. TEST_DB_NAME (e.g. inspektorati_test_b)
+# gives a second run its own database, so the backend suite and the browser tests can run at the same time.
+TEST_DB_NAME = os.getenv("TEST_DB_NAME") or "inspektorati_test"
+assert TEST_DB_NAME.startswith("inspektorati_test"), "the tests only ever use an inspektorati_test* database"
 
 # Password given to every user the tests create.
 PASSWORD = "Fjalekalim!1"

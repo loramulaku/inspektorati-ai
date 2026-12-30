@@ -48,7 +48,7 @@ def test_qa_step22_from_submission_to_the_report(app, servers, seed_users):
     # 2. it is in the register, open, with its type and 45 days
     director = seed_users["drejtor"]
     app.login(director["email"], director["password"], expect_path="/drejtor")
-    app.open("/evidenca")
+    app.open("/evidenca/regjistri")
     today = date.today().isoformat()
     set_value(app, "#f-nga", today)
     set_value(app, "#f-deri", today)
@@ -71,6 +71,8 @@ def test_qa_step22_from_submission_to_the_report(app, servers, seed_users):
         audit = db.scalar(select(AuditLog).where(AuditLog.kerkesa_id == kerkesa_id,
                                                  AuditLog.veprimi == "evidenca_ndryshuar"))
         assert audit.vlera_re["rezultati"] == "hedhur_poshte"
+    app.find("[data-testid=kthehu]").click()  # STEP 44: the summary is on /evidenca, the filters kept
+    app.wait(lambda d: d.current_url.split("?")[0].endswith("/evidenca"))
     register = {key: app.find(f"[data-testid=sum-{key}] dd").text for key in ("total", "decided", "within")}
 
     # 4. the report of the same period = the register's numbers

@@ -1,10 +1,10 @@
-import { FileText } from 'lucide-react'
+import { FileText, Pencil, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import { useAuth } from '../../auth/useAuth'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, EmptyState, Field, Input, Pill, Select, Textarea, useConfirm } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, Field, IconButton, Input, Pill, Select, Textarea, useConfirm } from '../../components/ui'
 import { subcategoryLabel } from '../../labels'
 import { openFile } from '../../utils/download'
 import { useToast } from '../../components/Toast'
@@ -181,16 +181,16 @@ export default function BazatLigjore() {
                       {t('bases.openFile')}
                     </Button>
                   )}
-                  <Button size="sm" variant="secondary" onClick={() => setEditing(baza)}>
-                    {t('bases.edit')}
-                  </Button>
+                  <IconButton label={t('bases.edit')} onClick={() => setEditing(baza)}>
+                    <Pencil size={16} aria-hidden="true" />
+                  </IconButton>
                   <Button size="sm" variant="secondary" onClick={() => toggle(baza)} data-testid="aktivizo">
                     {baza.aktiv ? t('bases.deactivate') : t('bases.activate')}
                   </Button>
                   {baza.ne_perdorim === 0 ? (
-                    <Button size="sm" variant="destructive" onClick={() => remove(baza)}>
-                      {t('bases.delete')}
-                    </Button>
+                    <IconButton label={t('bases.delete')} onClick={() => remove(baza)} className="hover:!bg-danger-bg hover:!text-danger">
+                      <Trash2 size={16} aria-hidden="true" />
+                    </IconButton>
                   ) : (
                     <span className="text-caption text-ink-2">{t('bases.used', { count: baza.ne_perdorim })}</span>
                   )}

@@ -195,7 +195,7 @@ export function CancelledTable({ rows }) {
   if (rows.length === 0) return <EmptyState title={t('cancelled.empty')} hint={t('cancelled.emptyHint')} />
   return (
     <TableFrame label={t('cancelled.title')}>
-      <table className={`${TABLE.table} min-w-[760px]`} data-testid="te-anuluarat">
+      <table className={TABLE.table} data-testid="te-anuluarat">
         <thead className={TABLE.head}>
           <tr className={TABLE.headRow}>
             <th className={TABLE.th}>{t('cancellation.case')}</th>

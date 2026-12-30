@@ -22,7 +22,7 @@ def wait_stema_loaded(app):
 
 def row_for(app, email):
     """The users-table row that contains `email`."""
-    return app.wait(lambda d: d.find_element(By.XPATH, f"//tr[td[normalize-space()='{email}']]"))
+    return app.wait(lambda d: d.find_element(By.XPATH, f"//tr[@data-email='{email}']"))
 
 
 # --- public pages --------------------------------------------------------------------
@@ -258,7 +258,7 @@ def test_admin_edits_user(app, seed_users, api):
     app.login(admin["email"], admin["password"], expect_path="/admin")
     app.open("/admin/perdoruesit")
 
-    row_for(app, user["email"]).find_element(By.XPATH, ".//button[normalize-space()='Modifiko']").click()
+    row_for(app, user["email"]).find_element(By.XPATH, ".//button[@aria-label='Ndrysho']").click()
     name = app.find("#u-emri")
     assert name.get_attribute("value") == "Vjeter"
     name.send_keys(Keys.CONTROL, "a")

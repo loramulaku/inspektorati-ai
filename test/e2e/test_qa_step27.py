@@ -242,7 +242,7 @@ def test_the_confirm_dialog_keeps_the_item_on_cancel_and_deletes_on_confirm(app,
     app.open("/admin/perdoruesit")
 
     def delete_button():
-        return app.find(f"tr[data-email='{user['email']}']").find_element(By.XPATH, ".//button[normalize-space()='Fshi']")
+        return app.find(f"tr[data-email='{user['email']}']").find_element(By.XPATH, ".//button[@aria-label='Fshi']")
 
     def exists():
         with SessionLocal() as db:

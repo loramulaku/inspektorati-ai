@@ -184,28 +184,7 @@ def test_shto_inspektor_closes_with_anulo_esc_or_outside_and_changes_nothing(app
     assert "u shtua" not in app.text()
 
 
-# --- 4. /evidenca → the latest summary table ---------------------------------------------------------------------
-
-def test_evidenca_has_a_button_to_the_latest_summary_table(app, seed_users):
-    login(app, seed_users["drejtor"], "/drejtor")
-    app.driver.set_window_size(1366, 768)
-    app.open("/evidenca")
-    button = app.find("[data-testid=te-permbledhja]")
-    assert button.is_displayed() and button.find_element(By.TAG_NAME, "svg")
-    assert css(app, button, "borderTopWidth") == "2px"  # outlined
-    summary = app.find("#tabela-permbledhese")
-    assert summary.rect["y"] > 768  # below the register, out of view
-    button.click()
-    app.wait(lambda d: 0 <= d.execute_script("return arguments[0].getBoundingClientRect().top", summary) < 300,
-             "the summary did not come into view")
-    assert app.driver.switch_to.active_element == summary
-    assert app.driver.current_url.endswith("#tabela-permbledhese")
-    # the address with the anchor opens straight at it
-    app.open("/evidenca#tabela-permbledhese")
-    summary = app.find("#tabela-permbledhese")
-    app.wait(lambda d: 0 <= d.execute_script("return arguments[0].getBoundingClientRect().top", summary) < 300,
-             "the anchor did not open at the summary")
-
+# --- 4. /evidenca: STEP 44 put the summary at the top and the register on its own page (test_step44_layout_ui.py)
 
 def test_a_table_that_scrolls_sideways_is_reachable_by_keyboard_only_then(app, seed_users):
     """ScrollX (found by the full run's accessibility check on a six-month report): the frame of a small table is

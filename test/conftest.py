@@ -48,7 +48,8 @@ os.environ["KUFIRI_KYCJE_IP"] = "100000"
 os.environ["KUFIRI_KERKESA_ORE"] = "100000"
 # The RAG tests build their own small index here, never in backend/data/chroma.
 # It is kept between runs (see rag_index): embedding is slow on CPU.
-os.environ["CHROMA_DIR"] = os.path.join(tempfile.gettempdir(), "inspektorati-test-chroma")
+# (one per test database, so two runs at the same time never share it)
+os.environ["CHROMA_DIR"] = os.path.join(tempfile.gettempdir(), "inspektorati-test-chroma" + TEST_DB_NAME[len("inspektorati_test"):])
 sys.path.insert(0, str(BACKEND_DIR))
 
 import mysql.connector

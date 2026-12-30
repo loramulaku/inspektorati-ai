@@ -128,7 +128,7 @@ def test_a_report_that_takes_long_says_it_is_being_prepared(app, seed_users):
     button = app.find("[data-testid=gjenero-konsoliduar]")
     button.click()
     status = app.find("[data-testid=duke-gjeneruar]")
-    assert status.get_attribute("role") == "status" and "mund të zgjasë" in status.text
+    assert status.get_attribute("role") == "status" and "Mund të zgjasë" in status.text
     assert app.find("[data-testid=gjenero-konsoliduar]").text == "Duke gjeneruar…"
     app.wait(lambda d: "/raportet/" in d.current_url and "lloji=" not in d.current_url, "the report never opened")
     app.find("[data-testid=raporti]")
@@ -229,7 +229,7 @@ def set_viewport(app, width, height):
 
 
 def test_the_tables_share_one_clear_style_and_scroll_inside_on_a_phone(app, seed_users, demo):
-    pages = (("drejtor", "/evidenca", "[data-testid=evidenca-table]"), ("admin", "/admin/audit", "[data-testid=audit]"),
+    pages = (("drejtor", "/evidenca/regjistri", "[data-testid=evidenca-table]"), ("admin", "/admin/audit", "[data-testid=audit]"),
              ("admin", "/admin/perdoruesit", "main table"))
     signed_in = None
     try:
@@ -250,7 +250,7 @@ def test_the_tables_share_one_clear_style_and_scroll_inside_on_a_phone(app, seed
                 assert style["head"] != style["cellBg"] and style["headLine"] != "0px", (path, style)  # a distinct header
                 assert style["line"] == "1px" and style["odd"] != style["even"], (path, style)  # row lines and zebra
                 # one-line headers, except Evidenca's 12-column register, whose headers wrap on purpose
-                assert style["headWrap"] == ("normal" if path == "/evidenca" else "nowrap"), (path, style)
+                assert style["headWrap"] == ("normal" if path == "/evidenca/regjistri" else "nowrap"), (path, style)
                 if style["num"] is not None:
                     assert style["num"] == "right"
                 assert style["frameScroll"] in ("auto", "scroll"), (path, style)

@@ -52,13 +52,13 @@ def test_delete_is_refused_for_a_user_with_history(app, api, seed_users):
     login_admin(app, seed_users)
     app.open("/admin/perdoruesit")
     row = app.find(f"tr[data-email='{busy['email']}']")
-    row.find_element(By.XPATH, ".//button[normalize-space()='Fshi']").click()
+    row.find_element(By.XPATH, ".//button[@aria-label='Fshi']").click()
     app.confirm()  # the app's "are you sure?" dialog
     app.wait_text("çaktivizojeni në vend që ta fshini")
 
     clean = api.create_user("drejtor", emri="Pahistori")
     app.driver.refresh()
-    app.find(f"tr[data-email='{clean['email']}']").find_element(By.XPATH, ".//button[normalize-space()='Fshi']").click()
+    app.find(f"tr[data-email='{clean['email']}']").find_element(By.XPATH, ".//button[@aria-label='Fshi']").click()
     app.confirm()  # the app's "are you sure?" dialog
     app.wait_text("Llogaria e Pahistori Selenium u fshi.")
     with SessionLocal() as db:
@@ -76,7 +76,7 @@ def test_admin_adds_edits_and_deletes_a_category(app, seed_users):
         parking_id = db.scalar(select(Kategori.id).where(Kategori.emri == "Parkim"))
     parking = app.find(f"[data-testid=kategoria] li[data-id='{parking_id}']")
     assert "e mbrojtur" in parking.text
-    assert not parking.find_elements(By.XPATH, ".//button[normalize-space()='Fshi']")
+    assert not parking.find_elements(By.XPATH, ".//button[@aria-label='Fshi']")
 
     app.click_text("+ Shto kategori", "button")
     app.type("#k-emri", name)
@@ -87,7 +87,7 @@ def test_admin_adds_edits_and_deletes_a_category(app, seed_users):
     card = app.find(f"[data-testid=kategoria][data-id='{kategori_id}']")
 
     # edit: add a description
-    card.find_element(By.XPATH, ".//button[normalize-space()='Modifiko']").click()
+    card.find_element(By.XPATH, ".//button[@aria-label='Ndrysho']").click()
     app.type("#k-pershkrimi", "Leje ndërtimi dhe shkelje urbanistike")
     app.click_text("Ruaj ndryshimet", "button")
     app.wait_text("U ruajt.")
@@ -97,7 +97,7 @@ def test_admin_adds_edits_and_deletes_a_category(app, seed_users):
 
     # delete it again
     app.find(f"[data-testid=kategoria][data-id='{kategori_id}']").find_element(
-        By.XPATH, ".//button[normalize-space()='Fshi']").click()
+        By.XPATH, ".//button[@aria-label='Fshi']").click()
     app.confirm()  # the app's "are you sure?" dialog
     app.wait_text("U fshi.")
     with SessionLocal() as db:

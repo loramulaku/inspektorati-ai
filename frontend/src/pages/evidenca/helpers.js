@@ -82,3 +82,16 @@ export function patchFromForm(form, row) {
 export function canExtend(row, today = new Date().toISOString().slice(0, 10)) {
   return row.rezultati === OPEN && !row.afat_shtyrje_data && today <= row.afati_fillestar
 }
+
+/** STEP 44: the full register's search box: every word must be in the row's numbers, applicant, description, type,
+    officer or reference (case and Albanian letters ignored: "ç" = "c", "ë" = "e"). */
+export function searchRows(rows, text) {
+  const fold = (value) => String(value ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const words = fold(text).split(/\s+/).filter(Boolean)
+  if (words.length === 0) return rows
+  return rows.filter((row) => {
+    const officer = row.zyrtari ? `${row.zyrtari.emri} ${row.zyrtari.mbiemri}` : ''
+    const haystack = fold([row.numri_protokollit, row.numri_gjurmimit, row.parashtruesi, row.pershkrimi, row.lloji_parashtreses?.emri, officer, row.numri_references_dokumentit].join(' '))
+    return words.every((word) => haystack.includes(word))
+  })
+}

@@ -1,9 +1,9 @@
-import { Lock } from 'lucide-react'
+import { Lock, Pencil, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { api, errorMessage } from '../../api/client'
 import AppShell from '../../components/AppShell'
-import { Alert, Button, Card, Field, Input, Pill, Select, useConfirm } from '../../components/ui'
+import { Alert, Button, Card, Field, IconButton, Input, Pill, Select, useConfirm } from '../../components/ui'
 import { subcategoryDescription, subcategoryLabel } from '../../labels'
 import { useToast } from '../../components/Toast'
 
@@ -17,13 +17,13 @@ function Actions({ row, onEdit, onDelete }) {
   const { t } = useTranslation()
   return (
     <div className="flex shrink-0 gap-2">
-      <Button size="sm" variant="secondary" onClick={() => onEdit(row)}>
-        {t('admin.edit')}
-      </Button>
+      <IconButton label={t('admin.edit')} onClick={() => onEdit(row)}>
+        <Pencil size={16} aria-hidden="true" />
+      </IconButton>
       {!row.mbrojtur && (
-        <Button size="sm" variant="destructive" onClick={() => onDelete(row)}>
-          {t('admin.delete')}
-        </Button>
+        <IconButton label={t('admin.delete')} onClick={() => onDelete(row)} className="hover:!bg-danger-bg hover:!text-danger">
+          <Trash2 size={16} aria-hidden="true" />
+        </IconButton>
       )}
     </div>
   )

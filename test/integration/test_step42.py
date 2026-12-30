@@ -235,11 +235,11 @@ def test_the_case_team_does_what_the_director_did(client, db, case):
 
 # --- "Lloji dhe miratimi" -------------------------------------------------------------------------------------
 
-def test_the_procesverbal_names_the_suggested_type_and_why(client, db, case):
+def test_the_procesverbal_preselects_the_type_of_a_complaint(client, db, case):
+    # STEP 43 put the "Lloji dhe miratimi" box back as before STEP 42: no "suggested type" field any more
     pv_id = procesverbal(client, db, case, confirm=False)
     body = client.get(f"/procesverbal/{pv_id}", headers=case["headers"]["first"]).json()
-    assert body["lloji_sugjeruar"]["arsyeja"] == "ankese"
-    assert body["lloji_sugjeruar"]["id"] == body["lloji_inspektimit_id"]  # preselected
+    assert "lloji_sugjeruar" not in body
     assert body["lloji_inspektimit"]["titulli"] == "Inspektim sipas ankesës/parashtresës"
     # a request for a service (not a complaint): no suggestion
     kerkesa_id = submit(client, db, lloji="kerkese", pershkrimi="Kërkoj leje për përdorimin e hapësirës publike.")
@@ -251,4 +251,4 @@ def test_the_procesverbal_names_the_suggested_type_and_why(client, db, case):
     assert client.post(f"/kerkesa/{kerkesa_id}/cakto", headers=case["headers"]["director"],
                        json={"inspektori_id": case["people"]["first"].id}).status_code == 200
     created = client.post(f"/kerkesa/{other['kerkesa_id']}/procesverbal", headers=case["headers"]["first"]).json()
-    assert created["lloji_sugjeruar"] is None and created["lloji_inspektimit_id"] is None
+    assert "lloji_sugjeruar" not in created and created["lloji_inspektimit_id"] is None

@@ -12,4 +12,8 @@ export const TABLE = {
   headRow: 'text-left text-eyebrow font-bold tracking-wide text-ink-2 uppercase',
   th: 'px-3 py-2.5 first:pl-5 last:pr-5',
   td: 'px-3 py-2.5 first:pl-5 last:pr-5',
+  // STEP 44: a table page that fits the window (AppShell fill="table"): the card takes the height left under the
+  // filters and its frame scrolls, so the page itself never grows past the window
+  fitCard: 'min-h-[320px] flex-1',
+  fitFrame: 'min-h-0 flex-1 !max-h-none print:!max-h-none',
 }

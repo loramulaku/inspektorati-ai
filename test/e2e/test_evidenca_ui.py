@@ -92,14 +92,18 @@ def test_the_director_records_a_decision(app, api, seed_users):
     director = seed_users["drejtor"]
     kerkesa_id, numri = prepare(api, date(2025, 3, 3), 7)
     login(app, director, "/drejtor")
+    app.driver.set_window_size(1920, 1080)  # every column of the full register on screen
     app.find("[data-testid=sidebar] a[data-nav='/evidenca']").click()
     app.wait_path("/evidenca")
     filter_period(app, "2025-03-03", "2025-03-03")
+    app.wait(lambda d: summary_value(app, "ne_proces") == "1" and summary_value(app, "complaints") == "1")
+    # STEP 44: the table is on its own page, "Regjistri i plotë i lëndëve", with the same filters
+    app.find("[data-testid=regjistri-i-plote]").click()
+    app.wait(lambda d: "/evidenca/regjistri" in d.current_url)
     row_css = f"[data-testid=evidenca-table] tr[data-id='kerkese-{kerkesa_id}']"
     app.wait(lambda d: d.find_elements(By.CSS_SELECTOR, row_css), "the case row")
-    app.wait(lambda d: len(d.find_elements(By.CSS_SELECTOR, "[data-testid=evidenca-table] tbody tr")) == 1)
+    app.wait(lambda d: len(d.find_elements(By.CSS_SELECTOR, "[data-testid=evidenca-table] tbody tr[data-id]")) == 1)
     assert numri in app.find(row_css).text and "Në proces" in app.find(row_css).text
-    assert summary_value(app, "ne_proces") == "1" and summary_value(app, "complaints") == "1"
 
     app.find(f"{row_css} [data-testid=ndrysho]").click()
     app.find("[data-testid=evidenca-dialog]")
@@ -114,7 +118,10 @@ def test_the_director_records_a_decision(app, api, seed_users):
     for expected in ("13/71001/25", "07.03.2025", "VND-2025-11"):
         assert expected in row, expected
     assert app.find(f"{row_css} [data-testid=brenda]").text == "Po"
-    assert summary_value(app, "miratuar") == "1" and summary_value(app, "within") == "1"
+    app.find("[data-testid=kthehu]").click()
+    app.wait(lambda d: d.current_url.split("?")[0].endswith("/evidenca"))
+    app.wait(lambda d: summary_value(app, "miratuar") == "1")
+    assert summary_value(app, "within") == "1"
     assert bucket_text(app, "evidenca-buckets", "7") == "7 ditë 1 4 0"
     case = db_case(kerkesa_id)
     assert case.status == "mbyllur" and case.rezultati == "miratuar"
@@ -126,7 +133,7 @@ def test_the_one_time_extension_in_the_dialog(app, api, seed_users):
     kerkesa_id, _ = prepare(api, start, 7)
     new_deadline = afatet.next_working_day(start + timedelta(days=14))
     login(app, seed_users["drejtor"], "/drejtor")
-    app.open("/evidenca")
+    app.open("/evidenca/regjistri")  # STEP 44: the full register is its own page
     row_css = f"[data-testid=evidenca-table] tr[data-id='kerkese-{kerkesa_id}']"
     app.wait(lambda d: d.find_elements(By.CSS_SELECTOR, row_css), "the case row")
     app.find(f"{row_css} [data-testid=ndrysho]").click()
@@ -175,9 +182,11 @@ def test_the_report_page_and_the_exports(app, api, seed_users, february, tmp_pat
     assert values["Lëndë të shqyrtuara brenda afatit ligjor"][0] == 1 and list(values["7 ditë"][:3]) == [2, 18, 1]
 
     # the register's export for the same period has the same cases
-    app.open("/evidenca")
+    app.open("/evidenca/regjistri")  # STEP 44: the table on its own page, the summary on /evidenca
     filter_period(app, "2025-02-01", "2025-02-28")
-    app.wait(lambda d: len(d.find_elements(By.CSS_SELECTOR, "[data-testid=evidenca-table] tbody tr")) == 3)
+    app.wait(lambda d: len(d.find_elements(By.CSS_SELECTOR, "[data-testid=evidenca-table] tbody tr[data-id]")) == 3)
+    app.find("[data-testid=kthehu]").click()  # back to the summary, the filters kept
+    app.wait_path("/evidenca")
     assert summary_value(app, "decided") == "2" and summary_value(app, "outside") == "1"
     register = downloaded(app, folder, "evidenca_2025-02-01_2025-02-28.xlsx", "[data-testid=export-xlsx]")
     sheet = list(load_workbook(BytesIO(register))["Evidenca"].iter_rows(values_only=True))
@@ -201,7 +210,7 @@ def test_the_admin_manages_the_types_and_the_director_reads_them(app, seed_users
     item().find_element(By.CSS_SELECTOR, "[data-testid=aktivizo]").click()
     app.wait_text("Lloji u çaktivizua.")
     app.wait(lambda d: "Joaktiv" in item().text)
-    next(b for b in item().find_elements(By.TAG_NAME, "button") if b.text == "Fshi").click()
+    item().find_element(By.CSS_SELECTOR, "button[aria-label='Fshi']").click()  # STEP 44: the trash icon
     app.confirm()
     app.wait_text("Lloji u fshi.")
     app.wait(lambda d: name not in d.find_element(By.CSS_SELECTOR, "[data-testid=llojet]").text)

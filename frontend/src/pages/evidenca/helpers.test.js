@@ -8,6 +8,7 @@ import {
   filterParams,
   formFromRow,
   patchFromForm,
+  searchRows,
   shortDate,
   yesNo,
 } from './helpers'
@@ -91,5 +92,21 @@ describe('the edit form', () => {
     expect(canExtend(ROW, '2026-11-25')).toBe(false)
     expect(canExtend({ ...ROW, afat_shtyrje_data: '2026-12-01' }, '2026-11-01')).toBe(false)
     expect(canExtend({ ...ROW, rezultati: 'miratuar' }, '2026-11-01')).toBe(false)
+  })
+})
+
+describe('searchRows (STEP 44, the full register)', () => {
+  const rows = [
+    { ...ROW, id: 1, numri_gjurmimit: 'VU-2026-0001', parashtruesi: 'Arbër Çitaku', pershkrimi: 'Zhurmë nga lokali' },
+    { ...ROW, id: 2, numri_gjurmimit: 'VU-2026-0002', parashtruesi: 'Vesa Krasniqi', pershkrimi: 'Parkim në trotuar', zyrtari: { emri: 'Driton', mbiemri: 'Shala' } },
+  ]
+  it('keeps every row for an empty search', () => {
+    expect(searchRows(rows, '  ')).toHaveLength(2)
+  })
+  it('matches every word, ignoring case and the Albanian letters', () => {
+    expect(searchRows(rows, 'citaku zhurme').map((row) => row.id)).toEqual([1])
+    expect(searchRows(rows, 'VU-2026-0002').map((row) => row.id)).toEqual([2])
+    expect(searchRows(rows, 'shala').map((row) => row.id)).toEqual([2])
+    expect(searchRows(rows, 'arbër parkim')).toEqual([])
   })
 })

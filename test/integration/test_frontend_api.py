@@ -28,7 +28,7 @@ DYNAMIC = {
     ("pages/vendim/VendimGjobe.jsx", "`/vendim-gjobe/${v.id}/${path}`"):
         ["/vendim-gjobe/{id}/numri", "/vendim-gjobe/{id}/dorezimi", "/vendim-gjobe/{id}/pagesa"],
     # the exports: .pdf and .xlsx
-    ("pages/evidenca/Evidenca.jsx", "`/evidenca/eksport.${extension}${query ? `"): ["/evidenca/eksport.pdf", "/evidenca/eksport.xlsx"],
+    ("pages/evidenca/useEvidenca.js", "`/evidenca/eksport.${extension}${query ? `"): ["/evidenca/eksport.pdf", "/evidenca/eksport.xlsx"],
     ("pages/raporti/Raporti.jsx", "`/raporti/eksport.${extension}${query ? `"): ["/raporti/eksport.pdf", "/raporti/eksport.xlsx"],
 }
 

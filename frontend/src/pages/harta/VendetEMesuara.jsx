@@ -6,7 +6,7 @@ import { api } from '../../api/client'
 import AppShell from '../../components/AppShell'
 import LazyPart from '../../components/LazyPart'
 import { TABLE } from '../../components/table'
-import { Alert, Button, Card, EmptyState, Input, Loading, TableFrame, useConfirm } from '../../components/ui'
+import { Alert, Button, Card, EmptyState, IconButton, Input, Loading, TableFrame, useConfirm } from '../../components/ui'
 import { useToast } from '../../components/Toast'
 import { dateTime } from '../../utils/date'
 
@@ -82,6 +82,7 @@ export default function VendetEMesuara() {
       subtitle={t('map.learned.subtitle')}
       back="/harta"
       crumbs={[{ key: 'nav.map', to: '/harta' }, { key: 'map.learned.title' }]}
+      fill="table"
     >
       <p className="max-w-[760px] text-body text-ink-2">{t('map.learned.intro')}</p>
       {loadError && <Alert onClose={() => setLoadError('')}>{loadError}</Alert>}
@@ -90,9 +91,9 @@ export default function VendetEMesuara() {
         <EmptyState icon={BookMarked} title={t('map.learned.empty')} hint={t('map.learned.emptyHint')} testid="learned-empty" />
       )}
       {items && items.length > 0 && (
-        <Card className={TABLE.card}>
-          <TableFrame label={t('map.learned.title')}>
-          <table className={`${TABLE.table} min-w-[760px]`} data-testid="learned-list">
+        <Card className={`${TABLE.card} ${TABLE.fitCard}`}>
+          <TableFrame label={t('map.learned.title')} className={TABLE.fitFrame}>
+          <table className={TABLE.table} data-testid="learned-list">
             <thead className={TABLE.head}>
               <tr className={TABLE.headRow}>
                 <th className={TABLE.th}>{t('map.learned.phrase')}</th>
@@ -158,12 +159,12 @@ export default function VendetEMesuara() {
                         </div>
                       ) : (
                         <div className="flex justify-end gap-2">
-                          <Button variant="secondary" size="sm" onClick={() => startEditing(item)} disabled={Boolean(editing)} data-testid="learned-edit">
-                            <Pencil size={14} aria-hidden="true" /> {t('map.learned.edit')}
-                          </Button>
-                          <Button variant="secondary" size="sm" onClick={() => remove(item)} disabled={Boolean(editing)} data-testid="learned-delete">
-                            <Trash2 size={14} aria-hidden="true" /> {t('map.learned.delete')}
-                          </Button>
+                          <IconButton label={t('map.learned.edit')} onClick={() => startEditing(item)} disabled={Boolean(editing)} data-testid="learned-edit">
+                            <Pencil size={16} aria-hidden="true" />
+                          </IconButton>
+                          <IconButton label={t('map.learned.delete')} onClick={() => remove(item)} disabled={Boolean(editing)} data-testid="learned-delete" className="hover:!bg-danger-bg hover:!text-danger">
+                            <Trash2 size={16} aria-hidden="true" />
+                          </IconButton>
                         </div>
                       )}
                     </td>
