@@ -125,6 +125,21 @@ TEST_DB_NAME (new): the backend suite ran on inspektorati_test_b while the brows
 inspektorati_test, so both ran at the same time. A test database must still start with inspektorati_test.
 
 =========================================================================
+FINAL RUN (05:33–06:27, on the last commit, nothing failed)
+=========================================================================
+| Suite | Result |
+|---|---|
+| Backend, full | 1067 passed, 1 skipped (the live Gemini test) |
+| Selenium, half A (ports 8001/5180, inspektorati_test) | 139 passed, 2 skipped |
+| Selenium, half B (ports 8011/5190, inspektorati_test_c) | 156 passed |
+| Selenium, the automatic-decision flows (E2E_VENDIM_AUTO=1) | 2 passed |
+| Vitest | 356 passed |
+| Lint / build | 0 problems / OK |
+
+E2E_PORT_OFFSET (new, with TEST_DB_NAME): a second browser-test run on its own ports (+10), database, e-mail
+file and Vite cache, so the Selenium suite ran in two halves at the same time (50 minutes instead of 1 h 40).
+
+=========================================================================
 FOR THE DEMO
 =========================================================================
 - Restart the backend on 8000 (it still runs the code from before STEP 44); the real database is already at

@@ -79,18 +79,21 @@ def _click_uncovered(self):
 
 WebElement.click = _click_uncovered
 
-API_PORT = 8001
-WEB_PORT = 5180
+# E2E_PORT_OFFSET (e.g. 10, with its own TEST_DB_NAME) runs a second browser-test run at the same time: every port
+# below + the offset, and its own e-mail file and Vite cache
+PORT_OFFSET = int(os.getenv("E2E_PORT_OFFSET") or 0)
+API_PORT = 8001 + PORT_OFFSET
+WEB_PORT = 5180 + PORT_OFFSET
 API_URL = f"http://localhost:{API_PORT}"
 WEB_URL = f"http://localhost:{WEB_PORT}"
 # the production build served by `vite preview` (STEP 37, test_step37_perf_ui.py): also allowed by CORS
-PROD_PORT = 5181
+PROD_PORT = 5181 + PORT_OFFSET
 # Generous: on a first run Vite may still be pre-bundling packages.
 WAIT_SECONDS = 30
 LIVE = os.getenv("E2E_LIVE") == "1"
 # The test backend appends every captured (never sent) email here, one JSON per line.
-EMAIL_FILE = Path(tempfile.gettempdir()) / "inspektorati-e2e-emails.jsonl"
-DEGRADED_PORT = 8002
+EMAIL_FILE = Path(tempfile.gettempdir()) / f"inspektorati-e2e-emails{PORT_OFFSET or ''}.jsonl"
+DEGRADED_PORT = 8002 + PORT_OFFSET
 
 
 def _port_in_use(port):
@@ -188,7 +191,7 @@ def servers(seed_users, rag_index, legal_kb, tmp_path_factory):
         cwd=BACKEND_DIR, env=api_env, stdout=api_log.open("w"), stderr=subprocess.STDOUT,
     )
     # its own Vite cache: Vite 8 refuses a second dev server sharing one (the user's 5173)
-    web_env = {**os.environ, "VITE_API_URL": API_URL, "VITE_CACHE_DIR": "node_modules/.vite-e2e"}
+    web_env = {**os.environ, "VITE_API_URL": API_URL, "VITE_CACHE_DIR": f"node_modules/.vite-e2e{PORT_OFFSET or ''}"}
     npm = "npm.cmd" if os.name == "nt" else "npm"
     web = subprocess.Popen(
         [npm, "run", "dev", "--", "--port", str(WEB_PORT), "--strictPort"],

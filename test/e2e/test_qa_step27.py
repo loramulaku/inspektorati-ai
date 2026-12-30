@@ -21,6 +21,7 @@ from sqlalchemy import select
 
 from app.db.models import Kerkese, Perdorues
 from app.db.session import SessionLocal
+from conftest import WEB_PORT
 
 
 def login(app, user, path):
@@ -57,7 +58,7 @@ def crumbs(app):
     for li in app.driver.find_elements(By.CSS_SELECTOR, "[data-testid=breadcrumb] li"):
         links = li.find_elements(By.TAG_NAME, "a")
         current = li.find_elements(By.CSS_SELECTOR, "[aria-current=page]")
-        out.append((li.text.strip(), links[0].get_attribute("href").split("5180")[-1] if links else None, bool(current)))
+        out.append((li.text.strip(), links[0].get_attribute("href").split(str(WEB_PORT))[-1] if links else None, bool(current)))
     return out
 
 
@@ -92,7 +93,7 @@ def test_back_with_history_returns_to_the_previous_page(app, api, seed_users):
     click(app, "[data-testid=shkurtore]")
     click(app, f"[data-testid=aktive] li[data-id='{kerkesa_id}'] [data-testid=krijo-procesverbal]")
     click(app, "[data-testid=pa-nen-dialog] [data-testid=krijo-pa-nen]")
-    app.wait(lambda d: d.current_url.split("5180")[-1].startswith("/procesverbal/"), "the procesverbal page")
+    app.wait(lambda d: d.current_url.split(str(WEB_PORT))[-1].startswith("/procesverbal/"), "the procesverbal page")
     back(app, "/inspektor/kerkesat")
 
 
@@ -222,7 +223,7 @@ def test_the_step_indicator_highlights_the_next_step(app, api, seed_users):
     assert step_states(app)["nenet"] == "done"
 
     click(app, "[data-testid=hapi-veprimi] [data-testid=krijo-procesverbal]")  # step 2: create it
-    app.wait(lambda d: d.current_url.split("5180")[-1].startswith("/procesverbal/"), "the procesverbal page")
+    app.wait(lambda d: d.current_url.split(str(WEB_PORT))[-1].startswith("/procesverbal/"), "the procesverbal page")
     back(app, f"/kerkesat/{kerkesa_id}/kategorizim")
     app.wait(lambda d: step_states(app)["perfundimi"] == "current", "step 3 never became current")
     assert app.find("[data-testid=hapi-veprimi]").text == "Hap procesverbalin"
